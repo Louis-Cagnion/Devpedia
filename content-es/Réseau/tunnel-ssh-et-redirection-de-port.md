@@ -8,7 +8,7 @@ Algunos servicios solo son accesibles a propósito desde la máquina en la que s
 
 ## Puerto, `localhost`: dos nociones que conocer
 
-Una máquina recibe las conexiones en **puertos**, números del 1 al 65535 que designan cada uno un programa a la escucha (ver [los sockets](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) para la mecánica del lado del programa). Un servicio elige en qué dirección escucha:
+Una máquina recibe las conexiones en **puertos**, números del 1 al 65535 que designan cada uno un programa a la escucha (ver [los sockets](/?c=reseau&p=sockets-et-io-non-bloquante) para la mecánica del lado del programa). Un servicio elige en qué dirección escucha:
 
 | Dirección de escucha | Quién puede conectarse | Ejemplo |
 |---|---|---|

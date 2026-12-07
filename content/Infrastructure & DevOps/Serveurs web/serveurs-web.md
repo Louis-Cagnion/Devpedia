@@ -17,11 +17,11 @@ Dans ce chapitre, « serveur web » désigne le **programme**. Une même machine
 
 ## Un programme qui écoute un port
 
-Une machine reliée à un réseau possède une **adresse IP** (un numéro qui l'identifie, voir [l'adressage réseau](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)). Mais plusieurs programmes peuvent tourner sur la même machine : comment savoir à qui s'adresse un message ? Grâce au **port**, un numéro entre 0 et 65535 qui désigne un programme précis sur la machine.
+Une machine reliée à un réseau possède une **adresse IP** (un numéro qui l'identifie, voir [l'adressage réseau](/?c=reseau&p=fondamentaux-reseau)). Mais plusieurs programmes peuvent tourner sur la même machine : comment savoir à qui s'adresse un message ? Grâce au **port**, un numéro entre 0 et 65535 qui désigne un programme précis sur la machine.
 
 > **Analogie :** l'adresse IP est l'adresse d'un immeuble, le port est le numéro de l'appartement. Le courrier arrive à l'immeuble, puis va à la bonne porte.
 
-Un serveur web **écoute** un port : il le réserve auprès du système, puis attend qu'un client s'y connecte. C'est le mécanisme de la [socket serveur](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) (le point de communication réseau d'un programme) décrit dans son propre chapitre.
+Un serveur web **écoute** un port : il le réserve auprès du système, puis attend qu'un client s'y connecte. C'est le mécanisme de la [socket serveur](/?c=reseau&p=sockets-et-io-non-bloquante) (le point de communication réseau d'un programme) décrit dans son propre chapitre.
 
 ```text
  CLIENT (navigateur, curl...)               MACHINE SERVEUR (IP 203.0.113.10)
@@ -570,7 +570,7 @@ C'est pourquoi, d'après leur documentation, les serveurs web de production dém
 Un site populaire reçoit des milliers de demandes à la seconde. Le serveur ne peut pas traiter les visiteurs un par un en faisant attendre tous les autres. Deux idées se combinent :
 
 - **Plusieurs ouvriers** (*workers*) : un **processus** est un programme en cours d'exécution ; un serveur web en démarre plusieurs qui partagent le travail (voir [les processus](/?c=langages&s=c&p=processus) pour leur fonctionnement). Un processus **maître** (*master*) les lance et les surveille ; les ouvriers traitent les requêtes.
-- **Plusieurs connexions par ouvrier** : un ouvrier ne bloque pas en attendant un client lent. Il surveille beaucoup de connexions à la fois et ne s'occupe que de celles qui ont quelque chose à faire. C'est la [boucle d'événements](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) décrite dans le chapitre sur les sockets.
+- **Plusieurs connexions par ouvrier** : un ouvrier ne bloque pas en attendant un client lent. Il surveille beaucoup de connexions à la fois et ne s'occupe que de celles qui ont quelque chose à faire. C'est la [boucle d'événements](/?c=reseau&p=sockets-et-io-non-bloquante) décrite dans le chapitre sur les sockets.
 
 ```text
                +--------------------------+

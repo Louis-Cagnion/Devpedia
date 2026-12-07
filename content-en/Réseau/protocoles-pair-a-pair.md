@@ -4,7 +4,7 @@ order: 3
 
 # Peer-to-Peer (P2P) Protocols
 
-A typical website follows a **client-server** model: a central server hosts the resource, and each client connects to it to retrieve it (see [Network Fundamentals](/?c=reseaux&p=fondamentaux-reseau)). A **peer-to-peer** (P2P) network works differently: every participant, called a **peer**, is both a client and a server at once, with no central point required to exchange the resource itself.
+A typical website follows a **client-server** model: a central server hosts the resource, and each client connects to it to retrieve it (see [Network Fundamentals](/?c=reseau&p=fondamentaux-reseau)). A **peer-to-peer** (P2P) network works differently: every participant, called a **peer**, is both a client and a server at once, with no central point required to exchange the resource itself.
 
 ```text
 Client-server:           Client A -->\

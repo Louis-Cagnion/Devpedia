@@ -56,7 +56,8 @@
       "infrastructure-devops": "Infrastructure & DevOps",
       "securite": "Security",
       "blockchain": "Blockchain",
-      "gestion-de-projet-et-organisation": "Project management and organization"
+      "gestion-de-projet-et-organisation": "Project management and organization",
+      "reseau": "Networks"
     },
     "subjectLabels": {
       "bash": "Bash",
@@ -97,7 +98,6 @@
       "algorithmes": "Algorithms",
       "graphisme": "Graphics",
       "administration-systeme": "System administration",
-      "reseaux": "Networks",
       "automatisation": "Automation",
       "conception-a-grande-echelle": "Large-scale design",
       "systemes-d-exploitation": "Operating systems",
@@ -142,7 +142,8 @@
       "infrastructure-devops": "Infraestructura y DevOps",
       "securite": "Seguridad",
       "blockchain": "Blockchain",
-      "gestion-de-projet-et-organisation": "Gestión de proyectos y organización"
+      "gestion-de-projet-et-organisation": "Gestión de proyectos y organización",
+      "reseau": "Redes"
     },
     "subjectLabels": {
       "bash": "Bash",
@@ -183,7 +184,6 @@
       "algorithmes": "Algoritmos",
       "graphisme": "Gráficos",
       "administration-systeme": "Administración de sistemas",
-      "reseaux": "Redes",
       "automatisation": "Automatización",
       "conception-a-grande-echelle": "Diseño a gran escala",
       "systemes-d-exploitation": "Sistemas operativos",
@@ -228,7 +228,8 @@
       "infrastructure-devops": "Infraestrutura e DevOps",
       "securite": "Segurança",
       "blockchain": "Blockchain",
-      "gestion-de-projet-et-organisation": "Gestão de projetos e organização"
+      "gestion-de-projet-et-organisation": "Gestão de projetos e organização",
+      "reseau": "Redes"
     },
     "subjectLabels": {
       "bash": "Bash",
@@ -269,7 +270,6 @@
       "algorithmes": "Algoritmos",
       "graphisme": "Gráficos",
       "administration-systeme": "Administração de sistemas",
-      "reseaux": "Redes",
       "automatisation": "Automação",
       "conception-a-grande-echelle": "Design em grande escala",
       "systemes-d-exploitation": "Sistemas operacionais",

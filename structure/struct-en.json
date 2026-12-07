@@ -205,10 +205,10 @@
               "id": "glsl-flat-bruit-de-valeur-et-hash",
               "label": "GLSL: the `flat` qualifier, value noise and hash functions"
             },
-        {
-          "id": "blocage-de-cardan-et-rotation-incrementale",
-          "label": "Gimbal lock and incremental rotation"
-        }
+            {
+              "id": "blocage-de-cardan-et-rotation-incrementale",
+              "label": "Gimbal lock and incremental rotation"
+            }
           ]
         }
       ]
@@ -1625,29 +1625,6 @@
           ]
         },
         {
-          "id": "reseaux",
-          "label": "Réseaux",
-          "folder": "Réseaux",
-          "chapters": [
-            {
-              "id": "fondamentaux-reseau",
-              "label": "Network Fundamentals"
-            },
-            {
-              "id": "sockets-et-io-non-bloquante",
-              "label": "Sockets and Non-Blocking I/O"
-            },
-            {
-              "id": "protocoles-pair-a-pair",
-              "label": "Peer-to-Peer (P2P) Protocols"
-            },
-            {
-              "id": "tunnel-ssh-et-redirection-de-port",
-              "label": "SSH Tunnels and Port Forwarding"
-            }
-          ]
-        },
-        {
           "id": "automatisation",
           "label": "Automatisation",
           "folder": "Automatisation",
@@ -2400,6 +2377,29 @@
               "label": "Breaking Down a Project into a Dependency Graph"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "reseau",
+      "label": "Réseau",
+      "folder": "Réseau",
+      "chapters": [
+        {
+          "id": "fondamentaux-reseau",
+          "label": "Network Fundamentals"
+        },
+        {
+          "id": "sockets-et-io-non-bloquante",
+          "label": "Sockets and Non-Blocking I/O"
+        },
+        {
+          "id": "protocoles-pair-a-pair",
+          "label": "Peer-to-Peer (P2P) Protocols"
+        },
+        {
+          "id": "tunnel-ssh-et-redirection-de-port",
+          "label": "SSH Tunnels and Port Forwarding"
         }
       ]
     }

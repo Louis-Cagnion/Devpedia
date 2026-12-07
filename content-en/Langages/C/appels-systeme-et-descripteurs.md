@@ -140,7 +140,7 @@ cat canal                 # reader: prints "bonjour"; both sides unblock
 
 ### The trap: opening blocks
 
-By default, `open()` on a FIFO is **blocking**: the kernel pauses the program until an event happens (see [blocking and non-blocking I/O](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante)). Opening for reading waits for a writer to open the other end, and vice versa. A program that thinks it is receiving an ordinary file therefore stays frozen with no message at all if it is handed a FIFO. Same effect with `/dev/zero`: reading “until the end of the file” never stops and fills the memory.
+By default, `open()` on a FIFO is **blocking**: the kernel pauses the program until an event happens (see [blocking and non-blocking I/O](/?c=reseau&p=sockets-et-io-non-bloquante)). Opening for reading waits for a writer to open the other end, and vice versa. A program that thinks it is receiving an ordinary file therefore stays frozen with no message at all if it is handed a FIFO. Same effect with `/dev/zero`: reading “until the end of the file” never stops and fills the memory.
 
 | What is passed to the program | Plain `open()` | Result |
 |---|---|---|

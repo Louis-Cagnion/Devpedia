@@ -160,7 +160,7 @@ function autenticar(cabecalho) {                    // devolve a conta, ou null
 }
 ```
 
-**Parte 3: limitar as tentativas.** Um contador de falhas por [endereço IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) (o número que identifica uma máquina numa rede), mantido do lado do servidor, numa janela de sessenta segundos.
+**Parte 3: limitar as tentativas.** Um contador de falhas por [endereço IP](/?c=reseau&p=fondamentaux-reseau) (o número que identifica uma máquina numa rede), mantido do lado do servidor, numa janela de sessenta segundos.
 
 ```javascript
 // ---------- Parte 3: limitar as tentativas ----------

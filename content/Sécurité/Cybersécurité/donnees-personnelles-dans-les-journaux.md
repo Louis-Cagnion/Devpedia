@@ -25,7 +25,7 @@ Une **donnée personnelle** est toute information qui se rapporte à une personn
 | Donnée | Pourquoi elle est personnelle | Où elle se glisse dans un journal |
 |---|---|---|
 | Adresse e-mail | Elle désigne souvent directement une personne (`prenom.nom@...`) | Message d'erreur d'envoi, formulaire de connexion raté |
-| [Adresse IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) | Elle identifie la connexion d'un abonné chez son fournisseur d'accès ; les autorités européennes la traitent en général comme une donnée personnelle | Journal d'accès du **serveur web** (le programme qui reçoit les visites d'un site et leur répond), ligne « connexion depuis ... » |
+| [Adresse IP](/?c=reseau&p=fondamentaux-reseau) | Elle identifie la connexion d'un abonné chez son fournisseur d'accès ; les autorités européennes la traitent en général comme une donnée personnelle | Journal d'accès du **serveur web** (le programme qui reçoit les visites d'un site et leur répond), ligne « connexion depuis ... » |
 | Identifiant interne (numéro d'utilisateur) | Il renvoie à une ligne de la base qui contient le reste | Chaque ligne « utilisateur 42 a fait ... » |
 | Texte libre (message, commentaire, adresse postale) | Une personne y écrit n'importe quoi : un nom, un téléphone, un problème de santé | Corps d'une requête recopié dans une erreur |
 | Identifiant de session ou de cookie | Il suit un navigateur, donc une personne, d'une page à l'autre (voir [sessions et cookies](/?c=securite&s=sessions-et-tokens&p=sessions-et-cookies)) | Adresse web (**URL**) ou **en-tête** [HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http) (une ligne d'information jointe à une requête) recopié tel quel |

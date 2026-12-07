@@ -160,7 +160,7 @@ function authentifier(entete) {                      // renvoie le compte, ou nu
 }
 ```
 
-**Partie 3 : limiter les tentatives.** Un compteur d'échecs par [adresse IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) (le numéro qui identifie une machine sur un réseau), tenu côté serveur, dans une fenêtre de soixante secondes.
+**Partie 3 : limiter les tentatives.** Un compteur d'échecs par [adresse IP](/?c=reseau&p=fondamentaux-reseau) (le numéro qui identifie une machine sur un réseau), tenu côté serveur, dans une fenêtre de soixante secondes.
 
 ```javascript
 // ---------- Partie 3 : limiter les tentatives ----------

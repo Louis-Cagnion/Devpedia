@@ -82,7 +82,7 @@ Todas las reglas coinciden al inicio de la ruta ("/" coincide con todo),
 pero "/uploads/images" es la mas larga -> es la que se aplica.
 ```
 
-Esta **correspondencia de prefijo más largo** (*longest prefix match*) es el mismo principio algorítmico que una [tabla de enrutamiento IP](/?c=reseaux&p=fondamentaux-reseau) al elegir la ruta más específica entre varias que coinciden con una misma dirección: aquí aplicado a rutas de URL en lugar de a subredes.
+Esta **correspondencia de prefijo más largo** (*longest prefix match*) es el mismo principio algorítmico que una [tabla de enrutamiento IP](/?c=reseau&p=fondamentaux-reseau) al elegir la ruta más específica entre varias que coinciden con una misma dirección: aquí aplicado a rutas de URL en lugar de a subredes.
 
 > **Buena práctica:** ordenar o comparar las reglas por longitud de prefijo (o una estructura dedicada como un *trie*) en lugar de detenerse en la primera regla que coincide según el orden en que fue declarada: el orden de declaración nunca debería influir en qué regla se aplica.
 

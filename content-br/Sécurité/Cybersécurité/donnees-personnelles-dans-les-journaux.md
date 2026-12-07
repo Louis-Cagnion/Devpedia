@@ -25,7 +25,7 @@ Um **dado pessoal** é toda informação que se refere a uma pessoa física **id
 | Dado | Por que é pessoal | Onde ele se esconde em um log |
 |---|---|---|
 | Endereço de e-mail | Costuma designar diretamente uma pessoa (`nome.sobrenome@...`) | Mensagem de erro de envio, formulário de login malsucedido |
-| [Endereço IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) | Identifica a conexão de um assinante junto ao provedor de acesso; as autoridades europeias em geral o tratam como dado pessoal | Log de acesso do **servidor web** (o programa que recebe as visitas de um site e lhes responde), linha « Conexão de ... desde ... » |
+| [Endereço IP](/?c=reseau&p=fondamentaux-reseau) | Identifica a conexão de um assinante junto ao provedor de acesso; as autoridades europeias em geral o tratam como dado pessoal | Log de acesso do **servidor web** (o programa que recebe as visitas de um site e lhes responde), linha « Conexão de ... desde ... » |
 | Identificador interno (número de usuário) | Ele remete a uma linha do banco que contém o resto | Cada linha « usuário 42 fez ... » |
 | Texto livre (mensagem, comentário, endereço postal) | Uma pessoa escreve nele qualquer coisa: um nome, um telefone, um problema de saúde | Corpo de uma requisição copiado para um erro |
 | Identificador de sessão ou de cookie | Ele acompanha um navegador, portanto uma pessoa, de uma página para outra (veja [sessões e cookies](/?c=securite&s=sessions-et-tokens&p=sessions-et-cookies)) | URL ou **cabeçalho** [HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http) (uma linha de informação anexada a uma requisição) copiado tal qual |

@@ -4,7 +4,7 @@ order: 1
 
 # Fundamentos de redes
 
-Una **red informática** es un conjunto de máquinas conectadas entre sí, capaces de intercambiar datos. Antes de saber cómo se comunican dos programas (véase [Sockets y E/S no bloqueante](/?c=reseaux&p=sockets-et-io-non-bloquante)), hay que entender cómo se identifica una máquina en esa red, y cómo sus datos encuentran el camino hasta el destino correcto.
+Una **red informática** es un conjunto de máquinas conectadas entre sí, capaces de intercambiar datos. Antes de saber cómo se comunican dos programas (véase [Sockets y E/S no bloqueante](/?c=reseau&p=sockets-et-io-non-bloquante)), hay que entender cómo se identifica una máquina en esa red, y cómo sus datos encuentran el camino hasta el destino correcto.
 
 ## La dirección IP: identificar una máquina
 
@@ -111,7 +111,7 @@ El **modelo OSI** divide toda comunicación de red en 7 capas apiladas, cada una
 | 2. Enlace | Direccionamiento físico (MAC) dentro de una misma red local | Ethernet, el switch |
 | 1. Física | El soporte físico de la señal | Cable, Wi-Fi |
 
-En la práctica, un desarrollador maneja sobre todo las capas 3 a 7: [trabajar con un socket](/?c=reseaux&p=sockets-et-io-non-bloquante) ocurre a nivel de la capa de transporte (TCP/UDP), mientras que una [API HTTP](/?c=infrastructure&p=api-et-http) se sitúa a nivel de la capa de aplicación.
+En la práctica, un desarrollador maneja sobre todo las capas 3 a 7: [trabajar con un socket](/?c=reseau&p=sockets-et-io-non-bloquante) ocurre a nivel de la capa de transporte (TCP/UDP), mientras que una [API HTTP](/?c=infrastructure&p=api-et-http) se sitúa a nivel de la capa de aplicación.
 
 ## Dos mecanismos complementarios: DHCP y NAT
 

@@ -4,7 +4,7 @@ order: 1
 
 # Fundamentos de rede
 
-Uma **rede de computadores** é um conjunto de máquinas conectadas entre si, capazes de trocar dados. Antes de entender como dois programas se comunicam (veja [Sockets e E/S não bloqueante](/?c=reseaux&p=sockets-et-io-non-bloquante)), é preciso entender como uma máquina é identificada nessa rede, e como seus dados encontram o caminho até o destino certo.
+Uma **rede de computadores** é um conjunto de máquinas conectadas entre si, capazes de trocar dados. Antes de entender como dois programas se comunicam (veja [Sockets e E/S não bloqueante](/?c=reseau&p=sockets-et-io-non-bloquante)), é preciso entender como uma máquina é identificada nessa rede, e como seus dados encontram o caminho até o destino certo.
 
 ## O endereço IP: identificar uma máquina
 
@@ -111,7 +111,7 @@ O **modelo OSI** divide toda comunicação de rede em 7 camadas empilhadas, cada
 | 2. Enlace | Endereçamento físico (MAC) dentro de uma mesma rede local | Ethernet, o switch |
 | 1. Física | O meio físico do sinal | Cabo, Wi-Fi |
 
-Na prática, um desenvolvedor lida sobretudo com as camadas 3 a 7: o [uso de uma socket](/?c=reseaux&p=sockets-et-io-non-bloquante) acontece no nível da camada de transporte (TCP/UDP), enquanto uma [API HTTP](/?c=infrastructure&p=api-et-http) se situa no nível da camada de aplicação.
+Na prática, um desenvolvedor lida sobretudo com as camadas 3 a 7: o [uso de uma socket](/?c=reseau&p=sockets-et-io-non-bloquante) acontece no nível da camada de transporte (TCP/UDP), enquanto uma [API HTTP](/?c=infrastructure&p=api-et-http) se situa no nível da camada de aplicação.
 
 ## Dois mecanismos complementares: DHCP e NAT
 

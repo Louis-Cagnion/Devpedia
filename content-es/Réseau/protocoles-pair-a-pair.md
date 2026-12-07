@@ -4,7 +4,7 @@ order: 3
 
 # Los protocolos entre pares (P2P)
 
-Un sitio web clásico sigue un modelo **cliente-servidor**: un servidor central aloja el recurso, y cada cliente se conecta a él para obtenerlo (véase [Fundamentos de redes](/?c=reseaux&p=fondamentaux-reseau)). Una red **entre pares** (*peer-to-peer*, P2P) funciona de otra forma: cada participante, llamado **par** (*peer*), es a la vez cliente y servidor, sin que sea obligatorio un punto central para intercambiar el propio recurso.
+Un sitio web clásico sigue un modelo **cliente-servidor**: un servidor central aloja el recurso, y cada cliente se conecta a él para obtenerlo (véase [Fundamentos de redes](/?c=reseau&p=fondamentaux-reseau)). Una red **entre pares** (*peer-to-peer*, P2P) funciona de otra forma: cada participante, llamado **par** (*peer*), es a la vez cliente y servidor, sin que sea obligatorio un punto central para intercambiar el propio recurso.
 
 ```text
 Cliente-servidor :       Cliente A -->\

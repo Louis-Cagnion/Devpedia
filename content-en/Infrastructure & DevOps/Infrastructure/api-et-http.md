@@ -82,7 +82,7 @@ All rules match at the start of the path ("/" matches everything),
 but "/uploads/images" is the longest -> that's the one that applies.
 ```
 
-This **longest prefix match** is the same algorithmic principle as an [IP routing table](/?c=reseaux&p=fondamentaux-reseau) choosing the most specific route among several that match the same address: here applied to URL paths rather than subnets.
+This **longest prefix match** is the same algorithmic principle as an [IP routing table](/?c=reseau&p=fondamentaux-reseau) choosing the most specific route among several that match the same address: here applied to URL paths rather than subnets.
 
 > **Best practice:** sort or compare rules by prefix length (or a dedicated structure like a *trie*) rather than stopping at the first rule that matches in declaration order: the order rules were declared should never influence which one applies.
 

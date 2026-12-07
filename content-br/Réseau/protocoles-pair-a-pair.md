@@ -4,7 +4,7 @@ order: 3
 
 # Os protocolos ponto a ponto (P2P)
 
-Um site clássico segue um modelo **cliente-servidor**: um servidor central hospeda o recurso, cada cliente se conecta a ele para obtê-lo (veja [Fundamentos de rede](/?c=reseaux&p=fondamentaux-reseau)). Uma rede **ponto a ponto** (*peer-to-peer*, P2P) funciona de forma diferente: cada participante, chamado **par** (*peer*), é ao mesmo tempo cliente e servidor, sem que um ponto central seja obrigatório para trocar o próprio recurso.
+Um site clássico segue um modelo **cliente-servidor**: um servidor central hospeda o recurso, cada cliente se conecta a ele para obtê-lo (veja [Fundamentos de rede](/?c=reseau&p=fondamentaux-reseau)). Uma rede **ponto a ponto** (*peer-to-peer*, P2P) funciona de forma diferente: cada participante, chamado **par** (*peer*), é ao mesmo tempo cliente e servidor, sem que um ponto central seja obrigatório para trocar o próprio recurso.
 
 ```text
 Cliente-servidor :      Cliente A -->\

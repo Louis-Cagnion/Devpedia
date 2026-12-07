@@ -17,11 +17,11 @@ In this chapter, "web server" means the **program**. One same machine can run on
 
 ## A program that listens on a port
 
-A machine connected to a network has an **IP address** (a number that identifies it, see [Network Fundamentals](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)). But several programs can run on the same machine: how does a message know which one it is for? Thanks to the **port**, a number between 0 and 65535 that designates one specific program on the machine.
+A machine connected to a network has an **IP address** (a number that identifies it, see [Network Fundamentals](/?c=reseau&p=fondamentaux-reseau)). But several programs can run on the same machine: how does a message know which one it is for? Thanks to the **port**, a number between 0 and 65535 that designates one specific program on the machine.
 
 > **Analogy:** the IP address is the address of a building, the port is the apartment number. The mail arrives at the building, then goes to the right door.
 
-A web server **listens** on a port: it reserves it with the system, then waits for a client to connect to it. This is the mechanism of the [socket](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) (the network communication point of a program) described in its own chapter.
+A web server **listens** on a port: it reserves it with the system, then waits for a client to connect to it. This is the mechanism of the [socket](/?c=reseau&p=sockets-et-io-non-bloquante) (the network communication point of a program) described in its own chapter.
 
 ```text
  CLIENT (browser, curl...)                  SERVER MACHINE (IP 203.0.113.10)
@@ -570,7 +570,7 @@ That is why, according to their documentation, production web servers start with
 A popular site receives thousands of requests per second. The server cannot process the visitors one by one while making all the others wait. Two ideas combine:
 
 - **Several workers** (*workers*): a **process** is a program being run; a web server starts several of them that share the work (see [process management](/?c=langages&s=c&p=processus) for how they work). A **master** process (*master*) starts them and watches over them; the workers process the requests.
-- **Several connections per worker**: a worker does not block while waiting for a slow client. It watches many connections at once and only deals with those that have something to do. This is the [event loop](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) described in the chapter on sockets.
+- **Several connections per worker**: a worker does not block while waiting for a slow client. It watches many connections at once and only deals with those that have something to do. This is the [event loop](/?c=reseau&p=sockets-et-io-non-bloquante) described in the chapter on sockets.
 
 ```text
                +--------------------------+

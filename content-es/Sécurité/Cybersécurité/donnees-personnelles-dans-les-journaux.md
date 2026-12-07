@@ -25,7 +25,7 @@ Un **dato personal** es toda información que se refiere a una persona física *
 | Dato | Por qué es personal | Dónde se cuela en un registro |
 |---|---|---|
 | Dirección de correo electrónico | Designa a menudo directamente a una persona (`nombre.apellido@...`) | Mensaje de error de envío, formulario de inicio de sesión fallido |
-| Dirección [IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) | Identifica la conexión de un abonado en su proveedor de acceso; las autoridades europeas la tratan en general como un dato personal | Registro de accesos del **servidor web** (el programa que recibe las visitas de un sitio y les responde), línea «conexión desde ...» |
+| Dirección [IP](/?c=reseau&p=fondamentaux-reseau) | Identifica la conexión de un abonado en su proveedor de acceso; las autoridades europeas la tratan en general como un dato personal | Registro de accesos del **servidor web** (el programa que recibe las visitas de un sitio y les responde), línea «conexión desde ...» |
 | Identificador interno (número de usuario) | Remite a una fila de la base que contiene el resto | Cada línea «usuario 42 ha hecho ...» |
 | Texto libre (mensaje, comentario, dirección postal) | Una persona escribe cualquier cosa: un nombre, un teléfono, un problema de salud | Cuerpo de una petición copiado en un error |
 | Identificador de sesión o de cookie | Sigue a un navegador, y por tanto a una persona, de una página a otra (véase [sesiones y cookies](/?c=securite&s=sessions-et-tokens&p=sessions-et-cookies)) | Dirección web (**URL**) o **cabecera** [HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http) (una línea de información adjunta a una petición) copiada tal cual |

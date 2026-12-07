@@ -11,7 +11,7 @@ Ce chapitre répond à deux questions qui se posent dès que le site sort de l'o
 - **Qui doit recevoir les requêtes en premier ?** Réponse : un **proxy inverse**, un intermédiaire placé devant les serveurs d'application.
 - **Comment éviter qu'un seul client prenne toute la place ?** Réponse : la **limitation de débit** (*rate limiting*), qui plafonne le nombre de requêtes acceptées par client et par durée.
 
-Les deux sujets sont liés par un piège : derrière un proxy, l'application ne voit plus l'[adresse IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine) réelle du client (le numéro qui identifie sa machine sur le réseau), et la limitation de débit se trompe de cible. La dernière partie le traite.
+Les deux sujets sont liés par un piège : derrière un proxy, l'application ne voit plus l'[adresse IP](/?c=reseau&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine) réelle du client (le numéro qui identifie sa machine sur le réseau), et la limitation de débit se trompe de cible. La dernière partie le traite.
 
 | Partie | Question | Outil étudié |
 |---|---|---|
@@ -109,7 +109,7 @@ Ces services ont un coût : le proxy devient un **point unique de défaillance**
 | `proxy_pass adresse;` | Transmet la requête à cette adresse, ou à un groupe `upstream` |
 | `proxy_set_header Nom valeur;` | Ajoute ou remplace un en-tête de la requête transmise |
 
-La configuration suivante fait la terminaison TLS, répartit entre deux applications, compresse et transmet les informations sur le client. Les adresses `10.0.0.11` et `10.0.0.12` sont des adresses de réseau privé inventées (voir [l'adresse IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine)) ; `3000` est le port où chaque application écoute.
+La configuration suivante fait la terminaison TLS, répartit entre deux applications, compresse et transmet les informations sur le client. Les adresses `10.0.0.11` et `10.0.0.12` sont des adresses de réseau privé inventées (voir [l'adresse IP](/?c=reseau&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine)) ; `3000` est le port où chaque application écoute.
 
 ```nginx
 # upstream : groupe nommé « application », les serveurs entre lesquels nginx répartit
@@ -560,7 +560,7 @@ La **clé de limitation** est ce qui désigne « un client » : il faut choisir 
 
 | Clé | Avantage | Limite |
 |---|---|---|
-| Adresse IP | Disponible pour tout visiteur, même anonyme | Plusieurs personnes derrière la même adresse publique (un bureau, une école, une box : voir [NAT](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#deux-mecanismes-complementaires-dhcp-et-nat)) partagent un seau ; un attaquant qui dispose de nombreuses adresses en obtient un seau par adresse |
+| Adresse IP | Disponible pour tout visiteur, même anonyme | Plusieurs personnes derrière la même adresse publique (un bureau, une école, une box : voir [NAT](/?c=reseau&p=fondamentaux-reseau#deux-mecanismes-complementaires-dhcp-et-nat)) partagent un seau ; un attaquant qui dispose de nombreuses adresses en obtient un seau par adresse |
 | Clé d'API (identifiant donné à chaque développeur ou application cliente) | Précise : suit le client réel, quelle que soit son adresse | Seulement pour les clients qui en ont une ; une clé divulguée est utilisée par n'importe qui |
 | Compte utilisateur | Suit la personne | Requiert d'être connecté ; ne protège pas le formulaire de connexion lui-même |
 
@@ -885,7 +885,7 @@ real_ip_header X-Forwarded-For;
 real_ip_recursive on;
 ```
 
-(La notation `10.0.0.0/8` est la [notation CIDR](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#la-notation-cidr-une-ecriture-abregee-du-masque).) Avec cette configuration (adaptée au réseau de test : `127.0.0.1/32`), derrière le petit proxy, un client en `127.0.0.2` qui envoie `X-Forwarded-For: 1.1.1.i` a été compté sous `127.0.0.2` : `200`, `200`, `200`, `200`, `429`, `429` (burst de 3, soit 4 requêtes d'emblée).
+(La notation `10.0.0.0/8` est la [notation CIDR](/?c=reseau&p=fondamentaux-reseau#la-notation-cidr-une-ecriture-abregee-du-masque).) Avec cette configuration (adaptée au réseau de test : `127.0.0.1/32`), derrière le petit proxy, un client en `127.0.0.2` qui envoie `X-Forwarded-For: 1.1.1.i` a été compté sous `127.0.0.2` : `200`, `200`, `200`, `200`, `429`, `429` (burst de 3, soit 4 requêtes d'emblée).
 
 Second essai : une connexion directe depuis `127.0.0.2` (pair non fiable) avec un en-tête forgé était comptée sous `127.0.0.2` aussi. La zone était encore épuisée par l'essai précédent, d'où six `429` de suite : l'en-tête forgé n'a pas donné de seau neuf.
 

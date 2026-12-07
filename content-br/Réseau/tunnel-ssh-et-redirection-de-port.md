@@ -8,7 +8,7 @@ Alguns serviços são propositalmente acessíveis apenas a partir da máquina em
 
 ## Porta, `localhost`: duas noções a conhecer
 
-Uma máquina recebe as conexões em **portas**, números de 1 a 65535 que designam cada um um programa à escuta (veja [os sockets](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) para a mecânica do lado do programa). Um serviço escolhe em qual endereço escuta:
+Uma máquina recebe as conexões em **portas**, números de 1 a 65535 que designam cada um um programa à escuta (veja [os sockets](/?c=reseau&p=sockets-et-io-non-bloquante) para a mecânica do lado do programa). Um serviço escolhe em qual endereço escuta:
 
 | Endereço de escuta | Quem pode se conectar | Exemplo |
 |---|---|---|

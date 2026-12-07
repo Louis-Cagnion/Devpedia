@@ -160,7 +160,7 @@ function autenticar(cabecera) {                      // devuelve la cuenta, o nu
 }
 ```
 
-**Parte 3: limitar los intentos.** Un contador de fallos por [dirección IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) (el número que identifica una máquina en una red), mantenido en el servidor, dentro de una ventana de sesenta segundos.
+**Parte 3: limitar los intentos.** Un contador de fallos por [dirección IP](/?c=reseau&p=fondamentaux-reseau) (el número que identifica una máquina en una red), mantenido en el servidor, dentro de una ventana de sesenta segundos.
 
 ```javascript
 // ---------- Parte 3: limitar los intentos ----------

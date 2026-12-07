@@ -11,7 +11,7 @@ This chapter answers two questions that come up as soon as the site leaves its a
 - **Who should receive the requests first?** Answer: a **reverse proxy**, an intermediary placed in front of the application servers.
 - **How do you stop one client from taking all the room?** Answer: **rate limiting**, which caps the number of requests accepted per client and per period of time.
 
-The two subjects are linked by a trap: behind a proxy, the application no longer sees the real [IP address](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#the-ip-address-identifying-a-machine) of the client (the number that identifies its machine on the network), and rate limiting aims at the wrong target. The last part deals with it.
+The two subjects are linked by a trap: behind a proxy, the application no longer sees the real [IP address](/?c=reseau&p=fondamentaux-reseau#the-ip-address-identifying-a-machine) of the client (the number that identifies its machine on the network), and rate limiting aims at the wrong target. The last part deals with it.
 
 | Part | Question | Tool studied |
 |---|---|---|
@@ -109,7 +109,7 @@ These services have a cost: the proxy becomes a **single point of failure**, mea
 | `proxy_pass address;` | Forwards the request to this address, or to an `upstream` group |
 | `proxy_set_header Name value;` | Adds or replaces a header of the forwarded request |
 
-The following configuration does the TLS termination, splits the requests between two applications, compresses, and passes the client's information on. The addresses `10.0.0.11` and `10.0.0.12` are invented private-network addresses (see [the IP address](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#the-ip-address-identifying-a-machine)); `3000` is the port where each application listens.
+The following configuration does the TLS termination, splits the requests between two applications, compresses, and passes the client's information on. The addresses `10.0.0.11` and `10.0.0.12` are invented private-network addresses (see [the IP address](/?c=reseau&p=fondamentaux-reseau#the-ip-address-identifying-a-machine)); `3000` is the port where each application listens.
 
 ```nginx
 # upstream: a group named "app", the servers between which nginx spreads the requests
@@ -560,7 +560,7 @@ The **limiting key** is what designates “a client”: you have to choose what 
 
 | Key | Advantage | Limit |
 |---|---|---|
-| IP address | Available for every visitor, even an anonymous one | Several people behind the same public address (an office, a school, a box: see [NAT](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#two-complementary-mechanisms-dhcp-and-nat)) share one bucket; an attacker who has many addresses gets one bucket per address |
+| IP address | Available for every visitor, even an anonymous one | Several people behind the same public address (an office, a school, a box: see [NAT](/?c=reseau&p=fondamentaux-reseau#two-complementary-mechanisms-dhcp-and-nat)) share one bucket; an attacker who has many addresses gets one bucket per address |
 | API key (identifier given to each developer or client application) | Precise: follows the real client, whatever its address | Only for the clients who have one; a leaked key is used by anyone |
 | User account | Follows the person | Requires being logged in; does not protect the login form itself |
 
@@ -885,7 +885,7 @@ real_ip_header X-Forwarded-For;
 real_ip_recursive on;
 ```
 
-(The notation `10.0.0.0/8` is the [CIDR notation](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#cidr-notation-a-shorthand-for-the-mask).) With this configuration (adapted to the test network: `127.0.0.1/32`), behind the small proxy, a client at `127.0.0.2` that sends `X-Forwarded-For: 1.1.1.i` was counted under `127.0.0.2`: `200`, `200`, `200`, `200`, `429`, `429` (burst of 3, i.e. 4 requests straight away).
+(The notation `10.0.0.0/8` is the [CIDR notation](/?c=reseau&p=fondamentaux-reseau#cidr-notation-a-shorthand-for-the-mask).) With this configuration (adapted to the test network: `127.0.0.1/32`), behind the small proxy, a client at `127.0.0.2` that sends `X-Forwarded-For: 1.1.1.i` was counted under `127.0.0.2`: `200`, `200`, `200`, `200`, `429`, `429` (burst of 3, i.e. 4 requests straight away).
 
 Second test: a direct connection from `127.0.0.2` (untrusted peer) with a forged header was counted under `127.0.0.2` too. The zone was still exhausted by the previous test, hence six `429` in a row: the forged header did not give a fresh bucket.
 

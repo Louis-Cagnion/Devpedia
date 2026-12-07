@@ -8,7 +8,7 @@ Certains services ne sont volontairement joignables que depuis la machine où il
 
 ## Port, `localhost` : deux notions à connaître
 
-Une machine reçoit les connexions sur des **ports**, des numéros de 1 à 65535 qui désignent chacun un programme à l'écoute (voir [les sockets](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) pour la mécanique côté programme). Un service choisit à quelle adresse il écoute :
+Une machine reçoit les connexions sur des **ports**, des numéros de 1 à 65535 qui désignent chacun un programme à l'écoute (voir [les sockets](/?c=reseau&p=sockets-et-io-non-bloquante) pour la mécanique côté programme). Un service choisit à quelle adresse il écoute :
 
 | Adresse d'écoute | Qui peut s'y connecter | Exemple |
 |---|---|---|
