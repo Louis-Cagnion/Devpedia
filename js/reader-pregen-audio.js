@@ -2,6 +2,7 @@ import { appState } from "./state.js";
 import { getStoredLanguage } from "./lang.js";
 import { findCategory, findSubject } from "./utils.js";
 import { logEvent } from "./reader-debug.js";
+import { pregenAudioBase } from "./audio-source.js";
 
 /**
  * @brief Returns the chapter's path under audio/<lang>/, mirroring content/<category
@@ -16,7 +17,7 @@ function chapterAudioPath() {
     const category = findCategory({ id: appState.curCategory });
     const subject = appState.curSubject ? findSubject(category, appState.curSubject) : null;
     const folderParts = [category?.folder, subject?.folder].filter(Boolean);
-    return [...folderParts, appState.curPageId].join("/");
+    return [...folderParts, appState.curPageId].map(encodeURIComponent).join("/");
 }
 
 /**
@@ -39,11 +40,12 @@ function chapterAudioPath() {
 export async function fetchPregenAudio(plan, isStale) {
     const langCode = getStoredLanguage() || "fr";
     const chapterPath = chapterAudioPath();
+    const audioUrl = `${pregenAudioBase}/${langCode}/${chapterPath}`;
     let timing, blob;
     try {
         const [timingResponse, audioResponse] = await Promise.all([
-            fetch(`./audio/${langCode}/${chapterPath}.json`),
-            fetch(`./audio/${langCode}/${chapterPath}.mp3`),
+            fetch(`${audioUrl}.json`),
+            fetch(`${audioUrl}.mp3`),
         ]);
         if (!timingResponse.ok || !audioResponse.ok) return null;
         [timing, blob] = await Promise.all([timingResponse.json(), audioResponse.blob()]);
