@@ -1723,6 +1723,29 @@
       ]
     },
     {
+      "id": "reseau",
+      "label": "Réseau",
+      "folder": "Réseau",
+      "chapters": [
+        {
+          "id": "fondamentaux-reseau",
+          "label": "Fondamentaux réseau"
+        },
+        {
+          "id": "sockets-et-io-non-bloquante",
+          "label": "Sockets et E/S non bloquante"
+        },
+        {
+          "id": "protocoles-pair-a-pair",
+          "label": "Les protocoles pair-à-pair (P2P)"
+        },
+        {
+          "id": "tunnel-ssh-et-redirection-de-port",
+          "label": "Tunnel SSH et redirection de port"
+        }
+      ]
+    },
+    {
       "id": "securite",
       "label": "Sécurité",
       "folder": "Sécurité",
@@ -2377,29 +2400,6 @@
               "label": "Découper un projet en graphe de dépendances"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "reseau",
-      "label": "Réseau",
-      "folder": "Réseau",
-      "chapters": [
-        {
-          "id": "fondamentaux-reseau",
-          "label": "Fondamentaux réseau"
-        },
-        {
-          "id": "sockets-et-io-non-bloquante",
-          "label": "Sockets et E/S non bloquante"
-        },
-        {
-          "id": "protocoles-pair-a-pair",
-          "label": "Les protocoles pair-à-pair (P2P)"
-        },
-        {
-          "id": "tunnel-ssh-et-redirection-de-port",
-          "label": "Tunnel SSH et redirection de port"
         }
       ]
     }
