@@ -140,7 +140,7 @@ cat canal                 # lector: muestra "bonjour"; ambos lados se desbloquea
 
 ### La trampa: la apertura se bloquea
 
-Por defecto, `open()` sobre un FIFO es **bloqueante**: el núcleo detiene el programa hasta que ocurre un evento (véase [el bloqueo y la E/S no bloqueante](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante)). Abrir para lectura espera a que un escritor abra el otro extremo, y viceversa. Un programa que cree recibir un archivo ordinario se queda, por tanto, congelado sin ningún mensaje si se le pasa un FIFO. Mismo efecto con `/dev/zero`: una lectura «hasta el final del archivo» no se detiene nunca y llena la memoria.
+Por defecto, `open()` sobre un FIFO es **bloqueante**: el núcleo detiene el programa hasta que ocurre un evento (véase [el bloqueo y la E/S no bloqueante](/?c=reseau&p=sockets-et-io-non-bloquante)). Abrir para lectura espera a que un escritor abra el otro extremo, y viceversa. Un programa que cree recibir un archivo ordinario se queda, por tanto, congelado sin ningún mensaje si se le pasa un FIFO. Mismo efecto con `/dev/zero`: una lectura «hasta el final del archivo» no se detiene nunca y llena la memoria.
 
 | Lo que se pasa al programa | `open()` simple | Resultado |
 |---|---|---|

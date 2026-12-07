@@ -11,7 +11,7 @@ Este capítulo responde a dos preguntas que surgen en cuanto el sitio sale del o
 - **¿Quién debe recibir las peticiones primero?** Respuesta: un **proxy inverso**, un intermediario colocado delante de los servidores de aplicación.
 - **¿Cómo evitar que un solo cliente se quede con todo?** Respuesta: la **limitación de tasa** (*rate limiting*), que limita el número de peticiones aceptadas por cliente y por duración.
 
-Los dos temas están unidos por una trampa: detrás de un proxy, la aplicación ya no ve la [dirección IP real del cliente](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#la-direccion-ip-identificar-una-maquina) (el número que identifica su máquina en la red), y la limitación de tasa apunta al objetivo equivocado. La última parte la trata.
+Los dos temas están unidos por una trampa: detrás de un proxy, la aplicación ya no ve la [dirección IP real del cliente](/?c=reseau&p=fondamentaux-reseau#la-direccion-ip-identificar-una-maquina) (el número que identifica su máquina en la red), y la limitación de tasa apunta al objetivo equivocado. La última parte la trata.
 
 | Parte | Pregunta | Herramienta estudiada |
 |---|---|---|
@@ -109,7 +109,7 @@ Estos servicios tienen un coste: el proxy se convierte en un **punto único de f
 | `proxy_pass dirección;` | Reenvía la petición a esta dirección, o a un grupo `upstream` |
 | `proxy_set_header Nombre valor;` | Añade o sustituye una cabecera de la petición reenviada |
 
-La configuración siguiente hace la terminación TLS, reparte entre dos aplicaciones, comprime y transmite los datos del cliente. Las direcciones `10.0.0.11` y `10.0.0.12` son direcciones de red privada inventadas (véase [la dirección IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#la-direccion-ip-identificar-una-maquina)); `3000` es el puerto en el que escucha cada aplicación.
+La configuración siguiente hace la terminación TLS, reparte entre dos aplicaciones, comprime y transmite los datos del cliente. Las direcciones `10.0.0.11` y `10.0.0.12` son direcciones de red privada inventadas (véase [la dirección IP](/?c=reseau&p=fondamentaux-reseau#la-direccion-ip-identificar-una-maquina)); `3000` es el puerto en el que escucha cada aplicación.
 
 ```nginx
 # upstream: grupo llamado «aplicacion», los servidores entre los que nginx reparte
@@ -560,7 +560,7 @@ La **clave de limitación** es lo que designa «un cliente»: hay que elegir qu�
 
 | Clave | Ventaja | Límite |
 |---|---|---|
-| Dirección IP | Disponible para todo visitante, incluso anónimo | Varias personas detrás de la misma dirección pública (una oficina, una escuela, una caja: véase [NAT](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#dos-mecanismos-complementarios-dhcp-y-nat)) comparten un cubo; un atacante que dispone de muchas direcciones obtiene un cubo por dirección |
+| Dirección IP | Disponible para todo visitante, incluso anónimo | Varias personas detrás de la misma dirección pública (una oficina, una escuela, una caja: véase [NAT](/?c=reseau&p=fondamentaux-reseau#dos-mecanismos-complementarios-dhcp-y-nat)) comparten un cubo; un atacante que dispone de muchas direcciones obtiene un cubo por dirección |
 | Clave de API (identificador dado a cada desarrollador o aplicación cliente) | Precisa: sigue al cliente real, sea cual sea su dirección | Solo para los clientes que tienen una; una clave filtrada la usa cualquiera |
 | Cuenta de usuario | Sigue a la persona | Requiere estar conectado; no protege el propio formulario de inicio de sesión |
 
@@ -885,7 +885,7 @@ real_ip_header X-Forwarded-For;
 real_ip_recursive on;
 ```
 
-(La notación `10.0.0.0/8` es la [notación CIDR](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau#la-notacion-cidr-una-forma-abreviada-de-escribir-la-mascara).) Con esta configuración (adaptada a la red de prueba: `127.0.0.1/32`), detrás del pequeño proxy, un cliente en `127.0.0.2` que envía `X-Forwarded-For: 1.1.1.i` fue contado bajo `127.0.0.2`: `200`, `200`, `200`, `200`, `429`, `429` (burst de 3, es decir, 4 peticiones de entrada).
+(La notación `10.0.0.0/8` es la [notación CIDR](/?c=reseau&p=fondamentaux-reseau#la-notacion-cidr-una-forma-abreviada-de-escribir-la-mascara).) Con esta configuración (adaptada a la red de prueba: `127.0.0.1/32`), detrás del pequeño proxy, un cliente en `127.0.0.2` que envía `X-Forwarded-For: 1.1.1.i` fue contado bajo `127.0.0.2`: `200`, `200`, `200`, `200`, `429`, `429` (burst de 3, es decir, 4 peticiones de entrada).
 
 Segunda prueba: una conexión directa desde `127.0.0.2` (par no fiable) con una cabecera falsificada se contó también bajo `127.0.0.2`. La zona seguía agotada por la prueba anterior, de ahí seis `429` seguidos: la cabecera falsificada no dio un cubo nuevo.
 

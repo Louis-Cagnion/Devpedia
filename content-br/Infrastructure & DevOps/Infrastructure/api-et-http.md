@@ -82,7 +82,7 @@ Todas as regras correspondem no inicio do caminho ("/" corresponde a tudo),
 mas "/uploads/images" e a mais longa -> e ela que se aplica.
 ```
 
-Essa **correspondência de prefixo mais longo** (*longest prefix match*) é o mesmo princípio algorítmico de uma [tabela de roteamento IP](/?c=reseaux&p=fondamentaux-reseau) escolhendo a rota mais específica entre várias que correspondem a um mesmo endereço: aqui aplicado a caminhos de URL em vez de sub-redes.
+Essa **correspondência de prefixo mais longo** (*longest prefix match*) é o mesmo princípio algorítmico de uma [tabela de roteamento IP](/?c=reseau&p=fondamentaux-reseau) escolhendo a rota mais específica entre várias que correspondem a um mesmo endereço: aqui aplicado a caminhos de URL em vez de sub-redes.
 
 > **Boa prática:** ordenar ou comparar as regras por comprimento de prefixo (ou uma estrutura dedicada como uma *trie*) em vez de parar na primeira regra que corresponde na ordem em que foi declarada: a ordem de declaração nunca deveria influenciar qual regra se aplica.
 

@@ -25,7 +25,6 @@ export const LEGACY_CATEGORY_REDIRECTS = {
     "docker": { newCategory: "infrastructure-devops", asSubject: true },
     "ci-cd": { newCategory: "infrastructure-devops", asSubject: true },
     "administration-systeme": { newCategory: "infrastructure-devops", asSubject: true },
-    "reseaux": { newCategory: "infrastructure-devops", asSubject: true },
     "automatisation": { newCategory: "infrastructure-devops", asSubject: true },
 
     "cybersecurite": { newCategory: "securite", asSubject: true },
@@ -54,6 +53,12 @@ export const LEGACY_CATEGORY_REDIRECTS = {
  * @returns {{categoryId: string, subjectId: string|null, pageId: string}}
  */
 export function resolveLegacyCategory(target) {
+    if (target.categoryId === "reseaux" ||
+        (target.categoryId === "infrastructure-devops" && target.subjectId === "reseaux")) {
+        const isIntro = target.pageId === "reseaux" || target.pageId === target.categoryId;
+        return { categoryId: "reseau", subjectId: null, pageId: isIntro ? "reseau" : target.pageId };
+    }
+
     let current = target;
     const seen = new Set();
     while (LEGACY_CATEGORY_REDIRECTS[current.categoryId] && !seen.has(current.categoryId)) {

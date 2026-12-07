@@ -4,7 +4,7 @@ order: 2
 
 # Sockets and Non-Blocking I/O
 
-Once [network addressing](/?c=reseaux&p=fondamentaux-reseau) makes sense, the next question is how a **program** actually exchanges data with another one, potentially on a remote machine. That's the job of a **socket**: a network communication endpoint, handled by the program like an ordinary [file descriptor](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) (you can read from it and write to it), except the other end is a network rather than a file on disk.
+Once [network addressing](/?c=reseau&p=fondamentaux-reseau) makes sense, the next question is how a **program** actually exchanges data with another one, potentially on a remote machine. That's the job of a **socket**: a network communication endpoint, handled by the program like an ordinary [file descriptor](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) (you can read from it and write to it), except the other end is a network rather than a file on disk.
 
 ## The lifecycle of a server socket
 

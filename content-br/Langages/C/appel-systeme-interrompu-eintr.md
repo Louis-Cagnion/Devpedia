@@ -16,7 +16,7 @@ Eis algumas chamadas que podem esperar por muito tempo.
 |---|---|
 | `read` | Bytes para ler de um [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal), um pipe (definido abaixo) ou uma conexão de rede |
 | `write` | Espaço em um pipe ou em uma conexão cujo **buffer** (a área de memória de espera) está cheio |
-| `accept` | Que um cliente (programa que pede um serviço) se conecte a um servidor (programa que o oferece, veja [os sockets](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante)) |
+| `accept` | Que um cliente (programa que pede um serviço) se conecte a um servidor (programa que o oferece, veja [os sockets](/?c=reseau&p=sockets-et-io-non-bloquante)) |
 | `waitpid` | Que um processo filho termine (veja [o gerenciamento de processos](/?c=langages&s=c&p=processus)) |
 | `sem_wait` | Que um semáforo (um contador que regula o acesso a um recurso) fique positivo (veja [os semáforos](/?c=langages&s=c&p=semaphores)) |
 | `nanosleep` | Que uma duração transcorra |

@@ -82,7 +82,7 @@ Toutes les regles correspondent en debut de chemin ("/" correspond a tout),
 mais "/uploads/images" est la plus longue -> c'est elle qui s'applique.
 ```
 
-Cette **correspondance de préfixe le plus long** (*longest prefix match*) est le même principe algorithmique qu'une [table de routage IP](/?c=reseaux&p=fondamentaux-reseau) choisissant la route la plus spécifique parmi plusieurs qui correspondent à une même adresse : ici appliqué à des chemins d'URL plutôt qu'à des sous-réseaux.
+Cette **correspondance de préfixe le plus long** (*longest prefix match*) est le même principe algorithmique qu'une [table de routage IP](/?c=reseau&p=fondamentaux-reseau) choisissant la route la plus spécifique parmi plusieurs qui correspondent à une même adresse : ici appliqué à des chemins d'URL plutôt qu'à des sous-réseaux.
 
 > **Bonne pratique :** trier ou comparer les règles par longueur de préfixe (ou une structure dédiée comme un *trie*) plutôt que de s'arrêter à la première règle qui correspond dans l'ordre où elle a été déclarée : l'ordre de déclaration ne devrait jamais influencer quelle règle s'applique.
 

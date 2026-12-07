@@ -124,7 +124,7 @@ chrome.exe --remote-debugging-port=9222 --user-data-dir=C:\robot\perfil-debug
 
 Este puerto **no pide ninguna autenticación**: quien se conecte a él controla el navegador, incluidas las sesiones abiertas en su perfil (puede leer las cookies, navegar, ejecutar JavaScript en una página con la sesión iniciada).
 
-> **Trampa:** exponer este puerto a la red. Chrome solo escucha por defecto en `127.0.0.1` (invisible desde la red, ver [los túneles SSH](/?c=infrastructure-devops&s=reseaux&p=tunnel-ssh-et-redirection-de-port)); cambiar la dirección de escucha o abrir el puerto en el cortafuegos da el control del navegador a cualquiera que lo alcance.
+> **Trampa:** exponer este puerto a la red. Chrome solo escucha por defecto en `127.0.0.1` (invisible desde la red, ver [los túneles SSH](/?c=reseau&p=tunnel-ssh-et-redirection-de-port)); cambiar la dirección de escucha o abrir el puerto en el cortafuegos da el control del navegador a cualquiera que lo alcance.
 >
 > **Buena práctica:** dejar el puerto en `127.0.0.1` y, para acceder desde otro equipo, pasar por un túnel SSH (`ssh -N -L 9222:localhost:9222 …`).
 

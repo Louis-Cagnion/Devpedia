@@ -4,7 +4,7 @@ order: 2
 
 # Sockets et E/S non bloquante
 
-Une fois [l'adressage réseau](/?c=reseaux&p=fondamentaux-reseau) compris, il reste à savoir comment un **programme** échange concrètement des données avec un autre, potentiellement sur une machine distante. C'est le rôle d'une **socket** : un point de terminaison de communication réseau, manipulé par le programme comme un [descripteur de fichier](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) classique (on peut y lire et écrire), mais dont l'autre bout est un réseau plutôt qu'un fichier sur disque.
+Une fois [l'adressage réseau](/?c=reseau&p=fondamentaux-reseau) compris, il reste à savoir comment un **programme** échange concrètement des données avec un autre, potentiellement sur une machine distante. C'est le rôle d'une **socket** : un point de terminaison de communication réseau, manipulé par le programme comme un [descripteur de fichier](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) classique (on peut y lire et écrire), mais dont l'autre bout est un réseau plutôt qu'un fichier sur disque.
 
 ## Le cycle de vie d'une socket serveur
 

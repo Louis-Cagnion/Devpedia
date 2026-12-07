@@ -4,7 +4,7 @@ order: 1
 
 # Network Fundamentals
 
-A **computer network** is a set of machines connected to each other, able to exchange data. Before looking at how two programs actually communicate (see [Sockets and Non-Blocking I/O](/?c=reseaux&p=sockets-et-io-non-bloquante)), you first need to understand how a machine is identified on that network, and how its data finds its way to the right destination.
+A **computer network** is a set of machines connected to each other, able to exchange data. Before looking at how two programs actually communicate (see [Sockets and Non-Blocking I/O](/?c=reseau&p=sockets-et-io-non-bloquante)), you first need to understand how a machine is identified on that network, and how its data finds its way to the right destination.
 
 ## The IP address: identifying a machine
 
@@ -111,7 +111,7 @@ The **OSI model** breaks down every network communication into 7 stacked layers,
 | 2. Data link | Physical addressing (MAC) within a single local network | Ethernet, the switch |
 | 1. Physical | The physical medium carrying the signal | Cable, Wi-Fi |
 
-In practice, a developer mostly deals with layers 3 to 7: [working with a socket](/?c=reseaux&p=sockets-et-io-non-bloquante) happens at the transport layer (TCP/UDP), while an [HTTP API](/?c=infrastructure&p=api-et-http) sits at the application layer.
+In practice, a developer mostly deals with layers 3 to 7: [working with a socket](/?c=reseau&p=sockets-et-io-non-bloquante) happens at the transport layer (TCP/UDP), while an [HTTP API](/?c=infrastructure&p=api-et-http) sits at the application layer.
 
 ## Two complementary mechanisms: DHCP and NAT
 

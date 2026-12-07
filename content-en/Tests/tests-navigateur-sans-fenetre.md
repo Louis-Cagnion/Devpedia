@@ -887,7 +887,7 @@ The cells "depending on the documentation" indicate functions to check in the li
 | Pitfall | Why it is a problem |
 |---|---|
 | Chrome stays open after the test | It keeps the port and the memory. On Windows, Chrome stopped with Node during the trials; elsewhere, the behavior was not verified. Always close it in a `finally`, see [Closing Chrome properly](#closing-chrome-properly) |
-| Port already taken | Observed: launched on an already occupied port, Chrome starts anyway, reports `bind() returned an error` in its log, then listens at the address `[::1]` (the IPv6 writing of the machine itself, see [IP addresses](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)) while the test connects to `127.0.0.1`, thus to the other program. The bench checks the port with `portFree` before launching |
+| Port already taken | Observed: launched on an already occupied port, Chrome starts anyway, reports `bind() returned an error` in its log, then listens at the address `[::1]` (the IPv6 writing of the machine itself, see [IP addresses](/?c=reseau&p=fondamentaux-reseau)) while the test connects to `127.0.0.1`, thus to the other program. The bench checks the port with `portFree` before launching |
 | Profile shared between two Chromes | Observed: a second Chrome launched with the same profile folder returns in 0.24 s and leaves the first one running, with its own options. A new profile for each launch |
 | The user's default profile | It contains their passwords, cookies and extensions: a test must never use it. Always `--user-data-dir` pointing to a disposable folder |
 | Temporary profiles piling up | After a crash, the folder remains (about 10 MB observed). Clean them up regularly |
@@ -899,7 +899,7 @@ The cells "depending on the documentation" indicate functions to check in the li
 | An exception in `Runtime.evaluate` that nobody looks at | The response is not an `error` but a `result` with `exceptionDetails`: it must be tested, as `evaluate` does |
 | Fragile selector (text, position) | The slightest change of text breaks the test, see [end-to-end tests](/?c=tests&p=tests-end-to-end) |
 | Tests that depend on each other | A cascade of failures hides the cause. Each test reopens the original page |
-| A debugging port open to others | Whoever connects to it controls the whole browser. The port is only useful to the local machine: do not redirect it to the outside (see [SSH tunnels and port forwarding](/?c=infrastructure-devops&s=reseaux&p=tunnel-ssh-et-redirection-de-port)) |
+| A debugging port open to others | Whoever connects to it controls the whole browser. The port is only useful to the local machine: do not redirect it to the outside (see [SSH tunnels and port forwarding](/?c=reseau&p=tunnel-ssh-et-redirection-de-port)) |
 | `--no-sandbox` in a **container** (an isolated environment, see [Docker: basic concepts](/?c=infrastructure-devops&s=docker&p=concepts-de-base)) | See the paragraph below |
 | Driving pages you do not control | A hostile page runs with the capabilities of a real browser: see [attacking and defending an automated browser](/?c=securite&s=securite-offensive&p=attaques-navigateur-automatise) |
 

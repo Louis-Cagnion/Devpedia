@@ -890,7 +890,7 @@ As células « conforme a documentação » indicam funções a verificar na doc
 | Armadilha | Por que é um problema |
 |---|---|
 | Chrome continua aberto após o teste | Ele mantém a porta e a memória. No Windows, o Chrome parou com o Node durante os testes; em outros lugares, o comportamento não foi verificado. Sempre fechar em um `finally`, veja [Fechar o Chrome corretamente](#fechar-o-chrome-corretamente) |
-| Porta já ocupada | Observado: iniciado em uma porta já ocupada, o Chrome inicia mesmo assim, registra `bind() returned an error` no seu registro, depois escuta no endereço `[::1]` (a escrita IPv6 da própria máquina, veja [os endereços IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)) enquanto o teste se conecta a `127.0.0.1`, portanto ao outro programa. A bancada verifica a porta com `portaLivre` antes de iniciar |
+| Porta já ocupada | Observado: iniciado em uma porta já ocupada, o Chrome inicia mesmo assim, registra `bind() returned an error` no seu registro, depois escuta no endereço `[::1]` (a escrita IPv6 da própria máquina, veja [os endereços IP](/?c=reseau&p=fondamentaux-reseau)) enquanto o teste se conecta a `127.0.0.1`, portanto ao outro programa. A bancada verifica a porta com `portaLivre` antes de iniciar |
 | Perfil compartilhado entre dois Chrome | Observado: um segundo Chrome iniciado com a mesma pasta de perfil devolve o controle em 0,24 s e deixa o primeiro rodando, com as opções dele. Um perfil novo a cada início |
 | O perfil padrão do usuário | Ele contém suas senhas, cookies e extensões: um teste nunca deve usá-lo. Sempre `--user-data-dir` apontando para uma pasta descartável |
 | Perfis temporários que se acumulam | Após um travamento, a pasta permanece (cerca de 10 MB observados). Limpá-los regularmente |
@@ -902,7 +902,7 @@ As células « conforme a documentação » indicam funções a verificar na doc
 | Uma exceção em `Runtime.evaluate` que não se olha | A resposta não é um `error`, mas um `result` com `exceptionDetails`: é preciso testá-lo, como faz `avaliar` |
 | Seletor frágil (texto, posição) | A menor mudança de texto quebra o teste, veja [os testes end-to-end](/?c=tests&p=tests-end-to-end) |
 | Testes que dependem uns dos outros | Uma falha em cascata mascara a causa. Cada teste reabre a página de origem |
-| Uma porta de depuração aberta para outros | Quem se conecta a ela controla o navegador inteiro. A porta só é útil à máquina local: não a redirecione para o exterior (veja [os túneis SSH e o redirecionamento de porta](/?c=infrastructure-devops&s=reseaux&p=tunnel-ssh-et-redirection-de-port)) |
+| Uma porta de depuração aberta para outros | Quem se conecta a ela controla o navegador inteiro. A porta só é útil à máquina local: não a redirecione para o exterior (veja [os túneis SSH e o redirecionamento de porta](/?c=reseau&p=tunnel-ssh-et-redirection-de-port)) |
 | `--no-sandbox` em um **contêiner** (um ambiente isolado, veja [Docker: os conceitos básicos](/?c=infrastructure-devops&s=docker&p=concepts-de-base)) | Veja o parágrafo abaixo |
 | Controlar páginas que você não controla | Uma página hostil roda com as capacidades de um navegador de verdade: veja [atacar e defender um navegador automatizado](/?c=securite&s=securite-offensive&p=attaques-navigateur-automatise) |
 

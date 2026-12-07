@@ -886,7 +886,7 @@ Les cellules « selon la documentation » indiquent des fonctions à vérifier d
 | Piège | Pourquoi c'est un problème |
 |---|---|
 | Chrome reste ouvert après le test | Il garde le port et la mémoire. Sous Windows, Chrome s'est arrêté avec Node lors des essais ; ailleurs, le comportement n'a pas été vérifié. Toujours fermer dans un `finally`, voir [Fermer Chrome proprement](#fermer-chrome-proprement) |
-| Port déjà pris | Observé : lancé sur un port déjà occupé, Chrome démarre quand même, signale `bind() returned an error` dans son journal, puis écoute à l'adresse `[::1]` (l'écriture IPv6 de la machine elle-même, voir [les adresses IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)) pendant que le test se connecte à `127.0.0.1`, donc à l'autre programme. Le banc contrôle le port avec `portLibre` avant de lancer |
+| Port déjà pris | Observé : lancé sur un port déjà occupé, Chrome démarre quand même, signale `bind() returned an error` dans son journal, puis écoute à l'adresse `[::1]` (l'écriture IPv6 de la machine elle-même, voir [les adresses IP](/?c=reseau&p=fondamentaux-reseau)) pendant que le test se connecte à `127.0.0.1`, donc à l'autre programme. Le banc contrôle le port avec `portLibre` avant de lancer |
 | Profil partagé entre deux Chrome | Observé : un second Chrome lancé avec le même dossier de profil rend la main en 0,24 s et laisse le premier tourner, avec ses options à lui. Un profil neuf par lancement |
 | Le profil par défaut de l'utilisateur | Il contient ses mots de passe, ses cookies, ses extensions : un test ne doit jamais s'en servir. Toujours `--user-data-dir` vers un dossier jetable |
 | Des profils temporaires qui s'accumulent | Après un plantage, le dossier reste (environ 10 Mo observés). Les nettoyer régulièrement |
@@ -898,7 +898,7 @@ Les cellules « selon la documentation » indiquent des fonctions à vérifier d
 | Une exception dans `Runtime.evaluate` qu'on ne regarde pas | La réponse n'est pas une `error` mais un `result` avec `exceptionDetails` : il faut le tester, comme `evaluer` |
 | Sélecteur fragile (texte, position) | Le moindre changement de texte casse le test, voir [les tests end-to-end](/?c=tests&p=tests-end-to-end) |
 | Tests qui dépendent les uns des autres | Un échec en cascade masque la cause. Chaque test rouvre la page d'origine |
-| Un port de débogage ouvert à d'autres | Qui s'y connecte contrôle tout le navigateur. Le port n'est utile qu'à la machine locale : ne le redirigez pas vers l'extérieur (voir [les tunnels SSH et la redirection de port](/?c=infrastructure-devops&s=reseaux&p=tunnel-ssh-et-redirection-de-port)) |
+| Un port de débogage ouvert à d'autres | Qui s'y connecte contrôle tout le navigateur. Le port n'est utile qu'à la machine locale : ne le redirigez pas vers l'extérieur (voir [les tunnels SSH et la redirection de port](/?c=reseau&p=tunnel-ssh-et-redirection-de-port)) |
 | `--no-sandbox` dans un **conteneur** (un environnement isolé, voir [Docker : les concepts de base](/?c=infrastructure-devops&s=docker&p=concepts-de-base)) | Voir le paragraphe ci-dessous |
 | Piloter des pages que l'on ne contrôle pas | Une page hostile s'exécute avec les capacités d'un vrai navigateur : voir [attaquer et défendre un navigateur automatisé](/?c=securite&s=securite-offensive&p=attaques-navigateur-automatise) |
 

@@ -25,7 +25,7 @@ This chapter answers four questions: what personal data is, how it gets into a l
 | Data | Why it is personal | Where it slips into a log |
 |---|---|---|
 | Email address | It often points directly to a person (`first.last@...`) | Error message from a failed send, failed login form |
-| [IP address](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) | It identifies a subscriber's connection at their internet provider; European authorities generally treat it as personal data | Access log of the **web server** (the program that receives a site's visits and answers them), line "connection from ..." |
+| [IP address](/?c=reseau&p=fondamentaux-reseau) | It identifies a subscriber's connection at their internet provider; European authorities generally treat it as personal data | Access log of the **web server** (the program that receives a site's visits and answers them), line "connection from ..." |
 | Internal identifier (user number) | It points to a row of the database that holds the rest | Every line "user 42 did ..." |
 | Free text (message, comment, postal address) | A person writes anything in it: a name, a phone number, a health problem | Body of a request copied into an error |
 | Session or cookie identifier | It follows a browser, so a person, from one page to the next (see [sessions and cookies](/?c=securite&s=sessions-et-tokens&p=sessions-et-cookies)) | A **URL** or an [HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http) **header** (a line of information attached to a request) copied as is |

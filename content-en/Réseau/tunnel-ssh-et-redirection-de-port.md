@@ -8,7 +8,7 @@ Some services are deliberately reachable only from the machine they run on: a da
 
 ## Port, `localhost`: two notions to know
 
-A machine receives connections on **ports**, numbers from 1 to 65535 that each designate a listening program (see [sockets](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) for the mechanics on the program side). A service chooses which address it listens on:
+A machine receives connections on **ports**, numbers from 1 to 65535 that each designate a listening program (see [sockets](/?c=reseau&p=sockets-et-io-non-bloquante) for the mechanics on the program side). A service chooses which address it listens on:
 
 | Listening address | Who can connect | Example |
 |---|---|---|

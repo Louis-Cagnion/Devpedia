@@ -205,10 +205,10 @@
               "id": "glsl-flat-bruit-de-valeur-et-hash",
               "label": "GLSL: o qualificador `flat`, o ruído de valor e as funções de hash"
             },
-        {
-          "id": "blocage-de-cardan-et-rotation-incrementale",
-          "label": "Bloqueio de cardã e rotação incremental"
-        }
+            {
+              "id": "blocage-de-cardan-et-rotation-incrementale",
+              "label": "Bloqueio de cardã e rotação incremental"
+            }
           ]
         }
       ]
@@ -1625,29 +1625,6 @@
           ]
         },
         {
-          "id": "reseaux",
-          "label": "Réseaux",
-          "folder": "Réseaux",
-          "chapters": [
-            {
-              "id": "fondamentaux-reseau",
-              "label": "Fundamentos de rede"
-            },
-            {
-              "id": "sockets-et-io-non-bloquante",
-              "label": "Sockets e E/S não bloqueante"
-            },
-            {
-              "id": "protocoles-pair-a-pair",
-              "label": "Os protocolos ponto a ponto (P2P)"
-            },
-            {
-              "id": "tunnel-ssh-et-redirection-de-port",
-              "label": "Túnel SSH e redirecionamento de portas"
-            }
-          ]
-        },
-        {
           "id": "automatisation",
           "label": "Automatisation",
           "folder": "Automatisation",
@@ -2400,6 +2377,29 @@
               "label": "Dividir um projeto em um grafo de dependências"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "reseau",
+      "label": "Réseau",
+      "folder": "Réseau",
+      "chapters": [
+        {
+          "id": "fondamentaux-reseau",
+          "label": "Fundamentos de rede"
+        },
+        {
+          "id": "sockets-et-io-non-bloquante",
+          "label": "Sockets e E/S não bloqueante"
+        },
+        {
+          "id": "protocoles-pair-a-pair",
+          "label": "Os protocolos ponto a ponto (P2P)"
+        },
+        {
+          "id": "tunnel-ssh-et-redirection-de-port",
+          "label": "Túnel SSH e redirecionamento de portas"
         }
       ]
     }

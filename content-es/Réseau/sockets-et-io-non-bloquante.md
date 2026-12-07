@@ -4,7 +4,7 @@ order: 2
 
 # Sockets y E/S no bloqueante
 
-Una vez comprendido [el direccionamiento de red](/?c=reseaux&p=fondamentaux-reseau), queda por saber cómo un **programa** intercambia concretamente datos con otro, potencialmente en una máquina remota. Ese es el papel de un **socket**: un punto de terminación de comunicación de red, manejado por el programa como un [descriptor de archivo](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) clásico (se puede leer y escribir en él), pero cuyo otro extremo es una red en lugar de un archivo en disco.
+Una vez comprendido [el direccionamiento de red](/?c=reseau&p=fondamentaux-reseau), queda por saber cómo un **programa** intercambia concretamente datos con otro, potencialmente en una máquina remota. Ese es el papel de un **socket**: un punto de terminación de comunicación de red, manejado por el programa como un [descriptor de archivo](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) clásico (se puede leer y escribir en él), pero cuyo otro extremo es una red en lugar de un archivo en disco.
 
 ## El ciclo de vida de un socket de servidor
 

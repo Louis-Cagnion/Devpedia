@@ -4,7 +4,7 @@ order: 1
 
 # Fondamentaux réseau
 
-Un **réseau informatique** est un ensemble de machines reliées entre elles, capables de s'échanger des données. Avant de savoir comment deux programmes communiquent (voir [Sockets et E/S non bloquante](/?c=reseaux&p=sockets-et-io-non-bloquante)), il faut comprendre comment une machine est identifiée sur ce réseau, et comment ses données trouvent leur chemin jusqu'à la bonne destination.
+Un **réseau informatique** est un ensemble de machines reliées entre elles, capables de s'échanger des données. Avant de savoir comment deux programmes communiquent (voir [Sockets et E/S non bloquante](/?c=reseau&p=sockets-et-io-non-bloquante)), il faut comprendre comment une machine est identifiée sur ce réseau, et comment ses données trouvent leur chemin jusqu'à la bonne destination.
 
 ## L'adresse IP : identifier une machine
 
@@ -111,7 +111,7 @@ Le **modèle OSI** découpe toute communication réseau en 7 couches empilées, 
 | 2. Liaison | Adressage physique (MAC) au sein d'un même réseau local | Ethernet, le switch |
 | 1. Physique | Le support physique du signal | Câble, Wi-Fi |
 
-En pratique, un développeur manipule surtout les couches 3 à 7 : la [prise en main d'une socket](/?c=reseaux&p=sockets-et-io-non-bloquante) se fait au niveau de la couche transport (TCP/UDP), tandis qu'une [API HTTP](/?c=infrastructure&p=api-et-http) se situe au niveau de la couche application.
+En pratique, un développeur manipule surtout les couches 3 à 7 : la [prise en main d'une socket](/?c=reseau&p=sockets-et-io-non-bloquante) se fait au niveau de la couche transport (TCP/UDP), tandis qu'une [API HTTP](/?c=infrastructure&p=api-et-http) se situe au niveau de la couche application.
 
 ## Deux mécanismes complémentaires : DHCP et NAT
 

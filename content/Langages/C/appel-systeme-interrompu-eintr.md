@@ -16,7 +16,7 @@ Voici quelques appels qui peuvent attendre longtemps.
 |---|---|
 | `read` | Des octets à lire sur un [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal), un tube (défini plus bas) ou une connexion réseau |
 | `write` | De la place dans un tube ou une connexion dont le **tampon** (la zone mémoire d'attente) est plein |
-| `accept` | Qu'un client (programme qui demande un service) se connecte à un serveur (programme qui l'offre, voir [les sockets](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante)) |
+| `accept` | Qu'un client (programme qui demande un service) se connecte à un serveur (programme qui l'offre, voir [les sockets](/?c=reseau&p=sockets-et-io-non-bloquante)) |
 | `waitpid` | Qu'un processus enfant se termine (voir [la gestion des processus](/?c=langages&s=c&p=processus)) |
 | `sem_wait` | Qu'un sémaphore (un compteur qui régule l'accès à une ressource) devienne positif (voir [les sémaphores](/?c=langages&s=c&p=semaphores)) |
 | `nanosleep` | Qu'une durée s'écoule |

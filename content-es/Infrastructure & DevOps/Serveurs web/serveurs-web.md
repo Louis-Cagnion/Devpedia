@@ -17,11 +17,11 @@ En este capítulo, «servidor web» designa el **programa**. Una misma máquina 
 
 ## Un programa que escucha un puerto
 
-Una máquina conectada a una red tiene una **dirección IP** (un número que la identifica, véase [el direccionamiento de red](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)). Pero varios programas pueden funcionar en la misma máquina: ¿cómo saber a quién va dirigido un mensaje? Gracias al **puerto**, un número entre 0 y 65535 que designa un programa concreto de la máquina.
+Una máquina conectada a una red tiene una **dirección IP** (un número que la identifica, véase [el direccionamiento de red](/?c=reseau&p=fondamentaux-reseau)). Pero varios programas pueden funcionar en la misma máquina: ¿cómo saber a quién va dirigido un mensaje? Gracias al **puerto**, un número entre 0 y 65535 que designa un programa concreto de la máquina.
 
 > **Analogía:** la dirección IP es la dirección de un edificio, el puerto es el número del apartamento. El correo llega al edificio y luego va a la puerta correcta.
 
-Un servidor web **escucha** un puerto: lo reserva ante el sistema y luego espera a que un cliente se conecte. Es el mecanismo del [socket de servidor](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) (el punto de comunicación de red de un programa) que describe su propio capítulo.
+Un servidor web **escucha** un puerto: lo reserva ante el sistema y luego espera a que un cliente se conecte. Es el mecanismo del [socket de servidor](/?c=reseau&p=sockets-et-io-non-bloquante) (el punto de comunicación de red de un programa) que describe su propio capítulo.
 
 ```text
  CLIENTE (navegador, curl...)               MÁQUINA SERVIDOR (IP 203.0.113.10)
@@ -570,7 +570,7 @@ Por eso, según su documentación, los servidores web de producción arrancan co
 Un sitio popular recibe miles de peticiones por segundo. El servidor no puede atender a los visitantes uno por uno haciendo esperar a todos los demás. Se combinan dos ideas:
 
 - **Varios trabajadores** (*workers*): un **proceso** es un programa en ejecución; un servidor web arranca varios que se reparten el trabajo (véase [la gestión de procesos](/?c=langages&s=c&p=processus) para su funcionamiento). Un proceso **maestro** (*master*) los lanza y los vigila; los trabajadores atienden las peticiones.
-- **Varias conexiones por trabajador**: un trabajador no se bloquea esperando a un cliente lento. Vigila muchas conexiones a la vez y solo se ocupa de las que tienen algo que hacer. Es el [bucle de eventos](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) descrito en el capítulo sobre sockets.
+- **Varias conexiones por trabajador**: un trabajador no se bloquea esperando a un cliente lento. Vigila muchas conexiones a la vez y solo se ocupa de las que tienen algo que hacer. Es el [bucle de eventos](/?c=reseau&p=sockets-et-io-non-bloquante) descrito en el capítulo sobre sockets.
 
 ```text
                +--------------------------+

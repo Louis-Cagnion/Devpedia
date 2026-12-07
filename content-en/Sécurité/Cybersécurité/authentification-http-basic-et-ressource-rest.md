@@ -160,7 +160,7 @@ function authenticate(header) {                      // returns the account, or 
 }
 ```
 
-**Part 3: limiting attempts.** A counter of failures per [IP address](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau) (the number that identifies a machine on a network), kept on the server side, within a window of sixty seconds.
+**Part 3: limiting attempts.** A counter of failures per [IP address](/?c=reseau&p=fondamentaux-reseau) (the number that identifies a machine on a network), kept on the server side, within a window of sixty seconds.
 
 ```javascript
 // ---------- Part 3: limiting attempts ----------

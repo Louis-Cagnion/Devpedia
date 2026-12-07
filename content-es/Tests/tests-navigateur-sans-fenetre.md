@@ -894,7 +894,7 @@ Las celdas « según la documentación » indican funciones que verificar en la 
 | Trampa | Por qué es un problema |
 |---|---|
 | Chrome queda abierto tras la prueba | Conserva el puerto y la memoria. En Windows, Chrome se detuvo con Node durante las pruebas; en otros sistemas, el comportamiento no se ha verificado. Cerrar siempre en un `finally`, véase [Cerrar Chrome correctamente](#cerrar-chrome-correctamente) |
-| Puerto ya ocupado | Observado: al lanzar en un puerto ya ocupado, Chrome arranca igualmente, señala `bind() returned an error` en su registro y luego escucha en la dirección `[::1]` (la forma IPv6 de la propia máquina, véase [las direcciones IP](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)), mientras la prueba se conecta a `127.0.0.1`, es decir, al otro programa. El banco comprueba el puerto con `puertoLibre` antes de lanzar |
+| Puerto ya ocupado | Observado: al lanzar en un puerto ya ocupado, Chrome arranca igualmente, señala `bind() returned an error` en su registro y luego escucha en la dirección `[::1]` (la forma IPv6 de la propia máquina, véase [las direcciones IP](/?c=reseau&p=fondamentaux-reseau)), mientras la prueba se conecta a `127.0.0.1`, es decir, al otro programa. El banco comprueba el puerto con `puertoLibre` antes de lanzar |
 | Perfil compartido entre dos Chrome | Observado: un segundo Chrome lanzado con la misma carpeta de perfil devuelve el control en 0,24 s y deja funcionando el primero, con sus propias opciones. Un perfil nuevo por cada lanzamiento |
 | El perfil por defecto del usuario | Contiene sus contraseñas, sus cookies y sus extensiones: una prueba nunca debe usarlo. Siempre `--user-data-dir` hacia una carpeta desechable |
 | Perfiles temporales que se acumulan | Tras un fallo, la carpeta permanece (unos 10 MB observados). Hay que limpiarlas con regularidad |
@@ -906,7 +906,7 @@ Las celdas « según la documentación » indican funciones que verificar en la 
 | Una excepción en `Runtime.evaluate` que no se mira | La respuesta no es un `error` sino un `result` con `exceptionDetails`: hay que comprobarlo, como hace `evaluar` |
 | Selector frágil (texto, posición) | El menor cambio de texto rompe la prueba, véase [las pruebas end-to-end](/?c=tests&p=tests-end-to-end) |
 | Pruebas que dependen unas de otras | Un fallo en cascada oculta la causa. Cada prueba vuelve a abrir la página de origen |
-| Un puerto de depuración abierto a otros | Quien se conecta a él controla todo el navegador. El puerto solo es útil para la máquina local: no lo redirija hacia el exterior (véase [los túneles SSH y la redirección de puertos](/?c=infrastructure-devops&s=reseaux&p=tunnel-ssh-et-redirection-de-port)) |
+| Un puerto de depuración abierto a otros | Quien se conecta a él controla todo el navegador. El puerto solo es útil para la máquina local: no lo redirija hacia el exterior (véase [los túneles SSH y la redirección de puertos](/?c=reseau&p=tunnel-ssh-et-redirection-de-port)) |
 | `--no-sandbox` en un **contenedor** (un entorno aislado, véase [Docker: los conceptos básicos](/?c=infrastructure-devops&s=docker&p=concepts-de-base)) | Véase el párrafo siguiente |
 | Controlar páginas ajenas | Una página hostil se ejecuta con las capacidades de un navegador de verdad: véase [atacar y defender un navegador automatizado](/?c=securite&s=securite-offensive&p=attaques-navigateur-automatise) |
 

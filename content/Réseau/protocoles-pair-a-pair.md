@@ -4,7 +4,7 @@ order: 3
 
 # Les protocoles pair-à-pair (P2P)
 
-Un site web classique suit un modèle **client-serveur** : un serveur central héberge la ressource, chaque client s'y connecte pour la récupérer (voir [Fondamentaux réseau](/?c=reseaux&p=fondamentaux-reseau)). Un réseau **pair-à-pair** (*peer-to-peer*, P2P) fonctionne différemment : chaque participant, appelé **pair** (*peer*), est à la fois client et serveur, sans qu'un point central soit obligatoire pour échanger la ressource elle-même.
+Un site web classique suit un modèle **client-serveur** : un serveur central héberge la ressource, chaque client s'y connecte pour la récupérer (voir [Fondamentaux réseau](/?c=reseau&p=fondamentaux-reseau)). Un réseau **pair-à-pair** (*peer-to-peer*, P2P) fonctionne différemment : chaque participant, appelé **pair** (*peer*), est à la fois client et serveur, sans qu'un point central soit obligatoire pour échanger la ressource elle-même.
 
 ```text
 Client-serveur :        Client A -->\

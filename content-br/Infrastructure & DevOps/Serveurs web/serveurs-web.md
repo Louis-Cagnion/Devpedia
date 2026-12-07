@@ -17,11 +17,11 @@ Neste capítulo, "servidor web" designa o **programa**. Uma mesma máquina pode 
 
 ## Um programa que escuta uma porta
 
-Uma máquina conectada a uma rede possui um **endereço IP** (um número que a identifica; veja [o endereçamento de rede](/?c=infrastructure-devops&s=reseaux&p=fondamentaux-reseau)). Mas vários programas podem rodar na mesma máquina: como saber a quem se destina uma mensagem? Graças à **porta**, um número entre 0 e 65535 que designa um programa específico na máquina.
+Uma máquina conectada a uma rede possui um **endereço IP** (um número que a identifica; veja [o endereçamento de rede](/?c=reseau&p=fondamentaux-reseau)). Mas vários programas podem rodar na mesma máquina: como saber a quem se destina uma mensagem? Graças à **porta**, um número entre 0 e 65535 que designa um programa específico na máquina.
 
 > **Analogia:** o endereço IP é o endereço de um prédio, a porta é o número do apartamento. A correspondência chega ao prédio e depois vai para a porta certa.
 
-Um servidor web **escuta** uma porta: ele a reserva junto ao sistema e depois espera que um cliente se conecte a ela. É o mecanismo do [socket servidor](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) (o ponto de comunicação de rede de um programa), descrito em capítulo próprio.
+Um servidor web **escuta** uma porta: ele a reserva junto ao sistema e depois espera que um cliente se conecte a ela. É o mecanismo do [socket servidor](/?c=reseau&p=sockets-et-io-non-bloquante) (o ponto de comunicação de rede de um programa), descrito em capítulo próprio.
 
 ```text
  CLIENTE (navegador, curl...)               MÁQUINA SERVIDORA (IP 203.0.113.10)
@@ -570,7 +570,7 @@ Por isso, segundo a documentação deles, os servidores web de produção inicia
 Um site popular recebe milhares de pedidos por segundo. O servidor não pode atender os visitantes um por um deixando todos os outros esperando. Duas ideias se combinam:
 
 - **Vários trabalhadores** (*workers*): um **processo** é um programa em execução; um servidor web inicia vários que dividem o trabalho (veja [os processos](/?c=langages&s=c&p=processus) para o funcionamento deles). Um processo **mestre** (*master*) os inicia e os supervisiona; os trabalhadores atendem as requisições.
-- **Várias conexões por trabalhador**: um trabalhador não bloqueia esperando um cliente lento. Ele monitora muitas conexões ao mesmo tempo e só cuida daquelas que têm algo a fazer. É o [laço de eventos](/?c=infrastructure-devops&s=reseaux&p=sockets-et-io-non-bloquante) descrito no capítulo sobre sockets.
+- **Várias conexões por trabalhador**: um trabalhador não bloqueia esperando um cliente lento. Ele monitora muitas conexões ao mesmo tempo e só cuida daquelas que têm algo a fazer. É o [laço de eventos](/?c=reseau&p=sockets-et-io-non-bloquante) descrito no capítulo sobre sockets.
 
 ```text
                +--------------------------+
