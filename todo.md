@@ -1,11 +1,14 @@
 # TODO : Devpedia
 
-> Prochaine tâche : audio des chapitres C27 à C45 en 4 langues (aucun n'en a encore ; C31 : régénérer celui de `Langages/Domain-specific Languages (DSL)/sql`, texte ajouté). Les 17 chapitres C27 à C45 sont corrigés, traduits et fusionnés dans `main`.
+> Prochaine tâche : dérouler `arbre-graphe-connaissances.md` (branche `graphe-connaissances`) à la prochaine tâche prête, le script qui génère les données du graphe.
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
 ## 0. Graphe interactif des connaissances
 Consignes : `Devpedia-graphe-connaissances.md`. Plan validé à dérouler : `arbre-graphe-connaissances.md`, branche `graphe-connaissances`.
+
+## 16. Audio des chapitres en attente
+Audio des chapitres C27 à C45 en 4 langues (aucun n'en a encore ; C31 : régénérer celui de `Langages/Domain-specific Languages (DSL)/sql`, texte ajouté). Les 17 chapitres C27 à C45 sont corrigés, traduits et fusionnés dans `main`.
 
 ## 1. Fond étoilé des pages chapitre invisible sur mobile (iOS 16.7.16)
 Reste gris uni sur iPhone (Safari), y compris en navigation privée, alors qu'il s'affiche normalement sur desktop (`css/content.css`, `.page::before`). Deux hypothèses déjà invalidées par le retest de Louis (détail dans `journal-de-bord.md`) : `@supports` autour de `color-mix()`, puis son remplacement complet par `rgba()` + triplets RGB précalculés ; toujours gris dans les deux cas. Plus aucune fonction CSS exotique ne subsiste dans `.page::before` (uniquement `var()`, `rgba()`, `radial-gradient()`, `inset: 0`).
