@@ -2,6 +2,15 @@
 
 Suivi de progression du projet (pas destiné au public) : le pourquoi, les pièges, les décisions non évidentes. Le todo (`todo.md`) garde les points restants ; `git log` garde le détail mécanique de ce qui a été fait. Ce qui a été traité et commité n'apparaît pas ici comme une reformulation du commit : seul ce que Git seul ne montre pas mérite une entrée.
 
+## Graphe interactif des connaissances (2026-12-25)
+
+- Bibliothèque choisie sur prototype (490 chapitres, processeur ralenti 4 fois, 390 px) : D3 sur canvas 18 Ko, 164 ms, 58 images par seconde ; Sigma.js 116 Ko, 455 ms, 51 ; Cytoscape.js 144 Ko, 1 004 ms, 6 au zoom (peut-être à cause du prototype). Seuils : 100 Ko, 1 s, 30.
+- Vue d'un chapitre : les positions de la carte globale écrasaient les voisins en amas, l'étoile nommait plus de titres (15 sur 41 à 390 px) ; Louis a préféré des nuages nommés par catégorie (5 sur 41), la liste donnant les autres.
+- Couleurs : trois teintes sur un chapitre (le nom du nuage porte la catégorie), une par catégorie sur la page globale à la demande de Louis ; douze teintes ne se distinguent pas toutes, le nom écrit reste le repère.
+- Déploiement : un cache mêlant anciens et nouveaux modules laissait la page blanche, d'où `scripts/version-assets.js`. GitHub Pages ignore `?v=` : au premier déploiement, un ancien `index.html` en cache reste exposé 10 minutes.
+- Piège d'essai local : Chrome garde en cache les modules servis par `python3 -m http.server` ; changer d'origine (`127.0.0.1` au lieu de `localhost`, autre port) repart à neuf.
+- Non essayés : vrai téléphone, Safari, Firefox, casque Bluetooth, lecteur d'écran.
+
 ## Chantier C27 à C45 : corrections, revue Drupal et purge de l'historique (2026-11-01)
 
 - Une limite d'usage de 5 heures coupe les agents en plein travail : `SendMessage` vers l'agent interrompu reprend là où il s'était arrêté, rien n'est perdu.

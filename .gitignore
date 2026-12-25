@@ -12,5 +12,3 @@ cato-ca-bundle.pem
 # Per-chapter temp WAV chunks, normally self-deleted once concatenated -- survives a crash
 # mid-chapter.
 .audio-tmp-*/
-# Local comparison of graph libraries (see arbre-graphe-connaissances.md), never committed.
-/proto-graphe/
