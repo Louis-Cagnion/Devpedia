@@ -23,6 +23,8 @@
 ## 16. Audio des chapitres en attente
 Audio des chapitres C27 à C45 en 4 langues (aucun n'en a encore ; C31 : régénérer celui de `Langages/Domain-specific Languages (DSL)/sql`, texte ajouté). Les 17 chapitres C27 à C45 sont corrigés, traduits et fusionnés dans `main`.
 
+- `Langages/CSS/box-model.md:13-22` (4 langues à vérifier) : schéma à filets mal dessiné dans la source (lignes de 37 à 39 caractères pour un cadre de 35).
+
 ## 1. Fond étoilé des pages chapitre invisible sur mobile (iOS 16.7.16)
 Reste gris uni sur iPhone (Safari), y compris en navigation privée, alors qu'il s'affiche normalement sur desktop (`css/content.css`, `.page::before`). Deux hypothèses déjà invalidées par le retest de Louis (détail dans `journal-de-bord.md`) : `@supports` autour de `color-mix()`, puis son remplacement complet par `rgba()` + triplets RGB précalculés ; toujours gris dans les deux cas. Plus aucune fonction CSS exotique ne subsiste dans `.page::before` (uniquement `var()`, `rgba()`, `radial-gradient()`, `inset: 0`).
 - Reste à Louis : sur la page d'un chapitre (iPhone), bouton "aA" de la barre d'adresse Safari → "Demander la version pour ordinateur", et dire si le fond s'affiche correctement dans ce mode. Si ça ne suffit pas à trancher, étape suivante : inspecteur Safari distant (Mac connecté à l'iPhone).
