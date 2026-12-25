@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 0.3, essais sur violation (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 1.1 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -21,10 +21,11 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] F1 : barre oblique affichée dans le code en ligne
 - [v] 0.1b : choix arrêtés (section 13 du plan)
 - [v] 0.2 builder sonnet/medium : captures de référence, 100 images
-- [x] 0.3 tester sonnet/high : filet de tests (142 verts ; rapport coupé par la limite, essais sur violation à vérifier)
+- [v] 0.3 tester sonnet/medium : filet de tests, 26 cas vus échouer sur violation, 1 trou réparé
 - [ ] suite : section 9 du plan, étapes 1 à 5 (24 tâches)
 
 ## Faits pour la suite
+- 0.3 : empreinte « avant » hors dépôt, à régénérer avec `node tests/reading-plan-fingerprint.js write` sur le commit a84e6dcd ; le test du curseur ne voit ni `user-select`, ni `inert`, ni un calque : essai en navigateur requis ; `links` et `caret` dépendent de `.pageBody`, `anchors` de `.rightSidebar .pageOutlineList`.
 - 0.2 : captures identiques à l'octet entre deux passages (comparer avec `cmp`), environ 1 min 50, réseau requis tant que les polices viennent de Google ; références « avant » à régénérer au commit de la 0.2.
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).
 - A3 : `validateInternalLinks` (`scripts/generate-struct.js:253`) vérifie encore les liens écrits dans du code.
