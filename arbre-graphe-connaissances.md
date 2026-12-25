@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 5/19)
+# Arbre : graphe interactif des connaissances (tâches validées 6/19)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : B2
+Prochaine tâche prête : B2b
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -76,7 +76,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - Vue globale et vue locale, zoom, déplacement, sélection, titres selon la règle de lisibilité.
   - Paramètre `?n=2000` : jeu simulé de 2 000 chapitres, même nombre moyen de relations.
   - Charger `frontend-design` et `impeccable`, lire `frontend.md` et `interface.md`. Ne pas lancer le lanceur d'`impeccable`, qui télécharge un exécutable.
-- [ ] **B2, builder, sonnet/medium** : `proto-graphe/mesure.mjs`, qui relève pour chaque page, à 490 puis 2 000 chapitres, processeur ralenti 4 fois, écran de 390 px, 5 passages, médiane :
+- [v] **B2, builder, sonnet/medium** : `proto-graphe/mesure.mjs`, qui relève pour chaque page, à 490 puis 2 000 chapitres, processeur ralenti 4 fois, écran de 390 px, 5 passages, médiane :
   - poids JavaScript compressé (gzip) ;
   - temps jusqu'au premier graphe affiché ;
   - images par seconde pendant 3 secondes de zoom, puis de déplacement.
@@ -158,3 +158,5 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - B1 : poids gzip des bibliothèques : D3 18 347 o, Sigma 115 921 o, Cytoscape 144 460 o. Seul D3 tient sous 100 Ko (à confirmer par B3).
 - B1 : `proto-graphe/core/` (modèle, caméra, titres, styles, gestes, vue) peut servir de base à C3 ; le conteneur d'une bibliothèque est un enfant de l'élément qui écoute molette et toucher. `npm test` et `npm run build` dans `proto-graphe/`.
 - B1 : la vue locale aux positions globales écrase les voisins en petits amas (d'où B2b). Sigma 4.1.4 date du 22/12/2026.
+- B2 : `node proto-graphe/mesure.mjs --port 8200` (430 s, rendu matériel par `--enable-gpu`) ; `--headed --passes 3` lève le plafond de 60 images par seconde. La page doit garder le canvas `.graph-overlay`.
+- B2 : Cytoscape ne fait que 6,7 images par seconde au zoom, peut-être à cause de `proto-graphe/adapters/cytoscape.js` qui réécrit chaque point (non profilé) ; sans effet sur le choix, son poids l'écartant.
