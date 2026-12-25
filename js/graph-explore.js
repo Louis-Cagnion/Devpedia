@@ -2,7 +2,7 @@
  * What the reader of the global graph asks to see: the chapters of the checked categories,
  * those around the chosen one, and the groups of a list. Pure functions.
  */
-import { filterGraph, neighbors } from "./graph-data.js";
+import { chapterKey, filterGraph, neighbors } from "./graph-data.js";
 
 /**
  * @brief Chapters of the categories that stay checked.
@@ -32,7 +32,7 @@ export function keptChapters(chapters, hidden) {
 export function aroundChapter(graph, shown, edges, position, depth) {
     const nodes = shown.map(({ index }) => graph.nodes[index]);
     const { c, s, p } = nodes[position];
-    return neighbors({ nodes, edges }, `${c}/${s ?? ""}/${p}`, depth);
+    return neighbors({ nodes, edges }, chapterKey({ c, s, p }), depth);
 }
 
 /**

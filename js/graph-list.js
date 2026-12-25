@@ -3,14 +3,14 @@
  * of linked chapters and the card of the chosen one. Links carry "contentLink", so that the
  * router opens them like any internal link. Text always goes through textContent.
  */
+import { ZOOM_STEP } from "./graph-camera.js";
+import { chapterKey } from "./graph-data.js";
 import { categoryGroups } from "./graph-explore.js";
 import { categoryTones, degreesOf } from "./graph-scene.js";
 import { t, tEntityLabel } from "./i18n.js";
 import { buildNavUrl } from "./nav-url.js";
 import { resolveAcrossLanguages } from "./router-language-fallback.js";
 import { createTag } from "./tags.js";
-
-const ZOOM_STEP = 1.4;
 
 /**
  * @brief What a graph shows of one chapter.
@@ -61,7 +61,7 @@ export function chapterReader(graph, palette) {
             if (chapter)
                 chapters.push({ ...chapter, index });
             else
-                missing.push(`${node.c}/${node.s ?? ""}/${node.p}`);
+                missing.push(chapterKey(node));
         }
         return chapters;
     }

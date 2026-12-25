@@ -2,11 +2,10 @@
  * Input rules of a graph. Dragging and pinching stay with d3-zoom; the wheel, the tap that
  * selects, the keyboard and "scroll the page first" are decided here.
  */
-import { wheelFactor } from "./graph-camera.js";
+import { wheelFactor, ZOOM_STEP } from "./graph-camera.js";
 
 const TAP_MOVE = 6;
 const PAN_STEP = 60;
-const ZOOM_STEP = 1.4;
 
 /**
  * @brief Binds wheel, tap and one-finger rules on the element that holds the canvas.

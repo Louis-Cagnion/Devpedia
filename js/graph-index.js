@@ -94,7 +94,9 @@ export function createIndex({ open, onLocate, onClear }) {
         const hiddenCount = searchNodes(chapters, query).length - found.length;
         summary.textContent = t("graphListResults").replace("{n}", found.length);
         return [
-            ...(found.length ? [] : [message(t("graphNoMatch").replace("{query}", query))]),
+            ...(found.length
+                ? []
+                : [message(t("graphNoMatch").replace("{query}", () => query))]),
             ...(hiddenCount
                 ? [message(t("graphHiddenMatches").replace("{n}", hiddenCount))]
                 : []),

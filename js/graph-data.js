@@ -75,6 +75,17 @@ export function loadGraph() {
 }
 
 /**
+ * @brief Identifier of a chapter, also its key in the description files.
+ *
+ * @param {{c: string, s: ?string, p: string}} node a node of graph.json
+ *
+ * @returns {string} "category/subject/page", "category//page" without a subject
+ */
+export function chapterKey({ c, s, p }) {
+    return `${c}/${s ?? ""}/${p}`;
+}
+
+/**
  * @brief Chapters one link and, at depth 2, two links away from a chapter, whatever the
  * direction of the links.
  *
@@ -90,7 +101,7 @@ export function loadGraph() {
 export function neighbors(graph, id, depth) {
     if (depth !== 1 && depth !== 2)
         throw new Error(`graphe : profondeur ${depth} refusée (1 ou 2)`);
-    const center = graph.nodes.findIndex(({ c, s, p }) => `${c}/${s ?? ""}/${p}` === id);
+    const center = graph.nodes.findIndex(node => chapterKey(node) === id);
     if (center < 0)
         throw new Error(`graphe : chapitre inconnu « ${id} »`);
     const adjacency = graph.nodes.map(() => []);

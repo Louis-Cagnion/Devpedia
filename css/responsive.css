@@ -173,11 +173,8 @@
     .leftSidebar .sidebarChapterButton {
         padding-block: 0.4rem;
     }
-    /* top-level categories specifically were flagged as too spaced out from one
-       another: base.css's margin: 0.1rem 0 is shared with subject/chapter
-       buttons, so override it here rather than tighten it globally. Reopened a
-       little (Louis, 23/08/2026) once the diamond markers made the rows feel
-       cramped against each other again. */
+    /* Top-level categories only: base.css's margin also serves subjects and chapters.
+       Reopened a little, the diamond markers felt cramped (Louis, 23/08/2026). */
     .leftSidebar .sidebarCategoryButton {
         margin-block: 0.3rem;
     }

@@ -4,7 +4,7 @@
  */
 import { dataErrorDetail, loadLibrary, setStatus } from "./graph-block.js";
 import { clusterLayout } from "./graph-cluster.js";
-import { loadGraph, neighbors } from "./graph-data.js";
+import { chapterKey, loadGraph, neighbors } from "./graph-data.js";
 import {
     chapterList,
     chapterReader,
@@ -34,7 +34,7 @@ async function neighborhood(graph, id) {
     const found = neighbors(graph, id, 2);
     const chapters = chapterReader(graph);
     const centerIndex = graph.nodes.findIndex(
-        ({ c, s, p }) => `${c}/${s ?? ""}/${p}` === id,
+        node => chapterKey(node) === id,
     );
     const [center] = await chapters.read([centerIndex]);
     const first = await chapters.read(found.first);
@@ -172,7 +172,7 @@ async function fill({ status, content }, id, signal, retry) {
         return;
     }
     const graph = data.value;
-    if (!graph.nodes.some(({ c, s, p }) => `${c}/${s ?? ""}/${p}` === id)) {
+    if (!graph.nodes.some(node => chapterKey(node) === id)) {
         setStatus(status, [t("graphUnknown")]);
         return;
     }
@@ -208,7 +208,8 @@ export async function showLocalGraph(parts, chapter, signal, refocus = false) {
     const retry = () => showLocalGraph(parts, chapter, signal, true);
     setStatus(parts.status, [t("graphLoading")]);
     try {
-        await fill(parts, `${categoryId}/${subjectId ?? ""}/${pageId}`, signal, retry);
+        const id = chapterKey({ c: categoryId, s: subjectId, p: pageId });
+        await fill(parts, id, signal, retry);
     } catch (error) {
         console.warn(error);
         if (!signal.aborted)

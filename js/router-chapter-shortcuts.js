@@ -40,14 +40,8 @@ export function bindChapterShortcuts(getNeighbors, openEntry) {
         openEntry(chapter);
     });
 
-    /* Single-finger horizontal swipe moves to the previous/next chapter, the touch counterpart
-       to the ArrowLeft/ArrowRight handler above -- swipe left for next, mirroring a photo
-       gallery rather than the arrow keys' own "left = previous" (Louis, 23/08/2026). Ignored
-       inside pre/table/chart containers, which already scroll horizontally on their own (cf.
-       content.css, charts.css), and inside the local graph. A second finger touching down
-       fires its own touchstart with touches.length > 1, which resets swipeStartX below --
-       enough on its own to make a multi-finger gesture a no-op, since it stays null until a
-       fresh single-finger touchstart sets it again. */
+    /* One finger, swipe left for next, like a photo gallery (Louis, 23/08/2026). A second
+       finger, or a start in a sideways-scrolling block or the graph, cancels it. */
     let swipeStartX = null;
     let swipeStartY = null;
 
