@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
 
 import { freeCentre } from "../js/graph-camera.js";
-import { descriptionKey, loadDescriptions } from "../js/graph-descriptions.js";
+import { chapterKey } from "../js/graph-data.js";
+import { loadDescriptions } from "../js/graph-descriptions.js";
 import { aroundChapter, categoryGroups, keptChapters } from "../js/graph-explore.js";
 import { buildStyle, labelOrder } from "../js/graph-scene.js";
 
@@ -123,7 +124,7 @@ describe("descriptions", () => {
     const answer = (status, body) => async () => new Response(body, { status });
 
     test("a key has an empty subject for a chapter without one", () => {
-        assert.equal(descriptionKey(GRAPH.nodes[3]), "b//fourth");
+        assert.equal(chapterKey(GRAPH.nodes[3]), "b//fourth");
     });
 
     test("an HTTP error names the file and is retried at the next call", async () => {

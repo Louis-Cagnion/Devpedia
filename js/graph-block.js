@@ -1,8 +1,9 @@
 /*
  * Lazy doors to the graphs: the collapsed "related notions" block at the end of a chapter and
- * the page of the global graph. Everything a graph needs, code included, is downloaded only
- * once one of them is shown.
+ * the page of the global graph. What a graph needs, code included, is downloaded only once
+ * one of them is shown, save the small module of the error messages.
  */
+import { errorDetail, graphError } from "./graph-errors.js";
 import { t } from "./i18n.js";
 import { createTag } from "./tags.js";
 
@@ -24,11 +25,20 @@ let libraryFailures = 0;
  */
 export function importWithin(loading, path) {
     let timer;
+    const seconds = IMPORT_TIMEOUT_MS / 1000;
     const late = new Promise((_, reject) => {
-        const error = new Error(`${path} : timeout ${IMPORT_TIMEOUT_MS / 1000} s`);
+        const error = graphError(`${path} : timeout ${seconds} s`, {
+            key: "graphErrorTimeout",
+            file: path,
+            params: { seconds },
+        });
         timer = setTimeout(reject, IMPORT_TIMEOUT_MS, error);
     });
-    return Promise.race([loading, late]).finally(() => clearTimeout(timer));
+    const failing = loading.catch(cause => {
+        const message = `${path} : ${cause.message}`;
+        throw graphError(message, { key: "graphErrorImport", file: path, cause });
+    });
+    return Promise.race([failing, late]).finally(() => clearTimeout(timer));
 }
 
 /**
@@ -46,17 +56,6 @@ export function loadLibrary() {
             throw error;
         });
     return libraryPromise;
-}
-
-/**
- * @brief The reason why loadGraph() failed, naming the file.
- *
- * @param {Error} error
- *
- * @returns {string}
- */
-export function dataErrorDetail({ cause, message }) {
-    return cause ? `structure/graph.json : ${cause.message}` : message;
 }
 
 /**
@@ -101,12 +100,28 @@ async function loadModule(name, { status, signal, again, refocus }) {
         console.warn(error);
         if (signal.aborted)
             return null;
-        setStatus(status, [t("graphCodeError"), error.message], again);
+        setStatus(status, [t("graphCodeError"), errorDetail(error)], again);
         // The pressed button is gone: the new one takes its focus.
         if (refocus)
             status.querySelector("button").focus({ preventScroll: true });
         return null;
     }
+}
+
+/**
+ * @brief Asks for the data and the drawing library without waiting for the code that reads
+ * them, which handles their failure.
+ *
+ * @returns {Promise<object>[]} graph.json, then the library
+ */
+function startLoading() {
+    const loading = [
+        import("./graph-data.js").then(({ loadGraph }) => loadGraph()),
+        loadLibrary(),
+    ];
+    // Without this, a failure before the code arrives is reported as unhandled.
+    loading.forEach(promise => promise.catch(() => {}));
+    return loading;
 }
 
 /**
@@ -120,8 +135,9 @@ async function loadModule(name, { status, signal, again, refocus }) {
 async function open(parts, chapter, signal, refocus) {
     const again = () => open(parts, chapter, signal, true);
     const { status } = parts;
+    const loading = startLoading();
     const local = await loadModule("graph-local.js", { status, signal, again, refocus });
-    await local?.showLocalGraph(parts, chapter, signal, refocus);
+    await local?.showLocalGraph(parts, chapter, signal, { refocus, loading });
 }
 
 /**
