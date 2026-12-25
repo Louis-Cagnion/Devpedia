@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 9/19)
+# Arbre : graphe interactif des connaissances (tâches validées 10/19)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : C2
+Prochaine tâche prête : C3
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -96,8 +96,8 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - `filterGraph(graph, categoryIds)` : garde les nœuds de ces catégories et les relations entre eux ;
   - `searchNodes(nodes, texte)` : insensible aux accents et à la casse ;
   - `starLayout(first, second, box)` de `js/graph-star.js` (vue en étoile choisie par Louis, reprise de `proto-graphe/core/star.js`).
-- [ ] **C2, builder, sonnet/medium** : `js/graph-data.js` et la bibliothèque retenue, avec sa licence, dans `js/vendor/`. Chargement une seule fois, statut HTTP vérifié, nouvel essai possible après un échec ; `js/graph-star.js`. Réussi si : tests C1 au vert.
-- [ ] **C3, builder, sonnet/high** : `js/graph-view.js` (dessin, commun aux deux graphes), `js/graph-local.js`, `css/graph.css`, `index.html`, `js/router.js`, `structure/ui-strings.json`.
+- [v] **C2, builder, sonnet/medium** (fait par : sonnet/low) : `js/graph-data.js` et la bibliothèque retenue, avec sa licence, dans `js/vendor/`. Chargement une seule fois, statut HTTP vérifié, nouvel essai possible après un échec ; `js/graph-star.js`. Réussi si : tests C1 au vert.
+- [~] **C3, builder, sonnet/high** : `js/graph-view.js` (dessin, commun aux deux graphes), `js/graph-local.js`, `css/graph.css`, `index.html`, `js/router.js`, `structure/ui-strings.json`.
   - Bloc repliable « Notions liées » en bas des chapitres seulement. Rien n'est téléchargé tant qu'il est replié.
   - Liste de liens équivalente, toujours présente sous le graphe déplié.
   - Bouton pour le deuxième niveau ; au-delà de 60 chapitres, seuls les plus reliés sont dessinés, un texte dit combien manquent et la liste reste complète.
@@ -164,5 +164,6 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - B2 : `node proto-graphe/mesure.mjs --port 8200` (430 s, rendu matériel par `--enable-gpu`) ; `--headed --passes 3` lève le plafond de 60 images par seconde. La page doit garder le canvas `.graph-overlay`.
 - B2 : Cytoscape ne fait que 6,7 images par seconde au zoom, peut-être à cause de `proto-graphe/adapters/cytoscape.js` qui réécrit chaque point (non profilé) ; sans effet sur le choix, son poids l'écartant.
 - C1 : exports attendus `neighbors`, `filterGraph`, `searchNodes` (`js/graph-data.js`) et `starLayout` (`js/graph-star.js`) ; `proto-graphe/core/star.js` passe déjà les tests de `starLayout`.
+- C2 : `loadGraph()` (`js/graph-data.js`), `starLayout` (`js/graph-star.js`, attend `c` et `degree` par chapitre : `degree` à calculer), `js/vendor/d3.bundle.js` exporte `select`, `zoom`, `zoomIdentity`, `zoomTransform`. `graph.json` n'a pas de titres.
 - B2b : vue en étoile par `&layout=star` (`proto-graphe/core/star.js`) ; à 390 px, 15 voisins nommés sur 41 contre 8 avec les positions de la carte, cadre plus haut et titres en 11 px.
 - B3, mesure officielle du 25/12/2026 (rendu Radeon 680M, processeur ralenti 4 fois, 390 px, médiane de 5 ; une autre session travaillait sur la machine), à 490 chapitres : D3 18,3 Ko, 164 ms, 58 images par seconde au zoom et au déplacement ; Sigma 115,9 Ko, 455 ms, 51 et 59 ; Cytoscape 144,5 Ko, 1 004 ms, 6 et 49. À 2 000 : D3 254 ms, 56 et 58 ; Sigma 922 ms, 25 et 59 ; Cytoscape 2 890 ms, 2 et 5. Seul D3 passe les trois seuils.
