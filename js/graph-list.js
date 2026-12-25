@@ -178,14 +178,33 @@ export function chapterList(heading, chapters) {
 }
 
 /**
+ * @brief Key of the line of a card that counts the linked chapters.
+ *
+ * linkCountKey(41, 7, "fr") -> "graphLinkShownOther"
+ *
+ * @param {number} total relations of the chapter
+ * @param {number|undefined} shown linked chapters on screen, undefined when not counted
+ * @param {string} locale language tag, which rules the agreement of "shown"
+ *
+ * @returns {string} a key of ui-strings.json
+ */
+export function linkCountKey(total, shown, locale) {
+    if (shown === undefined || shown === total)
+        return "graphLinkCount";
+    const one = new Intl.PluralRules(locale).select(shown) === "one";
+    return one ? "graphLinkShownOne" : "graphLinkShownOther";
+}
+
+/**
  * @brief Fills the card of the chosen chapter, or hides it when there is none.
  *
  * @param {HTMLElement} card
  * @param {?object} chapter {title, category, subject, degree, href}, or null
- * @param {{isCurrent: boolean, onClose: Function, extra: (Node[]|undefined)}} options
- * "isCurrent" for the chapter of the page, which gets no link to itself; "extra" goes last
+ * @param {{isCurrent: boolean, onClose: Function, shownLinks: (number|undefined),
+ * extra: (Node[]|undefined)}} options "isCurrent" for the chapter of the page, which gets no
+ * link to itself; "shownLinks" as in linkCountKey(); "extra" goes last
  */
-export function fillCard(card, chapter, { isCurrent, onClose, extra = [] }) {
+export function fillCard(card, chapter, { isCurrent, onClose, shownLinks, extra = [] }) {
     card.hidden = !chapter;
     if (!chapter) {
         card.replaceChildren();
@@ -201,15 +220,13 @@ export function fillCard(card, chapter, { isCurrent, onClose, extra = [] }) {
     const action = isCurrent
         ? document.createTextNode(t("graphCurrentChapter"))
         : chapterLink(chapter.href, t("graphOpenChapter"));
+    const key = linkCountKey(chapter.degree, shownLinks, document.documentElement.lang);
+    const links = t(key).replace("{n}", chapter.degree).replace("{shown}", shownLinks);
     card.replaceChildren(
         close,
         createTag("strong", {}, { textContent: chapter.title }),
         createTag("div", {}, { textContent: place }),
-        createTag(
-            "div",
-            {},
-            { textContent: t("graphLinkCount").replace("{n}", chapter.degree) },
-        ),
+        createTag("div", {}, { textContent: links }),
         element("div", "relatedCardAction", action),
         ...extra,
     );

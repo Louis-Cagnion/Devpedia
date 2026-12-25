@@ -97,6 +97,7 @@ function buildMap({ header, content }, { graph, chapters }, library, signal) {
         alone.textContent = chapter?.degree === 0 ? t("graphIsolated") : "";
         fillCard(parts.card, chapter, {
             isCurrent: false,
+            shownLinks: chapter ? nearOf(positionOf(chapter.index)).first.length : undefined,
             onClose: () => {
                 parts.frame.focus({ preventScroll: true });
                 view.select(null);
