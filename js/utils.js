@@ -57,3 +57,20 @@ export async function fetchFileToTextOrJson(path, type) {
     });
     return await type === 'text' ? file.text() : file.json();
 }
+
+/**
+ * @brief Removes, in place, the markdown backticks of every label of a struct's tree, which
+ * the site displays as plain text.
+ *
+ * @param {Array} entries categories, subjects or chapters
+ *
+ * @returns {Array} `entries`
+ */
+export function withPlainLabels(entries) {
+    entries.forEach(entry => {
+        entry.label = entry.label.replaceAll("`", "");
+        withPlainLabels(entry.subjects ?? []);
+        withPlainLabels(entry.chapters ?? []);
+    });
+    return entries;
+}

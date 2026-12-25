@@ -1,5 +1,5 @@
 import { appState } from "./state.js";
-import { fetchFileToTextOrJson, findSubject } from "./utils.js";
+import { fetchFileToTextOrJson, findSubject, withPlainLabels } from "./utils.js";
 
 /* ---- cross-language fallback for a page missing in the active language ----
    Folder/file names (ids) are never translated, so an id valid in one language's struct-*.json
@@ -12,7 +12,7 @@ const structCache = new Map();
 async function fetchStructCategories(lang) {
     if (structCache.has(lang)) return structCache.get(lang);
     const path = lang ? `./structure/struct-${lang}.json` : "./structure/struct.json";
-    const { categories } = await fetchFileToTextOrJson(path, 'json');
+    const categories = withPlainLabels((await fetchFileToTextOrJson(path, 'json')).categories);
     structCache.set(lang, categories);
     return categories;
 }
