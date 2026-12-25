@@ -11,11 +11,12 @@ const ZOOM_STEP = 1.4;
 /**
  * @brief Binds wheel, tap and one-finger rules on the element that holds the canvas.
  *
- * In "cooperative" mode (graph inside a chapter), a plain wheel and a single finger scroll
- * the page; Ctrl + wheel and two fingers move the graph.
+ * The wheel over the frame zooms and never scrolls the page, except over a card long enough
+ * to scroll. In "cooperative" mode (graph inside a chapter), a single finger scrolls the page
+ * and two fingers move the graph.
  *
  * @param {HTMLElement} stage parent of the canvas, so that these capture listeners run before
- * d3-zoom's own
+ * d3-zoom's own; its parent is the frame of the graph
  * @param {{cooperative: boolean, signal: AbortSignal, onZoom: Function, onTap: Function,
  * onMove: Function, onPress: Function}} on onZoom(factor, point), onTap(point, pointerType),
  * onMove() after a drag or pinch, onPress(pointerType) when a button or finger goes down
@@ -26,10 +27,11 @@ export function bindGestures(stage, { cooperative, signal, onZoom, onTap, onMove
         return { x: clientX - rect.left, y: clientY - rect.top };
     };
     const capture = { capture: true, signal };
-    // Capture on the parent: d3-zoom, listening below, never sees a stopped event.
-    stage.addEventListener("wheel", event => {
+    // Capture on the frame: d3-zoom, listening below, never sees a stopped event.
+    stage.parentElement.addEventListener("wheel", event => {
         event.stopPropagation();
-        if (cooperative && !event.ctrlKey && !event.metaKey)
+        const card = event.target.closest(".relatedCard");
+        if (!event.ctrlKey && card && card.scrollHeight > card.clientHeight)
             return;
         event.preventDefault();
         onZoom(wheelFactor(event), pointOf(event));

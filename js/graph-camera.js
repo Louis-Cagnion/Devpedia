@@ -84,6 +84,24 @@ export function nearestPoint(points, target) {
 }
 
 /**
+ * @brief Middle of the part of a frame that a card laid over its bottom left corner leaves.
+ *
+ * @param {{width: number, height: number}} size of the frame
+ * @param {?{left: number, top: number, width: number}} card null without a card
+ *
+ * @returns {{x: number, y: number}}
+ */
+export function freeCentre({ width, height }, card) {
+    if (!card)
+        return { x: width / 2, y: height / 2 };
+    const right = card.left + card.width;
+    // A card as wide as the frame only leaves the room above it.
+    return right > width * 0.6
+        ? { x: width / 2, y: card.top / 2 }
+        : { x: (right + width) / 2, y: height / 2 };
+}
+
+/**
  * @brief Zoom factor of a wheel event.
  *
  * @param {{deltaY: number, deltaMode: number, ctrlKey: boolean}} event a WheelEvent

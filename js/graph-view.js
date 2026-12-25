@@ -2,7 +2,13 @@
  * Draws a graph on one canvas and drives its camera, selection and titles. Knows nothing of
  * chapters or pages: the caller gives a scene, so every graph of the site can use it.
  */
-import { fitTransform, nearestPoint, project, sizeFactor } from "./graph-camera.js";
+import {
+    fitTransform,
+    freeCentre,
+    nearestPoint,
+    project,
+    sizeFactor,
+} from "./graph-camera.js";
 import { bindGestures, bindKeys } from "./graph-gestures.js";
 import { placeLabels } from "./graph-labels.js";
 import { buildStyle, dotRadius, labelOrder, mapDetail } from "./graph-scene.js";
@@ -70,15 +76,17 @@ function adjacencyOf({ nodes, edges }) {
  * @brief Creates the view of a graph. A scene is {nodes: {title, degree, color}[], edges:
  * number[][], center: ?number, firstCount: number, arrange: room => points, map}: "arrange"
  * gives one world point per node for a room {width, height}. Without "map" the scene is a
- * star around "center"; "map" is {clusters: {title, x, y}[]}, see mapScene().
+ * star around "center"; "map" is {clusters: {title, x, y}[]}, see mapScene(). An optional
+ * "near: position => {first, second}" says what a selection keeps, its neighbours by default.
  *
  * @param {{frame: HTMLElement, stage: HTMLElement, card: HTMLElement}} parts focusable frame,
  * element that receives the canvas and the pointer, panel laid over it
  * @param {{d3: object, cooperative: boolean, signal: AbortSignal,
  * onSelect: (position: ?number) => void}} options "signal" releases the view
  *
- * @returns {{show: (scene: object) => void, zoomBy: Function, fit: Function,
- * select: (position: ?number) => void}}
+ * @returns {{show: Function, zoomBy: Function, fit: Function, select: Function,
+ * reveal: (position: number) => void, refresh: Function}} "refresh" redraws after "near" or
+ * the card has changed
  */
 export function createGraphView({ frame, stage, card }, options) {
     const { d3, cooperative, signal, onSelect } = options;
@@ -114,6 +122,8 @@ export function createGraphView({ frame, stage, card }, options) {
             request = requestAnimationFrame(draw);
     }
 
+    const nearOf = () => (selected === null ? undefined : scene.near?.(selected));
+
     const radiusOf = (position, factor) => dotRadius(
         scene.nodes[position].degree,
         factor,
@@ -146,7 +156,7 @@ export function createGraphView({ frame, stage, card }, options) {
     function starTitles(factor) {
         const look = size.width < NARROW ? "spoke" : "wideSpoke";
         const hub = project(transform, points[scene.center]);
-        order ??= labelOrder(scene, selected);
+        order ??= labelOrder(scene, selected, nearOf());
         const candidates = order.map(position => titleOf(position, factor, look, hub));
         // The first level before the second, then short titles first: more of them named.
         const far = ({ position }) => position > scene.firstCount;
@@ -173,7 +183,7 @@ export function createGraphView({ frame, stage, card }, options) {
         }));
         if (!limit)
             return { candidates, limit };
-        order ??= labelOrder(scene, selected);
+        order ??= labelOrder(scene, selected, nearOf());
         let measured = 0;
         for (const position of order) {
             const { x, y } = project(transform, points[position]);
@@ -199,12 +209,7 @@ export function createGraphView({ frame, stage, card }, options) {
             return { left: x - half, top: y - half, width: 2 * half, height: 2 * half };
         });
         if (!card.hidden)
-            boxes.push({
-                left: card.offsetLeft,
-                top: card.offsetTop,
-                width: card.offsetWidth,
-                height: card.offsetHeight,
-            });
+            boxes.push(cardBox());
         return boxes;
     }
 
@@ -258,7 +263,7 @@ export function createGraphView({ frame, stage, card }, options) {
             return;
         const factor = sizeFactor(transform.k);
         if (style?.factor !== factor) {
-            const built = buildStyle(scene, { selected, theme, factor });
+            const built = buildStyle(scene, { selected, theme, factor, near: nearOf() });
             style = {
                 factor,
                 radii: built.nodes.map(node => node.radius),
@@ -338,9 +343,50 @@ export function createGraphView({ frame, stage, card }, options) {
         selection.call(behaviour.translateBy, dx / transform.k, dy / transform.k);
     }
 
-    function zoomBy(factor, anchor = { x: size.width / 2, y: size.height / 2 }) {
+    /** @brief Box of the card laid over the frame, or null. */
+    const cardBox = () => (card.hidden ? null : {
+        left: card.offsetLeft,
+        top: card.offsetTop,
+        width: card.offsetWidth,
+        height: card.offsetHeight,
+    });
+
+    /** @brief World point shown in the middle of the free part of the frame. */
+    function worldAt(screen) {
+        const { k, x, y } = transform;
+        return { x: (screen.x - x) / k, y: (screen.y - y) / k };
+    }
+
+    /** @brief Moves a dot to the middle of the free part of the frame. */
+    function centreOn(position) {
+        const target = freeCentre(size, cardBox());
+        const point = project(transform, points[position]);
+        pan(target.x - point.x, target.y - point.y);
+    }
+
+    /**
+     * @brief Zooms about "anchor". Without one (buttons, keys), a map aims at the selection,
+     * else when zooming in at the chapter nearest to the middle: the middle may be empty.
+     */
+    function zoomBy(factor, anchor) {
         moved = true;
-        selection.call(behaviour.scaleBy, factor, [anchor.x, anchor.y]);
+        let about = anchor ?? { x: size.width / 2, y: size.height / 2 };
+        if (!anchor && scene?.map && points.length && (selected !== null || factor > 1)) {
+            about = freeCentre(size, cardBox());
+            centreOn(selected ?? nearestPoint(points, worldAt(about)));
+        }
+        selection.call(behaviour.scaleBy, factor, [about.x, about.y]);
+    }
+
+    /** @brief Moves the selected dot back into sight when the card hides it. */
+    function uncover() {
+        if (selected === null || card.hidden || !points.length)
+            return;
+        const point = project(transform, points[selected]);
+        const covered = point.x < card.offsetLeft + card.offsetWidth + 16
+            && point.y > card.offsetTop - 16;
+        if (covered)
+            centreOn(selected);
     }
 
     /**
@@ -354,13 +400,22 @@ export function createGraphView({ frame, stage, card }, options) {
         order = null;
         onSelect(position);
         schedule();
-        if (position === null || card.hidden)
-            return;
-        const point = project(transform, points[position]);
-        const covered = point.x < card.offsetLeft + card.offsetWidth + 16
-            && point.y > card.offsetTop - 16;
-        if (covered)
-            pan(size.width / 2 - point.x, size.height * 0.3 - point.y);
+        uncover();
+    }
+
+    /** @brief Selects a node and moves the camera to it if it is out of the frame. */
+    function reveal(position) {
+        select(position);
+        const { x, y } = project(transform, points[position]);
+        if (x < 0 || x > size.width || y < 0 || y > size.height)
+            centreOn(position);
+    }
+
+    function refresh() {
+        style = null;
+        order = null;
+        uncover();
+        schedule();
     }
 
     /**
@@ -370,9 +425,10 @@ export function createGraphView({ frame, stage, card }, options) {
     function aim() {
         if (!scene?.map || !points.length)
             return;
-        const { k, x, y } = transform;
-        const middle = { x: (size.width / 2 - x) / k, y: (size.height / 2 - y) / k };
-        const position = nearestPoint(points, middle);
+        const position = nearestPoint(
+            points,
+            worldAt({ x: size.width / 2, y: size.height / 2 }),
+        );
         const point = project(transform, points[position]);
         pan(size.width / 2 - point.x, size.height / 2 - point.y);
         select(position);
@@ -446,5 +502,7 @@ export function createGraphView({ frame, stage, card }, options) {
         zoomBy,
         fit,
         select,
+        reveal,
+        refresh,
     };
 }

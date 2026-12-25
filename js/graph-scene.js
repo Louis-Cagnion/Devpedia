@@ -105,23 +105,29 @@ export function dotRadius(degree, factor, focus = false) {
     return focus ? Math.max(radius * 1.2, 7) : radius;
 }
 
+/** @brief Direct neighbours of a node, when the caller gives no other neighbourhood. */
+function directOnly(scene, position) {
+    return { first: scene.adjacency[position], second: [] };
+}
+
 /**
  * @brief Style of every dot and link of a scene. With a selection, the chosen chapter and its
- * neighbours stay, the rest fades out.
+ * neighbourhood stay, the rest fades out.
  *
  * Order "z": faded links 0, lit links 1, faded dots 2, lit dots 3, chosen dot 4.
  *
  * @param {object} scene {nodes: {degree, color}[], edges, adjacency, center}
- * @param {{selected: ?number, theme: object, factor: number}} state "selected" is a position
- * in scene.nodes
+ * @param {{selected: ?number, theme: object, factor: number, near: (object|undefined)}} state
+ * "selected" is a position in scene.nodes, "near" the {first, second} positions around it
  *
  * @returns {{nodes: object[], edges: object[]}} {color, radius, z} and {color, width, z}
  */
-export function buildStyle(scene, { selected, theme, factor }) {
+export function buildStyle(scene, { selected, theme, factor, near }) {
     const focus = selected ?? scene.center;
-    const lit = selected === null
-        ? null
-        : new Set([selected, ...scene.adjacency[selected]]);
+    const around = selected === null ? null : near ?? directOnly(scene, selected);
+    const lit = around && new Set([selected, ...around.first, ...around.second]);
+    // Links of the second level leave from the first one.
+    const relays = new Set(around?.second.length ? around.first : []);
     const nodes = scene.nodes.map((node, i) => {
         const radius = dotRadius(node.degree, factor, i === focus);
         if (i === focus)
@@ -135,11 +141,14 @@ export function buildStyle(scene, { selected, theme, factor }) {
     const quiet = mixColor(theme.muted, theme.background, fade);
     const hidden = mixColor(theme.muted, theme.background, 0.95);
     const bright = mixColor(theme.accent, theme.background, 0.25);
+    const onward = mixColor(theme.accent, theme.background, 0.65);
     const edges = scene.edges.map(([a, b]) => {
         if (!lit)
             return { color: quiet, width: 1, z: 0 };
-        return a === selected || b === selected
-            ? { color: bright, width: 1.5, z: 1 }
+        if (a === selected || b === selected)
+            return { color: bright, width: 1.5, z: 1 };
+        return (relays.has(a) || relays.has(b)) && lit.has(a) && lit.has(b)
+            ? { color: onward, width: 1, z: 1 }
             : { color: hidden, width: 1, z: 0 };
     });
     return { nodes, edges };
@@ -224,19 +233,26 @@ export function mapDetail(zoom, selected, area) {
 
 /**
  * @brief Positions of the scene in the order their titles deserve a place: the chosen
- * chapter, then the most connected. With a selection, only it and its neighbours.
+ * chapter, then the most connected. With a selection, only it and its neighbourhood, the
+ * direct neighbours first.
  *
  * @param {object} scene {nodes: {degree}[], adjacency, center}
  * @param {?number} selected position in scene.nodes
+ * @param {{first: number[], second: number[]}} [near] positions around the selection
  *
  * @returns {number[]}
  */
-export function labelOrder(scene, selected) {
+export function labelOrder(scene, selected, near) {
     const chosen = selected ?? scene.center;
-    const pool = selected === null
-        ? scene.nodes.map((_, i) => i)
-        : [selected, ...scene.adjacency[selected]];
+    const around = selected === null ? null : near ?? directOnly(scene, selected);
+    const pool = around
+        ? [selected, ...around.first, ...around.second]
+        : scene.nodes.map((_, i) => i);
+    const far = new Set(around?.second);
     const degree = i => scene.nodes[i].degree;
     const chosenFirst = (a, b) => (b === chosen) - (a === chosen);
-    return pool.sort((a, b) => chosenFirst(a, b) || degree(b) - degree(a) || a - b);
+    return pool.sort((a, b) => chosenFirst(a, b)
+        || far.has(a) - far.has(b)
+        || degree(b) - degree(a)
+        || a - b);
 }
