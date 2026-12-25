@@ -15,9 +15,22 @@ import "./router-media-session.js";
 import { resolveNextChapterAcrossSite, resolvePreviousChapterAcrossSite } from "./router-chapter-order.js";
 import { t, tEntityLabel } from "./i18n.js";
 import { resolveAcrossLanguages } from "./router-language-fallback.js";
-import { PENDING_NAV_KEY, buildNavUrl, parseNavParams, pushNavUrl, replayingUrl } from "./nav-url.js";
+import {
+    GRAPH_PAGE_ID,
+    GRAPH_URL,
+    PENDING_NAV_KEY,
+    buildNavUrl,
+    isGraphPageShown,
+    parseNavParams,
+    pushNavUrl,
+    replayingUrl,
+} from "./nav-url.js";
 import { resolveLegacyCategory } from "./legacy-category-redirects.js";
-import { appendRelatedNotions, releaseRelatedNotions } from "./graph-block.js";
+import {
+    appendRelatedNotions,
+    createGraphPage,
+    releaseRelatedNotions,
+} from "./graph-block.js";
 import { bindChapterShortcuts } from "./router-chapter-shortcuts.js";
 
 /**
@@ -61,12 +74,16 @@ function renderAcrossLanguages(categoryId, subjectId, pageId) {
  * Resolved through {@link resolveLegacyCategory} first, so an old folded-away category id still
  * lands on its new location.
  *
- * @param {{categoryId: string, subjectId: string|null, pageId: string}} rawTarget
+ * @param {{view: "graph"}|{categoryId: string, subjectId: ?string, pageId: string}} rawTarget
  *
  * @returns {boolean} whether navigation happened, directly or (if `categoryId` doesn't exist in
  *   the active language) asynchronously via {@link renderAcrossLanguages}
  */
 function navigateToTarget(rawTarget) {
+    if (rawTarget.view === "graph") {
+        openGraphPage();
+        return true;
+    }
     const { categoryId, subjectId, pageId } = resolveLegacyCategory(rawTarget);
     const category = findCategory({ id: categoryId });
     if (!category) {
@@ -484,6 +501,7 @@ export async function generateHomePage() {
     appState.curPageId = 'acceuil';
     pushNavUrl(window.location.pathname);
     const homeInfos = await fetchFileToTextOrJson(`./${getContentDir()}/acceuil.md`, 'text');
+    if (isGraphPageShown()) return;
     generatePageContent(homeInfos, 'acceuil', false);
 }
 
@@ -515,6 +533,7 @@ async function renderChapter(categoryId, path, chapter, subjectId = null, resolv
     appState.curSubject = subjectId;
     appState.curPageId = chapter.id;
     const chapterInfos = await fetchFileToTextOrJson(path, 'text');
+    if (isGraphPageShown()) return;
     const category = resolvedCategory ?? findCategory({id: categoryId});
     const subject = subjectId ? (resolvedSubject ?? findSubject(category, subjectId)) : null;
     const chapters = (subject ? subject.chapters : category.chapters) ?? [];
@@ -561,6 +580,7 @@ async function renderSubject(category, subject, lang = appState.lang) {
     const contentDir = getContentDir(lang);
     const path = `./${contentDir}/${category.folder}/${subject.folder}/${subject.id}.md`;
     const subjectInfos = await fetchFileToTextOrJson(path, 'text');
+    if (isGraphPageShown()) return;
     const pageDiv = generatePageContent(subjectInfos, subject.id, true, currentPreviousChapter, currentNextChapter, createBreadcrumb(category, null), fallbackNoticeFor(lang), tEntityLabel("subjectLabels", subject.id, subject.label));
     generateChildList(pageDiv, subject.chapters ?? [], subject.id, (chapter) => {
         appState.navigationStack.push({type: 'subject', categoryId: category.id, subjectId: subject.id});
@@ -585,6 +605,7 @@ async function renderCategory(category, lang = appState.lang) {
     setIntroPageNeighbors();
     const contentDir = getContentDir(lang);
     const pageInfos = await fetchFileToTextOrJson(`./${contentDir}/${category.folder}/description.md`, 'text');
+    if (isGraphPageShown()) return;
     const pageDiv = generatePageContent(pageInfos, category.id, true, currentPreviousChapter, currentNextChapter, null, fallbackNoticeFor(lang));
     if (category.subjects) {
         generateChildList(pageDiv, category.subjects, category.id, (subject) => {
@@ -600,6 +621,25 @@ async function renderCategory(category, lang = appState.lang) {
         });
     }
     moveBottomNavToEnd(pageDiv);
+}
+
+/** @brief Opens the page of the global graph. No-op if it's already the one displayed. */
+export function openGraphPage() {
+    closeMobileMenu();
+    if (isGraphPageShown()) return;
+    pushNavUrl(GRAPH_URL);
+    clearCurrentPage();
+    clearChapterNeighbors();
+    appState.curCategory = GRAPH_PAGE_ID;
+    appState.curSubject = null;
+    appState.curPageId = GRAPH_PAGE_ID;
+    appState.navigationStack = [{type: 'home'}];
+    const pageDiv = createGraphPage(GRAPH_PAGE_ID);
+    attachContentLinkHandler(pageDiv);
+    document.body.append(pageDiv);
+    setPageOutline([]);
+    syncSidebars();
+    window.scrollTo(0, 0);
 }
 
 /**

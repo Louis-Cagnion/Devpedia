@@ -2,65 +2,24 @@
  * Content of the open "related notions" block: loads the graph, then draws the neighbours of
  * the chapter as a star and lists them as links.
  */
-import { importWithin, setStatus } from "./graph-block.js";
+import { dataErrorDetail, loadLibrary, setStatus } from "./graph-block.js";
 import { loadGraph, neighbors } from "./graph-data.js";
-import { chapterList, fillCard } from "./graph-list.js";
-import { categoryTones, drawnNeighbors } from "./graph-scene.js";
+import {
+    chapterList,
+    chapterReader,
+    createFrame,
+    fillCard,
+    graphBox,
+    graphButton,
+    zoomButtons,
+} from "./graph-list.js";
+import { drawnNeighbors, edgesBetween } from "./graph-scene.js";
 import { starLayout } from "./graph-star.js";
 import { createGraphView } from "./graph-view.js";
-import { t, tEntityLabel } from "./i18n.js";
-import { buildNavUrl } from "./nav-url.js";
-import { resolveAcrossLanguages } from "./router-language-fallback.js";
+import { t } from "./i18n.js";
 import { createTag } from "./tags.js";
 
 const DRAWN_LIMIT = 60;
-const LIBRARY_PATH = "js/vendor/d3.bundle.js";
-const ZOOM_STEP = 1.4;
-
-let libraryPromise = null;
-let libraryFailures = 0;
-
-/**
- * @brief The drawing library, downloaded once. A failure is forgotten; the next try asks for
- * a new address, a browser remembering a failed import.
- *
- * @returns {Promise<object>}
- */
-function loadLibrary() {
-    const retry = libraryFailures ? `?try=${libraryFailures}` : "";
-    libraryPromise ??= importWithin(import(`./vendor/d3.bundle.js${retry}`), LIBRARY_PATH)
-        .catch(error => {
-            libraryPromise = null;
-            libraryFailures += 1;
-            throw error;
-        });
-    return libraryPromise;
-}
-
-/**
- * @brief What the block shows of one chapter of the graph.
- *
- * @param {{c: string, s: ?string, p: string}} node a node of graph.json
- * @param {number} degree number of relations of the chapter
- * @param {Map<string, string>} tones see categoryTones()
- *
- * @returns {Promise<?object>} null when no language has this chapter
- */
-async function describeChapter({ c, s, p }, degree, tones) {
-    const found = await resolveAcrossLanguages(c, s, p);
-    if (!found?.chapter)
-        return null;
-    const { category, subject, chapter } = found;
-    return {
-        c,
-        degree,
-        color: tones.get(c),
-        title: chapter.label,
-        category: tEntityLabel("categoryLabels", category.id, category.label),
-        subject: subject && tEntityLabel("subjectLabels", subject.id, subject.label),
-        href: buildNavUrl(c, s, p),
-    };
-}
 
 /**
  * @brief The chapter and its neighbours of both levels, with the relations of the graph.
@@ -73,78 +32,15 @@ async function describeChapter({ c, s, p }, degree, tones) {
  */
 async function neighborhood(graph, id) {
     const found = neighbors(graph, id, 2);
-    const degrees = graph.nodes.map(() => 0);
-    for (const [a, b] of graph.edges) {
-        degrees[a] += 1;
-        degrees[b] += 1;
-    }
-    const tones = categoryTones(graph.nodes);
-    const missing = [];
-    const describe = async indices => {
-        const chapters = [];
-        // One after the other: the first miss downloads a structure the next ones reuse.
-        for (const index of indices) {
-            const node = graph.nodes[index];
-            const chapter = await describeChapter(node, degrees[index], tones);
-            if (chapter)
-                chapters.push({ ...chapter, index });
-            else
-                missing.push(`${node.c}/${node.s ?? ""}/${node.p}`);
-        }
-        return chapters;
-    };
+    const chapters = chapterReader(graph);
     const centerIndex = graph.nodes.findIndex(
         ({ c, s, p }) => `${c}/${s ?? ""}/${p}` === id,
     );
-    const [center] = await describe([centerIndex]);
-    const first = await describe(found.first);
-    const second = await describe(found.second);
-    if (missing.length)
-        console.warn(`graph.json : chapitres absents de la structure : ${missing.join(", ")}`);
+    const [center] = await chapters.read([centerIndex]);
+    const first = await chapters.read(found.first);
+    const second = await chapters.read(found.second);
+    chapters.report();
     return { center, first, second };
-}
-
-/** @brief Relations between the drawn chapters, as pairs of positions in "chapters". */
-function edgesBetween(graph, chapters) {
-    const positions = new Map(chapters.map(({ index }, position) => [index, position]));
-    return graph.edges
-        .filter(([a, b]) => positions.has(a) && positions.has(b))
-        .map(([a, b]) => [positions.get(a), positions.get(b)]);
-}
-
-function button(label, onClick, attributes = {}) {
-    const created = createTag(
-        "button",
-        { type: "button", class: "relatedButton", ...attributes },
-        { textContent: label },
-    );
-    created.addEventListener("click", onClick);
-    return created;
-}
-
-function box(className, ...children) {
-    const created = createTag("div", { class: className });
-    created.append(...children);
-    return created;
-}
-
-/**
- * @brief Focusable frame of the graph, its stage and its card.
- *
- * @param {string} title title of the chapter of the page
- *
- * @returns {{frame: HTMLElement, stage: HTMLElement, card: HTMLElement}}
- */
-function createFrame(title) {
-    const stage = box("relatedStage");
-    const card = box("relatedCard");
-    card.setAttribute("aria-live", "polite");
-    card.hidden = true;
-    const frame = box("relatedFrame", stage, card);
-    frame.tabIndex = 0;
-    frame.setAttribute("role", "group");
-    frame.setAttribute("aria-label", t("graphFrameLabel").replace("{title}", title));
-    return { frame, stage, card };
 }
 
 /**
@@ -158,7 +54,7 @@ function createFrame(title) {
  * is to be filled with the chapters of the scene, which the card reads
  */
 function createLocalView(library, around, signal) {
-    const parts = createFrame(around.center.title);
+    const parts = createFrame(t("graphFrameLabel").replace("{title}", around.center.title));
     const drawn = [];
     const view = createGraphView(parts, {
         d3: library,
@@ -178,15 +74,7 @@ function createLocalView(library, around, signal) {
                 parts.card.scrollIntoView({ block: "nearest", behavior: "instant" });
         },
     });
-    const zooms = box(
-        "relatedZoom",
-        button("\u2212", () => view.zoomBy(1 / ZOOM_STEP), {
-            "aria-label": t("graphZoomOut"),
-        }),
-        button("+", () => view.zoomBy(ZOOM_STEP), { "aria-label": t("graphZoomIn") }),
-        button(t("graphFit"), () => view.fit()),
-    );
-    return { view, frame: parts.frame, zooms, drawn };
+    return { view, frame: parts.frame, zooms: zoomButtons(view), drawn };
 }
 
 /**
@@ -201,7 +89,7 @@ function createLocalView(library, around, signal) {
 function buildContent(content, graph, around, library, signal) {
     const { center, first, second } = around;
     const local = library && createLocalView(library, around, signal);
-    const notice = box("relatedHidden");
+    const notice = graphBox("relatedHidden");
     const list = createTag("nav", { class: "relatedList", "aria-label": t("graphTitle") });
     let deep = false;
 
@@ -219,25 +107,25 @@ function buildContent(content, graph, around, library, signal) {
         local.drawn.splice(0, Infinity, center, ...shown.first, ...shown.second);
         local.view.show({
             nodes: local.drawn,
-            edges: edgesBetween(graph, local.drawn),
+            edges: edgesBetween(graph.edges, local.drawn),
             center: 0,
             firstCount: shown.first.length,
             arrange: room => starLayout(shown.first, shown.second, room),
         });
     }
 
-    const toggle = button(t("graphShowSecond"), () => {
+    const toggle = graphButton(t("graphShowSecond"), () => {
         deep = !deep;
         toggle.textContent = t(deep ? "graphHideSecond" : "graphShowSecond");
         draw();
     });
     toggle.hidden = !second.length;
-    const toolbar = box("relatedToolbar", toggle);
+    const toolbar = graphBox("relatedToolbar", toggle);
     // Arrows and swipes made inside "relatedGraph" do not change chapter.
-    const widget = box("relatedGraph", toolbar);
+    const widget = graphBox("relatedGraph", toolbar);
     if (local) {
         toolbar.append(local.zooms);
-        const hint = box("relatedHint");
+        const hint = graphBox("relatedHint");
         hint.textContent = t("graphHint");
         widget.append(local.frame, notice, hint);
     }
@@ -258,9 +146,7 @@ async function fill({ status, content }, id, signal, retry) {
     if (signal.aborted)
         return;
     if (data.status === "rejected") {
-        const { cause, message } = data.reason;
-        const detail = cause ? `structure/graph.json : ${cause.message}` : message;
-        setStatus(status, [t("graphDataError"), detail], retry);
+        setStatus(status, [t("graphDataError"), dataErrorDetail(data.reason)], retry);
         return;
     }
     const graph = data.value;

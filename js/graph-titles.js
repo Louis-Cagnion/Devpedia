@@ -7,6 +7,8 @@ import { wrapText } from "./graph-labels.js";
 const LOOKS = {
     spoke: { size: 11, weight: 500, maxWidth: 112 },
     wideSpoke: { size: 11, weight: 500, maxWidth: 180 },
+    chapter: { size: 12, weight: 500, maxWidth: 168 },
+    cluster: { size: 13, weight: 700, maxWidth: 132 },
     focus: { size: 13, weight: 700, maxWidth: 188 },
 };
 
@@ -52,14 +54,16 @@ export function createTitles(context, theme) {
      * @brief Draws the ring, then the placed titles.
      *
      * @param {object[]} labels placed candidates, see placeLabels()
-     * @param {{x: number, y: number, radius: number}} ring dot of the chosen chapter
+     * @param {?{x: number, y: number, radius: number}} ring dot of the chosen chapter
      */
     function draw(labels, ring) {
-        context.beginPath();
-        context.arc(ring.x, ring.y, ring.radius + 4, 0, 2 * Math.PI);
-        context.lineWidth = 2;
-        context.strokeStyle = theme.ring;
-        context.stroke();
+        if (ring) {
+            context.beginPath();
+            context.arc(ring.x, ring.y, ring.radius + 4, 0, 2 * Math.PI);
+            context.lineWidth = 2;
+            context.strokeStyle = theme.ring;
+            context.stroke();
+        }
         context.textAlign = "center";
         context.textBaseline = "top";
         context.lineJoin = "round";

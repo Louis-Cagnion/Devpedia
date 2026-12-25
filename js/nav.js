@@ -2,7 +2,7 @@ import { loadCategory, resumePendingNavigation } from "./router.js";
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
 import { fetchFileToTextOrJson } from "./utils.js";
-import { initSidebars } from "./sidebar.js";
+import { createGraphLink, initSidebars } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
 import { initI18n, t, tEntityLabel } from "./i18n.js";
@@ -132,13 +132,16 @@ function createAppendLogo(navBar) {
 }
 
 /**
- * @brief Creates and attaches the search bar, language switcher, and mobile menu button.
+ * @brief Creates and attaches the graph link, search bar, language switcher, and mobile menu
+ * button.
  *
  * @param {HTMLElement} navBarRightSide
  * @param {HTMLElement} menuDiv
  * @param {Object} categories
  */
 function createAppendSearchbarButton(navBarRightSide, menuDiv, categories) {
+    // Before the search bar, which gives up its width: no category leaves the row for it.
+    navBarRightSide.append(createGraphLink("navGraphLink", t("graphNav")));
     const searchBar = createTag("input", {
             class: "navBarSearch",
             type:"search",

@@ -2,15 +2,19 @@
  * Draws a graph on one canvas and drives its camera, selection and titles. Knows nothing of
  * chapters or pages: the caller gives a scene, so every graph of the site can use it.
  */
-import { fitTransform, project, sizeFactor } from "./graph-camera.js";
+import { fitTransform, nearestPoint, project, sizeFactor } from "./graph-camera.js";
 import { bindGestures, bindKeys } from "./graph-gestures.js";
 import { placeLabels } from "./graph-labels.js";
-import { buildStyle, dotRadius, labelOrder } from "./graph-scene.js";
+import { buildStyle, dotRadius, labelOrder, mapDetail } from "./graph-scene.js";
 import { createTitles } from "./graph-titles.js";
 import { createTag } from "./tags.js";
 
 const PADDING = 14;
 const MAX_FIT_SCALE = 2;
+// Room left around a map, whose category names need more than the dots of a star.
+const MAP_PADDING = { narrow: 28, wide: 56 };
+// Chapter titles measured for one frame: far more than a screen can hold.
+const MAX_CANDIDATES = 300;
 // Zoom range, as multiples of the scale that shows everything.
 const ZOOM_RANGE = { min: 0.6, max: 12 };
 // Below this frame width, titles are wrapped narrower.
@@ -64,8 +68,9 @@ function adjacencyOf({ nodes, edges }) {
 
 /**
  * @brief Creates the view of a graph. A scene is {nodes: {title, degree, color}[], edges:
- * number[][], center: number, firstCount: number, arrange: room => points}: "arrange" gives
- * one world point per node for a room {width, height}.
+ * number[][], center: ?number, firstCount: number, arrange: room => points, map}: "arrange"
+ * gives one world point per node for a room {width, height}. Without "map" the scene is a
+ * star around "center"; "map" is {clusters: {title, x, y}[]}, see mapScene().
  *
  * @param {{frame: HTMLElement, stage: HTMLElement, card: HTMLElement}} parts focusable frame,
  * element that receives the canvas and the pointer, panel laid over it
@@ -88,6 +93,8 @@ export function createGraphView({ frame, stage, card }, options) {
     let scene = null;
     let points = [];
     let transform = d3.zoomIdentity;
+    // Scale that shows the whole scene: the zoom levels of a map are multiples of it.
+    let fitScale = 1;
     let selected = null;
     // Caches, dropped when the scene or the selection changes.
     let style = null;
@@ -113,23 +120,34 @@ export function createGraphView({ frame, stage, card }, options) {
         position === (selected ?? scene.center),
     );
 
-    /** @brief Titles to place, best first. */
-    function titleCandidates(factor) {
-        const focus = selected ?? scene.center;
+    /**
+     * @brief Title of a chapter as a candidate for placeLabels(); the chosen one is forced.
+     *
+     * @param {number} position in scene.nodes
+     * @param {number} factor zoom multiplier of the dots
+     * @param {string} look see createTitles()
+     * @param {?{x: number, y: number}} hub screen centre of a star
+     *
+     * @returns {object}
+     */
+    function titleOf(position, factor, look, hub) {
+        const forced = position === (selected ?? scene.center);
+        return {
+            position,
+            forced,
+            radius: radiusOf(position, factor),
+            hub: forced ? null : hub,
+            ...project(transform, points[position]),
+            ...titles.box(scene.nodes[position].title, forced ? "focus" : look),
+        };
+    }
+
+    /** @brief Titles of a star, best first. */
+    function starTitles(factor) {
         const look = size.width < NARROW ? "spoke" : "wideSpoke";
         const hub = project(transform, points[scene.center]);
         order ??= labelOrder(scene, selected);
-        const candidates = order.map(position => {
-            const forced = position === focus;
-            return {
-                position,
-                forced,
-                radius: radiusOf(position, factor),
-                hub: forced ? null : hub,
-                ...project(transform, points[position]),
-                ...titles.box(scene.nodes[position].title, forced ? "focus" : look),
-            };
-        });
+        const candidates = order.map(position => titleOf(position, factor, look, hub));
         // The first level before the second, then short titles first: more of them named.
         const far = ({ position }) => position > scene.firstCount;
         return candidates.sort((a, b) => b.forced - a.forced
@@ -137,9 +155,44 @@ export function createGraphView({ frame, stage, card }, options) {
             || a.height - b.height);
     }
 
-    /** @brief Rectangles no title may cover: the dots and the card. */
+    /**
+     * @brief Category names and chapter titles of a map, best first, and how many chapter
+     * titles may be written.
+     */
+    function mapTitles(factor) {
+        const { names, limit } = mapDetail(
+            transform.k / fitScale,
+            selected !== null,
+            size.width * size.height,
+        );
+        const candidates = (names ? scene.map.clusters : []).map(cluster => ({
+            cluster: true,
+            radius: 0,
+            ...project(transform, cluster),
+            ...titles.box(cluster.title, "cluster"),
+        }));
+        if (!limit)
+            return { candidates, limit };
+        order ??= labelOrder(scene, selected);
+        let measured = 0;
+        for (const position of order) {
+            const { x, y } = project(transform, points[position]);
+            if (x < 0 || x > size.width || y < 0 || y > size.height)
+                continue;
+            candidates.push(titleOf(position, factor, "chapter", null));
+            measured += 1;
+            if (measured === MAX_CANDIDATES)
+                break;
+        }
+        return { candidates, limit };
+    }
+
+    /**
+     * @brief Rectangles no title may cover: the card, and the dots of a star. The hundreds of
+     * dots of a map would leave no room for any title.
+     */
     function obstacles(factor) {
-        const boxes = points.map((point, position) => {
+        const boxes = (scene.map ? [] : points).map((point, position) => {
             const { x, y } = project(transform, point);
             // Half a pixel in: rounding must not refuse a title placed exactly 3 px away.
             const half = radiusOf(position, factor) - 0.5;
@@ -217,11 +270,15 @@ export function createGraphView({ frame, stage, card }, options) {
         drawLinks();
         drawDots();
         const focus = selected ?? scene.center;
-        const labels = placeLabels(titleCandidates(factor), {
+        const { candidates, limit } = scene.map
+            ? mapTitles(factor)
+            : { candidates: starTitles(factor) };
+        const labels = placeLabels(candidates, {
             ...size,
             obstacles: obstacles(factor),
+            limit,
         });
-        titles.draw(labels, {
+        titles.draw(labels, focus === null ? null : {
             ...project(transform, points[focus]),
             radius: radiusOf(focus, factor),
         });
@@ -230,10 +287,12 @@ export function createGraphView({ frame, stage, card }, options) {
     function fit() {
         if (!points.length)
             return;
+        const mapPadding = MAP_PADDING[size.width < NARROW ? "narrow" : "wide"];
         const { k, x, y } = fitTransform(points, size.width, size.height, {
-            padding: PADDING,
+            padding: scene.map ? mapPadding : PADDING,
             maxScale: MAX_FIT_SCALE,
         });
+        fitScale = k;
         behaviour.scaleExtent([k * ZOOM_RANGE.min, Math.max(k * ZOOM_RANGE.max, 3)]);
         selection.call(behaviour.transform, d3.zoomIdentity.translate(x, y).scale(k));
         moved = false;
@@ -304,6 +363,21 @@ export function createGraphView({ frame, stage, card }, options) {
             pan(size.width / 2 - point.x, size.height * 0.3 - point.y);
     }
 
+    /**
+     * @brief Keyboard counterpart of a click, on a map: brings the chapter nearest to the
+     * middle under it, even from an empty area, then picks it.
+     */
+    function aim() {
+        if (!scene?.map || !points.length)
+            return;
+        const { k, x, y } = transform;
+        const middle = { x: (size.width / 2 - x) / k, y: (size.height / 2 - y) / k };
+        const position = nearestPoint(points, middle);
+        const point = project(transform, points[position]);
+        pan(size.width / 2 - point.x, size.height / 2 - point.y);
+        select(position);
+    }
+
     /** @brief Position of the dot under a point of the stage, or null. */
     function pick({ x, y }, pointerType) {
         const factor = sizeFactor(transform.k);
@@ -335,7 +409,7 @@ export function createGraphView({ frame, stage, card }, options) {
             select(pick(point, pointerType));
         },
     });
-    bindKeys(frame, { pan, zoom: zoomBy, fit, clear: () => select(null), signal });
+    bindKeys(frame, { pan, zoom: zoomBy, fit, clear: () => select(null), aim, signal });
     const observer = new ResizeObserver(resize);
     observer.observe(stage);
     // A screen of another density leaves the frame's size, but fires this event.

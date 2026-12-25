@@ -1,6 +1,12 @@
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
-import { loadCategory, navigateToSubject, navigateToChapter } from "./router.js";
+import {
+    loadCategory,
+    navigateToSubject,
+    navigateToChapter,
+    openGraphPage,
+} from "./router.js";
+import { GRAPH_PAGE_ID, GRAPH_URL } from "./nav-url.js";
 import { createReaderControl } from "./reader-control.js";
 import { t, tEntityLabel } from "./i18n.js";
 
@@ -180,7 +186,39 @@ function scrollCurrentEntryIntoView() {
     if (current) current.scrollIntoView({ block: "nearest" });
 }
 
+/**
+ * @brief Link to the page of the global graph: a real link, which a plain click opens in
+ * place.
+ *
+ * @param {string} className
+ * @param {string} label visible text
+ *
+ * @returns {HTMLAnchorElement}
+ */
+export function createGraphLink(className, label) {
+    const link = createTag("a", {
+        class: `graphLink ${className}`,
+        href: GRAPH_URL,
+        "aria-label": t("graphPageTitle"),
+    }, { textContent: label });
+    link.addEventListener("click", (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openGraphPage();
+    });
+    return link;
+}
+
+function markGraphLinks() {
+    const current = appState.curPageId === GRAPH_PAGE_ID;
+    document.querySelectorAll(".graphLink").forEach(link => {
+        if (current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    });
+}
+
 function renderAll() {
+    markGraphLinks();
     renderTree(leftSidebarDiv.querySelector(".sidebarTreeContainer"), desktopOpenState);
     scrollCurrentEntryIntoView();
     renderOutline(rightSidebarDiv.querySelector(".sidebarOutlineContainer"));
@@ -234,6 +272,7 @@ export function initSidebars(initialCategories) {
     document.body.append(rightSidebarDiv);
 
     mobileMenuDiv = createTag("div", { class: "menuDiv" });
+    mobileMenuDiv.append(createGraphLink("menuGraphLink", t("graphPageTitle")));
     mobileMenuDiv.append(createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("categories") }));
     mobileMenuDiv.append(createTag("div", { class: "sidebarTreeContainer" }));
     mobileMenuDiv.append(createTag("div", { class: "sidebarOutlineContainer" }));
