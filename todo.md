@@ -5,12 +5,15 @@
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
 ## 0. Graphe des connaissances : défauts restants
-- `npm audit` signale 4 vulnérabilités (1 modérée, 3 hautes) sous `linkedom`, dépendance de développement : seul correctif proposé cassant (`--force`), à revoir quand une version à jour de `linkedom` sort.
-- Mineurs de la vérification finale du graphe : l'erreur de chargement s'affiche en anglais (`dataErrorDetail`, `js/graph-block.js`) ; à 390 px, ouvrir le graphe au clavier par le menu mobile laisse le focus sur `body` ; à essayer sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre.
-- Lus pendant les corrections, jamais reproduits : pendant le chargement d'une page, la touche média « suivant » pourrait relire la page retirée ; un « Retour » vers une page d'une autre langue ajoute une entrée d'historique (`js/router.js`, `popstate`).
-- Mineurs de la relecture du graphe (25/12/2026) : à 844 x 390 le cadre remplit l'écran (`css/graph.css:327`) ; bloc ouvert en 1,17 s en 4G lente (0,91 s en lançant données et bibliothèque dès le clic) ; commentaires trop longs (`js/router-chapter-shortcuts.js:43`, `js/graph-cluster.js:8`) ; docstring fausse de `worldAt` (`js/graph-view.js:374`) ; titre de groupe coupé entre colonnes (`break-inside: avoid`, `css/graph.css:243`) ; recherche de « $& » affiche « {query} » (`js/graph-index.js:97`) ; doublons (clé `c/s/p`, `fold`, `ZOOM_STEP`) ; erreurs techniques en français dans les autres langues.
-- Vu pendant le graphe, à traiter après : accents graves visibles dans des titres (« Le module `datetime` »), « Acceuil » dans la barre de navigation, commentaire de 5 lignes dans `css/responsive.css`.
-- Mineur : `scripts/generate-graph.js` compte aussi un lien écrit dans un bloc de code (un seul cas, `Docker/commandes-essentielles.md`, sans effet : la paire est aussi citée en prose).
+- `npm audit` : 3 vulnérabilités hautes sous `linkedom` (dépendance de développement), à revoir quand `linkedom` accepte `htmlparser2` 11.
+- À essayer par Louis sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre ; touche « suivant » d'un casque pendant un chargement ; ouverture de « Notions liées » en 4G lente (gain non mesuré).
+- Au menu mobile, ouvrir un chapitre, un sujet ou une catégorie au clavier doit aussi laisser le focus sur `body` (déduit du code, non joué).
+- Adresse d'une catégorie inconnue : l'accueil s'affiche, l'adresse fautive reste dans la barre.
+- `validateInternalLinks` (`scripts/generate-struct.js`) vérifie encore les liens écrits dans des blocs de code.
+- `xml`, `kubernetes`, `serveurs-web` et `modeles-de-decision-structuree` n'ont pas de nom traduit (`structure/ui-strings.json`) ; « Devpédia » avec accent dans des fichiers de `content/` ; `fetchFileToTextOrJson` (`js/utils.js`) ne contrôle pas le code de réponse.
+
+## 0.5 appliquer plan_refonte_graphique.md
+- Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
 
 ## 16. Audio des chapitres en attente
 Audio des chapitres C27 à C45 en 4 langues (aucun n'en a encore ; C31 : régénérer celui de `Langages/Domain-specific Languages (DSL)/sql`, texte ajouté). Les 17 chapitres C27 à C45 sont corrigés, traduits et fusionnés dans `main`.
