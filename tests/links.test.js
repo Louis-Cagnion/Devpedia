@@ -171,9 +171,17 @@ describe("links", () => {
             site.setLanguage(lang);
             const lost = [];
             const addresses = writtenLinks(lang);
+            const subjects = new Set(listPages(site.appState.categories)
+                .filter(page => page.kind === "subject")
+                .map(page => `${page.categoryId}/${page.pageId}`));
             for (const address of addresses) {
                 const [read] = await site.openUrl(address);
-                if (!read || read.endsWith("/acceuil.md")) lost.push(address);
+                // Without `p` the category page opens whatever `s` says: `s` is checked here.
+                const query = new URLSearchParams(address);
+                const isUnknownSubject = query.has("s") && !query.has("p")
+                    && !subjects.has(`${query.get("c")}/${query.get("s")}`);
+                if (!read || read.endsWith("/acceuil.md") || isUnknownSubject)
+                    lost.push(address);
             }
 
             assert.ok(addresses.length > 100, `only ${addresses.length} links found`);
