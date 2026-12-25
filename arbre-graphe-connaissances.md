@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 6/19)
+# Arbre : graphe interactif des connaissances (tâches validées 7/19)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : B2b
+Prochaine tâche prête : B3
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -80,7 +80,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - poids JavaScript compressé (gzip) ;
   - temps jusqu'au premier graphe affiché ;
   - images par seconde pendant 3 secondes de zoom, puis de déplacement.
-- [ ] **B2b, builder, sonnet/low** : dans `proto-graphe/`, variante de la vue locale en étoile (`?view=local&layout=star`), à comparer aux positions globales à la pause.
+- [v] **B2b, builder, sonnet/low** : dans `proto-graphe/`, variante de la vue locale en étoile (`?view=local&layout=star`), à comparer aux positions globales à la pause.
 - [ ] **B3 (moniteur)** : jouer la mesure seule, machine au repos ; ouvrir les trois pages dans Chrome ; vérifier souris, clavier et lisibilité.
   - Seuils à 490 chapitres : 100 Ko au plus, moins d'une seconde, 30 images par seconde au moins. Une bibliothèque qui en manque un est écartée.
   - Entre les autres : la plus légère, si clavier et lisibilité se valent. Aucune ne passe : le dire à Louis avec les chiffres, sans assouplir un seuil.
@@ -160,3 +160,4 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - B1 : la vue locale aux positions globales écrase les voisins en petits amas (d'où B2b). Sigma 4.1.4 date du 22/12/2026.
 - B2 : `node proto-graphe/mesure.mjs --port 8200` (430 s, rendu matériel par `--enable-gpu`) ; `--headed --passes 3` lève le plafond de 60 images par seconde. La page doit garder le canvas `.graph-overlay`.
 - B2 : Cytoscape ne fait que 6,7 images par seconde au zoom, peut-être à cause de `proto-graphe/adapters/cytoscape.js` qui réécrit chaque point (non profilé) ; sans effet sur le choix, son poids l'écartant.
+- B2b : vue en étoile par `&layout=star` (`proto-graphe/core/star.js`) ; à 390 px, 15 voisins nommés sur 41 contre 8 avec les positions de la carte, cadre plus haut et titres en 11 px.
