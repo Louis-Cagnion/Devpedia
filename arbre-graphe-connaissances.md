@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 16/21)
+# Arbre : graphe interactif des connaissances (tâches validées 17/21)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : D3
+Prochaine tâche prête : E1
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -111,11 +111,11 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - Accès par la barre de navigation et par le menu mobile.
 - [v] **D2, builder, sonnet/high** (fait par : sonnet/medium) : mêmes fichiers `graph-*` et `ui-strings.json`. Recherche, filtres par catégorie, profondeur autour du chapitre sélectionné, description, bouton « Ouvrir le chapitre », liste de liens équivalente.
 - [v] **C6, tester puis builder, sonnet/medium** (après D2, avant D3) : vue locale en nuages, demande de Louis du 25/12/2026, qui remplace l'étoile : les voisins d'une même catégorie forment un nuage nommé, comme sur la carte globale, les nuages répartis autour du chapitre central à la taille de leur effectif ; traits des voisins vers le centre seulement (deuxième niveau : vers le premier). `js/graph-star.js` et ses tests retirés.
-- [ ] **D3 (moniteur)** : contrôle dans Chrome, dans les quatre langues.
+- [v] **D3 (moniteur)** : contrôle dans Chrome, dans les quatre langues.
 
 ### E. Vérification et clôture
 
-- [ ] **E1, analyst, opus/high** : relecture indépendante du diff complet avec `main`, sans rien modifier. Niveau supérieur au moniteur, car une erreur de navigation toucherait tout le site. Constats classés critique, important ou mineur ; conclusion VALIDÉ ou À CORRIGER.
+- [~] **E1, analyst, opus/high** : relecture indépendante du diff complet avec `main`, sans rien modifier. Niveau supérieur au moniteur, car une erreur de navigation toucherait tout le site. Constats classés critique, important ou mineur ; conclusion VALIDÉ ou À CORRIGER.
 - [ ] **E2, fixer, sonnet/medium** : un agent par constat critique ou important, l'un après l'autre. Les mineurs vont dans `todo.md`.
 - [ ] **E3, checker, sonnet/high** : joue chaque ligne de « Restrictions et secours » et tous les tests ; verdict et preuve par ligne.
 - **Pause : Louis valide le rendu final dans Chrome.**
