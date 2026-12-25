@@ -33,6 +33,8 @@ jobs:
           cp -R index.html manifest.json content content-en content-es content-br css icons js structure _site/
           cp audio/silence-5s.mp3 _site/audio/
           printf 'export const pregenAudioBase = "%s";\n' "$AUDIO_BASE" > _site/js/audio-source.js
+          # A browser cache must not mix the files of two deployments.
+          node scripts/version-assets.js _site "$GITHUB_SHA"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

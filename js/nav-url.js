@@ -21,8 +21,7 @@ export const GRAPH_PAGE_ID = "knowledgeGraph";
 export const GRAPH_URL = "?view=graph";
 
 /**
- * @brief Whether the global graph is the page displayed. router.js then drops a content page
- * whose text arrives late: it would pile up under the graph and give the arrow keys a chapter.
+ * @brief Whether the global graph is the page displayed.
  *
  * @returns {boolean}
  */
