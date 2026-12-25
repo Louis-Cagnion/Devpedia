@@ -1,6 +1,6 @@
-# Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 4/7)
+# Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : B1
+Prochaine feuille prête : 0.1 (refonte)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -9,11 +9,15 @@ Moniteur : sonnet/high
   - [v] A3 : liens dans le code ignorés ; graph.json inchangé
   - [v] A4 : accents graves retirés des libellés, « Accueil »
 - B : défauts à reproduire dans un navigateur
-  - [ ] B1 builder sonnet/medium : messages d'erreur traduits, ouverture du bloc en 4G lente ; dépend de : A2
-  - [ ] B2 fixer sonnet/medium : focus à 390 px, touche média « suivant », entrée d'historique ; dépend de : A4
-- [ ] C checker sonnet/medium : suite complète et critères ; dépend de : A, B
+  - [v] B1 : erreurs en 4 langues, chargement parallèle
+  - [v] B2 : focus, touche média, historique, regex
+- [v] C : validé, 111 tests
 
 Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage horizontal sur le cadre).
+
+# Arbre : refonte graphique (point 0.5)
+- [v] P1 : plan_implementation_refonte.md, validé le 25/12/2026
+- [~] 0.1 builder opus/high : planche d'essai (hors dépôt)
 
 ## Faits pour la suite
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).
