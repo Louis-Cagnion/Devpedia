@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 1.1 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 1.2 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -22,9 +22,13 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 0.1b : choix arrêtés (section 13 du plan)
 - [v] 0.2 builder sonnet/medium : captures de référence, 100 images
 - [v] 0.3 tester sonnet/medium : filet de tests, 26 cas vus échouer sur violation, 1 trou réparé
-- [ ] suite : section 9 du plan, étapes 1 à 5 (24 tâches)
+- [v] 1.1 builder sonnet/medium : palette et polices hébergées
+- [ ] suite : section 9 du plan, 1.2 à 5.3 (23 tâches)
 
 ## Faits pour la suite
+- 1.1 : absents de JetBrains Mono (police système) : `ᵀᵈᵏⁿ⁻ﬁ✔✖ℹ`, devanagari, CJK, émojis ; la romaine pèse 429 Ko (LCP à mesurer en 5.2, sous-ensemble si besoin) ; jetons lus par le graphe en `#rrggbb` (test).
+- Pour 3.6 : couper les ligatures dans le code (`->` s'affiche en flèche, trompeur pour un débutant).
+- Pour 3.7 : liens du graphe peu visibles sur le nouveau fond (`js/graph-scene.js:148`).
 - 0.3 : empreinte « avant » hors dépôt, à régénérer avec `node tests/reading-plan-fingerprint.js write` sur le commit a84e6dcd ; le test du curseur ne voit ni `user-select`, ni `inert`, ni un calque : essai en navigateur requis ; `links` et `caret` dépendent de `.pageBody`, `anchors` de `.rightSidebar .pageOutlineList`.
 - 0.2 : captures identiques à l'octet entre deux passages (comparer avec `cmp`), environ 1 min 50, réseau requis tant que les polices viennent de Google ; références « avant » à régénérer au commit de la 0.2.
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).
