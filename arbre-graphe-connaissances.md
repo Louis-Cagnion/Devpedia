@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 7/19)
+# Arbre : graphe interactif des connaissances (tâches validées 8/19)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : B3
+Prochaine tâche prête : C1, après la pause (choix de Louis : bibliothèque, apparence)
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -81,7 +81,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - temps jusqu'au premier graphe affiché ;
   - images par seconde pendant 3 secondes de zoom, puis de déplacement.
 - [v] **B2b, builder, sonnet/low** : dans `proto-graphe/`, variante de la vue locale en étoile (`?view=local&layout=star`), à comparer aux positions globales à la pause.
-- [ ] **B3 (moniteur)** : jouer la mesure seule, machine au repos ; ouvrir les trois pages dans Chrome ; vérifier souris, clavier et lisibilité.
+- [v] **B3 (moniteur)** : jouer la mesure seule, machine au repos ; ouvrir les trois pages dans Chrome ; vérifier souris, clavier et lisibilité.
   - Seuils à 490 chapitres : 100 Ko au plus, moins d'une seconde, 30 images par seconde au moins. Une bibliothèque qui en manque un est écartée.
   - Entre les autres : la plus légère, si clavier et lisibilité se valent. Aucune ne passe : le dire à Louis avec les chiffres, sans assouplir un seuil.
   - Chiffres notés dans l'arbre.
@@ -161,3 +161,4 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - B2 : `node proto-graphe/mesure.mjs --port 8200` (430 s, rendu matériel par `--enable-gpu`) ; `--headed --passes 3` lève le plafond de 60 images par seconde. La page doit garder le canvas `.graph-overlay`.
 - B2 : Cytoscape ne fait que 6,7 images par seconde au zoom, peut-être à cause de `proto-graphe/adapters/cytoscape.js` qui réécrit chaque point (non profilé) ; sans effet sur le choix, son poids l'écartant.
 - B2b : vue en étoile par `&layout=star` (`proto-graphe/core/star.js`) ; à 390 px, 15 voisins nommés sur 41 contre 8 avec les positions de la carte, cadre plus haut et titres en 11 px.
+- B3, mesure officielle du 25/12/2026 (rendu Radeon 680M, processeur ralenti 4 fois, 390 px, médiane de 5 ; une autre session travaillait sur la machine), à 490 chapitres : D3 18,3 Ko, 164 ms, 58 images par seconde au zoom et au déplacement ; Sigma 115,9 Ko, 455 ms, 51 et 59 ; Cytoscape 144,5 Ko, 1 004 ms, 6 et 49. À 2 000 : D3 254 ms, 56 et 58 ; Sigma 922 ms, 25 et 59 ; Cytoscape 2 890 ms, 2 et 5. Seul D3 passe les trois seuils.
