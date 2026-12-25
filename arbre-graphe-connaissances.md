@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 19/21)
+# Arbre : graphe interactif des connaissances (tâches validées 20/21)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : E3
+Prochaine tâche prête : E4, après la validation du rendu final par Louis
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -118,7 +118,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 
 - [v] **E1, analyst, opus/high** : relecture indépendante du diff complet avec `main`, sans rien modifier. Niveau supérieur au moniteur, car une erreur de navigation toucherait tout le site. Constats classés critique, important ou mineur ; conclusion VALIDÉ ou À CORRIGER.
 - [v] **E2, fixer, sonnet/medium** (fait par : sonnet/low, 5 constats) : un agent par constat critique ou important, l'un après l'autre. Les mineurs vont dans `todo.md`.
-- [~] **E3, checker, sonnet/high** : joue chaque ligne de « Restrictions et secours » et tous les tests ; verdict et preuve par ligne.
+- [v] **E3, checker, sonnet/high** (fait par : sonnet/medium) : joue chaque ligne de « Restrictions et secours » et tous les tests ; verdict et preuve par ligne.
 - **Pause : Louis valide le rendu final dans Chrome.**
 - [ ] **E4 (moniteur)** : README (en anglais, comme l'existant : données, interface, tests) ; retrait du point 0 de `todo.md` et de `Devpedia-graphe-connaissances.md` ; récit dans `journal-de-bord.md` ; suppression de l'arbre et de `proto-graphe/` ; fusion dans `main`, push, puis contrôle du site en ligne.
 
