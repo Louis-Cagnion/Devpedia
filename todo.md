@@ -11,6 +11,8 @@
 - Adresse d'une catégorie inconnue : l'accueil s'affiche, l'adresse fautive reste dans la barre.
 - `validateInternalLinks` (`scripts/generate-struct.js`) vérifie encore les liens écrits dans des blocs de code.
 - `xml`, `kubernetes`, `serveurs-web` et `modeles-de-decision-structuree` n'ont pas de nom traduit (`structure/ui-strings.json`) ; « Devpédia » avec accent dans des fichiers de `content/` ; `fetchFileToTextOrJson` (`js/utils.js`) ne contrôle pas le code de réponse.
+- `Langages/Bash/traitement-de-texte.md:194` (4 langues à vérifier) : dans la cellule de tableau, `` `\|` `` s'affiche `|`, la phrase dit le contraire du sens voulu ; 2 accents graves restent visibles hors code dans ce fichier.
+- Le rendu de 60 pages a changé avec la correction des barres obliques (25/12/2026) : leur audio préenregistré peut ne plus correspondre au texte (à traiter avec le point 16).
 
 ## 0.5 appliquer plan_refonte_graphique.md
 - Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
