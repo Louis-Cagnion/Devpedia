@@ -1,10 +1,10 @@
-# Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 1/7)
+# Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 2/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
 Prochaine feuille prête : A1 à A4 (parallèles, fichiers disjoints)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
-  - [~] A1 builder haiku/low : vulnérabilités npm (package.json, package-lock.json)
+  - [v] A1 : 4 à 3 vulnérabilités, le reste attend linkedom
   - [~] A2 builder sonnet/low : mineurs du graphe (js/graph-*.js, css/, router-chapter-shortcuts.js)
   - [v] A3 : liens dans le code ignorés ; graph.json inchangé
   - [~] A4 fixer sonnet/low : accents graves des titres, « Acceuil » (structure/, rendu des titres)
