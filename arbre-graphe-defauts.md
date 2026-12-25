@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 0.2, à terminer (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 0.3, essais sur violation (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -20,11 +20,12 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [x] 0.1 : planche prête, choix de Louis attendus
 - [v] F1 : barre oblique affichée dans le code en ligne
 - [v] 0.1b : choix arrêtés (section 13 du plan)
-- [!] 0.2 builder sonnet/low : captures de référence, coupé par la limite d'usage (10 images sur 100, les 404 audio comptés en échec)
+- [v] 0.2 builder sonnet/medium : captures de référence, 100 images
 - [x] 0.3 tester sonnet/high : filet de tests (142 verts ; rapport coupé par la limite, essais sur violation à vérifier)
-- [ ] suite : section 9 du plan, étapes 1 à 5 (27 tâches)
+- [ ] suite : section 9 du plan, étapes 1 à 5 (24 tâches)
 
 ## Faits pour la suite
+- 0.2 : captures identiques à l'octet entre deux passages (comparer avec `cmp`), environ 1 min 50, réseau requis tant que les polices viennent de Google ; références « avant » à régénérer au commit de la 0.2.
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).
 - A3 : `validateInternalLinks` (`scripts/generate-struct.js:253`) vérifie encore les liens écrits dans du code.
 - A2 : `descriptionKey` n'est plus qu'un ré-export de `chapterKey` ; B1 remplace ses usages et le retire.
