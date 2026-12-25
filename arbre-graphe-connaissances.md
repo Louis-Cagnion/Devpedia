@@ -1,0 +1,147 @@
+# Arbre : graphe interactif des connaissances (tâches validées 1/18)
+
+Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
+Prochaine tâche prête : A1
+Moniteur : Sonnet 5.6, effort high (choix de Louis), à réévaluer à A3
+Plan validé par Louis le 25/12/2026.
+
+**But** : découvrir les notions voisines d'un chapitre, sans toucher à la sidebar ni à la recherche. Le graphe reste facultatif.
+
+**Exécution** : une session Sonnet 5.6, effort high, tient le rôle de moniteur. Elle confie chaque tâche à un agent, vérifie, commite. Elle ne code pas elle-même.
+
+**Lancement** : `/model sonnet`, effort high, puis `/best-practice exécute arbre-graphe-connaissances.md à la prochaine tâche prête`.
+
+**Louis intervient deux fois** : choix de la bibliothèque et de l'apparence (après B3), rendu final avant publication (après E3).
+
+## Décisions prises (ne pas les rouvrir)
+
+- Relations tirées des liens des chapitres français, sans saisie manuelle.
+- Graphe local en bas du chapitre, replié par défaut, voisins directs, deuxième niveau sur demande.
+- Graphe global sur une page dédiée `?view=graph`, positions calculées d'avance.
+- Bibliothèque choisie sur les mesures du prototype ; D3 n'est qu'une hypothèse.
+- Tests versionnés dans `tests/` : exception de Devpedia à la règle générale « Livrable propre », qui les ignore. Ils ne sont pas publiés, le déploiement ne copiant que les dossiers du site.
+- Les 490 titres ne s'affichent jamais ensemble : noms des 12 catégories en vue d'ensemble ; titres des chapitres les plus reliés d'abord en zoomant ; à la sélection, le chapitre et ses voisins ressortent, le reste s'efface.
+
+## Contexte commun (à nommer dans chaque brief)
+
+- Dépôt : `/home/sung-jinwoo/Bureau/code/Web/Devpedia`. Site statique, modules ES, aucune dépendance côté navigateur, aucun build. Dépôt public.
+- Branche `graphe-connaissances`, créée depuis `main` à jour. Chaque push sur `main` publie le site : aucune fusion avant l'accord final de Louis.
+- Valeurs de référence mesurées sur `9fb4d52d` : 12 catégories hors accueil, 50 sujets, 490 chapitres, 1 910 paires reliées dont 166 dans les deux sens et 802 entre catégories, 8 chapitres isolés, 41 voisins au plus (`infrastructure-devops/infrastructure/api-et-http`). Si `content/` a changé depuis, les mesurer de nouveau avant A1.
+- 20 noms de page existent dans plusieurs sujets : un chapitre s'identifie toujours par `catégorie/sujet/page`, jamais par `page` seul. Sans sujet : `catégorie//page`.
+- Liens : motif `INTERNAL_LINK_PATTERN` de `scripts/generate-struct.js`, anciennes adresses résolues par `resolveLegacyCategory`. Les liens vers une page de catégorie ou de sujet (536) sont ignorés.
+- Pièges de `js/router.js` :
+  - les flèches gauche/droite et le balayage changent de chapitre partout, sauf dans `SWIPE_IGNORED_SELECTOR` ;
+  - `parseNavParams` renvoie `null` sans `c`, donc `?view=graph` ouvrirait l'accueil au chargement et au retour arrière (`resumePendingNavigation`, `popstate`) ;
+  - `clearCurrentPage` retrouve la page par la classe `<pageId>Div`.
+- `buildReadingPlan(pageDiv)` lit tout le contenu de la page : le graphe local s'ajoute après cet appel, hors de `.pageBody`.
+- `fetchFileToTextOrJson` ne vérifie pas le statut HTTP : le chargement du graphe doit le faire.
+- Textes de l'interface : `structure/ui-strings.json`, tables `fr`, `en`, `es`, `br`, lus par `t(clé)`. Noms des catégories : `tEntityLabel`.
+- Couleurs et polices : variables de `css/base.css`. Limite mobile : 1 099 px.
+- Conventions : docstrings en anglais comme le code voisin, 95 caractères par ligne au plus, aucun tiret cadratin.
+- Tests : `node --test tests/`. Serveur : `timeout 900 python3 -m http.server <port>`. Ports : 8100 pour l'agent, 8200 pour le moniteur.
+- Chrome d'un agent : `google-chrome --headless=new --mute-audio`, profil dans le scratchpad, piloté par le WebSocket natif de Node 22.
+
+## Contrat des données (A1 et A2)
+
+- `structure/graph.json` : `{ "nodes": [...], "edges": [...] }`.
+  - Nœud : `{ "c", "s", "p", "x", "y" }`, `s` à `null` sans sujet, dans l'ordre de `struct.json`.
+  - Relation : `[i, j, sens]`, indices dans `nodes`, `i < j`, triées ; `sens` vaut 2 si les deux chapitres se citent, sinon 1.
+- `structure/graph-desc-<fr|en|es|br>.json` : `{ "c/s/p": "texte" }`, premier paragraphe du chapitre sans balisage Markdown, coupé à un mot entier, 160 caractères au plus, « … » compris.
+- Aucun titre dans ces fichiers : ils viennent de `struct*.json`.
+- Deux générations successives donnent des fichiers identiques octet pour octet.
+
+## Tâches
+
+Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévaluer au lancement. Chaque agent ne modifie que les fichiers nommés.
+
+### 0. Préparation (moniteur)
+
+- [v] **P0** : créer la branche ; copier ce plan dans `arbre-graphe-connaissances.md` (statuts, compteur, prochaine tâche, faits pour la suite) ; ajouter `/proto-graphe/` au `.gitignore` ; noter l'exception des tests dans la mémoire du projet ; commit et push de la branche.
+
+### A. Données
+
+- [ ] **A1, tester, sonnet/medium** : `tests/generate-graph.test.js`.
+  - Couvre le contrat, les valeurs de référence, un lien ancien, un lien vers soi-même, un lien vers une page de sujet, un chapitre isolé et un lien cassé (erreur qui nomme le fichier et le lien), sur un petit dossier de contenu fabriqué.
+  - Un test compare les fichiers du dépôt à une génération fraîche, pour signaler un graphe périmé.
+  - Réussi si : les tests échouent parce que `scripts/generate-graph.js` n'existe pas encore.
+- [ ] **A2, builder, sonnet/medium** : `scripts/generate-graph.js`, `scripts/dev.sh`, `package.json`, `package-lock.json`, les cinq fichiers JSON générés. `scripts/generate-struct.js` : exports seulement.
+  - Positions calculées avec `d3-force`, dépendance de développement, chapitres regroupés par catégorie. Ce choix n'engage pas la bibliothèque du navigateur.
+  - `dev.sh` : si `d3-force` n'est pas installé, message clair et démarrage avec les fichiers existants.
+  - Réussi si : tests A1 au vert sans les modifier ; `git diff structure/struct.json` vide.
+- [ ] **A3, checker, sonnet/medium** : rejoue les tests, génère deux fois et compare les empreintes, contrôle à la main 5 chapitres et les 8 isolés.
+
+### B. Prototype (`proto-graphe/`, ignoré par Git)
+
+- [ ] **B1, builder, sonnet/high** : trois pages au comportement identique, avec D3, Cytoscape.js et Sigma.js (avec Graphology), sur `graph.json`.
+  - Vue globale et vue locale, zoom, déplacement, sélection, titres selon la règle de lisibilité.
+  - Paramètre `?n=2000` : jeu simulé de 2 000 chapitres, même nombre moyen de relations.
+  - Charger `frontend-design` et `impeccable`, lire `frontend.md` et `interface.md`. Ne pas lancer le lanceur d'`impeccable`, qui télécharge un exécutable.
+- [ ] **B2, builder, sonnet/medium** : `proto-graphe/mesure.mjs`, qui relève pour chaque page, à 490 puis 2 000 chapitres, processeur ralenti 4 fois, écran de 390 px, 5 passages, médiane :
+  - poids JavaScript compressé (gzip) ;
+  - temps jusqu'au premier graphe affiché ;
+  - images par seconde pendant 3 secondes de zoom, puis de déplacement.
+- [ ] **B3 (moniteur)** : jouer la mesure seule, machine au repos ; ouvrir les trois pages dans Chrome ; vérifier souris, clavier et lisibilité.
+  - Seuils à 490 chapitres : 100 Ko au plus, moins d'une seconde, 30 images par seconde au moins. Une bibliothèque qui en manque un est écartée.
+  - Entre les autres : la plus légère, si clavier et lisibilité se valent. Aucune ne passe : le dire à Louis avec les chiffres, sans assouplir un seuil.
+  - Chiffres notés dans l'arbre.
+- **Pause : Louis valide la bibliothèque et l'apparence, pages ouvertes dans Chrome.**
+
+### C. Graphe local
+
+- [ ] **C1, tester, sonnet/medium** : `tests/graph-data.test.js`, pour les fonctions pures de `js/graph-data.js` :
+  - `neighbors(graph, id, depth)` : chapitres à un ou deux liens, sans le chapitre lui-même ;
+  - `filterGraph(graph, categoryIds)` : garde les nœuds de ces catégories et les relations entre eux ;
+  - `searchNodes(nodes, texte)` : insensible aux accents et à la casse.
+- [ ] **C2, builder, sonnet/medium** : `js/graph-data.js` et la bibliothèque retenue, avec sa licence, dans `js/vendor/`. Chargement une seule fois, statut HTTP vérifié, nouvel essai possible après un échec. Réussi si : tests C1 au vert.
+- [ ] **C3, builder, sonnet/high** : `js/graph-view.js` (dessin, commun aux deux graphes), `js/graph-local.js`, `css/graph.css`, `index.html`, `js/router.js`, `structure/ui-strings.json`.
+  - Bloc repliable « Notions liées » en bas des chapitres seulement. Rien n'est téléchargé tant qu'il est replié.
+  - Liste de liens équivalente, toujours présente sous le graphe déplié.
+  - Bouton pour le deuxième niveau ; au-delà de 60 chapitres, seuls les plus reliés sont dessinés, un texte dit combien manquent et la liste reste complète.
+- [ ] **C4 (moniteur)** : contrôle dans Chrome sur `api-et-http` (41 voisins), `boucles` de PHP (isolé) et un chapitre médian, à 390 et 1 280 px.
+
+### D. Graphe global
+
+- [ ] **D1, builder, sonnet/high** : `js/graph-page.js`, `js/nav-url.js`, `js/router.js`, `js/nav.js`, `js/sidebar.js`, `css/graph.css`, `css/navbar.css`, `css/responsive.css`, `structure/ui-strings.json`.
+  - `?view=graph` fonctionne au chargement direct, au rechargement, avec Retour et Suivant, et après un changement de langue.
+  - Accès par la barre de navigation et par le menu mobile.
+- [ ] **D2, builder, sonnet/high** : mêmes fichiers `graph-*` et `ui-strings.json`. Recherche, filtres par catégorie, profondeur autour du chapitre sélectionné, description, bouton « Ouvrir le chapitre », liste de liens équivalente.
+- [ ] **D3 (moniteur)** : contrôle dans Chrome, dans les quatre langues.
+
+### E. Vérification et clôture
+
+- [ ] **E1, analyst, opus/high** : relecture indépendante du diff complet avec `main`, sans rien modifier. Niveau supérieur au moniteur, car une erreur de navigation toucherait tout le site. Constats classés critique, important ou mineur ; conclusion VALIDÉ ou À CORRIGER.
+- [ ] **E2, fixer, sonnet/medium** : un agent par constat critique ou important, l'un après l'autre. Les mineurs vont dans `todo.md`.
+- [ ] **E3, checker, sonnet/high** : joue chaque ligne de « Restrictions et secours » et tous les tests ; verdict et preuve par ligne.
+- **Pause : Louis valide le rendu final dans Chrome.**
+- [ ] **E4 (moniteur)** : README (en anglais, comme l'existant : données, interface, tests) ; retrait du point 0 de `todo.md` et de `Devpedia-graphe-connaissances.md` ; récit dans `journal-de-bord.md` ; suppression de l'arbre et de `proto-graphe/` ; fusion dans `main`, push, puis contrôle du site en ligne.
+
+## Restrictions et secours (chaque ligne se joue)
+
+- Flèches et balayage dans le graphe : le chapitre ne change pas. Hors du graphe : ils fonctionnent comme avant.
+- Lecture audio : même texte lu qu'avant ; aucun audio régénéré.
+- Molette : la page défile normalement sur le graphe local ; zoom par boutons, pincement ou Ctrl + molette.
+- Graphe global à 320, 390 et 1 280 px : aucun titre affiché n'en chevauche un autre ; « pointeurs », « sql » et « api » se trouvent par la recherche.
+- Catégories reconnaissables sans la couleur : nom visible et filtre nommé ; contraste d'au moins 3:1 pour les nœuds, 4,5:1 pour les textes.
+- Clavier seul : tout le parcours, focus visible ; la liste donne accès aux mêmes chapitres que le graphe.
+- Mouvement réduit activé : aucune animation. De 320 à 2 560 px : aucun défilement horizontal.
+- Chapitre isolé ou filtre sans résultat : un texte l'explique, jamais un cadre vide.
+- `graph.json` ou bibliothèque bloqués : message et bouton de nouvel essai, le chapitre reste lisible.
+- Page d'un chapitre, graphe replié : zéro requête liée au graphe.
+- 2 000 chapitres simulés : la page répond ; chiffres notés, sans seuil bloquant.
+- Console sans erreur sur tout le parcours.
+
+## Consignes au moniteur
+
+- Avant chaque lancement : relire les fichiers nommés, écrire le brief selon `arborescence-taches.md`, y citer mot pour mot les critères et les restrictions concernées.
+- `model` et `effort` toujours passés au lancement ; description de la forme `sonnet/medium A1 tests du graphe`.
+- Après chaque rapport : relire le diff, jouer les tests de la tâche, mettre l'arbre à jour, un commit, push de la branche.
+- Un échec : corriger le brief s'il est en cause, sinon même niveau avec retours précis, puis effort supérieur, puis Opus.
+- S'arrêter et demander à Louis seulement si : une décision ci-dessus devient intenable, aucune bibliothèque ne passe, ou un fichier non prévu doit changer de comportement.
+
+## Hors périmètre
+
+- Relations saisies à la main, thème clair (le site n'a que le thème sombre), refonte de la navigation, ajout de liens aux 8 chapitres isolés (à noter dans `todo.md`), autres points de la todo.
+
+## Faits pour la suite
+
+- P0 : branche `graphe-connaissances` créée depuis `9fb4d52d`, `content/` inchangé : les valeurs de référence sont valables.
