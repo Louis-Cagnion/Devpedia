@@ -1,12 +1,13 @@
 # TODO : Devpedia
 
-> Prochaine tâche : dérouler `arbre-graphe-connaissances.md` (branche `graphe-connaissances`) à la prochaine tâche prête, le graphe local.
+> Prochaine tâche : dérouler `arbre-graphe-connaissances.md` (branche `graphe-connaissances`) à la prochaine tâche prête, le graphe global.
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
 ## 0. Graphe interactif des connaissances
 Consignes : `Devpedia-graphe-connaissances.md`. Plan validé à dérouler : `arbre-graphe-connaissances.md`, branche `graphe-connaissances`.
 - `npm audit` signale 4 vulnérabilités (1 modérée, 3 hautes) sous `linkedom`, dépendance de développement : seul correctif proposé cassant (`--force`), à revoir quand une version à jour de `linkedom` sort.
+- À vérifier après le graphe : `renderChapter` (`js/router.js`) retire la page avant d'attendre le chargement ; deux navigations très rapprochées pourraient afficher deux pages (lu, jamais reproduit).
 - Mineur : `scripts/generate-graph.js` compte aussi un lien écrit dans un bloc de code (un seul cas, `Docker/commandes-essentielles.md`, sans effet : la paire est aussi citée en prose).
 
 ## 16. Audio des chapitres en attente
