@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 0.1 (refonte)
+Prochaine feuille prête : 1.1, après 0.3 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -19,7 +19,10 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] P1 : plan_implementation_refonte.md, validé le 25/12/2026
 - [x] 0.1 : planche prête, choix de Louis attendus
 - [v] F1 : barre oblique affichée dans le code en ligne
-- [~] 0.1b builder sonnet/medium : raccord des points, fiches de téléphone
+- [v] 0.1b : choix arrêtés (section 13 du plan)
+- [~] 0.2 builder sonnet/low : captures de référence
+- [~] 0.3 builder sonnet/high : filet de tests
+- [ ] suite : section 9 du plan, étapes 1 à 5 (27 tâches)
 
 ## Faits pour la suite
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).

@@ -12,3 +12,6 @@ cato-ca-bundle.pem
 # Per-chapter temp WAV chunks, normally self-deleted once concatenated -- survives a crash
 # mid-chapter.
 .audio-tmp-*/
+
+# Mockups of the redesign: kept on the machine, too heavy for the public repository.
+Devpedia-maquettes.png
