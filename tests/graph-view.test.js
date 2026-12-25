@@ -8,12 +8,7 @@ import { describe, test } from "node:test";
 
 import { fitTransform, project } from "../js/graph-camera.js";
 import { placeLabels } from "../js/graph-labels.js";
-import {
-    categoryTones,
-    drawnNeighbors,
-    MAP_TONES,
-    mapScene,
-} from "../js/graph-scene.js";
+import { drawnNeighbors } from "../js/graph-scene.js";
 
 const LIMIT = 60;
 
@@ -68,102 +63,6 @@ describe("drawnNeighbors", () => {
         drawnNeighbors(first, second, LIMIT);
 
         assert.deepEqual([first, second], [chapters("a", 40), chapters("b", 50)]);
-    });
-});
-
-/**
- * @brief Made-up categories of three chapters each, clustered on a circle.
- *
- * @param {number} count number of categories
- *
- * @returns {{c: string, x: number, y: number}[]} nodes, the categories interleaved
- */
-function clusters(count) {
-    return [-5, 0, 5].flatMap(offset => Array.from({ length: count }, (_, i) => {
-        // 5 is prime with every count used: names do not follow the order on the circle.
-        const angle = ((i * 5) % count) * 2 * Math.PI / count;
-        return {
-            c: `category${i}`,
-            x: 100 * Math.cos(angle) + offset,
-            y: 100 * Math.sin(angle) - offset,
-        };
-    }));
-}
-
-/** @brief Category identifiers of clusters(count), in the order of the circle. */
-function ringOf(count) {
-    const places = Array.from({ length: count }, (_, i) => [(i * 5) % count, `category${i}`]);
-    return places.sort(([a], [b]) => a - b).map(([, c]) => c);
-}
-
-describe("categoryTones", () => {
-    const COUNTS = [2, 3, 4, 6, 7, 8, 9, 11, 13];
-
-    test("each category gets one of three colours", () => {
-        for (const count of COUNTS) {
-            const tones = categoryTones(clusters(count));
-
-            assert.deepEqual([...tones.keys()].sort(), ringOf(count).sort(), `${count}`);
-            assert.ok(new Set(tones.values()).size <= 3, `${count}`);
-            for (const tone of tones.values())
-                assert.match(tone, /^#[0-9a-f]{6}$/i);
-        }
-    });
-
-    test("touching clusters never share a colour, both ends of the circle included", () => {
-        for (const count of COUNTS) {
-            const tones = categoryTones(clusters(count));
-            const ring = ringOf(count);
-            ring.forEach((c, i) => {
-                const before = ring.at(i - 1);
-                assert.notEqual(tones.get(c), tones.get(before), `${count}: ${before}, ${c}`);
-            });
-        }
-    });
-});
-
-describe("MAP_TONES", () => {
-    /* Relative luminance of "#rrggbb", as WCAG defines it. */
-    function luminance(hex) {
-        const [r, g, b] = [1, 3, 5].map(i => {
-            const value = parseInt(hex.slice(i, i + 2), 16) / 255;
-            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    }
-
-    test("12 categories get 12 distinct colours, readable on the frame", () => {
-        const tones = categoryTones(clusters(12), MAP_TONES);
-        // --bg-deep of css/base.css
-        const background = luminance("#1c2028");
-
-        assert.equal(new Set(tones.values()).size, 12);
-        for (const tone of tones.values()) {
-            const contrast = (luminance(tone) + 0.05) / (background + 0.05);
-            assert.ok(contrast >= 3, `${tone}: ${contrast}`);
-        }
-    });
-
-    test("a filtered map keeps the colour of each category", () => {
-        const nodes = clusters(12);
-        const tones = categoryTones(nodes, MAP_TONES);
-        const chapters = nodes.map(({ c }, index) => ({ index, c, color: tones.get(c) }));
-        const kept = chapters.filter(({ c }) => c !== "category0" && c !== "category5");
-        const scene = mapScene({ nodes, edges: [] }, kept);
-
-        for (const { c, color } of scene.nodes)
-            assert.equal(color, tones.get(c), c);
-    });
-
-    test("beyond 12 categories colours come back, never on touching clusters", () => {
-        for (const count of [13, 14, 25]) {
-            const tones = categoryTones(clusters(count), MAP_TONES);
-            const ring = ringOf(count);
-
-            assert.equal(tones.size, count);
-            ring.forEach((c, i) =>
-                assert.notEqual(tones.get(c), tones.get(ring.at(i - 1)), `${count}: ${c}`));
-        }
     });
 });
 

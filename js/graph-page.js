@@ -18,7 +18,7 @@ import {
     graphButton,
     zoomButtons,
 } from "./graph-list.js";
-import { MAP_TONES, mapScene } from "./graph-scene.js";
+import { mapScene } from "./graph-scene.js";
 import { createGraphView } from "./graph-view.js";
 import { t } from "./i18n.js";
 import { appState } from "./state.js";
@@ -207,7 +207,7 @@ async function fill(parts, signal, retry) {
         return;
     }
     const graph = data.value;
-    const reader = chapterReader(graph, MAP_TONES);
+    const reader = chapterReader(graph);
     const chapters = await reader.read(graph.nodes.map((_, i) => i));
     if (signal.aborted)
         return;

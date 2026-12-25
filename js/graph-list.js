@@ -3,10 +3,11 @@
  * of linked chapters and the card of the chosen one. Links carry "contentLink", so that the
  * router opens them like any internal link. Text always goes through textContent.
  */
+import { CATEGORIES, UNKNOWN_COLOR } from "./category-identity.js";
 import { ZOOM_STEP } from "./graph-camera.js";
 import { chapterKey } from "./graph-data.js";
 import { categoryGroups } from "./graph-explore.js";
-import { categoryTones, degreesOf } from "./graph-scene.js";
+import { degreesOf } from "./graph-scene.js";
 import { t, tEntityLabel } from "./i18n.js";
 import { buildNavUrl } from "./nav-url.js";
 import { resolveAcrossLanguages } from "./router-language-fallback.js";
@@ -17,11 +18,10 @@ import { createTag } from "./tags.js";
  *
  * @param {{c: string, s: ?string, p: string}} node a node of graph.json
  * @param {number} degree number of relations of the chapter
- * @param {Map<string, string>} tones see categoryTones()
  *
  * @returns {Promise<?object>} null when no language has this chapter
  */
-async function describeChapter({ c, s, p }, degree, tones) {
+async function describeChapter({ c, s, p }, degree) {
     const found = await resolveAcrossLanguages(c, s, p);
     if (!found?.chapter)
         return null;
@@ -31,7 +31,7 @@ async function describeChapter({ c, s, p }, degree, tones) {
         s,
         p,
         degree,
-        color: tones.get(c),
+        color: CATEGORIES[c]?.color ?? UNKNOWN_COLOR,
         title: chapter.label,
         category: tEntityLabel("categoryLabels", category.id, category.label),
         subject: subject && tEntityLabel("subjectLabels", subject.id, subject.label),
@@ -41,23 +41,25 @@ async function describeChapter({ c, s, p }, degree, tones) {
 
 /**
  * @brief Reads the chapters of a graph from the site's structure. "read" gives those of some
- * nodes, each with its graph "index"; "report" warns once about those it had to leave out.
+ * nodes, each with its graph "index"; "report" warns once about those it had to leave out,
+ * and about the categories that have no colour.
  *
  * @param {{nodes: object[], edges: number[][]}} graph
- * @param {string[]} [palette] see categoryTones()
  *
  * @returns {{read: (indices: number[]) => Promise<object[]>, report: () => void}}
  */
-export function chapterReader(graph, palette) {
+export function chapterReader(graph) {
     const degrees = degreesOf(graph);
-    const tones = categoryTones(graph.nodes, palette);
     const missing = [];
+    const unlisted = new Set();
     async function read(indices) {
         const chapters = [];
         // One after the other: the first miss downloads a structure the next ones reuse.
         for (const index of indices) {
             const node = graph.nodes[index];
-            const chapter = await describeChapter(node, degrees[index], tones);
+            const chapter = await describeChapter(node, degrees[index]);
+            if (chapter && !CATEGORIES[node.c])
+                unlisted.add(node.c);
             if (chapter)
                 chapters.push({ ...chapter, index });
             else
@@ -69,6 +71,10 @@ export function chapterReader(graph, palette) {
         if (missing.length)
             console.warn(
                 `graph.json : chapitres absents de la structure : ${missing.join(", ")}`,
+            );
+        if (unlisted.size)
+            console.warn(
+                `category-identity.js : catégories sans couleur : ${[...unlisted].join(", ")}`,
             );
     }
     return { read, report };

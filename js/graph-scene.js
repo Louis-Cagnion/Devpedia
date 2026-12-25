@@ -3,15 +3,6 @@
  * links, and the priority of titles. Pure functions.
  */
 
-/* Three hues checked all-pairs on --bg-deep. Colour only tells a cluster from its
-   neighbours: the category is always named in text. */
-const CATEGORY_TONES = ["#338ced", "#d28e05", "#e24d8b"];
-/* Page of the whole graph: one hue per category, at least 3:1 on --bg-deep. Neighbours in
-   this list are far apart, as they go to clusters that follow each other around the map. */
-export const MAP_TONES = [
-    "#f0de00", "#1290a2", "#f68afc", "#ba9606", "#7866f0", "#fcae9c",
-    "#009c12", "#36f6fc", "#cc48a8", "#36d872", "#de4212", "#84b4fc",
-];
 // Zoom levels of a map, as multiples of the scale that shows all of it.
 const NAMES_UNTIL = 2.2;
 const TITLES_FROM = 1.35;
@@ -52,30 +43,6 @@ export function categoryCentres(nodes) {
     }
     return [...sums.values()]
         .map(({ c, count, x, y }) => ({ c, count, x: x / count, y: y / count }));
-}
-
-/**
- * @brief Gives each category a tone so that two clusters that touch differ: categories are
- * taken in turn around the centre of the map. Beyond the palette's size, tones are used again.
- *
- * @param {{c: string, x: number, y: number}[]} nodes every node of graph.json
- * @param {string[]} [palette] at least three tones
- *
- * @returns {Map<string, string>} category identifier to "#rrggbb"
- */
-export function categoryTones(nodes, palette = CATEGORY_TONES) {
-    const centres = categoryCentres(nodes);
-    const mean = key => centres.reduce((total, one) => total + one[key], 0) / centres.length;
-    const [x, y] = [mean("x"), mean("y")];
-    const around = centres
-        .sort((a, b) => Math.atan2(a.y - y, a.x - x) - Math.atan2(b.y - y, b.x - x));
-    const tones = new Map(
-        around.map(({ c }, i) => [c, palette[i % palette.length]]),
-    );
-    // The last one closes the ring next to the first: it must not repeat its tone.
-    if (around.length > 1 && (around.length - 1) % palette.length === 0)
-        tones.set(around.at(-1).c, palette[1]);
-    return tones;
 }
 
 /**

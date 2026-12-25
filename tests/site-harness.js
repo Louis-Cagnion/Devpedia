@@ -20,6 +20,14 @@ export const readText = file => fs.readFileSync(path.join(ROOT, file), "utf-8");
 export const readStruct = lang =>
     JSON.parse(readText(`structure/struct${lang ? `-${lang}` : ""}.json`)).categories;
 
+/** @brief Relative luminance of a "#rrggbb" colour (WCAG 2.2). */
+export function luminance(hex) {
+    const [r, g, b] = [1, 3, 5]
+        .map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
+        .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 /**
  * @brief Lists every page of a struct that has a file: categories, subjects and chapters.
  *
