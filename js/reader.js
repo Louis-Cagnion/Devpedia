@@ -496,6 +496,14 @@ export function stopReading() {
     notify();
 }
 
+/** @brief Stops any reading and forgets the plan, for a page that reads nothing aloud. */
+export function clearReadingPlan() {
+    resetPlayback();
+    hasPregenAudio = false;
+    plan = [];
+    notify();
+}
+
 /** @brief Pauses reading in place: cancels the current utterance but leaves `planIndex` untouched, so resumeReading() re-speaks the same clause. */
 export function pauseReading() {
     cancelCurrentUtterance();
