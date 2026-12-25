@@ -176,6 +176,29 @@ describe("generate-graph on a fabricated content tree", () => {
         assert.deepEqual(graph.edges, EXPECTED_EDGES);
     });
 
+    test("a link written in a code block or a code span makes no edge", async (t) => {
+        const codeDir = makeTempDir();
+        t.after(() => removeDir(codeDir));
+        const body = [
+            "```md",
+            "[Sockets](/?c=reseau&p=sockets)",
+            "```",
+            "````",
+            "/?c=reseau&p=sockets",
+            "````",
+            "Écrire `[Sockets](/?c=reseau&p=sockets)` ou ``/?c=reseau&p=sockets``.",
+            `Un \\\` isolé, [les boucles](${qualityLink("git", "boucles")}) \\\` compte.`,
+            "Et [`les adresses`](/?c=reseau&p=adresses) aussi.",
+        ].join("\n");
+        writeTree(codeDir, { ...FIXTURE_FILES, "Réseau/isole.md": page("Isolé", body, 3) });
+
+        const graph = await buildGraph(codeDir);
+
+        const expected = [...EXPECTED_EDGES, [1, 5, 1], [4, 5, 1]]
+            .sort(([a, b], [c, d]) => a - c || b - d);
+        assert.deepEqual(graph.edges, expected);
+    });
+
     test("a broken link throws an error naming the file and the link", async (t) => {
         const brokenDir = makeTempDir();
         t.after(() => removeDir(brokenDir));

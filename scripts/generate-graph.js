@@ -29,6 +29,11 @@ const LAYOUT = {
     ticks: 300,
 };
 
+/* Same code delimiters as js/parser.js, which does not export them: backticks only. */
+const PARSER_FENCE = /^```/;
+const PARSER_ESCAPE = /\\[\\`*_{}[\]()#+\-.!>|]/g;
+const PARSER_CODE_SPAN = /(`{1,2})[\s\S]+?\1/g;
+
 const FENCED_BLOCK = /^[ \t]*(`{3,}|~{3,}).*\n[\s\S]*?^[ \t]*\1[`~]*[ \t]*$/gm;
 /* Headings and horizontal rules: they end a paragraph without needing a blank line. */
 const STANDALONE_LINE = /^ {0,3}(#{1,6}(\s.*)?|([-*_])([ \t]*\3){2,}[ \t]*)$/gm;
@@ -69,6 +74,27 @@ function listChapters(struct) {
 const chapterKey = (c, s, p) => `${c}/${s ?? ""}/${p}`;
 
 /**
+ * @brief Removes the code blocks and code spans of a markdown text, as the site reads them:
+ * a link written there is shown, not followed.
+ *
+ * @param {string} markdown
+ *
+ * @returns {string}
+ */
+function stripCode(markdown) {
+    let inFence = false;
+    return markdown.split("\n").map(line => {
+        if (PARSER_FENCE.test(line)) {
+            inFence = !inFence;
+            return "";
+        }
+        if (inFence) return "";
+        /* Escapes go first, so that an escaped backtick opens no span. */
+        return line.replace(PARSER_ESCAPE, " ").replace(PARSER_CODE_SPAN, " ");
+    }).join("\n");
+}
+
+/**
  * @brief Collects the pairs of chapters linked by at least one citation.
  *
  * @param {string} contentDir
@@ -81,7 +107,8 @@ function collectEdges(contentDir, chapters) {
     const citations = chapters.map(({ file }, source) => {
         const text = fs.readFileSync(path.join(contentDir, file), "utf-8");
         const targets = new Set();
-        for (const [, categoryId, subjectId, pageId] of text.matchAll(INTERNAL_LINK_PATTERN)) {
+        const links = stripCode(text).matchAll(INTERNAL_LINK_PATTERN);
+        for (const [, categoryId, subjectId, pageId] of links) {
             /* Without `p`, the link targets a category page. */
             if (pageId === undefined) continue;
             const resolved = resolveLegacyCategory({
