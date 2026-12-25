@@ -1,12 +1,13 @@
 # TODO : Devpedia
 
-> Prochaine tâche : dérouler `arbre-graphe-connaissances.md` (branche `graphe-connaissances`) à la prochaine tâche prête, la relecture indépendante.
+> Prochaine tâche : dérouler `arbre-graphe-connaissances.md` (branche `graphe-connaissances`) à la prochaine tâche prête, les corrections de la relecture.
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
 ## 0. Graphe interactif des connaissances
 Consignes : `Devpedia-graphe-connaissances.md`. Plan validé à dérouler : `arbre-graphe-connaissances.md`, branche `graphe-connaissances`.
 - `npm audit` signale 4 vulnérabilités (1 modérée, 3 hautes) sous `linkedom`, dépendance de développement : seul correctif proposé cassant (`--force`), à revoir quand une version à jour de `linkedom` sort.
+- Mineurs de la relecture du graphe (25/12/2026) : à 844 x 390 le cadre remplit l'écran (`css/graph.css:327`) ; bloc ouvert en 1,17 s en 4G lente (0,91 s en lançant données et bibliothèque dès le clic) ; commentaires trop longs (`js/router-chapter-shortcuts.js:43`, `js/graph-cluster.js:8`) ; docstring fausse de `worldAt` (`js/graph-view.js:374`) ; titre de groupe coupé entre colonnes (`break-inside: avoid`, `css/graph.css:243`) ; recherche de « $& » affiche « {query} » (`js/graph-index.js:97`) ; doublons (clé `c/s/p`, `fold`, `ZOOM_STEP`) ; erreurs techniques en français dans les autres langues ; recette de construction de `d3.bundle.js` à noter dans `d3.LICENSE.txt` avant de supprimer `proto-graphe/`.
 - Vu pendant le graphe, à traiter après : accents graves visibles dans des titres (« Le module `datetime` »), « Acceuil » dans la barre de navigation, commentaire de 5 lignes dans `css/responsive.css`.
 - À vérifier après le graphe : `renderChapter` (`js/router.js`) retire la page avant d'attendre le chargement ; deux navigations très rapprochées pourraient afficher deux pages (lu, jamais reproduit).
 - Mineur : `scripts/generate-graph.js` compte aussi un lien écrit dans un bloc de code (un seul cas, `Docker/commandes-essentielles.md`, sans effet : la paire est aussi citée en prose).

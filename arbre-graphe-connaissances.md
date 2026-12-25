@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 17/21)
+# Arbre : graphe interactif des connaissances (tâches validées 18/21)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : E1
+Prochaine tâche prête : E2
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -116,8 +116,8 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 
 ### E. Vérification et clôture
 
-- [~] **E1, analyst, opus/high** : relecture indépendante du diff complet avec `main`, sans rien modifier. Niveau supérieur au moniteur, car une erreur de navigation toucherait tout le site. Constats classés critique, important ou mineur ; conclusion VALIDÉ ou À CORRIGER.
-- [ ] **E2, fixer, sonnet/medium** : un agent par constat critique ou important, l'un après l'autre. Les mineurs vont dans `todo.md`.
+- [v] **E1, analyst, opus/high** : relecture indépendante du diff complet avec `main`, sans rien modifier. Niveau supérieur au moniteur, car une erreur de navigation toucherait tout le site. Constats classés critique, important ou mineur ; conclusion VALIDÉ ou À CORRIGER.
+- [~] **E2, fixer, sonnet/medium** : un agent par constat critique ou important, l'un après l'autre. Les mineurs vont dans `todo.md`.
 - [ ] **E3, checker, sonnet/high** : joue chaque ligne de « Restrictions et secours » et tous les tests ; verdict et preuve par ligne.
 - **Pause : Louis valide le rendu final dans Chrome.**
 - [ ] **E4 (moniteur)** : README (en anglais, comme l'existant : données, interface, tests) ; retrait du point 0 de `todo.md` et de `Devpedia-graphe-connaissances.md` ; récit dans `journal-de-bord.md` ; suppression de l'arbre et de `proto-graphe/` ; fusion dans `main`, push, puis contrôle du site en ligne.
@@ -176,6 +176,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - D2 : `scene.near(i)` renvoie `{first, second}` ; la molette se règle dans `bindGestures` pour les deux graphes, `cooperative` ne concerne plus que le toucher.
 - D2, à juger en E1 : la fiche compte tous les liens même avec des catégories décochées ; recherche et filtres ne sont pas dans l'adresse (perdus au rechargement et au changement de langue).
 - C6 : vue locale en nuages (`js/graph-cluster.js`) ; à 390 px, 5 voisins nommés sur 41 (1 à 320 px). À juger en E1 : au deuxième niveau, nuages de même teinte peu séparés ; titre de groupe de la liste coupé entre deux colonnes à 2 560 px (`.relatedGroup h4`) ; Entrée ne choisit aucun point en vue locale.
+- E1 : À CORRIGER, 5 importants : (1) deux navigations rapprochées affichent deux pages (`js/router.js`, existe déjà sur `main` ; numéro de rendu comparé avant de dessiner, sortir `activateExternalLink` pour tenir sous 750 lignes) ; (2) sur la page du graphe, une touche média relit le chapitre quitté (`clearReadingPlan()` à exporter de `js/reader.js`) ; (3) page blanche au déploiement avec un cache mêlé (`.github/workflows/pages.yml` : `?v=<sha>` et carte d'imports ; `js/i18n.js`) ; (4) `scripts/dev.sh` ne démarre plus tant qu'un chapitre n'est pas traduit ; (5) « Chapitres liés : 41 » contre « 7 » avec des catégories décochées (dire « dont 7 affichés »). Correctifs essayés : scratchpad `e1/stage`.
 - C2 : `loadGraph()` (`js/graph-data.js`), `starLayout` (`js/graph-star.js`, attend `c` et `degree` par chapitre : `degree` à calculer), `js/vendor/d3.bundle.js` exporte `select`, `zoom`, `zoomIdentity`, `zoomTransform`. `graph.json` n'a pas de titres.
 - B2b : vue en étoile par `&layout=star` (`proto-graphe/core/star.js`) ; à 390 px, 15 voisins nommés sur 41 contre 8 avec les positions de la carte, cadre plus haut et titres en 11 px.
 - B3, mesure officielle du 25/12/2026 (rendu Radeon 680M, processeur ralenti 4 fois, 390 px, médiane de 5 ; une autre session travaillait sur la machine), à 490 chapitres : D3 18,3 Ko, 164 ms, 58 images par seconde au zoom et au déplacement ; Sigma 115,9 Ko, 455 ms, 51 et 59 ; Cytoscape 144,5 Ko, 1 004 ms, 6 et 49. À 2 000 : D3 254 ms, 56 et 58 ; Sigma 922 ms, 25 et 59 ; Cytoscape 2 890 ms, 2 et 5. Seul D3 passe les trois seuils.
