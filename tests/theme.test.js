@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 
-import { ROOT, readText } from "./site-harness.js";
+import { ROOT, luminance, readText } from "./site-harness.js";
 
 const BASE = readText("css/base.css");
 const TOKENS = Object.fromEntries(
@@ -19,14 +19,6 @@ const FACES = BASE.match(/@font-face\s*\{[^}]*\}/g) ?? [];
 function colorOf(name) {
     const alias = TOKENS[name]?.match(/^var\((--[a-z0-9-]+)\)$/);
     return alias ? colorOf(alias[1]) : TOKENS[name];
-}
-
-/** @brief Relative luminance of a "#rrggbb" colour (WCAG 2.2). */
-function luminance(hex) {
-    const [r, g, b] = [1, 3, 5]
-        .map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
-        .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 function contrast(one, other) {
