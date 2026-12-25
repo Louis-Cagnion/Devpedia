@@ -1,7 +1,7 @@
 import { loadCategory, resumePendingNavigation } from "./router.js";
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
-import { fetchFileToTextOrJson } from "./utils.js";
+import { fetchFileToTextOrJson, withPlainLabels } from "./utils.js";
 import { createGraphLink, initSidebars } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
@@ -203,7 +203,7 @@ async function fetchStructJson() {
     applyDocumentLanguage(appState.lang);
     const structPath = appState.lang ? `./structure/struct-${appState.lang}.json` : "./structure/struct.json";
     const [dataJson] = await Promise.all([fetchFileToTextOrJson(structPath, 'json'), initI18n()]);
-    appState.categories = dataJson.categories;
+    appState.categories = withPlainLabels(dataJson.categories);
     generateNavBar(appState.categories);
     resumePendingNavigation();
 }

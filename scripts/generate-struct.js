@@ -297,7 +297,7 @@ export function validateInternalLinks(contentDir, struct) {
 export function buildStruct(contentDir = DEFAULT_CONTENT_DIR) {
     const home = {
         id: "acceuil",
-        label: "Acceuil",
+        label: "Accueil",
         chapters: [{ id: "acceuil", label: readTitle(path.join(contentDir, "acceuil.md")) }]
     };
     const categoryFolders = listSubdirectories(contentDir);
