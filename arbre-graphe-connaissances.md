@@ -1,8 +1,8 @@
-# Arbre : graphe interactif des connaissances (tâches validées 3/18)
+# Arbre : graphe interactif des connaissances (tâches validées 4/18)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : A3
-Moniteur : Sonnet 5.6, effort high (choix de Louis), à réévaluer à A3
+Prochaine tâche prête : B1
+Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
 **But** : découvrir les notions voisines d'un chapitre, sans toucher à la sidebar ni à la recherche. Le graphe reste facultatif.
@@ -68,7 +68,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - Positions calculées avec `d3-force`, dépendance de développement, chapitres regroupés par catégorie. Ce choix n'engage pas la bibliothèque du navigateur.
   - `dev.sh` : si `d3-force` n'est pas installé, message clair et démarrage avec les fichiers existants.
   - Réussi si : tests A1 au vert sans les modifier ; `git diff structure/struct.json` vide.
-- [ ] **A3, checker, sonnet/medium** : rejoue les tests, génère deux fois et compare les empreintes, contrôle à la main 5 chapitres et les 8 isolés.
+- [v] **A3, checker, sonnet/medium** (fait par : sonnet/low) : rejoue les tests, génère deux fois et compare les empreintes, contrôle à la main 5 chapitres et les 8 isolés.
 
 ### B. Prototype (`proto-graphe/`, ignoré par Git)
 
@@ -153,3 +153,4 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - A2 : positions centrées sur (0, 0), environ ±750 ; réglages dans `LAYOUT`.
 - A2 : une description coupée peut descendre à 138 caractères (dernier mot long) ; quelques-unes finissent par « : » (paragraphe qui introduit une liste ou du code).
 - A2 : les descriptions contiennent du texte comme `<canvas>` : à insérer avec `textContent`, jamais `innerHTML` (C3, D2).
+- A3 : `api-et-http` a 41 voisins dont 39 entrants seuls : le graphe local prend les voisins sans tenir compte du sens. Une description entière peut n'avoir que 28 caractères (D2).
