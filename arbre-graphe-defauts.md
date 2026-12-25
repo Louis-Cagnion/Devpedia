@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 1.1, après 0.3 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 0.2, à terminer (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -20,8 +20,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [x] 0.1 : planche prête, choix de Louis attendus
 - [v] F1 : barre oblique affichée dans le code en ligne
 - [v] 0.1b : choix arrêtés (section 13 du plan)
-- [~] 0.2 builder sonnet/low : captures de référence
-- [~] 0.3 builder sonnet/high : filet de tests
+- [!] 0.2 builder sonnet/low : captures de référence, coupé par la limite d'usage (10 images sur 100, les 404 audio comptés en échec)
+- [x] 0.3 tester sonnet/high : filet de tests (142 verts ; rapport coupé par la limite, essais sur violation à vérifier)
 - [ ] suite : section 9 du plan, étapes 1 à 5 (27 tâches)
 
 ## Faits pour la suite

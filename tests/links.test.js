@@ -1,0 +1,211 @@
+/*
+ * Links: every current address, every address from before a reorganisation and every internal
+ * link written in the content opens its page. Addresses and former category ids are written
+ * here rather than built by js/, so that a change of js/ cannot change what is expected.
+ * Run with: node --test tests/links.test.js
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { before, describe, test } from "node:test";
+
+import { getContentDir } from "../js/utils.js";
+import { LANGUAGES, ROOT, listPages, readText, startSite } from "./site-harness.js";
+
+/* Former categories without subjects, now the subject of the same id in another category. */
+const NOW_SUBJECTS = {
+    "fondamentaux": ["bases-de-l-informatique", "algorithmes", "mathematiques", "graphisme"],
+    "donnees": [
+        "bases-de-donnees",
+        "data-science",
+        "representation-des-donnees",
+        "traitement-de-documents",
+    ],
+    "infrastructure-devops": [
+        "infrastructure",
+        "docker",
+        "ci-cd",
+        "administration-systeme",
+        "automatisation",
+    ],
+    "securite": ["cybersecurite"],
+    "qualite-performance-et-outils": [
+        "qualite-et-architecture-du-code",
+        "performance",
+        "git",
+    ],
+    "gestion-de-projet-et-organisation": ["organisation-en-entreprise", "gestion-de-projet"],
+    "langages": ["domain-specific-languages-dsl"],
+};
+
+/* Former categories with subjects: the category that took them in, and those subjects. */
+const MERGED = {
+    "authentification": ["securite", [
+        "fondamentaux",
+        "sessions-et-tokens",
+        "delegation-et-federation-didentite",
+        "renforcer-lauthentification",
+    ]],
+    "langages-de-programmation": [
+        "langages",
+        ["c", "cpp", "php", "python", "javascript", "ocaml"],
+    ],
+    "langages-de-balisage": ["langages", ["html", "css", "xml"]],
+    "shells": ["langages", ["bash", "zsh", "powershell"]],
+};
+
+/* Already broken in the interface before its redesign: without `p`, this former address names
+   no chapter and ends on the home page. */
+const LOST_LINKS = new Set(["?c=langages-de-programmation&s=python"]);
+
+/** @brief The address the site writes for a page. */
+function currentAddress({ categoryId, subjectId, pageId, kind }) {
+    if (kind === "category") return `?c=${categoryId}`;
+    const subject = subjectId ? `&s=${subjectId}` : "";
+    return `?c=${categoryId}${subject}&p=${pageId}`;
+}
+
+/**
+ * @brief Pairs each address of the former site layouts with the page it must open.
+ *
+ * @param {Array} pages listPages() of one language
+ *
+ * @returns {Array<[string, object]>} at least one pair per former category
+ */
+function formerAddresses(pages) {
+    const pairs = [];
+    const pagesOf = (categoryId, subjectId) => {
+        const found = pages.filter(
+            page => page.categoryId === categoryId && page.subjectId === subjectId);
+        assert.ok(found.length > 0, `no page in ${categoryId}/${subjectId}`);
+        return found;
+    };
+    for (const [categoryId, formerIds] of Object.entries(NOW_SUBJECTS)) {
+        for (const former of formerIds) {
+            for (const page of pagesOf(categoryId, former)) {
+                pairs.push([`?c=${former}&p=${page.pageId}`, page]);
+                if (page.kind === "subject") pairs.push([`?c=${former}`, page]);
+            }
+        }
+    }
+    for (const [former, [categoryId, subjectIds]] of Object.entries(MERGED)) {
+        const [intro] = pages.filter(
+            page => page.categoryId === categoryId && page.kind === "category");
+        pairs.push([`?c=${former}`, intro]);
+        for (const subjectId of subjectIds) {
+            for (const page of pagesOf(categoryId, subjectId))
+                pairs.push([`?c=${former}&s=${subjectId}&p=${page.pageId}`, page]);
+        }
+    }
+    // The network pages were a category, then a subject of infrastructure-devops.
+    for (const page of pagesOf("reseau", null)) {
+        const isIntro = page.kind === "category";
+        for (const former of ["?c=reseaux", "?c=infrastructure-devops&s=reseaux"]) {
+            pairs.push([`${former}&p=${isIntro ? "reseaux" : page.pageId}`, page]);
+            if (isIntro) pairs.push([former, page]);
+        }
+    }
+    return pairs;
+}
+
+/** @brief Every internal address written in a language's pages, without its fragment. */
+function writtenLinks(lang) {
+    const folder = getContentDir(lang);
+    const addresses = fs.readdirSync(path.join(ROOT, folder), { recursive: true })
+        .filter(file => file.endsWith(".md"))
+        .flatMap(file => [...readText(`${folder}/${file}`).matchAll(/\]\(\/(\?c=[^)\s#]*)/g)])
+        .map(match => match[1]);
+    return [...new Set(addresses)];
+}
+
+describe("links", () => {
+    let site;
+    let markdown = "# Title\n\nText.";
+
+    before(async () => {
+        site = await startSite({ readMarkdown: () => markdown });
+    });
+
+    /**
+     * @brief Opens each address and lists those that do not show exactly the expected file.
+     *
+     * @param {Array<[string, object]>} pairs address and page of listPages()
+     * @param {string} lang "" for French
+     *
+     * @returns {Promise<string[]>}
+     */
+    async function wrongTargets(pairs, lang) {
+        const wrong = [];
+        for (const [address, page] of pairs) {
+            const expected = `${getContentDir(lang)}/${page.file}`;
+            const read = await site.openUrl(address);
+            const shown = site.document.querySelectorAll(".pageBody").length;
+            const onDisk = fs.existsSync(`${ROOT}/${expected}`);
+            if (read.join() !== expected || shown !== 1 || !onDisk)
+                wrong.push(`${address} -> ${read.join()} instead of ${expected}`);
+        }
+        return wrong;
+    }
+
+    for (const lang of LANGUAGES) {
+        const code = lang || "fr";
+
+        test(`every current address opens its page (${code})`, async () => {
+            site.setLanguage(lang);
+            const pages = listPages(site.appState.categories);
+            const pairs = pages.map(page => [currentAddress(page), page]);
+            pairs.push(["/", { file: "acceuil.md" }]);
+
+            assert.ok(pages.length > 500, `only ${pages.length} pages listed`);
+            assert.deepEqual(await wrongTargets(pairs, lang), []);
+        });
+
+        test(`every former address opens its page (${code})`, async () => {
+            site.setLanguage(lang);
+            const pairs = formerAddresses(listPages(site.appState.categories));
+
+            assert.deepEqual(await wrongTargets(pairs, lang), []);
+        });
+
+        test(`every link written in the content opens a page (${code})`, async () => {
+            site.setLanguage(lang);
+            const lost = [];
+            const addresses = writtenLinks(lang);
+            for (const address of addresses) {
+                const [read] = await site.openUrl(address);
+                if (!read || read.endsWith("/acceuil.md")) lost.push(address);
+            }
+
+            assert.ok(addresses.length > 100, `only ${addresses.length} links found`);
+            assert.deepEqual(lost.filter(address => !LOST_LINKS.has(address)), []);
+        });
+    }
+
+    test("a link in a page is relative and opens its page on a click", async () => {
+        site.setLanguage("");
+        markdown = "# T\n\n[former](/?c=docker&p=docker) [web](https://example.org/)";
+        await site.openUrl("?c=tests&p=tdd");
+        markdown = "# Title\n\nText.";
+        const [former, web] = site.document.querySelectorAll(".pageBody a");
+
+        // The site is served under /Devpedia/: a leading "/" would leave it.
+        assert.equal(former.getAttribute("href"), "?c=docker&p=docker");
+        assert.equal(web.getAttribute("target"), "_blank");
+        site.fetched.length = 0;
+        const click = new site.window.Event("click", { bubbles: true, cancelable: true });
+        former.dispatchEvent(Object.assign(click, { button: 0 }));
+        await site.settle();
+
+        assert.deepEqual(site.fetched, ["content/Infrastructure & DevOps/Docker/docker.md"]);
+        assert.ok(click.defaultPrevented, "the browser would load the address again");
+    });
+
+    test("the address of the global graph opens the graph", async context => {
+        // linkedom has no canvas: the page reports it, which is not what is checked here.
+        context.mock.method(console, "warn", () => {});
+        site.setLanguage("");
+        await site.openUrl("?view=graph");
+
+        assert.ok(site.document.querySelector(".graphPage"), "no graph page");
+    });
+});
