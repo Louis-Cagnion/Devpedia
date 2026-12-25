@@ -203,6 +203,7 @@ function buildCategory(contentDir, categoryFolder) {
    chapter, a subject's own intro page (`p` repeating `s`), or a category's own intro page (`p`
    repeating `c`, or `p` omitted entirely). See validateInternalLinks() below for each case. */
 const INTERNAL_LINK_PATTERN = /\/\?c=([a-z0-9-]+)(?:&s=([a-z0-9-]+))?(?:&p=([a-z0-9-]+))?/g;
+export { INTERNAL_LINK_PATTERN };
 
 /**
  * @brief Indexes a struct's valid chapter/subject ids per category id, to validate internal

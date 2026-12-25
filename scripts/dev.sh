@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates structure/struct.json from content/, then starts a local server.
+# Regenerates structure/struct.json and the graph files, then starts a local server.
 set -e
 
 cd "$(dirname "$0")/.."
@@ -7,8 +7,16 @@ cd "$(dirname "$0")/.."
 if command -v node >/dev/null 2>&1; then
     echo "Génération de structure/struct.json à partir de content/..."
     node scripts/generate-struct.js
+    if node -e 'import("d3-force").catch(() => process.exit(1))'; then
+        echo "Génération du graphe des connaissances..."
+        node scripts/generate-graph.js
+    else
+        echo "Module d3-force non installé (lancer npm install) : les fichiers du graphe" \
+            "existants sont conservés." >&2
+    fi
 else
-    echo "Node introuvable : structure/struct.json n'a pas été régénéré (le fichier existant sera utilisé)." >&2
+    echo "Node introuvable : les fichiers de structure/ n'ont pas été régénérés" \
+        "(les fichiers existants seront utilisés)." >&2
 fi
 
 echo "Démarrage du serveur local sur http://localhost:8000 ..."
