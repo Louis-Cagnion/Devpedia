@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : dérouler `arbre-graphe-connaissances.md` (branche `graphe-connaissances`) à la prochaine tâche prête, le prototype des trois bibliothèques.
+> Prochaine tâche : dérouler `arbre-graphe-connaissances.md` (branche `graphe-connaissances`) à la prochaine tâche prête, la mesure des trois prototypes.
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 

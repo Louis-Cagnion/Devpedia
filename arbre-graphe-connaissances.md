@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 4/18)
+# Arbre : graphe interactif des connaissances (tâches validées 5/19)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : B1
+Prochaine tâche prête : B2
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -72,7 +72,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 
 ### B. Prototype (`proto-graphe/`, ignoré par Git)
 
-- [ ] **B1, builder, sonnet/high** : trois pages au comportement identique, avec D3, Cytoscape.js et Sigma.js (avec Graphology), sur `graph.json`.
+- [v] **B1, builder, sonnet/high** : trois pages au comportement identique, avec D3, Cytoscape.js et Sigma.js (avec Graphology), sur `graph.json`.
   - Vue globale et vue locale, zoom, déplacement, sélection, titres selon la règle de lisibilité.
   - Paramètre `?n=2000` : jeu simulé de 2 000 chapitres, même nombre moyen de relations.
   - Charger `frontend-design` et `impeccable`, lire `frontend.md` et `interface.md`. Ne pas lancer le lanceur d'`impeccable`, qui télécharge un exécutable.
@@ -80,6 +80,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - poids JavaScript compressé (gzip) ;
   - temps jusqu'au premier graphe affiché ;
   - images par seconde pendant 3 secondes de zoom, puis de déplacement.
+- [ ] **B2b, builder, sonnet/low** : dans `proto-graphe/`, variante de la vue locale en étoile (`?view=local&layout=star`), à comparer aux positions globales à la pause.
 - [ ] **B3 (moniteur)** : jouer la mesure seule, machine au repos ; ouvrir les trois pages dans Chrome ; vérifier souris, clavier et lisibilité.
   - Seuils à 490 chapitres : 100 Ko au plus, moins d'une seconde, 30 images par seconde au moins. Une bibliothèque qui en manque un est écartée.
   - Entre les autres : la plus légère, si clavier et lisibilité se valent. Aucune ne passe : le dire à Louis avec les chiffres, sans assouplir un seuil.
@@ -154,3 +155,6 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - A2 : une description coupée peut descendre à 138 caractères (dernier mot long) ; quelques-unes finissent par « : » (paragraphe qui introduit une liste ou du code).
 - A2 : les descriptions contiennent du texte comme `<canvas>` : à insérer avec `textContent`, jamais `innerHTML` (C3, D2).
 - A3 : `api-et-http` a 41 voisins dont 39 entrants seuls : le graphe local prend les voisins sans tenir compte du sens. Une description entière peut n'avoir que 28 caractères (D2).
+- B1 : poids gzip des bibliothèques : D3 18 347 o, Sigma 115 921 o, Cytoscape 144 460 o. Seul D3 tient sous 100 Ko (à confirmer par B3).
+- B1 : `proto-graphe/core/` (modèle, caméra, titres, styles, gestes, vue) peut servir de base à C3 ; le conteneur d'une bibliothèque est un enfant de l'élément qui écoute molette et toucher. `npm test` et `npm run build` dans `proto-graphe/`.
+- B1 : la vue locale aux positions globales écrase les voisins en petits amas (d'où B2b). Sigma 4.1.4 date du 22/12/2026.
