@@ -9,6 +9,7 @@ import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import * as parser from "../js/parser.js";
 import { buildStruct } from "../scripts/generate-struct.js";
 import {
     buildDescriptions,
@@ -142,6 +143,20 @@ function writeTree(dir, files) {
 const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), "devpedia-graph-"));
 const removeDir = dir => fs.rmSync(dir, { recursive: true, force: true });
 const nodeTuples = graph => graph.nodes.map(({ c, s, p }) => [c, s, p]);
+
+describe("code delimiters", () => {
+    test("the script reads them from js/parser.js, without a copy of its own", () => {
+        const source = fs.readFileSync(
+            new URL("../scripts/generate-graph.js", import.meta.url),
+            "utf-8",
+        );
+        for (const name of ["codeFenceRegex", "escapeRegex", "codeSpanRegex"]) {
+            assert.ok(parser[name] instanceof RegExp, `js/parser.js exports ${name}`);
+            assert.match(source, new RegExp(`\\b${name}\\b`), `the script uses ${name}`);
+        }
+        assert.doesNotMatch(source, /const PARSER_/);
+    });
+});
 
 describe("generate-graph on a fabricated content tree", () => {
     let rootDir;

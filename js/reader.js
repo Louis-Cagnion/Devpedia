@@ -490,12 +490,6 @@ function notifyOptimisticPlay() {
     notify();
 }
 
-/** @brief Stops any reading in progress and rewinds to the start of the current plan, without discarding it. */
-export function stopReading() {
-    resetPlayback();
-    notify();
-}
-
 /** @brief Stops any reading and forgets the plan, for a page that reads nothing aloud. */
 export function clearReadingPlan() {
     resetPlayback();

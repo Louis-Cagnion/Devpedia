@@ -6,7 +6,6 @@ import { setPageOutline, syncSidebars } from "./sidebar.js";
 import {
     buildReadingPlan,
     clearReadingPlan,
-    stopReading,
     onPlaybackComplete,
     playAutoAdvanceSilence,
     stopAutoAdvanceSilence,
@@ -66,11 +65,24 @@ function renderResolvedTarget({ lang, category, subject, chapter }) {
 /** @brief Resolves categoryId/subjectId/pageId across languages and renders it, or falls back to the home page. */
 function renderAcrossLanguages(categoryId, subjectId, pageId) {
     const render = ++currentRender;
+    // Read now: the address of a "Back" or a first load already names the page asked for.
+    const inAddress = isInAddress(categoryId, subjectId, pageId);
     resolveAcrossLanguages(categoryId, subjectId, pageId).then(resolved => {
         if (render !== currentRender) return;
-        if (resolved) renderResolvedTarget(resolved);
-        else generateHomePage();
+        const show = () => resolved ? renderResolvedTarget(resolved) : generateHomePage();
+        // replayingUrl() has returned by now: it is asked again, for no second entry.
+        if (inAddress) replayingUrl(show);
+        else show();
     });
+}
+
+/** @brief Reports whether the current address leads to this page. */
+function isInAddress(categoryId, subjectId, pageId) {
+    const target = parseNavParams(window.location.href);
+    if (!target || target.view) return false;
+    const shown = resolveLegacyCategory(target);
+    return buildNavUrl(shown.categoryId, shown.subjectId, shown.pageId)
+        === buildNavUrl(categoryId, subjectId, pageId);
 }
 
 /**
@@ -242,7 +254,8 @@ let currentRender = 0;
 /** @brief Removes the displayed page, if any, and returns the new render's number. */
 function clearCurrentPage() {
     cancelAutoAdvance();
-    stopReading();
+    // Forgotten, not only stopped: a media key would read the removed page while loading.
+    clearReadingPlan();
     const currentDiv = document.querySelector(`.${appState.curPageId}Div`);
     if (currentDiv) {
         releaseRelatedNotions(currentDiv);
@@ -594,11 +607,20 @@ async function renderCategory(category, lang = appState.lang) {
 
 /** @brief Opens the page of the global graph. No-op if it's already the one displayed. */
 export function openGraphPage() {
+    // Closing the menu hides the focused link, which would drop the focus on <body>.
+    const fromMenu = document.querySelector(".menuDiv").contains(document.activeElement);
     closeMobileMenu();
-    if (isGraphPageShown()) return;
+    if (!isGraphPageShown()) showNewGraphPage();
+    if (!fromMenu) return;
+    const title = document.querySelector(`.${GRAPH_PAGE_ID}Div .pageTitle`);
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+}
+
+/** @brief Replaces the displayed page with the one of the global graph. */
+function showNewGraphPage() {
     pushNavUrl(GRAPH_URL);
     clearCurrentPage();
-    clearReadingPlan();
     clearChapterNeighbors();
     appState.curCategory = GRAPH_PAGE_ID;
     appState.curSubject = null;

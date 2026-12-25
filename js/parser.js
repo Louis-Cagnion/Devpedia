@@ -14,6 +14,11 @@ export function parseMdContent(rawContent) {
     return splitFrontmatter(rawContent).body;
 }
 
+/* Markdown code delimiters, shared with scripts/generate-graph.js. */
+export const codeFenceRegex = /^```([\w-]*)/;
+export const escapeRegex = /\\([\\`*_{}\[\]()#+\-.!>|])/g;
+export const codeSpanRegex = /(`{1,2})([\s\S]+?)\1/g;
+
 /**
  * @brief Pulls a backslash-escaped punctuation character out of `line` before `transform` runs,
  * so it can never be mistaken for a markdown delimiter, then puts back the bare literal character.
@@ -25,7 +30,7 @@ export function parseMdContent(rawContent) {
  */
 function withProtectedEscapes(line, transform) {
     const escaped = [];
-    const withoutEscapes = line.replace(/\\([\\`*_{}\[\]()#+\-.!>|])/g, (_, char) => {
+    const withoutEscapes = line.replace(escapeRegex, (_, char) => {
         escaped.push(char);
         return "\x01" + (escaped.length - 1) + "\x01";
     });
@@ -46,7 +51,7 @@ function withProtectedEscapes(line, transform) {
  */
 function withProtectedCodeSpans(line, transform, wrapCode) {
     const spans = [];
-    const withoutCode = line.replace(/(`{1,2})([\s\S]+?)\1/g, (_, fence, code) => {
+    const withoutCode = line.replace(codeSpanRegex, (_, fence, code) => {
         spans.push(code.trim());
         return "\0" + (spans.length - 1) + "\0";
     });
@@ -114,8 +119,6 @@ function stripMdFormatting(line) {
         )
     );
 }
-
-const codeFenceRegex = /^```([\w-]*)/;
 
 /**
  * @brief Checks whether `line` is a ``` code fence marker.
