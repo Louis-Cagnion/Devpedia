@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 1/18)
+# Arbre : graphe interactif des connaissances (tâches validées 2/18)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : A1
+Prochaine tâche prête : A2
 Moniteur : Sonnet 5.6, effort high (choix de Louis), à réévaluer à A3
 Plan validé par Louis le 25/12/2026.
 
@@ -38,7 +38,7 @@ Plan validé par Louis le 25/12/2026.
 - Textes de l'interface : `structure/ui-strings.json`, tables `fr`, `en`, `es`, `br`, lus par `t(clé)`. Noms des catégories : `tEntityLabel`.
 - Couleurs et polices : variables de `css/base.css`. Limite mobile : 1 099 px.
 - Conventions : docstrings en anglais comme le code voisin, 95 caractères par ligne au plus, aucun tiret cadratin.
-- Tests : `node --test tests/`. Serveur : `timeout 900 python3 -m http.server <port>`. Ports : 8100 pour l'agent, 8200 pour le moniteur.
+- Tests : `node --test tests/*.test.js` (Node 22 n'accepte pas le dossier seul). Serveur : `timeout 900 python3 -m http.server <port>`. Ports : 8100 pour l'agent, 8200 pour le moniteur.
 - Chrome d'un agent : `google-chrome --headless=new --mute-audio`, profil dans le scratchpad, piloté par le WebSocket natif de Node 22.
 
 ## Contrat des données (A1 et A2)
@@ -60,7 +60,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 
 ### A. Données
 
-- [ ] **A1, tester, sonnet/medium** : `tests/generate-graph.test.js`.
+- [v] **A1, tester, sonnet/medium** (fait par : sonnet/low) : `tests/generate-graph.test.js`.
   - Couvre le contrat, les valeurs de référence, un lien ancien, un lien vers soi-même, un lien vers une page de sujet, un chapitre isolé et un lien cassé (erreur qui nomme le fichier et le lien), sur un petit dossier de contenu fabriqué.
   - Un test compare les fichiers du dépôt à une génération fraîche, pour signaler un graphe périmé.
   - Réussi si : les tests échouent parce que `scripts/generate-graph.js` n'existe pas encore.
@@ -145,3 +145,8 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 ## Faits pour la suite
 
 - P0 : branche `graphe-connaissances` créée depuis `9fb4d52d`, `content/` inchangé : les valeurs de référence sont valables.
+- A1 : `scripts/generate-graph.js` exporte `buildGraph(contentDir)` (`{nodes, edges}`, erreur qui nomme le fichier et le lien), `buildDescriptions(frContentDir, langContentDir)` (clés tirées de la structure française, texte lu au même chemin relatif) et `generateGraphFiles({rootDir, outDir})` (`outDir` existant, cinq fichiers).
+- A1 : `buildStruct` puis `validateInternalLinks`, déjà exportés, suffisent pour l'ordre des nœuds et l'erreur de lien cassé.
+- A1 : une description courte reste entière, sans « … » ; une description coupée fait plus de 140 et au plus 160 caractères.
+- A1 : 50 sujets dans `struct.json`, 49 parmi les nœuds (`langages/xml` n'a aucun chapitre).
+- A2, à dire dans le brief : « premier paragraphe » n'est pas « premier bloc » (citation, titre, tableau, code à sauter) ; garder les `_` du code en ligne (`__init__`) en retirant le Markdown.
