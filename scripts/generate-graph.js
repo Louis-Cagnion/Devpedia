@@ -11,6 +11,7 @@ import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY
     from "d3-force";
 import { resolveLegacyCategory } from "../js/legacy-category-redirects.js";
 import { splitFrontmatter } from "../js/frontmatter.js";
+import { codeFenceRegex, codeSpanRegex, escapeRegex } from "../js/parser.js";
 import { buildStruct, validateInternalLinks, INTERNAL_LINK_PATTERN }
     from "./generate-struct.js";
 
@@ -28,11 +29,6 @@ const LAYOUT = {
     collisionRadius: 8,
     ticks: 300,
 };
-
-/* Same code delimiters as js/parser.js, which does not export them: backticks only. */
-const PARSER_FENCE = /^```/;
-const PARSER_ESCAPE = /\\[\\`*_{}[\]()#+\-.!>|]/g;
-const PARSER_CODE_SPAN = /(`{1,2})[\s\S]+?\1/g;
 
 const FENCED_BLOCK = /^[ \t]*(`{3,}|~{3,}).*\n[\s\S]*?^[ \t]*\1[`~]*[ \t]*$/gm;
 /* Headings and horizontal rules: they end a paragraph without needing a blank line. */
@@ -84,13 +80,13 @@ const chapterKey = (c, s, p) => `${c}/${s ?? ""}/${p}`;
 function stripCode(markdown) {
     let inFence = false;
     return markdown.split("\n").map(line => {
-        if (PARSER_FENCE.test(line)) {
+        if (codeFenceRegex.test(line)) {
             inFence = !inFence;
             return "";
         }
         if (inFence) return "";
         /* Escapes go first, so that an escaped backtick opens no span. */
-        return line.replace(PARSER_ESCAPE, " ").replace(PARSER_CODE_SPAN, " ");
+        return line.replace(escapeRegex, " ").replace(codeSpanRegex, " ");
     }).join("\n");
 }
 
