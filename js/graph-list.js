@@ -3,6 +3,7 @@
  * of linked chapters and the card of the chosen one. Links carry "contentLink", so that the
  * router opens them like any internal link. Text always goes through textContent.
  */
+import { categoryGroups } from "./graph-explore.js";
 import { categoryTones, degreesOf } from "./graph-scene.js";
 import { t, tEntityLabel } from "./i18n.js";
 import { buildNavUrl } from "./nav-url.js";
@@ -27,6 +28,8 @@ async function describeChapter({ c, s, p }, degree, tones) {
     const { category, subject, chapter } = found;
     return {
         c,
+        s,
+        p,
         degree,
         color: tones.get(c),
         title: chapter.label,
@@ -152,15 +155,8 @@ function element(tag, className, ...children) {
  * @returns {HTMLElement}
  */
 export function chapterList(heading, chapters) {
-    const byText = (a, b) => a.localeCompare(b, document.documentElement.lang);
-    const groups = new Map();
-    for (const chapter of [...chapters].sort((a, b) => byText(a.title, b.title))) {
-        const group = groups.get(chapter.category) ?? [];
-        groups.set(chapter.category, group);
-        group.push(chapter);
-    }
-    const sections = [...groups.keys()].sort(byText).map(category => {
-        const group = groups.get(category);
+    const groups = categoryGroups(chapters, document.documentElement.lang);
+    const sections = groups.map(({ category, color, chapters: group }) => {
         const items = group.map(({ href, title }) =>
             element("li", null, chapterLink(href, title)));
         const section = element(
@@ -170,7 +166,7 @@ export function chapterList(heading, chapters) {
             element("ul", null, ...items),
         );
         // The diamond of the heading takes the colour of the category's dots.
-        section.style.setProperty("--tone", group[0].color);
+        section.style.setProperty("--tone", color);
         return section;
     });
     return element(
@@ -186,10 +182,10 @@ export function chapterList(heading, chapters) {
  *
  * @param {HTMLElement} card
  * @param {?object} chapter {title, category, subject, degree, href}, or null
- * @param {{isCurrent: boolean, onClose: Function}} options "isCurrent" for the chapter of the
- * page, which gets no link to itself
+ * @param {{isCurrent: boolean, onClose: Function, extra: (Node[]|undefined)}} options
+ * "isCurrent" for the chapter of the page, which gets no link to itself; "extra" goes last
  */
-export function fillCard(card, chapter, { isCurrent, onClose }) {
+export function fillCard(card, chapter, { isCurrent, onClose, extra = [] }) {
     card.hidden = !chapter;
     if (!chapter) {
         card.replaceChildren();
@@ -215,5 +211,6 @@ export function fillCard(card, chapter, { isCurrent, onClose }) {
             { textContent: t("graphLinkCount").replace("{n}", chapter.degree) },
         ),
         element("div", "relatedCardAction", action),
+        ...extra,
     );
 }

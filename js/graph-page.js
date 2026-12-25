@@ -1,50 +1,187 @@
 /*
  * Content of the page of the global graph (?view=graph): every chapter at the position
- * computed in graph.json, category names in the overview, and a card for the chosen chapter.
+ * computed in graph.json, category names in the overview, a card for the chosen chapter,
+ * search, category filters, depth around the choice and the equivalent list.
  */
 import { dataErrorDetail, loadLibrary, setStatus } from "./graph-block.js";
+import { categoryFilters, depthControl, searchField } from "./graph-controls.js";
 import { loadGraph } from "./graph-data.js";
+import { descriptionKey, loadDescriptions } from "./graph-descriptions.js";
+import { aroundChapter, keptChapters } from "./graph-explore.js";
+import { createIndex } from "./graph-index.js";
 import {
     chapterReader,
     createFrame,
     fillCard,
     graphBox,
+    graphButton,
     zoomButtons,
 } from "./graph-list.js";
 import { mapScene } from "./graph-scene.js";
 import { createGraphView } from "./graph-view.js";
 import { t } from "./i18n.js";
+import { appState } from "./state.js";
+import { createTag } from "./tags.js";
+
+// Above the site's mobile limit, the list sits beside the graph and starts unfolded.
+const WIDE = "(min-width: 1100px)";
+
+// Kept while the module lives: "Back" from a chapter finds the graph as it was left.
+const memory = { query: "", hidden: new Set(), depth: 1, chosen: null };
 
 /**
- * @brief Builds the frame, its buttons and its hints, and draws the whole graph.
+ * @brief Writes the description of a chapter in its box, or why it cannot, with a retry.
+ *
+ * @param {HTMLElement} box of the card
+ * @param {object} chapter
+ * @param {{signal: AbortSignal, done: Function, retried: boolean}} options "done" is called
+ * once the box has its final height
+ */
+async function describe(box, chapter, { signal, done, retried }) {
+    setStatus(box, [t("graphDescriptionLoading")]);
+    try {
+        const table = await loadDescriptions(appState.lang || "fr");
+        const text = table[descriptionKey(chapter)];
+        // Plain text only: a description may hold "<canvas>" or "<div>".
+        box.textContent = typeof text === "string" && text
+            ? text
+            : t("graphDescriptionMissing");
+    } catch (error) {
+        console.warn(error);
+        setStatus(
+            box,
+            [t("graphDescriptionError"), error.message],
+            () => describe(box, chapter, { signal, done, retried: true }),
+        );
+    }
+    if (signal.aborted || !box.isConnected)
+        return;
+    // The pressed button is gone: the new one, or the chapter's link, takes its focus.
+    if (retried)
+        (box.querySelector("button") ?? box.parentElement.querySelector("a"))
+            .focus({ preventScroll: true });
+    done();
+}
+
+/**
+ * @brief Builds the controls, the graph and its list, and keeps them showing the same
+ * chapters.
  *
  * @param {{header: HTMLElement, content: HTMLElement}} parts of the page
- * @param {object} scene see mapScene()
+ * @param {{graph: object, chapters: object[]}} data graph.json and its readable chapters
  * @param {object} library the d3 bundle
  * @param {AbortSignal} signal
  */
-function buildMap({ header, content }, scene, library, signal) {
+function buildMap({ header, content }, { graph, chapters }, library, signal) {
     const parts = createFrame(t("graphPageFrameLabel"));
+    // Drawn chapters and their relations, which a position of the view refers to.
+    let shown = [];
+    let edges = [];
+    const nearOf = position => aroundChapter(graph, shown, edges, position, memory.depth);
+    const positionOf = index => shown.findIndex(chapter => chapter.index === index);
     const view = createGraphView(parts, {
         d3: library,
         cooperative: false,
         signal,
         onSelect: position => {
-            const chapter = position === null ? null : scene.nodes[position];
-            fillCard(parts.card, chapter, {
-                isCurrent: false,
-                onClose: () => {
-                    parts.frame.focus({ preventScroll: true });
-                    view.select(null);
-                },
-            });
+            memory.chosen = position === null ? null : shown[position].index;
+            showCard(position === null ? null : shown[position]);
+            sync();
         },
     });
-    const hint = graphBox("relatedHint", t("graphPageHint"));
-    const keys = graphBox("relatedHint graphKeys", t("graphPageKeys"));
-    header.append(zoomButtons(view));
-    content.replaceChildren(parts.frame, hint, keys);
-    view.show(scene);
+
+    /** @brief Card of the chosen chapter with its description, or none. */
+    function showCard(chapter) {
+        const box = graphBox("graphDescription");
+        const alone = graphBox("graphAlone");
+        alone.textContent = chapter?.degree === 0 ? t("graphIsolated") : "";
+        fillCard(parts.card, chapter, {
+            isCurrent: false,
+            onClose: () => {
+                parts.frame.focus({ preventScroll: true });
+                view.select(null);
+            },
+            extra: [box, alone],
+        });
+        if (chapter)
+            describe(box, chapter, { signal, done: view.refresh, retried: false });
+    }
+
+    /** @brief Brings the list and the depth control up to date. */
+    function sync() {
+        const position = positionOf(memory.chosen);
+        const chosen = position < 0 ? null : shown[position];
+        const near = chosen && nearOf(position);
+        index.render({ chapters, shown, query: memory.query, chosen, near });
+        depth.update(near);
+    }
+
+    const index = createIndex({
+        open: window.matchMedia(WIDE).matches,
+        onClear: () => view.select(null),
+        onLocate: found => {
+            view.reveal(positionOf(found));
+            parts.frame.scrollIntoView({ block: "nearest", behavior: "instant" });
+            parts.card.querySelector("a").focus({ preventScroll: true });
+        },
+    });
+    const depth = depthControl(memory.depth, value => {
+        memory.depth = value;
+        view.refresh();
+        sync();
+    });
+    const filters = categoryFilters(chapters, memory.hidden, apply);
+    const search = searchField(memory.query, {
+        onSearch: text => {
+            memory.query = text;
+            sync();
+        },
+        onEnter: index.focusFirst,
+    });
+    const zooms = zoomButtons(view);
+    const none = graphBox(
+        "graphNone",
+        createTag("div", {}, { textContent: t("graphNoCategory") }),
+        graphButton(t("graphShowAll"), () => {
+            filters.checkAll(true);
+            parts.frame.focus({ preventScroll: true });
+        }),
+    );
+
+    /** @brief Draws the chapters of the checked categories, keeping the selection. */
+    function apply() {
+        const chosen = memory.chosen;
+        shown = keptChapters(chapters, memory.hidden);
+        parts.frame.hidden = !shown.length;
+        zooms.hidden = !shown.length;
+        none.hidden = shown.length > 0;
+        if (!shown.length) {
+            memory.chosen = null;
+            showCard(null);
+            sync();
+            return;
+        }
+        const scene = mapScene(graph, shown);
+        edges = scene.edges;
+        view.show({ ...scene, near: nearOf });
+        const position = positionOf(chosen);
+        if (position >= 0)
+            view.select(position);
+    }
+
+    header.append(zooms);
+    content.replaceChildren(
+        graphBox("graphPanel", search, filters.element, index.element),
+        graphBox(
+            "graphMain",
+            parts.frame,
+            none,
+            depth.element,
+            graphBox("relatedHint", t("graphPageHint")),
+            graphBox("relatedHint graphKeys", t("graphPageKeys")),
+        ),
+    );
+    apply();
 }
 
 /**
@@ -79,7 +216,7 @@ async function fill(parts, signal, retry) {
     }
     // Before the drawing, so that the frame is measured at its final place.
     setStatus(parts.status);
-    buildMap(parts, mapScene(graph, chapters), library.value, signal);
+    buildMap(parts, { graph, chapters }, library.value, signal);
 }
 
 /**

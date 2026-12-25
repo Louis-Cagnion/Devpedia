@@ -178,6 +178,7 @@
     width: min(360px, calc(100% - 16px));
     max-height: 60%;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0.75rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -283,14 +284,8 @@
 
 /* ───── Page of the global graph ───── */
 
-/* The graph takes what the window leaves under the navbar. */
 .page.graphPage {
-    display: flex;
-    flex-direction: column;
     max-width: none;
-    height: calc(100vh - var(--navbar-height, 57px));
-    height: calc(100dvh - var(--navbar-height, 57px));
-    min-height: 22rem;
     padding-block: 1rem;
 }
 
@@ -316,15 +311,26 @@
 
 .graphContent {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    min-height: 0;
+    gap: 0.75rem;
 }
 
+.graphPanel,
+.graphMain {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+/* Short of the window's height: some page stays around the graph for a finger to scroll. */
 .graphPage .relatedFrame {
-    flex: 1;
-    height: auto;
-    min-height: 12rem;
+    height: clamp(20rem, 65vh, 40rem);
+    height: clamp(20rem, 65dvh, 40rem);
+}
+
+.graphPage .relatedFrame[hidden] {
+    display: none;
 }
 
 /* One finger moves this graph: the page around it does not need to scroll. */
@@ -350,5 +356,315 @@
 @media (pointer: coarse) {
     .graphKeys {
         display: none;
+    }
+}
+
+/* ───── Search, filters, depth and list of the global graph ───── */
+
+.graphSearch label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.graphSearch input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--text-muted);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+    color: var(--text);
+    color-scheme: dark;
+    font-size: 1rem;
+    caret-color: var(--accent);
+}
+
+.graphFold {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+}
+
+.graphFold > summary {
+    display: list-item;
+    padding: 0.65rem 0.75rem;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.graphFold > :not(summary) {
+    margin: 0 0.75rem 0.75rem;
+}
+
+.graphPage summary::marker {
+    color: var(--accent);
+}
+
+.graphPage summary:focus-visible,
+.graphPage input:focus-visible,
+.graphPage .graphPanel a:focus-visible,
+.graphPage .graphPanel button:focus-visible,
+.graphPage .relatedCard :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.graphFilterActions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.graphFilters fieldset,
+.graphDepth {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.graphFilters fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.graphCategory {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.graphPage input[type="checkbox"],
+.graphPage input[type="radio"] {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+    color-scheme: dark;
+}
+
+/* The diamond of a category, in the colour of its dots. */
+.graphTone {
+    flex-shrink: 0;
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    background-color: var(--tone);
+    transform: rotate(45deg);
+}
+
+.graphIndexBody {
+    max-height: 40vh;
+    max-height: 40dvh;
+    overflow-y: auto;
+    padding-inline-end: 0.5rem;
+    scrollbar-color: var(--border) transparent;
+}
+
+.graphMessage {
+    margin-bottom: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.graphGroup > summary {
+    min-height: 36px;
+    padding-block: 0.45rem;
+    cursor: pointer;
+}
+
+.graphGroup > summary .graphTone {
+    margin-inline: 0.25rem 0.6rem;
+}
+
+.graphGroup ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Rows out of sight are not laid out: a category may hold two hundred chapters. */
+.graphGroup li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 40px;
+}
+
+.graphGroup li a {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0.25rem;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+
+.graphNote {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+/* A target: a ring and its centre. */
+.graphLocate {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 36px;
+    padding: 0;
+}
+
+.graphLocate::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border: 4px solid var(--bg-deep);
+    border-radius: 50%;
+    background-color: currentcolor;
+    box-shadow: 0 0 0 2px currentcolor;
+    box-sizing: content-box;
+}
+
+.graphLocate[aria-pressed="true"] {
+    border-color: var(--accent-warm);
+    color: var(--accent-warm);
+}
+
+.graphDepth {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+}
+
+.graphDepth legend {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.graphDepth label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.graphDepth label:has(:disabled) {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.graphDepthStatus {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.graphNone {
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+    text-align: center;
+}
+
+.graphNone[hidden],
+.graphPage .relatedZoom[hidden] {
+    display: none;
+}
+
+.graphNone button {
+    margin-top: 0.75rem;
+}
+
+.graphHiddenText {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+}
+
+.graphDescription,
+.graphAlone:not(:empty) {
+    margin-top: 0.5rem;
+    color: var(--text);
+}
+
+.graphPage .relatedCardAction a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-top: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.graphPage .relatedCardAction a:focus-visible {
+    outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+    .graphCategory,
+    .graphDepth label,
+    .graphGroup > summary,
+    .graphPage .relatedCardAction a {
+        min-height: 44px;
+    }
+
+    .graphLocate {
+        width: 44px;
+    }
+}
+
+/* Beside the graph: the panel and the graph share the height under the navbar. */
+@media (min-width: 1100px) {
+    .page.graphPage {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - var(--navbar-height, 57px));
+        height: calc(100dvh - var(--navbar-height, 57px));
+        min-height: 36rem;
+    }
+
+    .graphContent {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 1rem;
+        min-height: 0;
+    }
+
+    .graphPanel {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-color: var(--border) transparent;
+    }
+
+    .graphMain {
+        min-height: 0;
+    }
+
+    .graphPage .relatedFrame {
+        flex: 1;
+        height: auto;
+        min-height: 12rem;
+    }
+
+    .graphIndexBody {
+        max-height: none;
     }
 }
