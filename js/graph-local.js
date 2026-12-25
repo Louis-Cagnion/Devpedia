@@ -2,9 +2,10 @@
  * Content of the open "related notions" block: loads the graph, then draws the neighbours of
  * the chapter as one cloud per category and lists them as links.
  */
-import { dataErrorDetail, loadLibrary, setStatus } from "./graph-block.js";
+import { loadLibrary, setStatus } from "./graph-block.js";
 import { clusterLayout } from "./graph-cluster.js";
 import { chapterKey, loadGraph, neighbors } from "./graph-data.js";
+import { errorDetail } from "./graph-errors.js";
 import {
     chapterList,
     chapterReader,
@@ -162,13 +163,14 @@ function buildContent(content, graph, around, library, signal) {
  * @param {string} id "category/subject/page" of the chapter
  * @param {AbortSignal} signal aborted once the page is left
  * @param {Function} retry runs the whole loading again
+ * @param {Promise<object>[]} [loading] graph.json and the library, when already asked for
  */
-async function fill({ status, content }, id, signal, retry) {
-    const [data, library] = await Promise.allSettled([loadGraph(), loadLibrary()]);
+async function fill({ status, content }, id, signal, retry, loading) {
+    const [data, library] = await Promise.allSettled(loading ?? [loadGraph(), loadLibrary()]);
     if (signal.aborted)
         return;
     if (data.status === "rejected") {
-        setStatus(status, [t("graphDataError"), dataErrorDetail(data.reason)], retry);
+        setStatus(status, [t("graphDataError"), errorDetail(data.reason)], retry);
         return;
     }
     const graph = data.value;
@@ -189,7 +191,7 @@ async function fill({ status, content }, id, signal, retry) {
     }
     // Before the drawing, so that the frame is measured at its final place.
     if (library.status === "rejected")
-        setStatus(status, [t("graphCodeError"), library.reason.message], retry);
+        setStatus(status, [t("graphCodeError"), errorDetail(library.reason)], retry);
     else
         setStatus(status);
     buildContent(content, graph, around, library.value ?? null, signal);
@@ -201,19 +203,21 @@ async function fill({ status, content }, id, signal, retry) {
  * @param {{details: HTMLElement, status: HTMLElement, content: HTMLElement}} parts
  * @param {{categoryId: string, subjectId: ?string, pageId: string}} chapter
  * @param {AbortSignal} signal aborted once the page is left
- * @param {boolean} refocus true after "retry", whose button is gone
+ * @param {{refocus: boolean=, loading: Promise<object>[]=}} [options] "refocus" true after
+ * "retry", whose button is gone; "loading" see fill()
  */
-export async function showLocalGraph(parts, chapter, signal, refocus = false) {
+export async function showLocalGraph(parts, chapter, signal, options = {}) {
+    const { refocus = false, loading } = options;
     const { categoryId, subjectId, pageId } = chapter;
-    const retry = () => showLocalGraph(parts, chapter, signal, true);
+    const retry = () => showLocalGraph(parts, chapter, signal, { refocus: true });
     setStatus(parts.status, [t("graphLoading")]);
     try {
         const id = chapterKey({ c: categoryId, s: subjectId, p: pageId });
-        await fill(parts, id, signal, retry);
+        await fill(parts, id, signal, retry, loading);
     } catch (error) {
         console.warn(error);
         if (!signal.aborted)
-            setStatus(parts.status, [t("graphDrawError"), error.message], retry);
+            setStatus(parts.status, [t("graphDrawError"), errorDetail(error)], retry);
     }
     if (refocus && !signal.aborted) {
         const target = parts.details.querySelector(".relatedStatus button")

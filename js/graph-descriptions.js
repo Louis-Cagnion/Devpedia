@@ -3,8 +3,7 @@
  * Nothing runs at import, so that Node can test this module.
  */
 
-// The key of a chapter in these files.
-export { chapterKey as descriptionKey } from "./graph-data.js";
+import { fetchError, fileName, graphError } from "./graph-errors.js";
 
 const TIMEOUT_MS = 20000;
 
@@ -21,13 +20,21 @@ async function fetchTable(path) {
     let table;
     try {
         const response = await fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+        const file = fileName(path);
         if (!response.ok)
-            throw new Error(`HTTP ${response.status}`);
+            throw graphError(`${path} : HTTP ${response.status}`, {
+                key: "graphErrorHttp",
+                file,
+                params: { status: response.status },
+            });
         table = await response.json();
         if (!table || typeof table !== "object" || Array.isArray(table))
-            throw new Error("un objet JSON était attendu");
+            throw graphError(`${path} : un objet JSON était attendu`, {
+                key: "graphErrorObject",
+                file,
+            });
     } catch (error) {
-        throw new Error(`${path} : ${error.message}`, { cause: error });
+        throw fetchError(path, error, TIMEOUT_MS / 1000);
     }
     return table;
 }
@@ -38,7 +45,7 @@ async function fetchTable(path) {
  *
  * @param {string} language "fr", "en", "es" or "br"
  *
- * @returns {Promise<Object<string, string>>} plain text by descriptionKey()
+ * @returns {Promise<Object<string, string>>} plain text by chapterKey()
  */
 export function loadDescriptions(language) {
     if (!tables.has(language)) {

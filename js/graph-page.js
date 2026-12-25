@@ -3,10 +3,11 @@
  * computed in graph.json, category names in the overview, a card for the chosen chapter,
  * search, category filters, depth around the choice and the equivalent list.
  */
-import { dataErrorDetail, loadLibrary, setStatus } from "./graph-block.js";
+import { loadLibrary, setStatus } from "./graph-block.js";
 import { categoryFilters, depthControl, searchField } from "./graph-controls.js";
-import { loadGraph } from "./graph-data.js";
-import { descriptionKey, loadDescriptions } from "./graph-descriptions.js";
+import { chapterKey, loadGraph } from "./graph-data.js";
+import { loadDescriptions } from "./graph-descriptions.js";
+import { errorDetail } from "./graph-errors.js";
 import { aroundChapter, keptChapters } from "./graph-explore.js";
 import { createIndex } from "./graph-index.js";
 import {
@@ -41,7 +42,7 @@ async function describe(box, chapter, { signal, done, retried }) {
     setStatus(box, [t("graphDescriptionLoading")]);
     try {
         const table = await loadDescriptions(appState.lang || "fr");
-        const text = table[descriptionKey(chapter)];
+        const text = table[chapterKey(chapter)];
         // Plain text only: a description may hold "<canvas>" or "<div>".
         box.textContent = typeof text === "string" && text
             ? text
@@ -50,7 +51,7 @@ async function describe(box, chapter, { signal, done, retried }) {
         console.warn(error);
         setStatus(
             box,
-            [t("graphDescriptionError"), error.message],
+            [t("graphDescriptionError"), errorDetail(error)],
             () => describe(box, chapter, { signal, done, retried: true }),
         );
     }
@@ -198,9 +199,9 @@ async function fill(parts, signal, retry) {
         return;
     const failures = [];
     if (data.status === "rejected")
-        failures.push(t("graphDataError"), dataErrorDetail(data.reason));
+        failures.push(t("graphDataError"), errorDetail(data.reason));
     if (library.status === "rejected")
-        failures.push(t("graphCodeError"), library.reason.message);
+        failures.push(t("graphCodeError"), errorDetail(library.reason));
     if (failures.length) {
         setStatus(parts.status, failures, retry);
         return;
@@ -235,7 +236,7 @@ export async function showGraphPage(parts, signal, refocus = false) {
     } catch (error) {
         console.warn(error);
         if (!signal.aborted)
-            setStatus(parts.status, [t("graphDrawError"), error.message], retry);
+            setStatus(parts.status, [t("graphDrawError"), errorDetail(error)], retry);
     }
     if (refocus && !signal.aborted) {
         const target = parts.status.querySelector("button")

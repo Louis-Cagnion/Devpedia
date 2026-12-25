@@ -10,6 +10,7 @@ import {
     sizeFactor,
 } from "./graph-camera.js";
 import { cloudCorners, NAME } from "./graph-cluster.js";
+import { graphError } from "./graph-errors.js";
 import { bindGestures, bindKeys } from "./graph-gestures.js";
 import { placeLabels } from "./graph-labels.js";
 import { buildStyle, dotRadius, labelOrder, mapDetail } from "./graph-scene.js";
@@ -98,7 +99,7 @@ export function createGraphView({ frame, stage, card }, options) {
     stage.append(canvas);
     const context = canvas.getContext("2d");
     if (!context)
-        throw new Error("canvas 2D indisponible");
+        throw graphError("canvas 2D indisponible", { key: "graphErrorCanvas" });
     const theme = readTheme();
     const titles = createTitles(context, theme);
     let size = { width: 0, height: 0 };

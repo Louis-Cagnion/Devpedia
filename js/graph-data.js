@@ -3,17 +3,26 @@
  * Nothing runs at import, so that Node can test this module.
  */
 
+import { fetchError, fileName, graphError } from "./graph-errors.js";
+
 const GRAPH_PATH = "./structure/graph.json";
 const TIMEOUT_MS = 20000;
 
-// French wording of the errors the browser words in English, by error name.
-const FETCH_CAUSES = {
-    TimeoutError: `pas de réponse en ${TIMEOUT_MS / 1000} s`,
-    TypeError: "échec du réseau",
-    SyntaxError: "JSON illisible",
-};
-
 let graphPromise = null;
+
+/**
+ * @brief The error of a graph.json that does not download or has not the expected shape.
+ *
+ * @param {string} key of ui-strings.json
+ * @param {string} message for the console
+ * @param {object} [params] see graphError()
+ *
+ * @returns {Error}
+ */
+function invalidGraph(key, message, params) {
+    const file = fileName(GRAPH_PATH);
+    return graphError(`${GRAPH_PATH} : ${message}`, { key, file, params });
+}
 
 /**
  * @brief Throws on the first node or edge that does not match the shape of graph.json.
@@ -22,18 +31,22 @@ let graphPromise = null;
  */
 function validateGraph(graph) {
     if (!Array.isArray(graph?.nodes) || !graph.nodes.length || !Array.isArray(graph.edges))
-        throw new Error(`${GRAPH_PATH} : « nodes » (non vide) ou « edges » manque`);
+        throw invalidGraph("graphErrorShape", "« nodes » (non vide) ou « edges » manque");
     graph.nodes.forEach((node, i) => {
         const named = typeof node?.c === "string" && typeof node.p === "string";
-        if (!named || !Number.isFinite(node.x) || !Number.isFinite(node.y))
-            throw new Error(`${GRAPH_PATH} : nœud ${i} invalide (${JSON.stringify(node)})`);
+        if (!named || !Number.isFinite(node.x) || !Number.isFinite(node.y)) {
+            const params = { index: i, value: JSON.stringify(node) };
+            const message = `nœud ${i} invalide (${params.value})`;
+            throw invalidGraph("graphErrorNode", message, params);
+        }
     });
     const isIndex = i => Number.isInteger(i) && i >= 0 && i < graph.nodes.length;
     graph.edges.forEach((edge, k) => {
-        if (!isIndex(edge?.[0]) || !isIndex(edge[1]) || edge[0] === edge[1])
-            throw new Error(
-                `${GRAPH_PATH} : relation ${k} invalide (${JSON.stringify(edge)})`,
-            );
+        if (!isIndex(edge?.[0]) || !isIndex(edge[1]) || edge[0] === edge[1]) {
+            const params = { index: k, value: JSON.stringify(edge) };
+            const message = `relation ${k} invalide (${params.value})`;
+            throw invalidGraph("graphErrorEdge", message, params);
+        }
     });
 }
 
@@ -49,12 +62,12 @@ async function fetchGraph() {
             signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         if (!response.ok)
-            throw new Error(`HTTP ${response.status}`);
+            throw invalidGraph("graphErrorHttp", `HTTP ${response.status}`, {
+                status: response.status,
+            });
         graph = await response.json();
     } catch (error) {
-        const cause = FETCH_CAUSES[error.name];
-        const detail = cause ? `${cause} (${error.message})` : error.message;
-        throw new Error(`${GRAPH_PATH} : ${detail}`, { cause: error });
+        throw fetchError(GRAPH_PATH, error, TIMEOUT_MS / 1000);
     }
     validateGraph(graph);
     return graph;
@@ -100,10 +113,16 @@ export function chapterKey({ c, s, p }) {
  */
 export function neighbors(graph, id, depth) {
     if (depth !== 1 && depth !== 2)
-        throw new Error(`graphe : profondeur ${depth} refusée (1 ou 2)`);
+        throw graphError(`graphe : profondeur ${depth} refusée (1 ou 2)`, {
+            key: "graphErrorDepth",
+            params: { depth },
+        });
     const center = graph.nodes.findIndex(node => chapterKey(node) === id);
     if (center < 0)
-        throw new Error(`graphe : chapitre inconnu « ${id} »`);
+        throw graphError(`graphe : chapitre inconnu « ${id} »`, {
+            key: "graphErrorUnknownChapter",
+            params: { id },
+        });
     const adjacency = graph.nodes.map(() => []);
     for (const [a, b] of graph.edges) {
         adjacency[a].push(b);
