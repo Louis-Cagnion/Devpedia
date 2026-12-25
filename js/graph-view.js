@@ -371,7 +371,7 @@ export function createGraphView({ frame, stage, card }, options) {
         height: card.offsetHeight,
     });
 
-    /** @brief World point shown in the middle of the free part of the frame. */
+    /** @brief World point under a screen point, the reverse of project(). */
     function worldAt(screen) {
         const { k, x, y } = transform;
         return { x: (screen.x - x) / k, y: (screen.y - y) / k };

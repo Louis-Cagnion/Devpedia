@@ -3,6 +3,9 @@
  * Pure functions.
  */
 
+// Zoom factor of one press on a button or a key.
+export const ZOOM_STEP = 1.4;
+
 function clamp(value, min, max) {
     return Math.min(Math.max(value, min), max);
 }

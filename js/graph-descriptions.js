@@ -3,20 +3,12 @@
  * Nothing runs at import, so that Node can test this module.
  */
 
+// The key of a chapter in these files.
+export { chapterKey as descriptionKey } from "./graph-data.js";
+
 const TIMEOUT_MS = 20000;
 
 const tables = new Map();
-
-/**
- * @brief Key of a chapter in the description files.
- *
- * @param {{c: string, s: ?string, p: string}} node a node of graph.json
- *
- * @returns {string} "category/subject/page", "category//page" without a subject
- */
-export function descriptionKey({ c, s, p }) {
-    return `${c}/${s ?? ""}/${p}`;
-}
 
 /**
  * @brief Downloads one description file and checks its shape.

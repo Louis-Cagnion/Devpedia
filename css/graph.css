@@ -240,6 +240,11 @@
     column-gap: 1.5rem;
 }
 
+/* A category's title never leaves its chapters for the next column. */
+.relatedGroup {
+    break-inside: avoid;
+}
+
 .page .relatedGroup h4 {
     margin-top: 0.5rem;
     break-after: avoid;
@@ -325,8 +330,8 @@
 
 /* Short of the window's height: some page stays around the graph for a finger to scroll. */
 .graphPage .relatedFrame {
-    height: clamp(20rem, 65vh, 40rem);
-    height: clamp(20rem, 65dvh, 40rem);
+    height: min(65vh, 40rem);
+    height: min(65dvh, 40rem);
 }
 
 .graphPage .relatedFrame[hidden] {
