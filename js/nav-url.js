@@ -42,7 +42,9 @@ export function parseNavParams(url) {
     if (params.get("view") === "graph") return { view: "graph" };
     const categoryId = params.get("c");
     if (!categoryId) return null;
-    return { categoryId, subjectId: params.get("s"), pageId: params.get("p") ?? categoryId };
+    const subjectId = params.get("s");
+    // Without `p`, the address names the subject's own page, or else the category's.
+    return { categoryId, subjectId, pageId: params.get("p") ?? subjectId ?? categoryId };
 }
 
 /**
@@ -52,12 +54,12 @@ export function parseNavParams(url) {
  * @param {string|null} subjectId
  * @param {string} pageId
  *
- * @returns {string} `p` omitted when it's redundant with `c`
+ * @returns {string} `p` omitted for a category's own page
  */
 export function buildNavUrl(categoryId, subjectId, pageId) {
     const params = new URLSearchParams({ c: categoryId });
     if (subjectId) params.set("s", subjectId);
-    if (pageId !== categoryId) params.set("p", pageId);
+    if (subjectId || pageId !== categoryId) params.set("p", pageId);
     return `?${params.toString()}`;
 }
 

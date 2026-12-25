@@ -54,9 +54,14 @@ const MERGED = {
     "shells": ["langages", ["bash", "zsh", "powershell"]],
 };
 
-/* Already broken in the interface before its redesign: without `p`, this former address names
-   no chapter and ends on the home page. */
-const LOST_LINKS = new Set(["?c=langages-de-programmation&s=python"]);
+/* Addresses written in the content with `s` but no `p`: each names a subject's page. */
+const SUBJECT_ONLY_LINKS = [
+    "?c=langages&s=python",
+    "?c=langages&s=php",
+    "?c=infrastructure-devops&s=automatisation",
+    "?c=infrastructure-devops&s=systemes-d-exploitation",
+    "?c=langages-de-programmation&s=python",
+];
 
 /** @brief The address the site writes for a page. */
 function currentAddress({ categoryId, subjectId, pageId, kind }) {
@@ -176,18 +181,58 @@ describe("links", () => {
                 .map(page => `${page.categoryId}/${page.pageId}`));
             for (const address of addresses) {
                 const [read] = await site.openUrl(address);
-                // Without `p` the category page opens whatever `s` says: `s` is checked here.
-                const query = new URLSearchParams(address);
-                const isUnknownSubject = query.has("s") && !query.has("p")
-                    && !subjects.has(`${query.get("c")}/${query.get("s")}`);
-                if (!read || read.endsWith("/acceuil.md") || isUnknownSubject)
+                if (!read || read.endsWith("/acceuil.md"))
                     lost.push(address);
             }
 
             assert.ok(addresses.length > 100, `only ${addresses.length} links found`);
-            assert.deepEqual(lost.filter(address => !LOST_LINKS.has(address)), []);
+            assert.deepEqual(lost, []);
+        });
+
+        test(`an address with \`s\` and no \`p\` opens the subject (${code})`, async () => {
+            site.setLanguage(lang);
+            const subjects = new Map(listPages(site.appState.categories)
+                .filter(page => page.kind === "subject")
+                .map(page => [`${page.categoryId}/${page.pageId}`, page]));
+            const pairs = SUBJECT_ONLY_LINKS.map(address => {
+                const query = new URLSearchParams(address);
+                // The former category of the last link is now `langages`.
+                const categoryId = query.get("c")
+                    .replace("langages-de-programmation", "langages");
+                return [address, subjects.get(`${categoryId}/${query.get("s")}`)];
+            });
+
+            assert.deepEqual(await wrongTargets(pairs, lang), []);
         });
     }
+
+    test("an address built for a page is read back as that page", async () => {
+        const { buildNavUrl, parseNavParams } = await import("../js/nav-url.js");
+        const targets = [
+            ["langages", null, "langages"],
+            ["langages", "python", "python"],
+            ["langages", "c", "pointeurs"],
+            ["reseau", null, "modele-osi"],
+            // A chapter named like its category must not be taken for the subject's page.
+            ["tests", "outils", "tests"],
+        ];
+        for (const [categoryId, subjectId, pageId] of targets) {
+            const address = buildNavUrl(categoryId, subjectId, pageId);
+            const read = parseNavParams(address);
+            assert.deepEqual(read, { categoryId, subjectId, pageId }, address);
+        }
+    });
+
+    test("going back to an address with `s` and no `p` shows the subject again", async () => {
+        site.setLanguage("");
+        await site.openUrl("?c=tests&p=tdd");
+        site.fetched.length = 0;
+        site.window.location = new URL("?c=langages&s=python", site.window.location);
+        site.window.dispatchEvent(new site.window.Event("popstate"));
+        await site.settle();
+
+        assert.deepEqual(site.fetched, ["content/Langages/Python/python.md"]);
+    });
 
     test("a link in a page is relative and opens its page on a click", async () => {
         site.setLanguage("");
