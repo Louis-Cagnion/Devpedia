@@ -6,7 +6,7 @@ Live at: https://louis-cagnion.github.io/Devpedia/
 
 GitHub Pages serves the site files. The reader loads pre-generated audio on demand from the same commit in the GitHub repository. Local development serves audio from the checkout.
 
-Deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`: a plain static-file deploy (`upload-pages-artifact` + `deploy-pages`), with no Jekyll build step: the site is a JS SPA that fetches Markdown at runtime, so a Jekyll build isn't just unnecessary, it actively breaks on any file with the wrong Liquid-looking syntax.
+Deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`: a static-file deploy (`upload-pages-artifact` + `deploy-pages`), where `scripts/version-assets.js` adds `?v=<commit>` to the css, js and `structure/` addresses of the published copy (with an import map) so that a browser cache never mixes two deployments, with no Jekyll build step: the site is a JS SPA that fetches Markdown at runtime, so a Jekyll build isn't just unnecessary, it actively breaks on any file with the wrong Liquid-looking syntax.
 
 ## Table of contents
 
@@ -14,6 +14,7 @@ Deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main
 - [Translations](#translations)
 - [Running locally](#running-locally)
 - [Content structure](#content-structure)
+- [Knowledge graph](#knowledge-graph)
 - [Interface](#interface)
 - [Design](#design)
 - [AI usage](#ai-usage)
@@ -44,9 +45,9 @@ Security isn't confined to the Security category alone: it's also woven into whi
 
 ## Running locally
 
-Devpedia is a static site: no build step, no dependencies. Because the app loads content as ES modules and fetches Markdown files at runtime, opening `index.html` directly (`file://`) won't work: serve the folder instead.
+Devpedia is a static site: no build step, and no dependency to install in the browser (the few libraries are vendored in `js/vendor/`). Because the app loads content as ES modules and fetches Markdown files at runtime, opening `index.html` directly (`file://`) won't work: serve the folder instead.
 
-`scripts/dev.sh` regenerates `structure/struct.json` from `content/` (via `scripts/generate-struct.js`, see below) and then starts a local server, so the navigation is always in sync with whatever is on disk before you start working:
+`scripts/dev.sh` regenerates `structure/struct.json` from `content/` (via `scripts/generate-struct.js`, see below) and the [knowledge graph](#knowledge-graph) data, then starts a local server, so the navigation is always in sync with whatever is on disk before you start working:
 
 ```bash
 ./scripts/dev.sh
@@ -68,6 +69,25 @@ Ids are slugified from folder and file names, with diacritics transliterated: an
 
 A `[label](url)` written in a chapter renders as a real link: `js/parser.js` turns it into an `<a>` (external URLs open in a new tab; internal ones get a `contentLink` class), and `js/router.js` makes it actually navigate, reading `?c=&s=&p=` from the URL at startup, and intercepting a plain click on a `contentLink` to route through the SPA instead of reloading the page.
 
+## Knowledge graph
+
+A chapter's links to other chapters make a map of related notions, shown in two places:
+
+- **On a chapter**, the folded "related notions" block draws its neighbours as one named cloud per category around it, with a second level on demand (60 chapters drawn at most) and the same links as a list. Nothing is downloaded while it stays folded.
+- **On its own page** (`?view=graph`, the "Graph" link of the navbar), every chapter with one color per category: search, category filters, depth around the selected chapter, its description and an equivalent list.
+
+Inside a graph's frame the mouse wheel zooms and dragging moves; on a touch screen, one finger still scrolls a chapter page and two fingers move its graph.
+
+**Data**: `scripts/generate-graph.js` reads the links of the French chapters and writes `structure/graph.json` (chapters, linked pairs, positions computed with `d3-force`) and one `graph-desc-<lang>.json` per language (first paragraph of each chapter). Run it after any change to `content*/`, once every chapter exists in the four languages (`npm install` first):
+
+```bash
+node scripts/generate-graph.js
+```
+
+**Code**: `js/graph-*.js` (drawing on a canvas with the vendored D3 selection and zoom modules), `css/graph.css`.
+
+**Tests**: `node --test tests/*.test.js`; one of them fails when the committed graph files are older than the content. The deployment does not run them.
+
 ## Interface
 
 Besides Markdown rendering, the site includes a few hand-built pieces worth knowing about if you're navigating the code:
@@ -75,14 +95,14 @@ Besides Markdown rendering, the site includes a few hand-built pieces worth know
 - `js/sidebar.js`: left sidebar (category → subject → chapter tree) and right sidebar (on-page outline), merged into a single mobile menu below a breakpoint
 - `js/search.js`: navbar search over every category/subject/chapter title, accent-insensitive
 - `js/lang.js`: language switcher, keeps you on the equivalent page after reloading in a new language
-- `js/router.js`: besides SPA routing, a chapter page gets a return button plus, when applicable, previous/next chapter buttons (stacked, arrow pinned to the outer edge, label wrapping instead of truncating); ArrowLeft/ArrowRight trigger the same previous/next navigation from the keyboard, mirroring the on-screen arrows (including in RTL), and so does a single-finger horizontal swipe on touch devices (swipe left for next, ignored inside a code block/table/chart or with a second finger down). A target (from a URL, a language switch, or a stale bookmark) that doesn't exist in the active language is resolved against English then French (`resolveAcrossLanguages`) instead of failing: the page renders in whichever language actually has it, with a translated notice, while the rest of the site (chrome, other pages) stays in the language the reader picked
+- `js/router.js`: besides SPA routing, a chapter page gets a return button plus, when applicable, previous/next chapter buttons (stacked, arrow pinned to the outer edge, label wrapping instead of truncating); ArrowLeft/ArrowRight trigger the same previous/next navigation from the keyboard, mirroring the on-screen arrows (including in RTL), and so does a single-finger horizontal swipe on touch devices (swipe left for next, ignored inside a code block/table/chart/graph or with a second finger down), both in `js/router-chapter-shortcuts.js`. A target (from a URL, a language switch, or a stale bookmark) that doesn't exist in the active language is resolved against English then French (`resolveAcrossLanguages`) instead of failing: the page renders in whichever language actually has it, with a translated notice, while the rest of the site (chrome, other pages) stays in the language the reader picked
 - `js/legacy-category-redirects.js`: when a top-level category is folded into another as a subject (a "Content" reorganization), its old id is added here (`LEGACY_CATEGORY_REDIRECTS`) so a link still using it (an old bookmark, an external link, an unrewritten cross-chapter link) keeps resolving to the new location, following the chain if that location was itself folded away again later. Shared as-is between the browser router and `scripts/generate-struct.js`'s link validation
 - `manifest.json` + `icons/` + the `apple-touch-icon`/`apple-mobile-web-app-*` tags in `index.html`: lets the site be added to a phone's home screen and launched in standalone mode (no browser chrome), notably needed on iOS for the lock-screen/Bluetooth media controls in `js/reader.js` to target the site instead of falling through to another app
 - `js/i18n.js`: fixed UI chrome (sidebar labels, search placeholder, return button, reader controls...) is looked up by key from `structure/ui-strings.json` (one table per language) via `t(key)`, instead of being hardcoded per language in each file; content translation (Markdown files) is unrelated and lives under `content-<lang>/`. A category's or subject's `label` in `struct-*.json` is always its raw folder name (in French, see "Content structure" above), since a folder name must stay identical across languages; `tEntityLabel(kind, id, fallback)` looks up a translated display label from `ui-strings.json`'s `categoryLabels`/`subjectLabels` tables and falls back to that raw name if none exists yet for the active language, so a category/subject can show a translated name in the sidebar, navbar, breadcrumb and search before every chapter under it is translated
 
 ## Design
 
-`css/` is one file per concern: `init.css` (browser resets), `base.css` (`:root` design tokens, see below), `navbar.css`/`sidebar.css`/`content.css`/`reader.css` (per-area rules), `responsive.css` (breakpoints, kept separate rather than interleaved so a component's mobile/desktop variants aren't split across files), and `charts.css`. Fonts (Inter for body text, JetBrains Mono for code, Orbitron for the display accents below) load from Google Fonts via a single `<link>` in `index.html`.
+`css/` is one file per concern: `init.css` (browser resets), `base.css` (`:root` design tokens, see below), `navbar.css`/`sidebar.css`/`content.css`/`reader.css` (per-area rules), `responsive.css` (breakpoints, kept separate rather than interleaved so a component's mobile/desktop variants aren't split across files), `charts.css` and `graph.css`. Fonts (Inter for body text, JetBrains Mono for code, Orbitron for the display accents below) load from Google Fonts via a single `<link>` in `index.html`.
 
 The palette is Nord-derived (`--bg`, `--bg-elevated`, `--bg-elevated-2`, `--accent`, `--accent-strong`...), extended with `--bg-deep` (a near-black tone for the navbar/both sidebars, visually distinct from page content), `--accent-warm` (Nord's own Aurora orange, paired with the existing cyan `--accent` for a warm-to-cool accent) and `--font-display` (Orbitron, reserved for short labels and markers: never body text, which stays on Inter for legibility at length). Every page (home, category, subject, chapter alike) gets the same stylized treatment: a tiled starfield + warm/cool radial-gradient wash spanning the full viewport width behind the content (`body::before`, fixed), paragraphs/list items as a parallelogram panel (`clip-path`) rather than a plain rectangle, and a diamond marker (echoing the sidebar's own numbered category markers) that shrinks with heading depth on titles and with tree depth in the sidebar/outline.
 
