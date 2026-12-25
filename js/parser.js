@@ -16,46 +16,29 @@ export function parseMdContent(rawContent) {
 
 /* Markdown code delimiters, shared with scripts/generate-graph.js. */
 export const codeFenceRegex = /^```([\w-]*)/;
-export const escapeRegex = /\\([\\`*_{}\[\]()#+\-.!>|])/g;
-export const codeSpanRegex = /(`{1,2})([\s\S]+?)\1/g;
+/* A backslash escape (group 1) or a code span (its content in group 3). A single regex reads
+   them from left to right: an escaped backtick opens no span, a backslash in a span is literal. */
+export const inlineLiteralRegex = /\\([\\`*_{}\[\]()#+\-.!>|])|(`{1,2})([\s\S]+?)\2/g;
 
 /**
- * @brief Pulls a backslash-escaped punctuation character out of `line` before `transform` runs,
- * so it can never be mistaken for a markdown delimiter, then puts back the bare literal character.
+ * @brief Pulls the escaped characters and `code` spans out of `line` before `transform` runs on
+ * the rest, so that none of them can be mistaken for a markdown delimiter, then puts back each
+ * bare character and each span (wrapped by `wrapCode`) at its position. Span delimiters can be
+ * one or two backticks, the longer form letting a span contain a literal backtick.
  *
  * @param {string} line
- * @param {(withoutEscapes: string) => string} transform
- *
- * @returns {string}
- */
-function withProtectedEscapes(line, transform) {
-    const escaped = [];
-    const withoutEscapes = line.replace(escapeRegex, (_, char) => {
-        escaped.push(char);
-        return "\x01" + (escaped.length - 1) + "\x01";
-    });
-    return transform(withoutEscapes).replace(/\x01(\d+)\x01/g, (_, i) => escaped[Number(i)]);
-}
-
-/**
- * @brief Pulls `code` spans out of `line` before `transform` runs on the rest, so a literal `*`
- * inside a code span can never be mistaken for an emphasis marker, then reinserts each span
- * (wrapped by `wrapCode`) at its original position. Delimiters can be one or two backticks,
- * the longer form letting a code span contain a literal backtick.
- *
- * @param {string} line
- * @param {(withoutCode: string) => string} transform
+ * @param {(rest: string) => string} transform
  * @param {(code: string) => string} wrapCode
  *
  * @returns {string}
  */
-function withProtectedCodeSpans(line, transform, wrapCode) {
-    const spans = [];
-    const withoutCode = line.replace(codeSpanRegex, (_, fence, code) => {
-        spans.push(code.trim());
-        return "\0" + (spans.length - 1) + "\0";
+function withProtectedLiterals(line, transform, wrapCode) {
+    const literals = [];
+    const rest = line.replace(inlineLiteralRegex, (_, char, fence, code) => {
+        literals.push(char ?? wrapCode(code.trim()));
+        return "\0" + (literals.length - 1) + "\0";
     });
-    return transform(withoutCode).replace(/\0(\d+)\0/g, (_, i) => wrapCode(spans[Number(i)]));
+    return transform(rest).replace(/\0(\d+)\0/g, (_, i) => literals[Number(i)]);
 }
 
 /**
@@ -94,12 +77,12 @@ function renderLinks(text) {
 }
 
 function mdToHtmlFormatting(line) {
-    return withProtectedEscapes(line, withoutEscapes =>
-        withProtectedCodeSpans(
-            withoutEscapes,
-            text => renderLinks(text).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\*(.*?)\*/g, "<em>$1</em>"),
-            code => `<code>${escapeHtml(code)}</code>`
-        )
+    return withProtectedLiterals(
+        line,
+        text => renderLinks(text)
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*(.*?)\*/g, "<em>$1</em>"),
+        code => `<code>${escapeHtml(code)}</code>`
     );
 }
 
@@ -111,12 +94,10 @@ function mdToHtmlFormatting(line) {
  * @returns {string}
  */
 function stripMdFormatting(line) {
-    return withProtectedEscapes(line, withoutEscapes =>
-        withProtectedCodeSpans(
-            withoutEscapes,
-            text => text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1"),
-            code => code
-        )
+    return withProtectedLiterals(
+        line,
+        text => text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1"),
+        code => code
     );
 }
 
@@ -176,13 +157,13 @@ const quoteRegex = /^>\s?(.*)/;
  */
 function splitTableRow(line) {
     const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
-    /* A `\|` (e.g. inside a code span like `` `\|` `` to render a literal pipe character)
-       is an escaped separator, not a column boundary: mdToHtmlFormatting unescapes it later. */
+    /* A `\|` is a literal pipe, not a column boundary. Its backslash is dropped here, as a
+       code span (e.g. `` `a \| b` ``) would otherwise show it. */
     const cells = [];
     let cell = "";
     for (let i = 0; i < trimmed.length; i++) {
         if (trimmed[i] === "\\" && trimmed[i + 1] === "|") {
-            cell += "\\|";
+            cell += "|";
             i++;
         } else if (trimmed[i] === "|") {
             cells.push(cell.trim());
