@@ -205,7 +205,6 @@ export function mapScene(graph, chapters) {
         nodes: chapters,
         edges: edgesBetween(graph.edges, chapters),
         center: null,
-        firstCount: 0,
         map: { clusters },
         arrange: () => places,
     };

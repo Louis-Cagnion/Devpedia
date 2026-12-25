@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 15/21)
+# Arbre : graphe interactif des connaissances (tâches validées 16/21)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : C6
+Prochaine tâche prête : D3
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -110,7 +110,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - `?view=graph` fonctionne au chargement direct, au rechargement, avec Retour et Suivant, et après un changement de langue.
   - Accès par la barre de navigation et par le menu mobile.
 - [v] **D2, builder, sonnet/high** (fait par : sonnet/medium) : mêmes fichiers `graph-*` et `ui-strings.json`. Recherche, filtres par catégorie, profondeur autour du chapitre sélectionné, description, bouton « Ouvrir le chapitre », liste de liens équivalente.
-- [ ] **C6, tester puis builder, sonnet/medium** (après D2, avant D3) : vue locale en nuages, demande de Louis du 25/12/2026, qui remplace l'étoile : les voisins d'une même catégorie forment un nuage nommé, comme sur la carte globale, les nuages répartis autour du chapitre central à la taille de leur effectif ; traits des voisins vers le centre seulement (deuxième niveau : vers le premier). `js/graph-star.js` et ses tests retirés.
+- [v] **C6, tester puis builder, sonnet/medium** (après D2, avant D3) : vue locale en nuages, demande de Louis du 25/12/2026, qui remplace l'étoile : les voisins d'une même catégorie forment un nuage nommé, comme sur la carte globale, les nuages répartis autour du chapitre central à la taille de leur effectif ; traits des voisins vers le centre seulement (deuxième niveau : vers le premier). `js/graph-star.js` et ses tests retirés.
 - [ ] **D3 (moniteur)** : contrôle dans Chrome, dans les quatre langues.
 
 ### E. Vérification et clôture
@@ -174,6 +174,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - D1, pour E1 : au déploiement, un visiteur avec d'anciens modules en cache peut avoir une page blanche (module importé sans le nouvel export), jusqu'à expiration du cache (GitHub Pages : 10 minutes) ; reproduit en local, vidage du cache = corrigé.
 - D2 : `scene.near(i)` renvoie `{first, second}` ; la molette se règle dans `bindGestures` pour les deux graphes, `cooperative` ne concerne plus que le toucher.
 - D2, à juger en E1 : la fiche compte tous les liens même avec des catégories décochées ; recherche et filtres ne sont pas dans l'adresse (perdus au rechargement et au changement de langue).
+- C6 : vue locale en nuages (`js/graph-cluster.js`) ; à 390 px, 5 voisins nommés sur 41 (1 à 320 px). À juger en E1 : au deuxième niveau, nuages de même teinte peu séparés ; titre de groupe de la liste coupé entre deux colonnes à 2 560 px (`.relatedGroup h4`) ; Entrée ne choisit aucun point en vue locale.
 - C2 : `loadGraph()` (`js/graph-data.js`), `starLayout` (`js/graph-star.js`, attend `c` et `degree` par chapitre : `degree` à calculer), `js/vendor/d3.bundle.js` exporte `select`, `zoom`, `zoomIdentity`, `zoomTransform`. `graph.json` n'a pas de titres.
 - B2b : vue en étoile par `&layout=star` (`proto-graphe/core/star.js`) ; à 390 px, 15 voisins nommés sur 41 contre 8 avec les positions de la carte, cadre plus haut et titres en 11 px.
 - B3, mesure officielle du 25/12/2026 (rendu Radeon 680M, processeur ralenti 4 fois, 390 px, médiane de 5 ; une autre session travaillait sur la machine), à 490 chapitres : D3 18,3 Ko, 164 ms, 58 images par seconde au zoom et au déplacement ; Sigma 115,9 Ko, 455 ms, 51 et 59 ; Cytoscape 144,5 Ko, 1 004 ms, 6 et 49. À 2 000 : D3 254 ms, 56 et 58 ; Sigma 922 ms, 25 et 59 ; Cytoscape 2 890 ms, 2 et 5. Seul D3 passe les trois seuils.

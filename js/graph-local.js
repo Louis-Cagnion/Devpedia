@@ -1,8 +1,9 @@
 /*
  * Content of the open "related notions" block: loads the graph, then draws the neighbours of
- * the chapter as a star and lists them as links.
+ * the chapter as one cloud per category and lists them as links.
  */
 import { dataErrorDetail, loadLibrary, setStatus } from "./graph-block.js";
+import { clusterLayout } from "./graph-cluster.js";
 import { loadGraph, neighbors } from "./graph-data.js";
 import {
     chapterList,
@@ -14,7 +15,6 @@ import {
     zoomButtons,
 } from "./graph-list.js";
 import { drawnNeighbors, edgesBetween } from "./graph-scene.js";
-import { starLayout } from "./graph-star.js";
 import { createGraphView } from "./graph-view.js";
 import { t } from "./i18n.js";
 import { createTag } from "./tags.js";
@@ -41,6 +41,34 @@ async function neighborhood(graph, id) {
     const second = await chapters.read(found.second);
     chapters.report();
     return { center, first, second };
+}
+
+/**
+ * @brief Scene of the neighbourhood: links join a level to the next one only, and each cloud
+ * carries the name of its category.
+ *
+ * @param {number[][]} edges relations of graph.json
+ * @param {object[]} drawn the chapter, then those of the first level, then the others
+ * @param {object[]} first chapters drawn one link away
+ * @param {object[]} second chapters drawn two links away
+ *
+ * @returns {object} see createGraphView()
+ */
+function localScene(edges, drawn, first, second) {
+    const level = position => (position > first.length ? 2 : Math.min(position, 1));
+    const ofCategory = new Map([...first, ...second].map(chapter => [chapter.c, chapter]));
+    return {
+        nodes: drawn,
+        edges: edgesBetween(edges, drawn)
+            .filter(([a, b]) => Math.abs(level(a) - level(b)) === 1),
+        center: 0,
+        arrange: room => {
+            const { positions, clouds } = clusterLayout(first, second, room);
+            const named = clouds.map(cloud =>
+                ({ ...cloud, title: ofCategory.get(cloud.c).category }));
+            return { positions, clouds: named };
+        },
+    };
 }
 
 /**
@@ -105,13 +133,7 @@ function buildContent(content, graph, around, library, signal) {
         const left = first.length + far.length - shown.first.length - shown.second.length;
         notice.textContent = left ? t("graphHidden").replace("{n}", left) : "";
         local.drawn.splice(0, Infinity, center, ...shown.first, ...shown.second);
-        local.view.show({
-            nodes: local.drawn,
-            edges: edgesBetween(graph.edges, local.drawn),
-            center: 0,
-            firstCount: shown.first.length,
-            arrange: room => starLayout(shown.first, shown.second, room),
-        });
+        local.view.show(localScene(graph.edges, local.drawn, shown.first, shown.second));
     }
 
     const toggle = graphButton(t("graphShowSecond"), () => {
