@@ -5,6 +5,7 @@ import { fetchFileToTextOrJson, findCategory, findSubject, getContentDir } from 
 import { setPageOutline, syncSidebars } from "./sidebar.js";
 import {
     buildReadingPlan,
+    clearReadingPlan,
     stopReading,
     onPlaybackComplete,
     playAutoAdvanceSilence,
@@ -32,6 +33,7 @@ import {
     releaseRelatedNotions,
 } from "./graph-block.js";
 import { bindChapterShortcuts } from "./router-chapter-shortcuts.js";
+import { attachContentLinkHandler } from "./router-content-links.js";
 
 /**
  * @brief Renders the result of {@link resolveAcrossLanguages}, in the active language if found
@@ -63,7 +65,9 @@ function renderResolvedTarget({ lang, category, subject, chapter }) {
 
 /** @brief Resolves categoryId/subjectId/pageId across languages and renders it, or falls back to the home page. */
 function renderAcrossLanguages(categoryId, subjectId, pageId) {
+    const render = ++currentRender;
     resolveAcrossLanguages(categoryId, subjectId, pageId).then(resolved => {
+        if (render !== currentRender) return;
         if (resolved) renderResolvedTarget(resolved);
         else generateHomePage();
     });
@@ -138,45 +142,6 @@ window.addEventListener("popstate", () => {
         if (!target || !navigateToTarget(target)) generateHomePage();
     });
 });
-
-/**
- * @brief Opens an external link the same way a native click would (respecting `target`/`rel`),
- * via a throwaway anchor outside `.pageBody`: needed because a plain click no longer triggers a
- * link's own default action once it sits inside a `contenteditable` ancestor (cf. pageBody, set
- * up so its text stays caret-navigable character by character, links included).
- *
- * @param {HTMLAnchorElement} link
- */
-function activateExternalLink(link) {
-    const proxy = createTag("a", {}, {href: link.href, target: link.target, rel: link.rel});
-    document.body.append(proxy);
-    proxy.click();
-    proxy.remove();
-}
-
-/**
- * @brief Intercepts a plain click on any in-content link so it still activates despite
- * `.pageBody` being `contenteditable` (cf. activateExternalLink): an in-content cross-chapter
- * link (`.contentLink`) navigates through the SPA router instead of triggering a full page
- * reload, anything else opens like a native click would. A click carrying a modifier key or a
- * non-primary button is left alone so "open in a new tab" still works.
- *
- * @param {HTMLElement} pageDiv
- */
-function attachContentLinkHandler(pageDiv) {
-    pageDiv.addEventListener("click", (e) => {
-        const link = e.target.closest("a");
-        if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        if (!link.classList.contains("contentLink")) {
-            e.preventDefault();
-            activateExternalLink(link);
-            return;
-        }
-        const target = parseNavParams(link.href);
-        if (!target || !navigateToTarget(target)) return;
-        e.preventDefault();
-    });
-}
 
 function closeMobileMenu() {
     document.querySelector(".menuDiv").classList.remove("visible");
@@ -271,7 +236,10 @@ bindChapterShortcuts(
     navigateToEntry,
 );
 
-/** @brief Removes the page currently displayed, if any. */
+// Number of the last page asked for: what arrives after a later request is dropped.
+let currentRender = 0;
+
+/** @brief Removes the displayed page, if any, and returns the new render's number. */
 function clearCurrentPage() {
     cancelAutoAdvance();
     stopReading();
@@ -280,6 +248,7 @@ function clearCurrentPage() {
         releaseRelatedNotions(currentDiv);
         currentDiv.remove();
     }
+    return ++currentRender;
 }
 
 /**
@@ -462,7 +431,7 @@ function generatePageContent(textInfos, pageId, withReturnButton, previousChapte
             titleEl.textContent = titleOverride;
     }
     appendBottomChapterNav(pageDiv, pageId, previousChapter, nextChapter);
-    attachContentLinkHandler(pageDiv);
+    attachContentLinkHandler(pageDiv, navigateToTarget);
     document.body.append(pageDiv);
     setPageOutline(outline);
     syncSidebars();
@@ -494,14 +463,14 @@ function generateChildList(pageDiv, items, listId, onSelect) {
 
 /** @brief Renders the home page. Pushes a bare URL (no query params) rather than buildNavUrl()'s usual "?c=...", since "acceuil" isn't a real struct.json entry. */
 export async function generateHomePage() {
-    clearCurrentPage();
+    const render = clearCurrentPage();
     clearChapterNeighbors();
     appState.curCategory = 'acceuil';
     appState.curSubject = null;
     appState.curPageId = 'acceuil';
     pushNavUrl(window.location.pathname);
     const homeInfos = await fetchFileToTextOrJson(`./${getContentDir()}/acceuil.md`, 'text');
-    if (isGraphPageShown()) return;
+    if (render !== currentRender) return;
     generatePageContent(homeInfos, 'acceuil', false);
 }
 
@@ -528,12 +497,12 @@ function fallbackNoticeFor(lang) {
  * @param {string} [lang] the language `path` was built for
  */
 async function renderChapter(categoryId, path, chapter, subjectId = null, resolvedCategory = null, resolvedSubject = null, lang = appState.lang) {
-    clearCurrentPage();
+    const render = clearCurrentPage();
     appState.curCategory = categoryId;
     appState.curSubject = subjectId;
     appState.curPageId = chapter.id;
     const chapterInfos = await fetchFileToTextOrJson(path, 'text');
-    if (isGraphPageShown()) return;
+    if (render !== currentRender) return;
     const category = resolvedCategory ?? findCategory({id: categoryId});
     const subject = subjectId ? (resolvedSubject ?? findSubject(category, subjectId)) : null;
     const chapters = (subject ? subject.chapters : category.chapters) ?? [];
@@ -572,7 +541,7 @@ async function renderChapter(categoryId, path, chapter, subjectId = null, resolv
  * @param {string} [lang] language to render in, propagated to every chapter reachable from this page
  */
 async function renderSubject(category, subject, lang = appState.lang) {
-    clearCurrentPage();
+    const render = clearCurrentPage();
     appState.curCategory = category.id;
     appState.curSubject = subject.id;
     appState.curPageId = subject.id;
@@ -580,7 +549,7 @@ async function renderSubject(category, subject, lang = appState.lang) {
     const contentDir = getContentDir(lang);
     const path = `./${contentDir}/${category.folder}/${subject.folder}/${subject.id}.md`;
     const subjectInfos = await fetchFileToTextOrJson(path, 'text');
-    if (isGraphPageShown()) return;
+    if (render !== currentRender) return;
     const pageDiv = generatePageContent(subjectInfos, subject.id, true, currentPreviousChapter, currentNextChapter, createBreadcrumb(category, null), fallbackNoticeFor(lang), tEntityLabel("subjectLabels", subject.id, subject.label));
     generateChildList(pageDiv, subject.chapters ?? [], subject.id, (chapter) => {
         appState.navigationStack.push({type: 'subject', categoryId: category.id, subjectId: subject.id});
@@ -598,14 +567,14 @@ async function renderSubject(category, subject, lang = appState.lang) {
  * @param {string} [lang] language to render in, propagated the same way {@link renderSubject} does
  */
 async function renderCategory(category, lang = appState.lang) {
-    clearCurrentPage();
+    const render = clearCurrentPage();
     appState.curCategory = category.id;
     appState.curSubject = null;
     appState.curPageId = category.id;
     setIntroPageNeighbors();
     const contentDir = getContentDir(lang);
     const pageInfos = await fetchFileToTextOrJson(`./${contentDir}/${category.folder}/description.md`, 'text');
-    if (isGraphPageShown()) return;
+    if (render !== currentRender) return;
     const pageDiv = generatePageContent(pageInfos, category.id, true, currentPreviousChapter, currentNextChapter, null, fallbackNoticeFor(lang));
     if (category.subjects) {
         generateChildList(pageDiv, category.subjects, category.id, (subject) => {
@@ -629,13 +598,14 @@ export function openGraphPage() {
     if (isGraphPageShown()) return;
     pushNavUrl(GRAPH_URL);
     clearCurrentPage();
+    clearReadingPlan();
     clearChapterNeighbors();
     appState.curCategory = GRAPH_PAGE_ID;
     appState.curSubject = null;
     appState.curPageId = GRAPH_PAGE_ID;
     appState.navigationStack = [{type: 'home'}];
     const pageDiv = createGraphPage(GRAPH_PAGE_ID);
-    attachContentLinkHandler(pageDiv);
+    attachContentLinkHandler(pageDiv, navigateToTarget);
     document.body.append(pageDiv);
     setPageOutline([]);
     syncSidebars();
