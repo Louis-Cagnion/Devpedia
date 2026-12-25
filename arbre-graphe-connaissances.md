@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 10/19)
+# Arbre : graphe interactif des connaissances (tâches validées 12/20)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : C3
+Prochaine tâche prête : C5
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -97,11 +97,12 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - `searchNodes(nodes, texte)` : insensible aux accents et à la casse ;
   - `starLayout(first, second, box)` de `js/graph-star.js` (vue en étoile choisie par Louis, reprise de `proto-graphe/core/star.js`).
 - [v] **C2, builder, sonnet/medium** (fait par : sonnet/low) : `js/graph-data.js` et la bibliothèque retenue, avec sa licence, dans `js/vendor/`. Chargement une seule fois, statut HTTP vérifié, nouvel essai possible après un échec ; `js/graph-star.js`. Réussi si : tests C1 au vert.
-- [~] **C3, builder, sonnet/high** : `js/graph-view.js` (dessin, commun aux deux graphes), `js/graph-local.js`, `css/graph.css`, `index.html`, `js/router.js`, `structure/ui-strings.json`.
+- [v] **C3, builder, sonnet/high** : `js/graph-view.js` (dessin, commun aux deux graphes), `js/graph-local.js`, `css/graph.css`, `index.html`, `js/router.js`, `structure/ui-strings.json`.
   - Bloc repliable « Notions liées » en bas des chapitres seulement. Rien n'est téléchargé tant qu'il est replié.
   - Liste de liens équivalente, toujours présente sous le graphe déplié.
   - Bouton pour le deuxième niveau ; au-delà de 60 chapitres, seuls les plus reliés sont dessinés, un texte dit combien manquent et la liste reste complète.
-- [ ] **C4 (moniteur)** : contrôle dans Chrome sur `api-et-http` (41 voisins), `boucles` de PHP (isolé) et un chapitre médian, à 390 et 1 280 px.
+- [v] **C4 (moniteur)** : contrôle dans Chrome sur `api-et-http` (41 voisins), `boucles` de PHP (isolé) et un chapitre médian, à 390 et 1 280 px.
+- [ ] **C5, tester, sonnet/low** : `tests/graph-view.test.js`, pour les fonctions pures ajoutées par C3 (plafond des 60, teintes par catégorie, placement des titres sans chevauchement, cadrage).
 
 ### D. Graphe global
 
@@ -164,6 +165,8 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - B2 : `node proto-graphe/mesure.mjs --port 8200` (430 s, rendu matériel par `--enable-gpu`) ; `--headed --passes 3` lève le plafond de 60 images par seconde. La page doit garder le canvas `.graph-overlay`.
 - B2 : Cytoscape ne fait que 6,7 images par seconde au zoom, peut-être à cause de `proto-graphe/adapters/cytoscape.js` qui réécrit chaque point (non profilé) ; sans effet sur le choix, son poids l'écartant.
 - C1 : exports attendus `neighbors`, `filterGraph`, `searchNodes` (`js/graph-data.js`) et `starLayout` (`js/graph-star.js`) ; `proto-graphe/core/star.js` passe déjà les tests de `starLayout`.
+- C3 : `createGraphView` (`js/graph-view.js`, `cooperative: false` pour la page dédiée ; y ajouter noms d'amas, seuil de titres au zoom et limite de densité, cf. `proto-graphe/core/view.js`) ; `categoryTones` (`js/graph-scene.js`), `chapterList` et `fillCard` (`js/graph-list.js`) réutilisables. Un lien interne ajouté dans la page porte la classe `contentLink` ; `.page p`, `h3` et `a` de `content.css` s'y appliquent.
+- C3, à traiter en E2 : commentaire du balayage de 8 lignes (`js/router-chapter-shortcuts.js`, plafond 3) ; ouverture du graphe en 1,6 s en 4G lente (39 ms en local), lancer données et bibliothèque dès le clic gagnerait deux allers-retours.
 - C2 : `loadGraph()` (`js/graph-data.js`), `starLayout` (`js/graph-star.js`, attend `c` et `degree` par chapitre : `degree` à calculer), `js/vendor/d3.bundle.js` exporte `select`, `zoom`, `zoomIdentity`, `zoomTransform`. `graph.json` n'a pas de titres.
 - B2b : vue en étoile par `&layout=star` (`proto-graphe/core/star.js`) ; à 390 px, 15 voisins nommés sur 41 contre 8 avec les positions de la carte, cadre plus haut et titres en 11 px.
 - B3, mesure officielle du 25/12/2026 (rendu Radeon 680M, processeur ralenti 4 fois, 390 px, médiane de 5 ; une autre session travaillait sur la machine), à 490 chapitres : D3 18,3 Ko, 164 ms, 58 images par seconde au zoom et au déplacement ; Sigma 115,9 Ko, 455 ms, 51 et 59 ; Cytoscape 144,5 Ko, 1 004 ms, 6 et 49. À 2 000 : D3 254 ms, 56 et 58 ; Sigma 922 ms, 25 et 59 ; Cytoscape 2 890 ms, 2 et 5. Seul D3 passe les trois seuils.

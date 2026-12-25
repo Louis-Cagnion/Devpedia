@@ -17,6 +17,8 @@ import { t, tEntityLabel } from "./i18n.js";
 import { resolveAcrossLanguages } from "./router-language-fallback.js";
 import { PENDING_NAV_KEY, buildNavUrl, parseNavParams, pushNavUrl, replayingUrl } from "./nav-url.js";
 import { resolveLegacyCategory } from "./legacy-category-redirects.js";
+import { appendRelatedNotions, releaseRelatedNotions } from "./graph-block.js";
+import { bindChapterShortcuts } from "./router-chapter-shortcuts.js";
 
 /**
  * @brief Renders the result of {@link resolveAcrossLanguages}, in the active language if found
@@ -164,7 +166,7 @@ function closeMobileMenu() {
 }
 
 /* Current chapter's neighbors, kept in sync by renderChapter/clearChapterNeighbors so the
-   ArrowLeft/ArrowRight handler below can navigate without re-deriving them from the DOM. */
+   keyboard and swipe shortcuts can navigate without re-deriving them from the DOM. */
 let currentPreviousChapter = null;
 let currentNextChapter = null;
 
@@ -247,73 +249,20 @@ document.addEventListener("click", e => {
     if (e.target.closest(".readerControl")) cancelAutoAdvance();
 });
 
-/**
- * @brief Reports whether arrow keys should type a character at `target` rather than navigate.
- *
- * @param {HTMLElement} target the keydown event's target
- *
- * @returns {boolean}
- */
-function isTextInput(target) {
-    return target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
-}
-
-/* ArrowLeft/ArrowRight moves to the previous/next chapter, mirroring the on-screen
-   prevButton/nextButton arrows (which already flip in RTL). */
-document.addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    if (isTextInput(e.target)) return;
-    const isRtl = document.documentElement.dir === "rtl";
-    const wantsPrevious = (e.key === "ArrowLeft") !== isRtl;
-    const chapter = wantsPrevious ? currentPreviousChapter : currentNextChapter;
-    if (!chapter) return;
-    navigateToEntry(chapter);
-});
-
-/* Single-finger horizontal swipe moves to the previous/next chapter, the touch counterpart to the
-   ArrowLeft/ArrowRight handler above -- swipe left for next, mirroring a photo gallery rather than
-   the arrow keys' own "left = previous" (Louis, 23/08/2026). Ignored inside pre/table/chart
-   containers, which already scroll horizontally on their own (cf. content.css, charts.css). A
-   second finger touching down fires its own touchstart with touches.length > 1, which resets
-   swipeStartX below -- enough on its own to make a multi-finger gesture a no-op, since it stays
-   null until a fresh single-finger touchstart sets it again. */
-const SWIPE_MIN_DISTANCE_PX = 60;
-const SWIPE_IGNORED_SELECTOR = "pre, .tableWrapper, .chartWrapper";
-let swipeStartX = null;
-let swipeStartY = null;
-
-document.addEventListener("touchstart", (e) => {
-    if (e.touches.length !== 1 || e.target.closest(SWIPE_IGNORED_SELECTOR)) {
-        swipeStartX = null;
-        return;
-    }
-    swipeStartX = e.touches[0].clientX;
-    swipeStartY = e.touches[0].clientY;
-}, { passive: true });
-
-document.addEventListener("touchcancel", () => { swipeStartX = null; }, { passive: true });
-
-document.addEventListener("touchend", (e) => {
-    if (swipeStartX === null || e.changedTouches.length !== 1) return;
-    const deltaX = e.changedTouches[0].clientX - swipeStartX;
-    const deltaY = e.changedTouches[0].clientY - swipeStartY;
-    swipeStartX = null;
-    if (Math.abs(deltaX) < SWIPE_MIN_DISTANCE_PX || Math.abs(deltaY) >= Math.abs(deltaX)) return;
-    const isRtl = document.documentElement.dir === "rtl";
-    const wantsNext = (deltaX < 0) !== isRtl;
-    const chapter = wantsNext ? currentNextChapter : currentPreviousChapter;
-    if (!chapter) return;
-    navigateToEntry(chapter);
-}, { passive: true });
+bindChapterShortcuts(
+    () => ({previous: currentPreviousChapter, next: currentNextChapter}),
+    navigateToEntry,
+);
 
 /** @brief Removes the page currently displayed, if any. */
 function clearCurrentPage() {
     cancelAutoAdvance();
     stopReading();
     const currentDiv = document.querySelector(`.${appState.curPageId}Div`);
-    if (currentDiv)
+    if (currentDiv) {
+        releaseRelatedNotions(currentDiv);
         currentDiv.remove();
+    }
 }
 
 /**
@@ -582,7 +531,18 @@ async function renderChapter(categoryId, path, chapter, subjectId = null, resolv
     currentNextChapter = nextChapter
         ? {kind: "chapter", categoryId, subjectId, id: nextChapter.id, label: nextChapter.label}
         : resolveNextChapterAcrossSite();
-    generatePageContent(chapterInfos, chapter.id, true, currentPreviousChapter, currentNextChapter, createBreadcrumb(category, subject), fallbackNoticeFor(lang), null, "chapterPage");
+    const pageDiv = generatePageContent(
+        chapterInfos,
+        chapter.id,
+        true,
+        currentPreviousChapter,
+        currentNextChapter,
+        createBreadcrumb(category, subject),
+        fallbackNoticeFor(lang),
+        null,
+        "chapterPage",
+    );
+    appendRelatedNotions(pageDiv, {categoryId, subjectId, pageId: chapter.id});
 }
 
 /**

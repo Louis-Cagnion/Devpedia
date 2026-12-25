@@ -1,0 +1,282 @@
+/* "Related notions" block at the end of a chapter (js/graph-block.js, js/graph-local.js).
+   Colours come from base.css; nothing here moves on its own. */
+
+.relatedNotions {
+    margin-top: 1.5rem;
+}
+
+/* The bar that opens the block: same dark panel and diamond as the site's chapter cards. */
+.relatedNotions > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+    border-radius: var(--radius);
+    background-color: rgba(0, 0, 0, 0.4);
+    font-size: 1.15rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.relatedNotions > summary::-webkit-details-marker {
+    display: none;
+}
+
+.relatedNotions > summary::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1px solid var(--accent);
+    transform: rotate(45deg);
+}
+
+/* Chevron: points down when closed, up when open. */
+.relatedNotions > summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-start: auto;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: translateY(-25%) rotate(45deg);
+}
+
+.relatedNotions[open] > summary::before {
+    background-color: var(--accent);
+}
+
+.relatedNotions[open] > summary::after {
+    transform: translateY(25%) rotate(225deg);
+}
+
+@media (hover: hover) {
+    .relatedNotions > summary:hover {
+        border-color: var(--accent);
+        background-color: rgba(0, 0, 0, 0.55);
+    }
+}
+
+.relatedNotions > summary:focus-visible,
+.relatedNotions a:focus-visible,
+.relatedFrame:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ───── Messages: loading, isolated chapter, failure ───── */
+
+.relatedStatus {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.relatedStatus:not(:empty) {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.relatedStatus .relatedButton {
+    margin-top: 0.75rem;
+}
+
+/* ───── Controls ───── */
+
+.relatedButton {
+    min-height: 36px;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+    color: var(--text);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.relatedButton[hidden] {
+    display: none;
+}
+
+@media (hover: hover) {
+    .relatedButton:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+}
+
+.relatedButton:active {
+    background-color: var(--bg-elevated-2);
+}
+
+.relatedToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block: 0.75rem 0.5rem;
+}
+
+.relatedZoom {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+}
+
+.relatedZoom .relatedButton {
+    min-width: 36px;
+}
+
+/* ───── Graph frame ───── */
+
+/* As tall as what the navbar and the mobile reading bar leave visible. */
+.relatedFrame {
+    position: relative;
+    height: clamp(
+        360px,
+        calc(100vh - var(--navbar-height, 57px) - var(--floating-bar-height, 0px) - 4rem),
+        760px
+    );
+    height: clamp(
+        360px,
+        calc(100svh - var(--navbar-height, 57px) - var(--floating-bar-height, 0px) - 4rem),
+        760px
+    );
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+}
+
+/* One finger scrolls the page; two fingers are left to the graph. */
+.relatedStage {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-x pan-y;
+    cursor: grab;
+}
+
+.relatedStage:active {
+    cursor: grabbing;
+}
+
+.relatedStage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.relatedCard {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    width: min(360px, calc(100% - 16px));
+    max-height: 60%;
+    overflow-y: auto;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-elevated);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+    scrollbar-color: var(--border) transparent;
+}
+
+.relatedCard[hidden] {
+    display: none;
+}
+
+.relatedCard strong {
+    display: block;
+    font-size: 1rem;
+}
+
+.relatedClose {
+    float: right;
+    margin-inline-start: 0.5rem;
+}
+
+.relatedCardAction a {
+    display: inline-block;
+    padding-top: 0.5rem;
+}
+
+.relatedHidden {
+    margin-top: 0.5rem;
+}
+
+.relatedHidden:empty {
+    display: none;
+}
+
+.relatedHidden,
+.relatedHint {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.relatedHint {
+    margin-top: 0.5rem;
+}
+
+/* ───── List of the same chapters ───── */
+
+.relatedList {
+    margin-top: 1rem;
+    padding: 0.25rem 1rem;
+    border-radius: var(--radius);
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.relatedGroups {
+    columns: 16rem;
+    column-gap: 1.5rem;
+}
+
+.page .relatedGroup h4 {
+    margin-top: 0.5rem;
+    break-after: avoid;
+}
+
+/* The diamond of a category takes the colour of its dots. */
+.page .relatedGroup h4::before {
+    border-color: var(--tone);
+    background-color: var(--tone);
+}
+
+.relatedGroup ul {
+    margin: 0.25rem 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.relatedGroup li {
+    break-inside: avoid;
+}
+
+.relatedGroup a {
+    display: inline-block;
+    padding-block: 3px;
+    overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+    .relatedButton {
+        min-height: 44px;
+    }
+
+    .relatedZoom .relatedButton {
+        min-width: 44px;
+    }
+
+    .relatedGroup a,
+    .relatedCardAction a {
+        padding-block: 10px;
+    }
+}
