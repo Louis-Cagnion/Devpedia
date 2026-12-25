@@ -1,8 +1,8 @@
 # TODO : Devpedia
 
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
-> 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : prochaine tâche 0.3, puis 1.1. Fusion dans `main` avec son accord seulement.
-> 2. Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord.
+> 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : prochaine tâche 1.3 (icônes), puis 1.5. Fusion dans `main` avec son accord seulement.
+> 2. Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), fond sur iPhone (point 1), vérifications Drupal et PowerShell (à proposer sur la machine Windows).
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
