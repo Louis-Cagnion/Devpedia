@@ -150,7 +150,7 @@ describe("code delimiters", () => {
             new URL("../scripts/generate-graph.js", import.meta.url),
             "utf-8",
         );
-        for (const name of ["codeFenceRegex", "escapeRegex", "codeSpanRegex"]) {
+        for (const name of ["codeFenceRegex", "inlineLiteralRegex"]) {
             assert.ok(parser[name] instanceof RegExp, `js/parser.js exports ${name}`);
             assert.match(source, new RegExp(`\\b${name}\\b`), `the script uses ${name}`);
         }
@@ -189,6 +189,23 @@ describe("generate-graph on a fabricated content tree", () => {
         const graph = await buildGraph(contentDir);
 
         assert.deepEqual(graph.edges, EXPECTED_EDGES);
+    });
+
+    test("a code span ending with a backslash does not hide the link after it", async (t) => {
+        const codeDir = makeTempDir();
+        t.after(() => removeDir(codeDir));
+        writeTree(codeDir, {
+            ...FIXTURE_FILES,
+            "Réseau/isole.md": page(
+                "Isolé",
+                "Après `\\`, voir [les sockets](/?c=reseau&p=sockets) et `ls`.",
+                3,
+            ),
+        });
+
+        const graph = await buildGraph(codeDir);
+
+        assert.ok(graph.edges.some(([from, to]) => from === 3 && to === 5));
     });
 
     test("a link written in a code block or a code span makes no edge", async (t) => {

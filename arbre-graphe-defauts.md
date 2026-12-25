@@ -17,7 +17,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 
 # Arbre : refonte graphique (point 0.5)
 - [v] P1 : plan_implementation_refonte.md, validé le 25/12/2026
-- [~] 0.1 builder opus/high : planche d'essai (hors dépôt)
+- [x] 0.1 : planche prête, choix de Louis attendus
+- [~] F1 fixer sonnet/low : titre avec barre oblique entre accents graves (js/parser.js)
 
 ## Faits pour la suite
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).

@@ -11,7 +11,7 @@ import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY
     from "d3-force";
 import { resolveLegacyCategory } from "../js/legacy-category-redirects.js";
 import { splitFrontmatter } from "../js/frontmatter.js";
-import { codeFenceRegex, codeSpanRegex, escapeRegex } from "../js/parser.js";
+import { codeFenceRegex, inlineLiteralRegex } from "../js/parser.js";
 import { buildStruct, validateInternalLinks, INTERNAL_LINK_PATTERN }
     from "./generate-struct.js";
 
@@ -85,8 +85,7 @@ function stripCode(markdown) {
             return "";
         }
         if (inFence) return "";
-        /* Escapes go first, so that an escaped backtick opens no span. */
-        return line.replace(escapeRegex, " ").replace(codeSpanRegex, " ");
+        return line.replace(inlineLiteralRegex, " ");
     }).join("\n");
 }
 
