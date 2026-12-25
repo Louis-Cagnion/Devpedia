@@ -1,6 +1,6 @@
 /*
  * Tests of the pure functions behind the page of the global graph, in js/graph-scene.js,
- * js/graph-labels.js, js/graph-camera.js and js/nav-url.js, on small made-up data.
+ * js/graph-labels.js, js/graph-list.js, js/graph-camera.js and js/nav-url.js, on made-up data.
  * Run with: node --test tests/*.test.js
  */
 import assert from "node:assert/strict";
@@ -8,6 +8,7 @@ import { describe, test } from "node:test";
 
 import { nearestPoint } from "../js/graph-camera.js";
 import { placeLabels } from "../js/graph-labels.js";
+import { linkCountKey } from "../js/graph-list.js";
 import { degreesOf, edgesBetween, mapDetail, mapScene } from "../js/graph-scene.js";
 import { parseNavParams } from "../js/nav-url.js";
 
@@ -129,6 +130,23 @@ describe("nearestPoint", () => {
         assert.equal(nearestPoint(points, { x: 5, y: 2 }), 2);
         assert.equal(nearestPoint(points, { x: 100, y: 0 }), 1);
         assert.equal(nearestPoint([], { x: 0, y: 0 }), null);
+    });
+});
+
+describe("linkCountKey", () => {
+    test("says the total alone when every linked chapter is shown or none is counted", () => {
+        assert.equal(linkCountKey(41, 41, "fr"), "graphLinkCount");
+        assert.equal(linkCountKey(0, 0, "en"), "graphLinkCount");
+        assert.equal(linkCountKey(41, undefined, "es"), "graphLinkCount");
+    });
+
+    test("agrees with the number shown, 0 included, as each language does", () => {
+        const keys = shown => ["fr", "en", "es", "pt-BR"]
+            .map(locale => linkCountKey(41, shown, locale).replace("graphLinkShown", ""));
+
+        assert.deepEqual(keys(0), ["One", "Other", "Other", "One"]);
+        assert.deepEqual(keys(1), ["One", "One", "One", "One"]);
+        assert.deepEqual(keys(7), ["Other", "Other", "Other", "Other"]);
     });
 });
 
