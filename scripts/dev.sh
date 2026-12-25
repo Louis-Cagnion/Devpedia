@@ -9,7 +9,10 @@ if command -v node >/dev/null 2>&1; then
     node scripts/generate-struct.js
     if node -e 'import("d3-force").catch(() => process.exit(1))'; then
         echo "Génération du graphe des connaissances..."
-        node scripts/generate-graph.js
+        # A chapter not translated yet makes this fail: the server must still start.
+        node scripts/generate-graph.js \
+            || echo "Graphe des connaissances non régénéré (erreur ci-dessus) : les fichiers" \
+                "existants sont conservés." >&2
     else
         echo "Module d3-force non installé (lancer npm install) : les fichiers du graphe" \
             "existants sont conservés." >&2
