@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 12/20)
+# Arbre : graphe interactif des connaissances (tâches validées 13/20)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : C5
+Prochaine tâche prête : D1
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -102,11 +102,11 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - Liste de liens équivalente, toujours présente sous le graphe déplié.
   - Bouton pour le deuxième niveau ; au-delà de 60 chapitres, seuls les plus reliés sont dessinés, un texte dit combien manquent et la liste reste complète.
 - [v] **C4 (moniteur)** : contrôle dans Chrome sur `api-et-http` (41 voisins), `boucles` de PHP (isolé) et un chapitre médian, à 390 et 1 280 px.
-- [ ] **C5, tester, sonnet/low** : `tests/graph-view.test.js`, pour les fonctions pures ajoutées par C3 (plafond des 60, teintes par catégorie, placement des titres sans chevauchement, cadrage).
+- [v] **C5, tester, sonnet/low** : `tests/graph-view.test.js`, pour les fonctions pures ajoutées par C3 (plafond des 60, teintes par catégorie, placement des titres sans chevauchement, cadrage).
 
 ### D. Graphe global
 
-- [ ] **D1, builder, sonnet/high** : `js/graph-page.js`, `js/nav-url.js`, `js/router.js`, `js/nav.js`, `js/sidebar.js`, `css/graph.css`, `css/navbar.css`, `css/responsive.css`, `structure/ui-strings.json`.
+- [~] **D1, builder, sonnet/high** : `js/graph-page.js`, `js/nav-url.js`, `js/router.js`, `js/nav.js`, `js/sidebar.js`, `css/graph.css`, `css/navbar.css`, `css/responsive.css`, `structure/ui-strings.json`, et les `js/graph-*.js` du dessin commun.
   - `?view=graph` fonctionne au chargement direct, au rechargement, avec Retour et Suivant, et après un changement de langue.
   - Accès par la barre de navigation et par le menu mobile.
 - [ ] **D2, builder, sonnet/high** : mêmes fichiers `graph-*` et `ui-strings.json`. Recherche, filtres par catégorie, profondeur autour du chapitre sélectionné, description, bouton « Ouvrir le chapitre », liste de liens équivalente.
