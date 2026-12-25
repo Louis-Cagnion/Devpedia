@@ -9,6 +9,7 @@ import {
     project,
     sizeFactor,
 } from "./graph-camera.js";
+import { cloudCorners, NAME } from "./graph-cluster.js";
 import { bindGestures, bindKeys } from "./graph-gestures.js";
 import { placeLabels } from "./graph-labels.js";
 import { buildStyle, dotRadius, labelOrder, mapDetail } from "./graph-scene.js";
@@ -17,7 +18,7 @@ import { createTag } from "./tags.js";
 
 const PADDING = 14;
 const MAX_FIT_SCALE = 2;
-// Room left around a map, whose category names need more than the dots of a star.
+// Room left around a map, whose category names need more than the edge of a local view.
 const MAP_PADDING = { narrow: 28, wide: 56 };
 // Chapter titles measured for one frame: far more than a screen can hold.
 const MAX_CANDIDATES = 300;
@@ -25,6 +26,8 @@ const MAX_CANDIDATES = 300;
 const ZOOM_RANGE = { min: 0.6, max: 12 };
 // Below this frame width, titles are wrapped narrower.
 const NARROW = 600;
+// Height of a name above the highest dot of its cloud: the largest dot and a margin.
+const NAME_CLEARANCE = 16;
 // Distance from a dot, in pixels, within which a pointer picks it.
 const REACH = { touch: 18, other: 8 };
 const FONTS = ["500 11px Inter", "700 13px Inter"];
@@ -74,10 +77,11 @@ function adjacencyOf({ nodes, edges }) {
 
 /**
  * @brief Creates the view of a graph. A scene is {nodes: {title, degree, color}[], edges:
- * number[][], center: ?number, firstCount: number, arrange: room => points, map}: "arrange"
- * gives one world point per node for a room {width, height}. Without "map" the scene is a
- * star around "center"; "map" is {clusters: {title, x, y}[]}, see mapScene(). An optional
- * "near: position => {first, second}" says what a selection keeps, its neighbours by default.
+ * number[][], center: ?number, arrange: room => places, map}: "arrange"
+ * answers a room {width, height}. With "map" ({clusters: {title, x, y}[]}, see mapScene()), it
+ * gives one world point per node; without, {positions, clouds: {title, x, y, radius, top}[]}
+ * around "center". An optional "near: position => {first, second}" says what a selection
+ * keeps, its neighbours by default.
  *
  * @param {{frame: HTMLElement, stage: HTMLElement, card: HTMLElement}} parts focusable frame,
  * element that receives the canvas and the pointer, panel laid over it
@@ -100,6 +104,8 @@ export function createGraphView({ frame, stage, card }, options) {
     let size = { width: 0, height: 0 };
     let scene = null;
     let points = [];
+    // Category clouds of a local view; a map has none.
+    let clouds = [];
     let transform = d3.zoomIdentity;
     // Scale that shows the whole scene: the zoom levels of a map are multiples of it.
     let fitScale = 1;
@@ -136,33 +142,46 @@ export function createGraphView({ frame, stage, card }, options) {
      * @param {number} position in scene.nodes
      * @param {number} factor zoom multiplier of the dots
      * @param {string} look see createTitles()
-     * @param {?{x: number, y: number}} hub screen centre of a star
      *
      * @returns {object}
      */
-    function titleOf(position, factor, look, hub) {
+    function titleOf(position, factor, look) {
         const forced = position === (selected ?? scene.center);
         return {
             position,
             forced,
             radius: radiusOf(position, factor),
-            hub: forced ? null : hub,
             ...project(transform, points[position]),
             ...titles.box(scene.nodes[position].title, forced ? "focus" : look),
         };
     }
 
-    /** @brief Titles of a star, best first. */
-    function starTitles(factor) {
-        const look = size.width < NARROW ? "spoke" : "wideSpoke";
-        const hub = project(transform, points[scene.center]);
+    /** @brief A category name as a candidate, centred on the screen point "anchor". */
+    const nameOf = (title, anchor) => ({
+        cluster: true,
+        radius: 0,
+        ...anchor,
+        ...titles.box(title, "cluster"),
+    });
+
+    /**
+     * @brief Titles of a local view, best first: the chosen chapter, the names above the
+     * clouds, then the chapters.
+     */
+    function localTitles(factor) {
+        const look = size.width < NARROW ? "dot" : "wideDot";
         order ??= labelOrder(scene, selected, nearOf());
-        const candidates = order.map(position => titleOf(position, factor, look, hub));
-        // The first level before the second, then short titles first: more of them named.
-        const far = ({ position }) => position > scene.firstCount;
-        return candidates.sort((a, b) => b.forced - a.forced
-            || far(a) - far(b)
-            || a.height - b.height);
+        const [chosen, ...others] = order.map(position =>
+            ({ ...titleOf(position, factor, look), corners: true }));
+        const names = clouds.map(({ title, x, y, radius, top }) => {
+            const rim = project(transform, { x, y: y - radius });
+            const highest = project(transform, { x, y: top });
+            const name = nameOf(title, rim);
+            // At the top of the disc, or lower when its highest dot is far below.
+            const bottom = Math.max(rim.y - NAME.lift, highest.y - NAME_CLEARANCE);
+            return { ...name, y: bottom - name.height / 2 };
+        });
+        return [chosen, ...names, ...others];
     }
 
     /**
@@ -175,12 +194,8 @@ export function createGraphView({ frame, stage, card }, options) {
             selected !== null,
             size.width * size.height,
         );
-        const candidates = (names ? scene.map.clusters : []).map(cluster => ({
-            cluster: true,
-            radius: 0,
-            ...project(transform, cluster),
-            ...titles.box(cluster.title, "cluster"),
-        }));
+        const candidates = (names ? scene.map.clusters : [])
+            .map(cluster => nameOf(cluster.title, project(transform, cluster)));
         if (!limit)
             return { candidates, limit };
         order ??= labelOrder(scene, selected, nearOf());
@@ -189,7 +204,7 @@ export function createGraphView({ frame, stage, card }, options) {
             const { x, y } = project(transform, points[position]);
             if (x < 0 || x > size.width || y < 0 || y > size.height)
                 continue;
-            candidates.push(titleOf(position, factor, "chapter", null));
+            candidates.push(titleOf(position, factor, "chapter"));
             measured += 1;
             if (measured === MAX_CANDIDATES)
                 break;
@@ -198,8 +213,8 @@ export function createGraphView({ frame, stage, card }, options) {
     }
 
     /**
-     * @brief Rectangles no title may cover: the card, and the dots of a star. The hundreds of
-     * dots of a map would leave no room for any title.
+     * @brief Rectangles no title may cover: the card, and the dots of a local view. The
+     * hundreds of dots of a map would leave no room for any title.
      */
     function obstacles(factor) {
         const boxes = (scene.map ? [] : points).map((point, position) => {
@@ -277,7 +292,7 @@ export function createGraphView({ frame, stage, card }, options) {
         const focus = selected ?? scene.center;
         const { candidates, limit } = scene.map
             ? mapTitles(factor)
-            : { candidates: starTitles(factor) };
+            : { candidates: localTitles(factor) };
         const labels = placeLabels(candidates, {
             ...size,
             obstacles: obstacles(factor),
@@ -293,9 +308,11 @@ export function createGraphView({ frame, stage, card }, options) {
         if (!points.length)
             return;
         const mapPadding = MAP_PADDING[size.width < NARROW ? "narrow" : "wide"];
-        const { k, x, y } = fitTransform(points, size.width, size.height, {
+        const framed = scene.map ? points : cloudCorners(clouds);
+        const { k, x, y } = fitTransform(framed, size.width, size.height, {
             padding: scene.map ? mapPadding : PADDING,
-            maxScale: MAX_FIT_SCALE,
+            // The names of a local view keep their screen size: its clouds are not enlarged.
+            maxScale: scene.map ? MAX_FIT_SCALE : 1,
         });
         fitScale = k;
         behaviour.scaleExtent([k * ZOOM_RANGE.min, Math.max(k * ZOOM_RANGE.max, 3)]);
@@ -305,10 +322,13 @@ export function createGraphView({ frame, stage, card }, options) {
 
     /** @brief Positions the scene for the current frame and shows all of it. */
     function layout() {
-        points = scene.arrange({
+        const places = scene.arrange({
             width: size.width - 2 * PADDING,
             height: size.height - 2 * PADDING,
         });
+        ({ positions: points, clouds } = scene.map
+            ? { positions: places, clouds: [] }
+            : places);
         fit();
     }
 
@@ -326,7 +346,7 @@ export function createGraphView({ frame, stage, card }, options) {
         behaviour.extent([[0, 0], [size.width, size.height]]);
         if (!scene)
             return;
-        // A star follows the shape of its frame, unless the reader has moved the camera.
+        // A scene follows the shape of its frame, unless the reader has moved the camera.
         if (!moved || !points.length)
             layout();
         else

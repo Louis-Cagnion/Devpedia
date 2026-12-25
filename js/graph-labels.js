@@ -34,23 +34,23 @@ function intersects(a, b, gap) {
 
 /**
  * @brief Candidate top-left corners of a title around its dot, best first: below, above,
- * right or left; around a "hub" (centre of a star), first on the side facing it.
+ * right or left; with "corners", at the four corners too.
  *
  * @param {{x: number, y: number, radius: number, width: number, height: number,
- * hub: ?{x: number, y: number}}} candidate
+ * corners: (boolean|undefined)}} candidate
  *
  * @returns {Generator<{left: number, top: number}>}
  */
-function* slots({ x, y, radius, width, height, hub }) {
-    if (hub) {
-        const left = x < hub.x ? x + radius + 5 : x - radius - 5 - width;
-        for (const shift of [0.5, 0.15, 0.85])
-            yield { left, top: y - height * shift };
-    }
+function* slots({ x, y, radius, width, height, corners }) {
     yield { left: x - width / 2, top: y + radius + 3 };
     yield { left: x - width / 2, top: y - radius - 3 - height };
     yield { left: x + radius + 5, top: y - height / 2 };
     yield { left: x - radius - 5 - width, top: y - height / 2 };
+    if (!corners)
+        return;
+    for (const left of [x + radius, x - radius - width])
+        for (const top of [y + radius, y - radius - height])
+            yield { left, top };
 }
 
 /**
@@ -82,10 +82,11 @@ function* clusterSlots({ x, y, width, height }) {
 /**
  * @brief Places titles in priority order, skipping those that would cover a previous one.
  * A "forced" title or a "cluster" name may slide back inside the viewport and does not count
- * against "limit". Candidates whose anchor is off screen are ignored.
+ * against "limit"; a "corners" title may slide sideways only. Candidates whose anchor is off
+ * screen are ignored.
  *
- * @param {object[]} candidates {x, y, radius, width, height, forced, hub, cluster}, best
- * first
+ * @param {object[]} candidates {x, y, radius, width, height, forced, cluster, corners},
+ * best first
  * @param {{width: number, height: number, obstacles: object[], limit: (number|undefined)}}
  * view "obstacles" are rectangles {left, top, width, height} no title may cover
  *
@@ -103,8 +104,10 @@ export function placeLabels(candidates, { width, height, obstacles, limit = Infi
             continue;
         for (const slot of candidate.cluster ? clusterSlots(candidate) : slots(candidate)) {
             const box = { ...slot, width: candidate.width, height: candidate.height };
-            if (free) {
+            // With "corners", a title too near a side slides back along its dot.
+            if (free || candidate.corners)
                 box.left = Math.max(2, Math.min(box.left, width - box.width - 2));
+            if (free) {
                 box.top = Math.max(2, Math.min(box.top, height - box.height - 2));
             }
             const inside = box.left >= 0 && box.top >= 0

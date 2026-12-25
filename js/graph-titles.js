@@ -5,8 +5,8 @@
 import { wrapText } from "./graph-labels.js";
 
 const LOOKS = {
-    spoke: { size: 11, weight: 500, maxWidth: 112 },
-    wideSpoke: { size: 11, weight: 500, maxWidth: 180 },
+    dot: { size: 11, weight: 500, maxWidth: 104 },
+    wideDot: { size: 11, weight: 500, maxWidth: 128 },
     chapter: { size: 12, weight: 500, maxWidth: 168 },
     cluster: { size: 13, weight: 700, maxWidth: 132 },
     focus: { size: 13, weight: 700, maxWidth: 188 },
