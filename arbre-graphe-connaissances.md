@@ -1,7 +1,7 @@
 # Arbre : graphe interactif des connaissances (tâches validées 8/19)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : C1, après la pause (choix de Louis : bibliothèque, apparence)
+Prochaine tâche prête : C1
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -21,6 +21,8 @@ Plan validé par Louis le 25/12/2026.
 - Bibliothèque choisie sur les mesures du prototype ; D3 n'est qu'une hypothèse.
 - Tests versionnés dans `tests/` : exception de Devpedia à la règle générale « Livrable propre », qui les ignore. Ils ne sont pas publiés, le déploiement ne copiant que les dossiers du site.
 - Les 490 titres ne s'affichent jamais ensemble : noms des 12 catégories en vue d'ensemble ; titres des chapitres les plus reliés d'abord en zoomant ; à la sélection, le chapitre et ses voisins ressortent, le reste s'efface.
+
+- Pause après B3, choix de Louis (25/12/2026) : bibliothèque D3 (canvas) ; vue locale en étoile ; apparence des prototypes validée.
 
 ## Contexte commun (à nommer dans chaque brief)
 
@@ -89,11 +91,12 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 
 ### C. Graphe local
 
-- [ ] **C1, tester, sonnet/medium** : `tests/graph-data.test.js`, pour les fonctions pures de `js/graph-data.js` :
+- [~] **C1, tester, sonnet/medium** : `tests/graph-data.test.js`, pour les fonctions pures de `js/graph-data.js` :
   - `neighbors(graph, id, depth)` : chapitres à un ou deux liens, sans le chapitre lui-même ;
   - `filterGraph(graph, categoryIds)` : garde les nœuds de ces catégories et les relations entre eux ;
-  - `searchNodes(nodes, texte)` : insensible aux accents et à la casse.
-- [ ] **C2, builder, sonnet/medium** : `js/graph-data.js` et la bibliothèque retenue, avec sa licence, dans `js/vendor/`. Chargement une seule fois, statut HTTP vérifié, nouvel essai possible après un échec. Réussi si : tests C1 au vert.
+  - `searchNodes(nodes, texte)` : insensible aux accents et à la casse ;
+  - `starLayout(first, second, box)` de `js/graph-star.js` (vue en étoile choisie par Louis, reprise de `proto-graphe/core/star.js`).
+- [ ] **C2, builder, sonnet/medium** : `js/graph-data.js` et la bibliothèque retenue, avec sa licence, dans `js/vendor/`. Chargement une seule fois, statut HTTP vérifié, nouvel essai possible après un échec ; `js/graph-star.js`. Réussi si : tests C1 au vert.
 - [ ] **C3, builder, sonnet/high** : `js/graph-view.js` (dessin, commun aux deux graphes), `js/graph-local.js`, `css/graph.css`, `index.html`, `js/router.js`, `structure/ui-strings.json`.
   - Bloc repliable « Notions liées » en bas des chapitres seulement. Rien n'est téléchargé tant qu'il est replié.
   - Liste de liens équivalente, toujours présente sous le graphe déplié.
