@@ -44,12 +44,13 @@ async function describeChapter({ c, s, p }, degree, tones) {
  * nodes, each with its graph "index"; "report" warns once about those it had to leave out.
  *
  * @param {{nodes: object[], edges: number[][]}} graph
+ * @param {string[]} [palette] see categoryTones()
  *
  * @returns {{read: (indices: number[]) => Promise<object[]>, report: () => void}}
  */
-export function chapterReader(graph) {
+export function chapterReader(graph, palette) {
     const degrees = degreesOf(graph);
-    const tones = categoryTones(graph.nodes);
+    const tones = categoryTones(graph.nodes, palette);
     const missing = [];
     async function read(indices) {
         const chapters = [];
