@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Build/generation tooling for Devpedia. The site itself ships zero dependencies and runs unbundled in the browser; everything here is dev-only (structure generation, audio pre-generation).",
   "devDependencies": {
+    "d3-force": "^3.0.1",
     "linkedom": "^0.18.5"
   }
 }

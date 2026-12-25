@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 2/18)
+# Arbre : graphe interactif des connaissances (tâches validées 3/18)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : A2
+Prochaine tâche prête : A3
 Moniteur : Sonnet 5.6, effort high (choix de Louis), à réévaluer à A3
 Plan validé par Louis le 25/12/2026.
 
@@ -64,7 +64,7 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
   - Couvre le contrat, les valeurs de référence, un lien ancien, un lien vers soi-même, un lien vers une page de sujet, un chapitre isolé et un lien cassé (erreur qui nomme le fichier et le lien), sur un petit dossier de contenu fabriqué.
   - Un test compare les fichiers du dépôt à une génération fraîche, pour signaler un graphe périmé.
   - Réussi si : les tests échouent parce que `scripts/generate-graph.js` n'existe pas encore.
-- [ ] **A2, builder, sonnet/medium** : `scripts/generate-graph.js`, `scripts/dev.sh`, `package.json`, `package-lock.json`, les cinq fichiers JSON générés. `scripts/generate-struct.js` : exports seulement.
+- [v] **A2, builder, sonnet/medium** (fait par : sonnet/low) : `scripts/generate-graph.js`, `scripts/dev.sh`, `package.json`, `package-lock.json`, les cinq fichiers JSON générés. `scripts/generate-struct.js` : exports seulement.
   - Positions calculées avec `d3-force`, dépendance de développement, chapitres regroupés par catégorie. Ce choix n'engage pas la bibliothèque du navigateur.
   - `dev.sh` : si `d3-force` n'est pas installé, message clair et démarrage avec les fichiers existants.
   - Réussi si : tests A1 au vert sans les modifier ; `git diff structure/struct.json` vide.
@@ -150,3 +150,6 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - A1 : une description courte reste entière, sans « … » ; une description coupée fait plus de 140 et au plus 160 caractères.
 - A1 : 50 sujets dans `struct.json`, 49 parmi les nœuds (`langages/xml` n'a aucun chapitre).
 - A2, à dire dans le brief : « premier paragraphe » n'est pas « premier bloc » (citation, titre, tableau, code à sauter) ; garder les `_` du code en ligne (`__init__`) en retirant le Markdown.
+- A2 : positions centrées sur (0, 0), environ ±750 ; réglages dans `LAYOUT`.
+- A2 : une description coupée peut descendre à 138 caractères (dernier mot long) ; quelques-unes finissent par « : » (paragraphe qui introduit une liste ou du code).
+- A2 : les descriptions contiennent du texte comme `<canvas>` : à insérer avec `textContent`, jamais `innerHTML` (C3, D2).
