@@ -23,6 +23,7 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 0.2 builder sonnet/medium : captures de référence, 100 images
 - [v] 0.3 tester sonnet/medium : filet de tests, 26 cas vus échouer sur violation, 1 trou réparé
 - [v] 1.1 builder sonnet/medium : palette et polices hébergées
+- [ ] 1.6 : contrôle visuel de l'alignement de TOUS les blocs de code alignés (schémas, colonnes de commentaires, tableaux en texte), 4 langues (environ 6 100 blocs, dont 550 schémas) ; juste après 1.2, rejoué après 3.6 et pour chaque bloc ajouté au contenu (demande de Louis, 25/12/2026)
 - [ ] suite : section 9 du plan, 1.2 à 5.3 (23 tâches)
 
 ## Faits pour la suite
