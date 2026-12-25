@@ -8,7 +8,9 @@ let uiStrings = null;
  * calls t() is built (t() reads the cached result synchronously).
  */
 export async function initI18n() {
-    uiStrings = await fetchFileToTextOrJson("./structure/ui-strings.json", "json");
+    // The deployed module address carries "?v=<commit>": the texts take the same version.
+    const { search } = new URL(import.meta.url);
+    uiStrings = await fetchFileToTextOrJson(`./structure/ui-strings.json${search}`, "json");
 }
 
 /**
