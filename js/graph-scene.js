@@ -6,6 +6,11 @@
 /* Three hues checked all-pairs on --bg-deep. Colour only tells a cluster from its
    neighbours: the category is always named in text. */
 const CATEGORY_TONES = ["#338ced", "#d28e05", "#e24d8b"];
+// Zoom levels of a map, as multiples of the scale that shows all of it.
+const NAMES_UNTIL = 2.2;
+const TITLES_FROM = 1.35;
+// Screen area each chapter title of a map gets, in square pixels.
+const AREA_PER_TITLE = { idle: 15000, selected: 7000 };
 
 /**
  * @brief Blends a colour towards another one.
@@ -24,14 +29,13 @@ function mixColor(color, base, amount) {
 }
 
 /**
- * @brief Gives each category a tone so that two clusters that touch differ: categories are
- * taken in turn around the centre of the map.
+ * @brief Size and mean position of each category, in the order they first appear.
  *
- * @param {{c: string, x: number, y: number}[]} nodes every node of graph.json
+ * @param {{c: string, x: number, y: number}[]} nodes chapters of graph.json
  *
- * @returns {Map<string, string>} category identifier to "#rrggbb"
+ * @returns {{c: string, count: number, x: number, y: number}[]}
  */
-export function categoryTones(nodes) {
+export function categoryCentres(nodes) {
     const sums = new Map();
     for (const { c, x, y } of nodes) {
         const sum = sums.get(c) ?? { c, count: 0, x: 0, y: 0 };
@@ -40,8 +44,20 @@ export function categoryTones(nodes) {
         sum.x += x;
         sum.y += y;
     }
-    const centres = [...sums.values()]
-        .map(({ c, count, x, y }) => ({ c, x: x / count, y: y / count }));
+    return [...sums.values()]
+        .map(({ c, count, x, y }) => ({ c, count, x: x / count, y: y / count }));
+}
+
+/**
+ * @brief Gives each category a tone so that two clusters that touch differ: categories are
+ * taken in turn around the centre of the map.
+ *
+ * @param {{c: string, x: number, y: number}[]} nodes every node of graph.json
+ *
+ * @returns {Map<string, string>} category identifier to "#rrggbb"
+ */
+export function categoryTones(nodes) {
+    const centres = categoryCentres(nodes);
     const mean = key => centres.reduce((total, one) => total + one[key], 0) / centres.length;
     const [x, y] = [mean("x"), mean("y")];
     const around = centres
@@ -127,6 +143,83 @@ export function buildStyle(scene, { selected, theme, factor }) {
             : { color: hidden, width: 1, z: 0 };
     });
     return { nodes, edges };
+}
+
+/**
+ * @brief Number of relations of each node of a graph.
+ *
+ * @param {{nodes: object[], edges: number[][]}} graph shape of graph.json
+ *
+ * @returns {number[]} in the order of the nodes
+ */
+export function degreesOf({ nodes, edges }) {
+    const degrees = nodes.map(() => 0);
+    for (const [a, b] of edges) {
+        degrees[a] += 1;
+        degrees[b] += 1;
+    }
+    return degrees;
+}
+
+/**
+ * @brief Relations between some chapters, as pairs of positions in "chapters".
+ *
+ * @param {number[][]} edges relations of graph.json
+ * @param {{index: number}[]} chapters each with its node index in the graph
+ *
+ * @returns {number[][]}
+ */
+export function edgesBetween(edges, chapters) {
+    const positions = new Map(chapters.map(({ index }, position) => [index, position]));
+    return edges
+        .filter(([a, b]) => positions.has(a) && positions.has(b))
+        .map(([a, b]) => [positions.get(a), positions.get(b)]);
+}
+
+/**
+ * @brief Scene of the whole graph: every chapter keeps the position computed in graph.json,
+ * and each category gets a name at its centre, the largest first.
+ *
+ * @param {{nodes: object[], edges: number[][]}} graph
+ * @param {{index: number, c: string, category: string}[]} chapters those to draw, with what
+ * createGraphView() reads: title, degree and color
+ *
+ * @returns {object} see createGraphView()
+ */
+export function mapScene(graph, chapters) {
+    const places = chapters.map(({ index }) => graph.nodes[index]);
+    const names = new Map(chapters.map(({ c, category }) => [c, category]));
+    const clusters = categoryCentres(places)
+        .sort((a, b) => b.count - a.count)
+        .map(({ c, x, y }) => ({ title: names.get(c), x, y }));
+    return {
+        nodes: chapters,
+        edges: edgesBetween(graph.edges, chapters),
+        center: null,
+        firstCount: 0,
+        map: { clusters },
+        arrange: () => places,
+    };
+}
+
+/**
+ * @brief What a map writes at a given zoom: the 490 titles never show together. Category
+ * names in the overview, then the titles of the most connected chapters; a selection drops the
+ * names.
+ *
+ * @param {number} zoom camera scale, as a multiple of the one that shows everything
+ * @param {boolean} selected whether a chapter is chosen
+ * @param {number} area square pixels of the frame
+ *
+ * @returns {{names: boolean, limit: number}} "limit" is the most chapter titles written, the
+ * chosen chapter's aside
+ */
+export function mapDetail(zoom, selected, area) {
+    const names = !selected && zoom < NAMES_UNTIL;
+    if (!selected && zoom < TITLES_FROM)
+        return { names, limit: 0 };
+    const share = selected ? AREA_PER_TITLE.selected : AREA_PER_TITLE.idle;
+    return { names, limit: Math.floor(area / share) };
 }
 
 /**

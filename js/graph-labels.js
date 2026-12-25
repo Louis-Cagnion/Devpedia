@@ -54,25 +54,56 @@ function* slots({ x, y, radius, width, height, hub }) {
 }
 
 /**
- * @brief Places titles in priority order, skipping those that would cover a previous one.
- * A "forced" title may slide back inside the viewport. Candidates whose dot is off screen
- * are ignored.
+ * @brief Candidate top-left corners of a category name: centred on its cluster, then further
+ * and further away until a free place is found.
  *
- * @param {object[]} candidates {x, y, radius, width, height, forced, hub}, best first
- * @param {{width: number, height: number, obstacles: object[]}} view "obstacles" are
- * rectangles {left, top, width, height} no title may cover
+ * @param {{x: number, y: number, width: number, height: number}} candidate
+ *
+ * @returns {Generator<{left: number, top: number}>}
+ */
+function* clusterSlots({ x, y, width, height }) {
+    const left = x - width / 2;
+    const top = y - height / 2;
+    yield { left, top };
+    for (let ring = 1; ring <= 6; ring += 1) {
+        const dy = ring * (height / 2 + 6);
+        const dx = ring * (width / 3 + 6);
+        yield { left, top: top - dy };
+        yield { left, top: top + dy };
+        yield { left: left - dx, top };
+        yield { left: left + dx, top };
+        yield { left: left - dx, top: top - dy };
+        yield { left: left + dx, top: top + dy };
+        yield { left: left + dx, top: top - dy };
+        yield { left: left - dx, top: top + dy };
+    }
+}
+
+/**
+ * @brief Places titles in priority order, skipping those that would cover a previous one.
+ * A "forced" title or a "cluster" name may slide back inside the viewport and does not count
+ * against "limit". Candidates whose anchor is off screen are ignored.
+ *
+ * @param {object[]} candidates {x, y, radius, width, height, forced, hub, cluster}, best
+ * first
+ * @param {{width: number, height: number, obstacles: object[], limit: (number|undefined)}}
+ * view "obstacles" are rectangles {left, top, width, height} no title may cover
  *
  * @returns {object[]} the placed candidates, each with "left" and "top"
  */
-export function placeLabels(candidates, { width, height, obstacles }) {
+export function placeLabels(candidates, { width, height, obstacles, limit = Infinity }) {
     const taken = [...obstacles];
     const placed = [];
+    let counted = 0;
     for (const candidate of candidates) {
+        const free = candidate.forced || candidate.cluster;
+        if (!free && counted >= limit)
+            continue;
         if (candidate.x < 0 || candidate.x > width || candidate.y < 0 || candidate.y > height)
             continue;
-        for (const slot of slots(candidate)) {
+        for (const slot of candidate.cluster ? clusterSlots(candidate) : slots(candidate)) {
             const box = { ...slot, width: candidate.width, height: candidate.height };
-            if (candidate.forced) {
+            if (free) {
                 box.left = Math.max(2, Math.min(box.left, width - box.width - 2));
                 box.top = Math.max(2, Math.min(box.top, height - box.height - 2));
             }
@@ -82,6 +113,7 @@ export function placeLabels(candidates, { width, height, obstacles }) {
                 continue;
             taken.push(box);
             placed.push({ ...candidate, left: box.left, top: box.top });
+            counted += free ? 0 : 1;
             break;
         }
     }

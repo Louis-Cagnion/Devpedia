@@ -7,6 +7,7 @@
 ## 0. Graphe interactif des connaissances
 Consignes : `Devpedia-graphe-connaissances.md`. Plan validé à dérouler : `arbre-graphe-connaissances.md`, branche `graphe-connaissances`.
 - `npm audit` signale 4 vulnérabilités (1 modérée, 3 hautes) sous `linkedom`, dépendance de développement : seul correctif proposé cassant (`--force`), à revoir quand une version à jour de `linkedom` sort.
+- Vu pendant le graphe, à traiter après : accents graves visibles dans des titres (« Le module `datetime` »), « Acceuil » dans la barre de navigation, commentaire de 5 lignes dans `css/responsive.css`.
 - À vérifier après le graphe : `renderChapter` (`js/router.js`) retire la page avant d'attendre le chargement ; deux navigations très rapprochées pourraient afficher deux pages (lu, jamais reproduit).
 - Mineur : `scripts/generate-graph.js` compte aussi un lien écrit dans un bloc de code (un seul cas, `Docker/commandes-essentielles.md`, sans effet : la paire est aussi citée en prose).
 

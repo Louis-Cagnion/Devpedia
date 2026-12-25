@@ -71,15 +71,15 @@ export function bindGestures(stage, { cooperative, signal, onZoom, onTap, onMove
 }
 
 /**
- * @brief Arrows move, + and - zoom, 0 shows everything when the frame has the focus; Escape
- * drops the selection from anywhere inside it. Shortcuts with Ctrl, Alt or Meta stay with the
- * browser.
+ * @brief Arrows move, + and - zoom, 0 shows everything and Enter picks what is in the middle
+ * when the frame has the focus; Escape drops the selection from anywhere inside it. Shortcuts
+ * with Ctrl, Alt or Meta stay with the browser.
  *
  * @param {HTMLElement} frame focusable graph container
- * @param {{pan: Function, zoom: Function, fit: Function, clear: Function,
+ * @param {{pan: Function, zoom: Function, fit: Function, clear: Function, aim: Function,
  * signal: AbortSignal}} actions
  */
-export function bindKeys(frame, { pan, zoom, fit, clear, signal }) {
+export function bindKeys(frame, { pan, zoom, fit, clear, aim, signal }) {
     const keys = {
         ArrowLeft: () => pan(PAN_STEP, 0),
         ArrowRight: () => pan(-PAN_STEP, 0),
@@ -89,6 +89,7 @@ export function bindKeys(frame, { pan, zoom, fit, clear, signal }) {
         "=": () => zoom(ZOOM_STEP),
         "-": () => zoom(1 / ZOOM_STEP),
         0: fit,
+        Enter: aim,
     };
     frame.addEventListener("keydown", event => {
         if (event.key === "Escape") {

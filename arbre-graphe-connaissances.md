@@ -1,7 +1,7 @@
-# Arbre : graphe interactif des connaissances (tâches validées 13/20)
+# Arbre : graphe interactif des connaissances (tâches validées 14/20)
 
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine tâche prête : D1
+Prochaine tâche prête : D2
 Moniteur : Sonnet 5.6, effort high (choix de Louis), réévalué à A3 : convient
 Plan validé par Louis le 25/12/2026.
 
@@ -106,10 +106,10 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 
 ### D. Graphe global
 
-- [~] **D1, builder, sonnet/high** : `js/graph-page.js`, `js/nav-url.js`, `js/router.js`, `js/nav.js`, `js/sidebar.js`, `css/graph.css`, `css/navbar.css`, `css/responsive.css`, `structure/ui-strings.json`, et les `js/graph-*.js` du dessin commun.
+- [v] **D1, builder, sonnet/high** : `js/graph-page.js`, `js/nav-url.js`, `js/router.js`, `js/nav.js`, `js/sidebar.js`, `css/graph.css`, `css/navbar.css`, `css/responsive.css`, `structure/ui-strings.json`, et les `js/graph-*.js` du dessin commun.
   - `?view=graph` fonctionne au chargement direct, au rechargement, avec Retour et Suivant, et après un changement de langue.
   - Accès par la barre de navigation et par le menu mobile.
-- [ ] **D2, builder, sonnet/high** : mêmes fichiers `graph-*` et `ui-strings.json`. Recherche, filtres par catégorie, profondeur autour du chapitre sélectionné, description, bouton « Ouvrir le chapitre », liste de liens équivalente.
+- [~] **D2, builder, sonnet/high** (lancé en sonnet/medium) : mêmes fichiers `graph-*` et `ui-strings.json`. Recherche, filtres par catégorie, profondeur autour du chapitre sélectionné, description, bouton « Ouvrir le chapitre », liste de liens équivalente.
 - [ ] **D3 (moniteur)** : contrôle dans Chrome, dans les quatre langues.
 
 ### E. Vérification et clôture
@@ -167,6 +167,10 @@ Une à la fois, dans l'ordre. Le niveau indiqué est un pressenti, à réévalue
 - C1 : exports attendus `neighbors`, `filterGraph`, `searchNodes` (`js/graph-data.js`) et `starLayout` (`js/graph-star.js`) ; `proto-graphe/core/star.js` passe déjà les tests de `starLayout`.
 - C3 : `createGraphView` (`js/graph-view.js`, `cooperative: false` pour la page dédiée ; y ajouter noms d'amas, seuil de titres au zoom et limite de densité, cf. `proto-graphe/core/view.js`) ; `categoryTones` (`js/graph-scene.js`), `chapterList` et `fillCard` (`js/graph-list.js`) réutilisables. Un lien interne ajouté dans la page porte la classe `contentLink` ; `.page p`, `h3` et `a` de `content.css` s'y appliquent.
 - C3, à traiter en E2 : commentaire du balayage de 8 lignes (`js/router-chapter-shortcuts.js`, plafond 3) ; ouverture du graphe en 1,6 s en 4G lente (39 ms en local), lancer données et bibliothèque dès le clic gagnerait deux allers-retours.
+- D1 : `scene.nodes[i]` porte `title`, `category`, `subject`, `href`, `degree`, `c`, `index` ; `view.select(i)` ne déplace pas la caméra (`aim` le fait) ; filtrer = `view.show(mapScene(graph, gardés))`. `js/router.js` est à 750 lignes pile. La hauteur fixe de `.page.graphPage` est à revoir avec la liste.
+- D1, à régler en D2 : le zoom par boutons ou clavier vise le milieu vide de la couronne, après quelques crans aucun titre à l'écran.
+- D1, à traiter en E2 : après avoir quitté un chapitre pour le graphe, le plan de lecture reste chargé (boutons média, `js/reader.js`) ; page haute de 66 px de trop à 844 x 390 ; 1,6 s au premier affichage en 4G lente.
+- D1, pour E1 : au déploiement, un visiteur avec d'anciens modules en cache peut avoir une page blanche (module importé sans le nouvel export), jusqu'à expiration du cache (GitHub Pages : 10 minutes) ; reproduit en local, vidage du cache = corrigé.
 - C2 : `loadGraph()` (`js/graph-data.js`), `starLayout` (`js/graph-star.js`, attend `c` et `degree` par chapitre : `degree` à calculer), `js/vendor/d3.bundle.js` exporte `select`, `zoom`, `zoomIdentity`, `zoomTransform`. `graph.json` n'a pas de titres.
 - B2b : vue en étoile par `&layout=star` (`proto-graphe/core/star.js`) ; à 390 px, 15 voisins nommés sur 41 contre 8 avec les positions de la carte, cadre plus haut et titres en 11 px.
 - B3, mesure officielle du 25/12/2026 (rendu Radeon 680M, processeur ralenti 4 fois, 390 px, médiane de 5 ; une autre session travaillait sur la machine), à 490 chapitres : D3 18,3 Ko, 164 ms, 58 images par seconde au zoom et au déplacement ; Sigma 115,9 Ko, 455 ms, 51 et 59 ; Cytoscape 144,5 Ko, 1 004 ms, 6 et 49. À 2 000 : D3 254 ms, 56 et 58 ; Sigma 922 ms, 25 et 59 ; Cytoscape 2 890 ms, 2 et 5. Seul D3 passe les trois seuils.

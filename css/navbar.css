@@ -70,6 +70,37 @@
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
+/* link to the global graph; the mobile menu has its own (cf. responsive.css) */
+.navGraphLink {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-self: stretch;
+    flex: 0 0 5rem;
+    background-color: var(--bg-elevated-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.navGraphLink:hover {
+    text-decoration: none;
+}
+
+/* accent reaches 4.5:1 on --bg-deep, not on the lighter fills of the category buttons */
+.graphLink:hover,
+.graphLink[aria-current="page"] {
+    border-color: var(--accent);
+    background-color: var(--bg-deep);
+    color: var(--accent);
+}
+
+.graphLink:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
 /* search results dropdown -- --bg-deep + accent-tinted border matches every other floating
    chrome panel on the site (categoriesDropdown/menuDiv, sidebars), not the old flat
    --bg-elevated surface */

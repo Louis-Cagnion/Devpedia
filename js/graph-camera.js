@@ -63,6 +63,27 @@ export function sizeFactor(k) {
 }
 
 /**
+ * @brief Position of the point closest to a target.
+ *
+ * @param {{x: number, y: number}[]} points
+ * @param {{x: number, y: number}} target in the same coordinates
+ *
+ * @returns {?number} null for an empty list
+ */
+export function nearestPoint(points, target) {
+    let best = null;
+    let bestGap = Infinity;
+    points.forEach(({ x, y }, position) => {
+        const gap = Math.hypot(x - target.x, y - target.y);
+        if (gap < bestGap) {
+            best = position;
+            bestGap = gap;
+        }
+    });
+    return best;
+}
+
+/**
  * @brief Zoom factor of a wheel event.
  *
  * @param {{deltaY: number, deltaMode: number, ctrlKey: boolean}} event a WheelEvent

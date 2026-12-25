@@ -28,6 +28,25 @@
     .categories {
         display: none;
     }
+    /* mobile opens the graph from the hamburger menu */
+    .navGraphLink {
+        display: none;
+    }
+    .menuGraphLink {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-bottom: 1rem;
+        padding: 0.5rem 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background-color: rgba(0, 0, 0, 0.45);
+        font-weight: 600;
+    }
+    /* the graph page reads nothing aloud */
+    body:has(.graphPage) .readerFloatingBar {
+        display: none;
+    }
     /* mobile already lists every category in the hamburger menu's sidebar tree */
     .categoriesMoreButton, .categoriesDropdown {
         display: none !important;
@@ -117,6 +136,10 @@
     body {
         padding-inline: 320px;
     }
+    /* what the graph link takes beside it: the right side keeps its width */
+    .navBarSearch {
+        width: calc(16rem - 5rem - 0.4rem);
+    }
     /* the navbar "breaks out" of body's padding so it still spans the full width,
        edge to edge, above both sidebars, with its own content free to use that
        full width (categories centered across the whole page, not just the middle column) */
@@ -161,5 +184,15 @@
     .leftSidebar .sidebarChildList,
     .leftSidebar .sidebarChapterList {
         margin-block: 0.15rem 0.25rem;
+    }
+    /* the graph page has no outline nor reader: the graph takes the right sidebar's room */
+    body:has(.graphPage) {
+        padding-inline-end: 0;
+    }
+    body:has(.graphPage) .navBar {
+        width: calc(100% + 320px);
+    }
+    body:has(.graphPage) .rightSidebar {
+        display: none;
     }
 }

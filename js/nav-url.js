@@ -7,6 +7,8 @@ export const PENDING_NAV_KEY = "devpedia-pending-nav";
 
 /** @brief Remembers the current page before a language switch, so it can be restored after the reload. */
 export function rememberCurrentPageForLanguageSwitch() {
+    // The graph's own address already leads back to it, through parseNavParams().
+    if (isGraphPageShown()) return;
     sessionStorage.setItem(PENDING_NAV_KEY, JSON.stringify({
         categoryId: appState.curCategory,
         subjectId: appState.curSubject,
@@ -14,16 +16,31 @@ export function rememberCurrentPageForLanguageSwitch() {
     }));
 }
 
+// The global graph is no page of the content: camelCase, so that no folder name can match it.
+export const GRAPH_PAGE_ID = "knowledgeGraph";
+export const GRAPH_URL = "?view=graph";
+
 /**
- * @brief Parses a nav URL's `c`/`s`/`p` query params into a navigation target.
+ * @brief Whether the global graph is the page displayed. router.js then drops a content page
+ * whose text arrives late: it would pile up under the graph and give the arrow keys a chapter.
+ *
+ * @returns {boolean}
+ */
+export function isGraphPageShown() {
+    return appState.curPageId === GRAPH_PAGE_ID;
+}
+
+/**
+ * @brief Parses a nav URL's `view`, or `c`/`s`/`p`, query params into a navigation target.
  *
  * @param {string} url an absolute or root-relative URL, e.g. "/?c=shells&s=bash&p=variables"
  *
- * @returns {{categoryId: string, subjectId: string|null, pageId: string}|null} null if there's
- *   no `c` param to navigate to
+ * @returns {{view: "graph"}|{categoryId: string, subjectId: string|null, pageId: string}|null}
+ *   null if there's neither the graph's `view` nor a `c` param to navigate to
  */
 export function parseNavParams(url) {
     const params = new URLSearchParams(new URL(url, window.location.origin).search);
+    if (params.get("view") === "graph") return { view: "graph" };
     const categoryId = params.get("c");
     if (!categoryId) return null;
     return { categoryId, subjectId: params.get("s"), pageId: params.get("p") ?? categoryId };
