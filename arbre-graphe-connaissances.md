@@ -23,6 +23,7 @@ Plan validé par Louis le 25/12/2026.
 - Les 490 titres ne s'affichent jamais ensemble : noms des 12 catégories en vue d'ensemble ; titres des chapitres les plus reliés d'abord en zoomant ; à la sélection, le chapitre et ses voisins ressortent, le reste s'efface.
 
 - Pause après B3, choix de Louis (25/12/2026) : bibliothèque D3 (canvas) ; vue locale en étoile ; apparence des prototypes validée.
+- Louis a validé la vue en nuages le 25/12/2026, après l'avoir vue dans Chrome ; la publication reste à valider après E3.
 
 ## Contexte commun (à nommer dans chaque brief)
 
