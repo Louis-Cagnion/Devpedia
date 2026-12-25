@@ -31,7 +31,7 @@ const NARROW = 600;
 const NAME_CLEARANCE = 16;
 // Distance from a dot, in pixels, within which a pointer picks it.
 const REACH = { touch: 18, other: 8 };
-const FONTS = ["500 11px Inter", "700 13px Inter"];
+const FONTS = ['500 11px "Source Serif 4"', '700 13px "Source Serif 4"'];
 
 /** @brief Colours and font of the site, read from css/base.css. */
 function readTheme() {

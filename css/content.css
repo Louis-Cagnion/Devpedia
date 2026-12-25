@@ -390,11 +390,11 @@ em {
 /* inline code and fenced code blocks — always LTR: code syntax reads left-to-right
    regardless of the page's language, exactly like on GitHub or MDN's Arabic docs */
 code {
-    /* box-drawing and arrow glyphs: second JetBrains Mono link of index.html (text= subset),
-       else a narrower fallback font misaligns ASCII-art tables */
-    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-    background-color: var(--bg-elevated-2);
-    color: var(--accent-strong);
+    /* the hosted file holds the box-drawing and arrow glyphs: a fallback font of another
+       width misaligns ASCII-art tables */
+    font-family: var(--font-mono);
+    background-color: var(--code-inline-bg);
+    color: var(--code-inline);
     padding: 0.15em 0.4em;
     border-radius: 4px;
     direction: ltr;
@@ -407,7 +407,7 @@ code {
    sentence; a visible border read as too sharp an edge for something this frequent (as
    frequent as strong/em within a paragraph), so it was dropped in favor of color alone. */
 .page code {
-    background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+    background-color: var(--code-inline-bg);
 }
 
 /* .hljs (css/vendor/hljs-theme.css, loaded after this file) sets its own near-black
