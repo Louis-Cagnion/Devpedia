@@ -60,8 +60,8 @@ export function hasUsableVoice() {
    its `th`/`td` -- reading each cell in isolation was the exact complaint behind the table audit. */
 const LEAF_TAGS = new Set(["H2", "H3", "H4", "H5", "H6", "P", "LI"]);
 
-/* Router-generated UI, not page content -- cf. router.js's createAppendPageNav/createBreadcrumb
-   and generateChildList. */
+/* Router-generated UI, not page content -- cf. page-parts.js's createAppendPageNav and
+   createBreadcrumb, and router.js's generateChildList. */
 const IGNORED_SELECTOR = ".pageNav, .pageNavBottom, .pageBreadcrumb, .childList";
 
 /* The reading plan: an ordered list of {kind: "speak", text, lang, group, highlightTarget, words}
