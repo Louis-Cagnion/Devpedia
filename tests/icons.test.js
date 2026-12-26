@@ -35,6 +35,12 @@ describe("icon sprite", () => {
         assert.equal(new Set(ids).size, ids.length, "an id is used twice");
     });
 
+    test("no symbol is left that neither the table nor the generic icon asks for", () => {
+        const unused = ids.filter(id => id !== "generic" && !names.includes(id));
+
+        assert.deepEqual(unused, []);
+    });
+
     test("comments keep the file well-formed XML", () => {
         // A browser refuses the whole sprite for "--" inside a comment; linkedom does not.
         const broken = [...sprite.matchAll(/<!--([\s\S]*?)-->/g)]
