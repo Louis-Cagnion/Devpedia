@@ -1707,7 +1707,7 @@
         },
         {
           "id": "serveurs-web",
-          "label": "Serveurs web",
+          "label": "Web servers",
           "folder": "Serveurs web",
           "chapters": [
             {
