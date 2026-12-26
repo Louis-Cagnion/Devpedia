@@ -1,0 +1,221 @@
+/* Index of a page (js/page-index.js): grids of categories and subjects, numbered chapters.
+   No boxes: entries are parted by thin gilded lines. */
+
+/* The most columns a window width allows; auto-fit gives fewer when the frame is narrower.
+   --index-column-min is in rem: a larger text also gives fewer columns. */
+.indexGrid {
+    --index-columns: 1;
+    --index-column-min: 9.5rem;
+    --index-gap: 1rem;
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(
+            min(
+                100%,
+                max(
+                    var(--index-column-min),
+                    (100% - (var(--index-columns) - 1) * var(--index-gap))
+                        / var(--index-columns)
+                )
+            ),
+            1fr
+        )
+    );
+    gap: var(--index-gap);
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    /* cuts the lines of the first row and column, drawn outside the grid */
+    overflow: clip;
+}
+
+@media (min-width: 600px) {
+    .indexGrid {
+        --index-columns: 2;
+    }
+}
+
+@media (min-width: 800px) {
+    .indexGrid {
+        --index-columns: 3;
+    }
+}
+
+@media (min-width: 1440px) {
+    .indexGrid {
+        --index-columns: 4;
+    }
+}
+
+.indexItem {
+    display: flex;
+    position: relative;
+    container-type: inline-size;
+    min-width: 0;
+}
+
+/* Each entry draws the line before it and the line above it, in the middle of the gap. */
+.indexItem::before,
+.indexItem::after {
+    content: "";
+    position: absolute;
+    border: 0 solid var(--gold-line);
+    pointer-events: none;
+}
+
+.indexItem::before {
+    inset-block: 0.5rem;
+    inset-inline-start: calc(var(--index-gap) / -2);
+    border-inline-start-width: 1px;
+}
+
+.indexItem::after {
+    inset-inline: calc(var(--index-gap) / -2);
+    top: calc(var(--index-gap) / -2);
+    border-top-width: 1px;
+}
+
+.page .indexLink {
+    display: flex;
+    align-items: flex-start;
+    flex: 1;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.indexLink .icon {
+    flex-shrink: 0;
+    font-size: 2rem;
+    color: var(--identity-color);
+}
+
+.indexText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.indexName,
+.indexSummary {
+    display: block;
+}
+
+.indexLink .indexName {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.indexSummary {
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+/* In a narrow column the icon goes above, leaving the words the whole width. */
+@container (max-width: 13em) {
+    .page .indexLink {
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+}
+
+.page .indexLink:hover .indexName,
+.page .indexRow:hover .indexName {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* Inset: the grid cuts whatever leaves it. */
+.page .indexLink:focus-visible,
+.page .indexRow:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* A group or "Sommaire" title, its gilded line running to the end of the row. */
+.indexTitle {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0 1rem;
+    font-size: 1.4rem;
+}
+
+.indexTitle span {
+    min-width: 0;
+}
+
+.indexTitle::after {
+    content: "";
+    flex: 1 1 2rem;
+    border-top: 1px solid var(--gold-line);
+}
+
+/* "Sommaire" has its thick rule above, not a line beside it. */
+.indexContents::after {
+    content: none;
+}
+
+.indexList {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.indexList li {
+    border-bottom: 1px solid var(--gold-line);
+}
+
+.page .indexRow {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.25rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.indexNumber {
+    flex-shrink: 0;
+    min-width: 2.2em;
+    padding: 0.1em 0.3em;
+    border: 1px solid var(--identity-color);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.indexRow .indexName {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.indexChevron {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+[dir="rtl"] .indexChevron {
+    scale: -1 1;
+}
+
+/* A plain sentence, without the panel content.css gives to paragraphs. */
+.page .indexEmpty {
+    padding: 0;
+    background: none;
+    clip-path: none;
+}
+
+@media (pointer: coarse) {
+    .page .indexLink,
+    .page .indexRow {
+        min-height: 44px;
+    }
+}
