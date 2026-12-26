@@ -6,7 +6,16 @@ import { initMenuDrawer, initSidebars, setMenuOpen } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
 import { initI18n, t } from "./i18n.js";
-import { appendWordmark } from "./page-parts.js";
+import { appendWordmark, createLoadError, focusFrame } from "./page-parts.js";
+import { errorDetail } from "./graph-errors.js";
+
+// The only texts written in the code: shown when ui-strings.json itself cannot be loaded.
+const FALLBACK_TEXTS = {
+    fr: {loadFailed: "La page n'a pas pu être chargée.", retry: "Réessayer"},
+    en: {loadFailed: "The page could not be loaded.", retry: "Try again"},
+    es: {loadFailed: "No se pudo cargar la página.", retry: "Reintentar"},
+    br: {loadFailed: "Não foi possível carregar a página.", retry: "Tentar novamente"},
+};
 
 // The width from which css/layout.css shows the side columns.
 const WIDE_QUERY = "(min-width: 1100px)";
@@ -22,8 +31,7 @@ function createLogo() {
     logo.addEventListener("click", (e) => {
         if (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        if (appState.curCategory !== "acceuil")
-            loadCategory("acceuil");
+        loadCategory("acceuil");
     });
     return logo;
 }
@@ -122,10 +130,7 @@ function createSkipLink(main) {
     link.addEventListener("click", (e) => {
         // Following the fragment would fire "popstate", which renders the page again.
         e.preventDefault();
-        // Focusable for this one jump: otherwise a click between two texts would focus <main>.
-        main.setAttribute("tabindex", "-1");
-        main.addEventListener("blur", () => main.removeAttribute("tabindex"), {once: true});
-        main.focus({preventScroll: true});
+        focusFrame(main);
         main.scrollIntoView({block: "start"});
     });
     return link;
@@ -138,8 +143,7 @@ function createSkipLink(main) {
  * @param {Object} categories the category list of what will be in the website
  */
 function generateNavBar(categories = []) {
-    // Not a possible heading id: slugify() only makes lower case ones.
-    const main = createTag("main", {class: "pageMain ornateFrame", id: "mainContent"});
+    const main = createMain();
     document.body.append(createSkipLink(main));
 
     const { leftSidebar, sidebarHead, rightSidebar, menuDiv, floatingBar } =
@@ -177,12 +181,50 @@ function generateNavBar(categories = []) {
     }
 }
 
+/**
+ * @brief Creates the frame of the pages.
+ *
+ * @returns {HTMLElement}
+ */
+function createMain() {
+    // Not a possible heading id: slugify() only makes lower case ones.
+    return createTag("main", {class: "pageMain ornateFrame", id: "mainContent"});
+}
+
+/**
+ * @brief Shows, in an empty frame, that the site could not start.
+ *
+ * @param {Error} error
+ * @param {boolean} hasStrings whether t() can be used
+ */
+function showStartupError(error, hasStrings) {
+    const main = createMain();
+    const fallback = FALLBACK_TEXTS[appState.lang || "fr"] ?? FALLBACK_TEXTS.fr;
+    const texts = {
+        message: hasStrings ? t("loadFailed") : fallback.loadFailed,
+        detail: hasStrings ? errorDetail(error) : error.message,
+        retryLabel: hasStrings ? t("retry") : fallback.retry,
+    };
+    main.append(createLoadError(texts, () => {
+        main.remove();
+        fetchStructJson();
+    }));
+    document.body.append(main);
+}
+
+/** @brief Loads the struct and the texts, then builds the site. */
 async function fetchStructJson() {
     appState.lang = getStoredLanguage();
     applyDocumentLanguage(appState.lang);
     const structPath = appState.lang ? `./structure/struct-${appState.lang}.json` : "./structure/struct.json";
-    const [dataJson] = await Promise.all([fetchFileToTextOrJson(structPath, 'json'), initI18n()]);
-    appState.categories = withPlainLabels(dataJson.categories);
+    const [struct, strings] = await Promise.allSettled(
+        [fetchFileToTextOrJson(structPath, 'json'), initI18n()]);
+    const failed = [struct, strings].find(result => result.status === "rejected");
+    if (failed) {
+        showStartupError(failed.reason, strings.status === "fulfilled");
+        return;
+    }
+    appState.categories = withPlainLabels(struct.value.categories);
     generateNavBar(appState.categories);
     resumePendingNavigation();
 }

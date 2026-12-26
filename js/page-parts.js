@@ -243,3 +243,40 @@ export function appendBottomChapterNav(pageDiv, pageId, previousChapter, nextCha
     chapterNav.className = "pageNavBottom";
     pageDiv.append(chapterNav);
 }
+
+/**
+ * @brief Builds what the frame shows instead of a content which could not be loaded. Its
+ * texts are given: at startup those of ui-strings.json may be the ones missing.
+ *
+ * @param {{message: string, detail: string, retryLabel: string}} texts
+ * @param {function()} onRetry
+ *
+ * @returns {HTMLElement} an alert, which screen readers announce once inserted
+ */
+export function createLoadError({message, detail, retryLabel}, onRetry) {
+    const box = createTag("div", {class: "loadError", role: "alert"});
+    const button = createTag(
+        "button",
+        {class: "returnButton", type: "button"},
+        {textContent: retryLabel},
+    );
+    button.addEventListener("click", onRetry);
+    box.append(
+        createTag("p", {}, {textContent: message}),
+        createTag("p", {class: "loadErrorDetail"}, {textContent: detail}),
+        button,
+    );
+    return box;
+}
+
+/**
+ * @brief Gives the focus to the frame, as the retry button is about to be removed.
+ *
+ * @param {HTMLElement} main
+ */
+export function focusFrame(main) {
+    // Focusable for this one jump: otherwise a click between two texts would focus <main>.
+    main.setAttribute("tabindex", "-1");
+    main.addEventListener("blur", () => main.removeAttribute("tabindex"), {once: true});
+    main.focus({preventScroll: true});
+}

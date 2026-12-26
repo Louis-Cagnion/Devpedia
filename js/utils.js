@@ -1,4 +1,5 @@
 import { appState } from "./state.js";
+import { fetchError, fileName, graphError } from "./graph-errors.js";
 
 /**
  * @brief Finds a category by id or label.
@@ -47,15 +48,28 @@ export function getContentDir(lang = appState.lang) {
  * @param {string} path
  * @param {"text"|"json"} type
  *
- * @returns {Promise<string|object>}
+ * @returns {Promise<string|object>} rejects, with an error errorDetail() can translate, on a
+ *   network failure, an answer in failure or an unreadable JSON
  */
 export async function fetchFileToTextOrJson(path, type) {
-    const file = await fetch(path, {
-        headers: {
-            Accept: type === 'text' ? "text/plain" : "application/json"
-        }
-    });
-    return await type === 'text' ? file.text() : file.json();
+    try {
+        const response = await fetch(path, {
+            headers: {
+                Accept: type === "text" ? "text/plain" : "application/json"
+            }
+        });
+        const { status } = response;
+        if (!response.ok)
+            throw graphError(`${path} : HTTP ${status}`, {
+                key: "graphErrorHttp",
+                file: fileName(path),
+                params: { status },
+            });
+        return await (type === "text" ? response.text() : response.json());
+    } catch (error) {
+        // No time limit is set here: the last argument is never shown.
+        throw fetchError(path, error, 0);
+    }
 }
 
 /**

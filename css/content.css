@@ -312,6 +312,19 @@ hr {
     }
 }
 
+/* A file which could not be loaded (createLoadError() in js/page-parts.js). */
+.loadErrorDetail {
+    overflow-wrap: anywhere;
+    color: var(--text-muted);
+}
+
+@media (pointer: coarse) {
+    .loadError button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
 /* Tag above a prev/next label announcing that the target belongs to another category/subject. */
 .chapterNavNotice {
     display: block;

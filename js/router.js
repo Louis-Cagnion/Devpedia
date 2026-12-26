@@ -35,7 +35,11 @@ import {
     appendBottomChapterNav,
     createAppendPageNav,
     createBreadcrumb,
+    createLoadError,
+    focusFrame,
 } from "./page-parts.js";
+import { errorDetail } from "./graph-errors.js";
+import { addCodeTools } from "./code-copy.js";
 import { bindChapterShortcuts } from "./router-chapter-shortcuts.js";
 import { attachContentLinkHandler } from "./router-content-links.js";
 import { showPageOutline } from "./page-outline.js";
@@ -70,13 +74,23 @@ function renderAcrossLanguages(categoryId, subjectId, pageId) {
     const render = ++currentRender;
     // Read now: the address of a "Back" or a first load already names the page asked for.
     const inAddress = isInAddress(categoryId, subjectId, pageId);
+    const onFailure = error => {
+        if (render !== currentRender) return;
+        clearCurrentPage();
+        clearChapterNeighbors();
+        appState.curCategory = categoryId;
+        appState.curSubject = subjectId;
+        // Not the id of the address, which may hold anything: it names the page's class.
+        appState.curPageId = "loadFailure";
+        showLoadError(error, () => renderAcrossLanguages(categoryId, subjectId, pageId));
+    };
     resolveAcrossLanguages(categoryId, subjectId, pageId).then(resolved => {
         if (render !== currentRender) return;
         const show = () => resolved ? renderResolvedTarget(resolved) : generateHomePage();
         // replayingUrl() has returned by now: it is asked again, for no second entry.
         if (inAddress) replayingUrl(show);
         else show();
-    });
+    }, onFailure);
 }
 
 /** @brief Reports whether the current address leads to this page. */
@@ -316,7 +330,57 @@ function generatePageContent(
     syncSidebars();
     showPageOutline(pageDiv, outline);
     buildReadingPlan(pageDiv);
+    addCodeTools(pageDiv);
     return pageDiv;
+}
+
+/**
+ * @brief Shows in the frame, in place of the page asked for, why it could not be loaded.
+ *
+ * @param {Error} error
+ * @param {function()} onRetry asks for the same page again
+ */
+function showLoadError(error, onRetry) {
+    const main = document.querySelector("main");
+    const pageDiv = createTag("div", {class: `page loadErrorPage ${appState.curPageId}Div`});
+    const texts = {
+        message: t("loadFailed"),
+        detail: errorDetail(error),
+        retryLabel: t("retry"),
+    };
+    pageDiv.append(createLoadError(texts, () => {
+        focusFrame(main);
+        // The address already names this page: no second history entry.
+        replayingUrl(onRetry);
+    }));
+    main.append(pageDiv);
+    setPageOutline([]);
+    syncSidebars();
+    showPageOutline(pageDiv, []);
+}
+
+/**
+ * @brief Reads the file of the page being rendered.
+ *
+ * @param {string} path
+ * @param {number} render number given by clearCurrentPage()
+ * @param {function()} onRetry renders the page again
+ *
+ * @returns {Promise<string|null>} null when there is nothing left to render: another page was
+ *   asked for meanwhile, or the failure is shown
+ */
+async function fetchPage(path, render, onRetry) {
+    try {
+        const text = await fetchFileToTextOrJson(path, 'text');
+        return render === currentRender ? text : null;
+    } catch (error) {
+        if (render !== currentRender) return null;
+        console.warn(error);
+        // The neighbors are still those of the page left.
+        clearChapterNeighbors();
+        showLoadError(error, onRetry);
+        return null;
+    }
 }
 
 /** @brief Renders the home page. Pushes a bare URL (no query params) rather than buildNavUrl()'s usual "?c=...", since "acceuil" isn't a real struct.json entry. */
@@ -327,8 +391,9 @@ export async function generateHomePage() {
     appState.curSubject = null;
     appState.curPageId = 'acceuil';
     pushNavUrl(window.location.pathname);
-    const homeInfos = await fetchFileToTextOrJson(`./${getContentDir()}/acceuil.md`, 'text');
-    if (render !== currentRender) return;
+    const path = `./${getContentDir()}/acceuil.md`;
+    const homeInfos = await fetchPage(path, render, generateHomePage);
+    if (homeInfos === null) return;
     generatePageContent(
         homeInfos,
         'acceuil',
@@ -379,8 +444,9 @@ async function renderChapter(categoryId, path, chapter, subjectId = null, resolv
     appState.curCategory = categoryId;
     appState.curSubject = subjectId;
     appState.curPageId = chapter.id;
-    const chapterInfos = await fetchFileToTextOrJson(path, 'text');
-    if (render !== currentRender) return;
+    const chapterInfos = await fetchPage(path, render, () => renderChapter(
+        categoryId, path, chapter, subjectId, resolvedCategory, resolvedSubject, lang));
+    if (chapterInfos === null) return;
     const category = resolvedCategory ?? findCategory({id: categoryId});
     const subject = subjectId ? (resolvedSubject ?? findSubject(category, subjectId)) : null;
     const chapters = (subject ? subject.chapters : category.chapters) ?? [];
@@ -442,8 +508,9 @@ async function renderSubject(category, subject, lang = appState.lang) {
     setIntroPageNeighbors();
     const contentDir = getContentDir(lang);
     const path = `./${contentDir}/${category.folder}/${subject.folder}/${subject.id}.md`;
-    const subjectInfos = await fetchFileToTextOrJson(path, 'text');
-    if (render !== currentRender) return;
+    const subjectInfos = await fetchPage(
+        path, render, () => renderSubject(category, subject, lang));
+    if (subjectInfos === null) return;
     generatePageContent(
         subjectInfos,
         subject.id,
@@ -470,8 +537,9 @@ async function renderCategory(category, lang = appState.lang) {
     appState.curPageId = category.id;
     setIntroPageNeighbors();
     const contentDir = getContentDir(lang);
-    const pageInfos = await fetchFileToTextOrJson(`./${contentDir}/${category.folder}/description.md`, 'text');
-    if (render !== currentRender) return;
+    const path = `./${contentDir}/${category.folder}/description.md`;
+    const pageInfos = await fetchPage(path, render, () => renderCategory(category, lang));
+    if (pageInfos === null) return;
     generatePageContent(
         pageInfos,
         category.id,
@@ -520,7 +588,8 @@ function showNewGraphPage() {
  */
 export function loadCategory(categoryId) {
     closeMobileMenu();
-    if (categoryId === appState.curCategory && categoryId === appState.curPageId)
+    if (categoryId === appState.curCategory && categoryId === appState.curPageId
+        && !document.querySelector("main .loadErrorPage"))
         return ;
     if (categoryId === 'acceuil') {
         generateHomePage();

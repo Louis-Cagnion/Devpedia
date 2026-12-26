@@ -1,0 +1,92 @@
+/* Code blocks with their copy button and line numbers (js/code-copy.js). The button stays
+   outside <pre>, which scrolls sideways. */
+.codeBlock {
+    margin: 0 0 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--bg-hover);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+}
+
+.codeBar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.4rem 0.4rem 0;
+    user-select: none;
+}
+
+.codeCopy {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.2rem 0.6rem;
+    background-color: var(--bg-deep);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .codeCopy:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+}
+
+@media (pointer: coarse) {
+    .codeCopy {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Read by screen readers only: the button shows the same words. */
+.codeStatus {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* <pre> scrolls, not <code>: the latter takes the width of its longest line, which the
+   sticky numbers need to stay in view. ".page" wins over "pre code.hljs" of the theme. */
+.codeBlock pre {
+    margin: 0;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+}
+
+.page .codeBlock pre code {
+    width: max-content;
+    min-width: 100%;
+    overflow: visible;
+}
+
+.page .codeBlock pre code.numberedCode {
+    padding-inline-start: 0;
+}
+
+/* Generated content: never copied nor reached by the caret. The empty text after "/" keeps
+   screen readers silent; a browser without that syntax keeps the first line. */
+.codeLine::before {
+    content: attr(data-line);
+    content: attr(data-line) / "";
+    position: sticky;
+    left: 0;
+    display: inline-block;
+    width: var(--gutter);
+    padding-inline-end: 1ch;
+    background-color: var(--bg-deep);
+    color: var(--text-muted);
+    font-style: normal;
+    text-align: right;
+    user-select: none;
+}
+
+/* The theme of highlight.js, loaded after this file, is too faint on these two. */
+.page pre code .hljs-regexp,
+.page pre code .hljs-template-tag {
+    color: #e0916a;
+}
