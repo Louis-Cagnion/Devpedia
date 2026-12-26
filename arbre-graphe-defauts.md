@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 2.5 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 2.6 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -33,7 +33,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 2.2 builder opus/medium : grille de page, 220 tests, aucun débordement
 - [v] 2.3 builder sonnet/medium : barre haute, recherche et langue à gauche, 242 tests
 - [v] 2.4 builder sonnet/high : menu, arbre, repère et tiroir, 274 tests
-- [ ] suite : section 9 du plan, 2.5 à 5.3 (15 tâches)
+- [v] 2.5 builder sonnet/low : fil d'Ariane et précédent/suivant en liens, 287 tests
+- [ ] suite : section 9 du plan, 2.6 à 5.3 (14 tâches)
 
 ## Faits pour la suite
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
@@ -54,6 +55,7 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - 5.1 : `README.md` (lignes 44, 77, 96) parle encore de la barre haute ; ☰ et 🌐 à remplacer par des icônes du sprite.
 - 2.4 : colonnes en `sticky`, garder leur `scroll-padding-block` ; entrée active du menu hors écran au premier chargement (défaut antérieur, refaire défiler après `document.fonts.ready`).
 - 5.2 : entre 1 099 et 1 100 px (zoom fractionnaire, DPR 1,25), le bouton menu s'affiche sans ouvrir le tiroir (antérieur à 2.4) ; au tiroir, les liens du sommaire font 28 px (2.6).
+- 2.5 : un lien d'interface passe par `createNavLink` (le gestionnaire des liens de contenu ignore un clic déjà traité) ; sur un nœud linkedom, `assert.ok(x === null)`, un `assert.equal` qui échoue ne rend pas la main.
 - 2.5 : `.pageMain` est un conteneur (`@container`) ; reprendre les règles « Reflow » de `css/layout.css` ; tout libellé neuf en flex ou grille : `overflow-wrap: anywhere`, à mesurer dans les 4 langues.
 - 2.6 : `behavior: "smooth"` en dur (`js/sidebar.js:171`, `js/reader.js:554, 566, 672`), à couper sous mouvement réduit.
 - 3.5 : retirer `max-width: 900px` de `.page`, texte limité à 68 caractères.

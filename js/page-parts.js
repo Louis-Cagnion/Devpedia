@@ -5,6 +5,8 @@
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
 import { t, tEntityLabel } from "./i18n.js";
+import { createIcon } from "./icons.js";
+import { buildNavUrl } from "./nav-url.js";
 
 /**
  * @brief Builds a real link which a plain click follows in place. A modified or middle click
@@ -50,72 +52,121 @@ function changesSection(target) {
 }
 
 /**
- * @brief Builds a prev/next chapter button as an arrow pinned to its outer edge plus a label
- * that can wrap onto several lines without dragging the arrow along.
+ * @brief Builds a prev/next link: an arrow pinned to its outer edge plus, in a block which
+ * wraps on its own, the kind of the target above its title.
  *
- * @param {string} className
- * @param {string} label
- * @param {string} arrow
- * @param {Boolean} arrowFirst true for the previous-chapter button, false for the next one
- * @param {Boolean} announceSectionChange true to add a "new section" tag above the label
+ * @param {string} pageId
+ * @param {{kind: string, categoryId: string, subjectId: string|null, id: string,
+ *   label: string}} entry
+ * @param {Boolean} isPrevious
+ * @param {function(Object)} onOpen takes `entry`
  *
- * @returns {HTMLElement}
+ * @returns {HTMLAnchorElement}
  */
-function createChapterNavButton(className, label, arrow, arrowFirst, announceSectionChange) {
-    const button = createTag("button", {class: className});
-    const arrowSpan = createTag("span", {class: "chapterNavArrow"}, {textContent: arrow});
-    const labelSpan = createTag("span", {class: "chapterNavLabel"});
-    if (announceSectionChange)
-        labelSpan.append(createTag(
+function createChapterNavLink(pageId, entry, isPrevious, onOpen) {
+    const side = isPrevious ? "prev" : "next";
+    const link = createNavLink(
+        buildNavUrl(entry.categoryId, entry.subjectId, entry.id),
+        () => onOpen(entry),
+        {class: `${side}Button ${pageId}${isPrevious ? "Prev" : "Next"}Button`},
+    );
+    const pointsLeft = isPrevious !== (document.documentElement.dir === "rtl");
+    const arrow = createTag(
+        "span",
+        {class: "chapterNavArrow", "aria-hidden": "true"},
+        {textContent: pointsLeft ? "←" : "→"},
+    );
+    const label = createTag("span", {class: "chapterNavLabel"});
+    if (changesSection(entry))
+        label.append(createTag(
             "span",
             {class: "chapterNavNotice"},
             {textContent: t("newSection")},
         ));
-    labelSpan.append(label);
-    button.append(...(arrowFirst ? [arrowSpan, labelSpan] : [labelSpan, arrowSpan]));
-    return button;
+    const kind = entry.kind === "chapter" ? "Chapter" : "Page";
+    label.append(
+        createTag(
+            "span",
+            {class: "chapterNavKind"},
+            {textContent: t(`${isPrevious ? "previous" : "next"}${kind}`)},
+        ),
+        createTag("span", {class: "chapterNavTitle"}, {textContent: entry.label}),
+    );
+    link.append(...(isPrevious ? [arrow, label] : [label, arrow]));
+    return link;
 }
 
 /**
- * @brief Builds a chapter page's breadcrumb (category, and subject if any).
+ * @brief Builds one item of the breadcrumb, after a separator unless it is the first.
+ *
+ * @param {Node} content a link, or the name of the current page
+ * @param {Boolean} isFirst
+ *
+ * @returns {HTMLLIElement}
+ */
+function createBreadcrumbItem(content, isFirst) {
+    const item = createTag("li");
+    if (!isFirst) {
+        const separator = createIcon("chevron-right");
+        separator.classList.add("breadcrumbSeparator");
+        item.append(separator);
+    }
+    item.append(content);
+    return item;
+}
+
+/**
+ * @brief Builds the breadcrumb: home, category, subject if any, then the current page, which
+ * is the last of those given and no link.
  *
  * @param {Object} category
  * @param {Object|null} subject
- * @param {function(string)} onCategory takes a category id
+ * @param {Object|null} chapter
+ * @param {function(string)} onCategory takes a category id, "acceuil" for the home page
  * @param {function(string, string)} onSubject takes a category id and a subject id
  *
  * @returns {HTMLElement}
  */
-export function createBreadcrumb(category, subject, onCategory, onSubject) {
-    const nav = createTag("nav", {class: "pageBreadcrumb"});
-    const categoryButton = createTag(
-        "button",
-        {class: "breadcrumbCategory"},
-        {textContent: tEntityLabel("categoryLabels", category.id, category.label)},
-    );
-    categoryButton.addEventListener("click", () => onCategory(category.id));
-    nav.append(categoryButton);
-    if (subject) {
-        nav.append(createTag("span", {class: "breadcrumbSeparator"}, {textContent: "›"}));
-        const subjectButton = createTag(
-            "button",
-            {class: "breadcrumbSubject"},
-            {textContent: tEntityLabel("subjectLabels", subject.id, subject.label)},
-        );
-        subjectButton.addEventListener("click", () => onSubject(category.id, subject.id));
-        nav.append(subjectButton);
-    }
+export function createBreadcrumb(category, subject, chapter, onCategory, onSubject) {
+    const crumbs = [
+        {label: t("home"), href: "./", onOpen: () => onCategory("acceuil")},
+        {
+            label: tEntityLabel("categoryLabels", category.id, category.label),
+            href: buildNavUrl(category.id, null, category.id),
+            onOpen: () => onCategory(category.id),
+        },
+    ];
+    if (subject)
+        crumbs.push({
+            label: tEntityLabel("subjectLabels", subject.id, subject.label),
+            href: buildNavUrl(category.id, subject.id, subject.id),
+            onOpen: () => onSubject(category.id, subject.id),
+        });
+    if (chapter) crumbs.push({label: chapter.label});
+
+    const list = createTag("ol");
+    crumbs.forEach(({label, href, onOpen}, index) => {
+        const isCurrent = index === crumbs.length - 1;
+        const content = isCurrent
+            ? createTag("span", {"aria-current": "page"})
+            : createNavLink(href, onOpen);
+        if (index === 0) content.append(createIcon("house"));
+        content.append(createTag("span", {}, {textContent: label}));
+        list.append(createBreadcrumbItem(content, index === 0));
+    });
+    const nav = createTag("nav", {class: "pageBreadcrumb", "aria-label": t("breadcrumb")});
+    nav.append(list);
     return nav;
 }
 
 /**
- * @brief Builds the previous/next chapter buttons, stacked and right-aligned.
+ * @brief Builds the previous/next links of a page.
  *
  * @param {string} pageId
- * @param {{categoryId: string, subjectId: string|null, id: string, label: string}|null}
- *   previousChapter
- * @param {{categoryId: string, subjectId: string|null, id: string, label: string}|null}
- *   nextChapter
+ * @param {{kind: string, categoryId: string, subjectId: string|null, id: string,
+ *   label: string}|null} previousChapter
+ * @param {{kind: string, categoryId: string, subjectId: string|null, id: string,
+ *   label: string}|null} nextChapter
  * @param {function(Object)} onOpen takes previousChapter or nextChapter
  *
  * @returns {HTMLElement|null} null if there's neither a previous nor a next chapter
@@ -123,84 +174,38 @@ export function createBreadcrumb(category, subject, onCategory, onSubject) {
 function createChapterNav(pageId, previousChapter, nextChapter, onOpen) {
     if (!previousChapter && !nextChapter) return null;
     const chapterNav = createTag("div", {class: "chapterNav"});
-    if (previousChapter) {
-        const arrow = document.documentElement.dir === "rtl" ? "→" : "←";
-        const prevButton = createChapterNavButton(
-            `prevButton ${pageId}PrevButton`,
-            previousChapter.label,
-            arrow,
-            true,
-            changesSection(previousChapter),
-        );
-        prevButton.addEventListener("click", (e) => {
-            onOpen(previousChapter);
-        })
-        chapterNav.append(prevButton);
-    }
-    if (nextChapter) {
-        const arrow = document.documentElement.dir === "rtl" ? "←" : "→";
-        const nextButton = createChapterNavButton(
-            `nextButton ${pageId}NextButton`,
-            nextChapter.label,
-            arrow,
-            false,
-            changesSection(nextChapter),
-        );
-        nextButton.addEventListener("click", (e) => {
-            onOpen(nextChapter);
-        })
-        chapterNav.append(nextButton);
-    }
+    if (previousChapter)
+        chapterNav.append(createChapterNavLink(pageId, previousChapter, true, onOpen));
+    if (nextChapter)
+        chapterNav.append(createChapterNavLink(pageId, nextChapter, false, onOpen));
     return chapterNav;
 }
 
 /**
- * @brief Builds and appends the top-of-page nav row (return button, previous/next chapter).
+ * @brief Builds and appends the top-of-page previous/next row, which a phone does not show.
  *
  * @param {HTMLElement} pageDiv
  * @param {string} pageId
- * @param {Boolean} withReturnButton
- * @param {Object|null} previousChapter {categoryId, subjectId, id, label}
- * @param {Object|null} nextChapter {categoryId, subjectId, id, label}
- * @param {function()} onReturn
+ * @param {Object|null} previousChapter {kind, categoryId, subjectId, id, label}
+ * @param {Object|null} nextChapter {kind, categoryId, subjectId, id, label}
  * @param {function(Object)} onOpen takes previousChapter or nextChapter
  */
-export function createAppendPageNav(
-    pageDiv,
-    pageId,
-    withReturnButton,
-    previousChapter,
-    nextChapter,
-    onReturn,
-    onOpen,
-) {
-    const nav = createTag("div", {class: "pageNav"});
-    if (withReturnButton) {
-        const arrow = document.documentElement.dir === "rtl" ? "→" : "←";
-        const returnButton = createTag(
-            "button",
-            {class: `returnButton ${pageId}ReturnButton`},
-            {textContent: `${arrow} ${t("return")}`},
-        );
-        returnButton.addEventListener("click", (e) => {
-            onReturn();
-        })
-        nav.append(returnButton);
-    }
+export function createAppendPageNav(pageDiv, pageId, previousChapter, nextChapter, onOpen) {
     const chapterNav = createChapterNav(pageId, previousChapter, nextChapter, onOpen);
-    if (chapterNav) nav.append(chapterNav);
+    if (!chapterNav) return;
+    const nav = createTag("div", {class: "pageNav"});
+    nav.append(chapterNav);
     pageDiv.append(nav);
 }
 
 /**
  * @brief Appends a second previous/next chapter nav at the very end of the page content, full
- * width (no return button down here), so reaching the next chapter doesn't require scrolling
- * back up to the one at the top.
+ * width, so reaching the next chapter doesn't require scrolling back up to the one at the top.
  *
  * @param {HTMLElement} pageDiv
  * @param {string} pageId
- * @param {Object|null} previousChapter {categoryId, subjectId, id, label}
- * @param {Object|null} nextChapter {categoryId, subjectId, id, label}
+ * @param {Object|null} previousChapter {kind, categoryId, subjectId, id, label}
+ * @param {Object|null} nextChapter {kind, categoryId, subjectId, id, label}
  * @param {function(Object)} onOpen takes previousChapter or nextChapter
  */
 export function appendBottomChapterNav(pageDiv, pageId, previousChapter, nextChapter, onOpen) {

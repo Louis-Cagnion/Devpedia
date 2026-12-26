@@ -24,7 +24,8 @@ function activateExternalLink(link) {
  * `.pageBody` being `contenteditable` (cf. activateExternalLink): an in-content cross-chapter
  * link (`.contentLink`) navigates through the SPA router instead of triggering a full page
  * reload, anything else opens like a native click would. A click carrying a modifier key or a
- * non-primary button is left alone so "open in a new tab" still works.
+ * non-primary button is left alone so "open in a new tab" still works, and so is a click its
+ * link has already handled (breadcrumb, previous/next).
  *
  * @param {HTMLElement} pageDiv
  * @param {(target: Object) => boolean} openTarget returns whether it navigated to a
@@ -32,6 +33,7 @@ function activateExternalLink(link) {
  */
 export function attachContentLinkHandler(pageDiv, openTarget) {
     pageDiv.addEventListener("click", (e) => {
+        if (e.defaultPrevented) return;
         const link = e.target.closest("a");
         const isModified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
         if (!link || e.button !== 0 || isModified) return;

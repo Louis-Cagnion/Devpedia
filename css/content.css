@@ -104,30 +104,6 @@ html {
     border-image: linear-gradient(90deg, var(--accent), var(--accent-warm)) 1;
 }
 
-/* Breadcrumb reads as part of the navigation chrome (same tone as navbar/sidebars) rather
-   than floating loose on the page's own textured background. */
-.page .pageBreadcrumb {
-    display: inline-flex;
-    background-color: var(--bg-deep);
-    padding: 0.4rem 0.75rem;
-    border-radius: var(--radius);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-size: 0.85rem;
-}
-
-/* Reads as a small chrome label now (cf. .sidebarSectionTitle's same uppercase/letter-spacing
-   treatment) rather than plain link text -- underline moves to hover-only, matching how every
-   other clickable chrome element on the site (sidebar buttons, nav buttons) signals interactivity
-   through a color/state change rather than a permanent underline. */
-.page .breadcrumbCategory, .page .breadcrumbSubject {
-    text-decoration: none;
-}
-
-.page .breadcrumbCategory:hover, .page .breadcrumbSubject:hover {
-    text-decoration: underline;
-}
-
 /* underlined even at rest (unlike the global `a`) — a link whose label is itself an inline
    code span has no color of its own to read as a link by (`code` sets its own text color,
    overriding the inherited one), so the underline is what actually marks it as clickable */
@@ -178,45 +154,66 @@ em {
     font-style: italic;
 }
 
-/* top-of-page nav row: return button on one side, previous/next chapter buttons on the
-   other. align-items: flex-start (not center) because that other side is a two-row stack
-   (previous chapter above next chapter) taller than the return button alone */
-/* Chapter-page-only context cue (js/router.js's createBreadcrumb) -- the left sidebar
-   shows the same category/subject tree, but is hidden behind the mobile menu button,
-   where this is otherwise the only on-screen reminder of where the current chapter sits. */
+/* Where the page sits in the site, from the home page down to itself. */
 .pageBreadcrumb {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+}
+
+.pageBreadcrumb ol {
+    display: flex;
+    align-items: center;
+    gap: 0 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pageBreadcrumb li {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.75rem;
-    font-size: 0.95rem;
-    font-weight: 600;
+    min-width: 0;
 }
 
-.breadcrumbCategory, .breadcrumbSubject {
-    background: transparent;
-    border: none;
+.pageBreadcrumb a, .pageBreadcrumb [aria-current] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 24px;
+    min-height: 24px;
+}
+
+.pageBreadcrumb a {
     color: var(--accent-strong);
-    cursor: pointer;
-    padding: 0;
-    font: inherit;
-    text-decoration: underline;
     text-underline-offset: 0.2em;
 }
 
-.breadcrumbCategory:hover, .breadcrumbSubject:hover {
+.pageBreadcrumb a:hover {
     color: var(--accent);
+}
+
+.pageBreadcrumb [aria-current] {
+    color: var(--text-muted);
+}
+
+.pageBreadcrumb .icon {
+    flex-shrink: 0;
 }
 
 .breadcrumbSeparator {
     color: var(--text-muted);
 }
 
+[dir="rtl"] .breadcrumbSeparator {
+    scale: -1 1;
+}
+
+/* Previous above next, at the end of the line: two titles side by side would be too long. */
 .pageNav {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
+    justify-content: flex-end;
     margin-bottom: 1.2rem;
 }
 
@@ -261,6 +258,16 @@ em {
     border-color: var(--accent);
 }
 
+/* Links which look like the buttons of the reader, not like the links of the text. */
+.page .prevButton, .page .nextButton {
+    text-decoration: none;
+}
+
+.pageBreadcrumb a:focus-visible, .prevButton:focus-visible, .nextButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
 /* The arrow stays pinned to the button's outer edge while the label wraps onto a second line on
    its own. min-width: 0 overrides a flex item's default min-width: auto, which otherwise keeps
    this button at its label's full one-line width regardless of max-width below. */
@@ -280,13 +287,26 @@ em {
     line-height: 1.35;
 }
 
+.chapterNavKind, .chapterNavTitle {
+    display: block;
+}
+
+.chapterNavKind {
+    font-size: 0.8em;
+}
+
+@media (pointer: coarse) {
+    .pageBreadcrumb a, .pageBreadcrumb [aria-current], .prevButton, .nextButton {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
 /* Tag above a prev/next label announcing that the target belongs to another category/subject. */
 .chapterNavNotice {
     display: block;
     font-size: 0.75em;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     opacity: 0.75;
 }
 

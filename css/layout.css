@@ -44,7 +44,7 @@
     min-width: 0;
 }
 
-.pageMain :is(.pageBreadcrumb, .relatedZoom) {
+.pageMain :is(.pageBreadcrumb ol, .relatedZoom) {
     flex-wrap: wrap;
 }
 

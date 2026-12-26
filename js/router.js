@@ -48,9 +48,6 @@ import { attachContentLinkHandler } from "./router-content-links.js";
  */
 function renderResolvedTarget({ lang, category, subject, chapter }) {
     if (chapter) {
-        appState.navigationStack = subject
-            ? [{type: 'home'}, {type: 'category', categoryId: category.id}, {type: 'subject', categoryId: category.id, subjectId: subject.id}]
-            : [{type: 'home'}, {type: 'category', categoryId: category.id}];
         const contentDir = getContentDir(lang);
         const path = subject
             ? `./${contentDir}/${category.folder}/${subject.folder}/${chapter.id}.md`
@@ -58,11 +55,9 @@ function renderResolvedTarget({ lang, category, subject, chapter }) {
         pushNavUrl(buildNavUrl(category.id, subject?.id ?? null, chapter.id));
         renderChapter(category.id, path, chapter, subject?.id ?? null, category, subject, lang);
     } else if (subject) {
-        appState.navigationStack = [{type: 'home'}, {type: 'category', categoryId: category.id}];
         pushNavUrl(buildNavUrl(category.id, subject.id, subject.id));
         renderSubject(category, subject, lang);
     } else {
-        appState.navigationStack = [{type: 'home'}];
         pushNavUrl(buildNavUrl(category.id, null, category.id));
         renderCategory(category, lang);
     }
@@ -281,7 +276,6 @@ function makeBodyCaretNavigable(bodyDiv) {
  *
  * @param {string} textInfos
  * @param {string} pageId
- * @param {Boolean} withReturnButton
  * @param {{categoryId: string, subjectId: string|null, id: string, label: string}|null} [previousChapter]
  * @param {{categoryId: string, subjectId: string|null, id: string, label: string}|null} [nextChapter]
  * @param {HTMLElement|null} [breadcrumb]
@@ -291,23 +285,23 @@ function makeBodyCaretNavigable(bodyDiv) {
  *
  * @returns {HTMLElement} the page div
  */
-function generatePageContent(textInfos, pageId, withReturnButton, previousChapter = null, nextChapter = null, breadcrumb = null, notice = null, titleOverride = null, extraClass = null) {
+function generatePageContent(
+    textInfos,
+    pageId,
+    previousChapter = null,
+    nextChapter = null,
+    breadcrumb = null,
+    notice = null,
+    titleOverride = null,
+    extraClass = null,
+) {
     const text = parseMdContent(textInfos);
     const pageDiv = createTag("div", {class: `page${extraClass ? " " + extraClass : ""} ${pageId}Div`});
     if (notice)
         pageDiv.append(createTag("div", {class: "pageFallbackNotice"}, {textContent: notice}));
     if (breadcrumb)
         pageDiv.append(breadcrumb);
-    if (withReturnButton || previousChapter || nextChapter)
-        createAppendPageNav(
-            pageDiv,
-            pageId,
-            withReturnButton,
-            previousChapter,
-            nextChapter,
-            () => renderEntry(appState.navigationStack.pop()),
-            navigateToEntry,
-        );
+    createAppendPageNav(pageDiv, pageId, previousChapter, nextChapter, navigateToEntry);
     const bodyDiv = createTag("div", {class: "pageBody"});
     pageDiv.append(bodyDiv);
     const outline = parseAppendText(bodyDiv, pageId, text);
@@ -358,7 +352,7 @@ export async function generateHomePage() {
     pushNavUrl(window.location.pathname);
     const homeInfos = await fetchFileToTextOrJson(`./${getContentDir()}/acceuil.md`, 'text');
     if (render !== currentRender) return;
-    generatePageContent(homeInfos, 'acceuil', false);
+    generatePageContent(homeInfos, 'acceuil');
 }
 
 /**
@@ -409,10 +403,9 @@ async function renderChapter(categoryId, path, chapter, subjectId = null, resolv
     const pageDiv = generatePageContent(
         chapterInfos,
         chapter.id,
-        true,
         currentPreviousChapter,
         currentNextChapter,
-        createBreadcrumb(category, subject, loadCategory, navigateToSubject),
+        createBreadcrumb(category, subject, chapter, loadCategory, navigateToSubject),
         fallbackNoticeFor(lang),
         null,
         "chapterPage",
@@ -440,15 +433,13 @@ async function renderSubject(category, subject, lang = appState.lang) {
     const pageDiv = generatePageContent(
         subjectInfos,
         subject.id,
-        true,
         currentPreviousChapter,
         currentNextChapter,
-        createBreadcrumb(category, null, loadCategory, navigateToSubject),
+        createBreadcrumb(category, subject, null, loadCategory, navigateToSubject),
         fallbackNoticeFor(lang),
         tEntityLabel("subjectLabels", subject.id, subject.label),
     );
     generateChildList(pageDiv, subject.chapters ?? [], subject.id, (chapter) => {
-        appState.navigationStack.push({type: 'subject', categoryId: category.id, subjectId: subject.id});
         pushNavUrl(buildNavUrl(category.id, subject.id, chapter.id));
         renderChapter(category.id, `./${contentDir}/${category.folder}/${subject.folder}/${chapter.id}.md`, chapter, subject.id, category, subject, lang);
     });
@@ -471,16 +462,21 @@ async function renderCategory(category, lang = appState.lang) {
     const contentDir = getContentDir(lang);
     const pageInfos = await fetchFileToTextOrJson(`./${contentDir}/${category.folder}/description.md`, 'text');
     if (render !== currentRender) return;
-    const pageDiv = generatePageContent(pageInfos, category.id, true, currentPreviousChapter, currentNextChapter, null, fallbackNoticeFor(lang));
+    const pageDiv = generatePageContent(
+        pageInfos,
+        category.id,
+        currentPreviousChapter,
+        currentNextChapter,
+        createBreadcrumb(category, null, null, loadCategory, navigateToSubject),
+        fallbackNoticeFor(lang),
+    );
     if (category.subjects) {
         generateChildList(pageDiv, category.subjects, category.id, (subject) => {
-            appState.navigationStack.push({type: 'category', categoryId: category.id});
             pushNavUrl(buildNavUrl(category.id, subject.id, subject.id));
             renderSubject(category, subject, lang);
         });
     } else if (category.chapters) {
         generateChildList(pageDiv, category.chapters, category.id, (chapter) => {
-            appState.navigationStack.push({type: 'category', categoryId: category.id});
             pushNavUrl(buildNavUrl(category.id, null, chapter.id));
             renderChapter(category.id, `./${contentDir}/${category.folder}/${chapter.id}.md`, chapter, null, category, null, lang);
         });
@@ -508,39 +504,12 @@ function showNewGraphPage() {
     appState.curCategory = GRAPH_PAGE_ID;
     appState.curSubject = null;
     appState.curPageId = GRAPH_PAGE_ID;
-    appState.navigationStack = [{type: 'home'}];
     const pageDiv = createGraphPage(GRAPH_PAGE_ID);
     attachContentLinkHandler(pageDiv, navigateToTarget);
     document.querySelector("main").append(pageDiv);
     setPageOutline([]);
     syncSidebars();
     window.scrollTo(0, 0);
-}
-
-/**
- * @brief Renders whatever page a navigation stack entry points to.
- *
- * @param {Object} entry
- */
-function renderEntry(entry) {
-    if (!entry || entry.type === 'home') {
-        generateHomePage();
-        return;
-    }
-    const category = findCategory({id: entry.categoryId});
-    const subject = entry.type === 'subject' && category && findSubject(category, entry.subjectId);
-    if (!category || (entry.type === 'subject' && !subject)) {
-        // Reached by "Retour" from a cross-language fallback page that doesn't exist here either.
-        renderAcrossLanguages(entry.categoryId, entry.subjectId ?? null, entry.subjectId ?? entry.categoryId);
-        return;
-    }
-    if (entry.type === 'subject') {
-        pushNavUrl(buildNavUrl(category.id, subject.id, subject.id));
-        renderSubject(category, subject);
-    } else {
-        pushNavUrl(buildNavUrl(category.id, null, category.id));
-        renderCategory(category);
-    }
 }
 
 /**
@@ -553,7 +522,6 @@ export function loadCategory(categoryId) {
     if (categoryId === appState.curCategory && categoryId === appState.curPageId)
         return ;
     if (categoryId === 'acceuil') {
-        appState.navigationStack = [];
         generateHomePage();
         return;
     }
@@ -563,7 +531,6 @@ export function loadCategory(categoryId) {
         renderAcrossLanguages(categoryId, null, categoryId);
         return;
     }
-    appState.navigationStack = [{type: 'home'}];
     pushNavUrl(buildNavUrl(categoryId, null, categoryId));
     renderCategory(category);
 }
@@ -582,7 +549,6 @@ export function navigateToSubject(categoryId, subjectId) {
         renderAcrossLanguages(categoryId, subjectId, subjectId);
         return;
     }
-    appState.navigationStack = [{type: 'home'}, {type: 'category', categoryId}];
     pushNavUrl(buildNavUrl(categoryId, subjectId, subjectId));
     renderSubject(category, subject);
 }
@@ -605,10 +571,8 @@ export function navigateToChapter(categoryId, subjectId, chapterId) {
     }
     pushNavUrl(buildNavUrl(categoryId, subjectId, chapterId));
     if (subjectId) {
-        appState.navigationStack = [{type: 'home'}, {type: 'category', categoryId}, {type: 'subject', categoryId, subjectId}];
         renderChapter(categoryId, `./${getContentDir()}/${category.folder}/${subject.folder}/${chapter.id}.md`, chapter, subjectId);
     } else {
-        appState.navigationStack = [{type: 'home'}, {type: 'category', categoryId}];
         renderChapter(categoryId, `./${getContentDir()}/${category.folder}/${chapter.id}.md`, chapter);
     }
 }

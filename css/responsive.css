@@ -118,6 +118,13 @@
     }
 }
 
+/* On a phone, the previous/next row of the bottom of the page is enough. */
+@media (max-width: 599.98px) {
+    .pageNav {
+        display: none;
+    }
+}
+
 @media (max-width: 480px) {
     /* below this width, the search bar + language button no longer fit alongside
        their full label — drop the language name and keep only the 🌐 icon */
