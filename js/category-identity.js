@@ -116,9 +116,9 @@ export const CATEGORIES = {
 // "accent" is the second colour of a two-colour logo.
 export const SUBJECTS = {
     "fondamentaux/bases-de-l-informatique": { color: "#5bb8e8", icon: "laptop" },
-    "fondamentaux/algorithmes": { color: "#a99bf0", icon: "tech-flowchart" },
+    "fondamentaux/algorithmes": { color: "#a99bf0", icon: "flowchart" },
     "fondamentaux/mathematiques": { color: "#f08a6c", icon: "sigma" },
-    "fondamentaux/graphisme": { color: "#6cc46a", icon: "box" },
+    "fondamentaux/graphisme": { color: "#6cc46a", icon: "wave-grid" },
     "langages/c": { color: "#35c3d6", icon: "lang-c" },
     "langages/cpp": { color: "#a07fe0", icon: "lang-cpp" },
     "langages/php": { color: "#a9a4e6", icon: "lang-php" },
@@ -147,7 +147,7 @@ export const SUBJECTS = {
     "infrastructure-devops/kubernetes": { color: "#7a9cf5", icon: "tech-kubernetes" },
     "infrastructure-devops/ci-cd": { color: "#d4cf4a", icon: "infinity" },
     "infrastructure-devops/administration-systeme": { color: "#c9b48a", icon: "wrench" },
-    "infrastructure-devops/automatisation": { color: "#a99bf0", icon: "workflow" },
+    "infrastructure-devops/automatisation": { color: "#a99bf0", icon: "gears" },
     "infrastructure-devops/conception-a-grande-echelle": {
         color: "#f08a6c",
         icon: "trending-up",
