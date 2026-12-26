@@ -5,6 +5,7 @@
 import { loadLibrary, setStatus } from "./graph-block.js";
 import { clusterLayout } from "./graph-cluster.js";
 import { chapterKey, loadGraph, neighbors } from "./graph-data.js";
+import { loadDescriptions } from "./graph-descriptions.js";
 import { errorDetail } from "./graph-errors.js";
 import {
     chapterList,
@@ -13,11 +14,13 @@ import {
     fillCard,
     graphBox,
     graphButton,
+    writeSummaries,
     zoomButtons,
 } from "./graph-list.js";
 import { drawnNeighbors, edgesBetween } from "./graph-scene.js";
 import { createGraphView } from "./graph-view.js";
 import { t } from "./i18n.js";
+import { appState } from "./state.js";
 import { createTag } from "./tags.js";
 
 const DRAWN_LIMIT = 60;
@@ -121,12 +124,41 @@ function buildContent(content, graph, around, library, signal) {
     const notice = graphBox("relatedHidden");
     const list = createTag("nav", { class: "relatedList", "aria-label": t("graphTitle") });
     let deep = false;
+    let summaries = null;
+    const summaryStatus = createTag("div", { class: "relatedStatus", role: "status" });
+
+    /** @brief Downloads the descriptions of the list, or says why it cannot, with a retry. */
+    async function describe(retried) {
+        setStatus(summaryStatus, [t("graphDescriptionLoading")]);
+        try {
+            summaries = await loadDescriptions(appState.lang || "fr");
+        } catch (error) {
+            console.warn(error);
+            setStatus(
+                summaryStatus,
+                [t("graphDescriptionError"), errorDetail(error)],
+                () => describe(true),
+            );
+            // The pressed button is gone: the new one takes its focus.
+            if (retried && !signal.aborted)
+                summaryStatus.querySelector("button")?.focus({ preventScroll: true });
+            return;
+        }
+        if (signal.aborted)
+            return;
+        setStatus(summaryStatus);
+        writeSummaries(list, summaries);
+        if (retried)
+            list.querySelector("a")?.focus({ preventScroll: true });
+    }
 
     function draw() {
         list.replaceChildren(
             chapterList(t("graphDirect"), first),
             ...(deep ? [chapterList(t("graphSecond"), second)] : []),
         );
+        if (summaries)
+            writeSummaries(list, summaries);
         if (!local)
             return;
         const far = deep ? second : [];
@@ -152,8 +184,9 @@ function buildContent(content, graph, around, library, signal) {
         hint.textContent = t("graphHint");
         widget.append(local.frame, notice, hint);
     }
-    content.replaceChildren(widget, list);
+    content.replaceChildren(widget, summaryStatus, list);
     draw();
+    describe(false);
 }
 
 /**

@@ -2,6 +2,7 @@
  * List equivalent to the global graph: every chapter, the search results or the neighbours of
  * the chosen one, grouped by category. Rows are only built when their group is opened.
  */
+import { categoryIcon, menuSummary } from "./graph-controls.js";
 import { categoryGroups } from "./graph-explore.js";
 import { graphBox, graphButton } from "./graph-list.js";
 import { searchNodes } from "./graph-data.js";
@@ -23,9 +24,10 @@ const OPEN_UP_TO = 60;
  * searched text, the chosen chapter or null, and {first, second} positions in "shown"
  */
 export function createIndex({ open, onLocate, onClear }) {
-    const summary = createTag("summary", { role: "status" });
-    const body = createTag("div", { class: "graphIndexBody" });
-    const element = createTag("details", { class: "graphFold graphIndex" });
+    const label = createTag("span", { role: "status" });
+    const summary = menuSummary("list", label);
+    const body = createTag("div", { class: "graphMenuPanel graphIndexBody" });
+    const element = createTag("details", { class: "graphMenu graphIndex" });
     element.open = open;
     element.append(summary, body);
     // Categories opened by hand in the full list, kept from one rendering to the next.
@@ -55,12 +57,11 @@ export function createIndex({ open, onLocate, onClear }) {
 
     /** @brief Foldable group of one category, filled when first opened. */
     function group({ category, color, chapters }, { unfolded, remember, noteOf }) {
+        const { c } = chapters[0];
         const list = createTag("ul");
         const details = createTag("details", { class: "graphGroup" });
-        const tone = createTag("span", { class: "graphTone", "aria-hidden": "true" });
-        tone.style.setProperty("--tone", color);
         const heading = createTag("summary");
-        heading.append(tone, `${category} (${chapters.length})`);
+        heading.append(categoryIcon(c, color), `${category} (${chapters.length})`);
         details.append(heading, list);
         const fill = () => {
             if (!list.childElementCount)
@@ -92,7 +93,7 @@ export function createIndex({ open, onLocate, onClear }) {
     function results({ chapters, shown, query }) {
         const found = searchNodes(shown, query);
         const hiddenCount = searchNodes(chapters, query).length - found.length;
-        summary.textContent = t("graphListResults").replace("{n}", found.length);
+        label.textContent = t("graphListResults").replace("{n}", found.length);
         return [
             ...(found.length
                 ? []
@@ -108,9 +109,10 @@ export function createIndex({ open, onLocate, onClear }) {
     function around({ shown, chosen, near }) {
         const far = new Set(near.second.map(position => shown[position].index));
         const linked = [...near.first, ...near.second].map(position => shown[position]);
-        summary.textContent = t("graphListAround")
-            .replace("{title}", chosen.title)
-            .replace("{n}", linked.length);
+        label.textContent = t("graphListAll");
+        const heading = t("graphListAround")
+            .replace("{n}", linked.length)
+            .replace("{title}", () => chosen.title);
         const clear = graphButton(t("graphClearSelection"), () => {
             onClear();
             summary.focus({ preventScroll: true });
@@ -118,6 +120,7 @@ export function createIndex({ open, onLocate, onClear }) {
         const why = chosen.degree ? "graphNeighborsHidden" : "graphIsolated";
         const noteOf = ({ index }) => (far.has(index) ? t("graphTwoLinks") : "");
         return [
+            message(heading),
             clear,
             ...(linked.length ? groups(linked, { noteOf }) : [message(t(why))]),
         ];
@@ -125,7 +128,7 @@ export function createIndex({ open, onLocate, onClear }) {
 
     /** @brief Content without search nor selection: every drawn chapter. */
     function all({ shown }) {
-        summary.textContent = t("graphListAll").replace("{n}", shown.length);
+        label.textContent = t("graphListAll");
         return shown.length
             ? groups(shown, { remember: true })
             : [message(t("graphNoCategory"))];

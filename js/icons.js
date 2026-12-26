@@ -9,7 +9,18 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const SPRITE = "./assets/icons/sprite.svg";
 const FALLBACK = "generic";
 // Icons of the interface, which the identity table does not name.
-export const INTERFACE_ICONS = ["house", "layers", "chevron-right"];
+export const INTERFACE_ICONS = [
+    "house",
+    "layers",
+    "chevron-right",
+    "search",
+    "list",
+    "chevron-down",
+    "plus",
+    "minus",
+    "locate-fixed",
+    "circle-help",
+];
 const KNOWN = new Set([
     FALLBACK,
     ...INTERFACE_ICONS,

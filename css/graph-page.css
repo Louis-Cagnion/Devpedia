@@ -1,0 +1,480 @@
+/* Page of the global graph (?view=graph): toolbar, drop-down menus, frame, card of the
+   chosen chapter. Loaded after graph.css, whose rules it completes. */
+
+
+.graphHeader {
+    margin-bottom: 1rem;
+}
+
+.graphHeader .pageTitle {
+    margin: 0;
+}
+
+.graphCounts {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.graphContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.graphMain {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Short of the window's height: some page stays around the graph for a finger to scroll. */
+.graphPage .relatedFrame {
+    height: min(65vh, 40rem);
+    height: min(65dvh, 40rem);
+}
+
+.graphPage .relatedFrame[hidden] {
+    display: none;
+}
+
+/* One finger moves this graph: the page around it does not need to scroll. */
+.graphPage .relatedStage {
+    touch-action: none;
+}
+
+/* Cross on what Enter picks, for keyboard users only. */
+.graphPage .relatedFrame:focus-visible::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 10px);
+    left: calc(50% - 10px);
+    width: 20px;
+    height: 20px;
+    background:
+        linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+    pointer-events: none;
+}
+
+/* ───── Toolbar: search and drop-down menus of the global graph ───── */
+
+/* The panels of the menus hang from the whole toolbar, so that none leaves the page. */
+.graphToolbar {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+}
+
+.graphSearch {
+    position: relative;
+    grid-column: 1 / -1;
+}
+
+.graphSearch > .icon {
+    position: absolute;
+    top: 50%;
+    left: 0.8rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--accent);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.graphSearch input {
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem 0.4rem 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+    color: var(--text);
+    color-scheme: dark;
+    font-size: 1rem;
+    caret-color: var(--accent);
+}
+
+.graphSearch input::placeholder {
+    color: var(--text-muted);
+}
+
+.graphToolbar .graphMenu > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+    cursor: pointer;
+    list-style: none;
+}
+
+.graphMenu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.graphMenu > summary > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.graphMenu > summary > .icon {
+    flex-shrink: 0;
+    color: var(--accent);
+}
+
+.graphMenu[open] > summary {
+    border-color: var(--accent);
+}
+
+.graphMenu[open] .graphChevron {
+    transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+    .graphMenu > summary:hover {
+        border-color: var(--accent);
+    }
+}
+
+.graphMenuPanel {
+    position: absolute;
+    z-index: 3;
+    padding: 0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--gold-line);
+    border-radius: var(--radius);
+    background-color: var(--bg-elevated);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 40%), 0 12px 28px rgb(0 0 0 / 45%);
+    scrollbar-color: var(--border) transparent;
+}
+
+.graphToolbar .graphMenuPanel {
+    top: calc(100% + 4px);
+    right: 0;
+    width: min(100%, 24rem);
+    max-height: min(60vh, 32rem);
+    max-height: min(60dvh, 32rem);
+}
+
+.graphPage summary:focus-visible,
+.graphPage input:focus-visible,
+.graphPage .graphMenuPanel a:focus-visible,
+.graphPage .graphMenuPanel button:focus-visible,
+.graphPage .relatedCard :focus-visible,
+.graphCorner .relatedButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.graphFilterActions {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.graphFilters fieldset,
+.graphDepth {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.graphCategory {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.graphCategory .icon,
+.graphGroup > summary .icon {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.graphPage input[type="checkbox"],
+.graphPage input[type="radio"] {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+    color-scheme: dark;
+}
+
+.graphMessage {
+    margin-bottom: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.graphGroup > summary {
+    min-height: 36px;
+    padding-block: 0.45rem;
+    cursor: pointer;
+}
+
+.graphGroup > summary::marker {
+    color: var(--accent);
+}
+
+.graphGroup > summary .icon {
+    margin-inline: 0.25rem 0.6rem;
+    vertical-align: -0.2em;
+}
+
+.graphGroup ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Rows out of sight are not laid out: a category may hold two hundred chapters. */
+.graphGroup li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 40px;
+}
+
+.graphGroup li a {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0.25rem;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+
+.graphNote {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+/* A target: a ring and its centre. */
+.graphLocate {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 36px;
+    padding: 0;
+}
+
+.graphLocate::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border: 4px solid var(--bg-deep);
+    border-radius: 50%;
+    background-color: currentcolor;
+    box-shadow: 0 0 0 2px currentcolor;
+    box-sizing: content-box;
+}
+
+.graphLocate[aria-pressed="true"] {
+    border-color: var(--accent-warm);
+    color: var(--accent-warm);
+}
+
+/* ───── Corner of the frame: help and zoom ───── */
+
+.graphCorner {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    gap: 0.25rem;
+}
+
+.graphHelp > summary {
+    list-style: none;
+}
+
+.graphHelp .graphMenuPanel {
+    right: 0;
+    bottom: calc(100% + 4px);
+    width: min(20rem, calc(100vw - 4rem));
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.graphKeys {
+    margin-top: 0.5rem;
+}
+
+/* Keys are no use to a finger. */
+@media (pointer: coarse) {
+    .graphKeys {
+        display: none;
+    }
+}
+
+/* On a narrow frame the card takes the whole foot: the corner moves out of its way. */
+@media (max-width: 640px) {
+    .relatedFrame:has(.relatedCard:not([hidden])) .graphCorner {
+        top: 8px;
+        bottom: auto;
+    }
+
+    .relatedFrame:has(.relatedCard:not([hidden])) .graphHelp .graphMenuPanel {
+        top: calc(100% + 4px);
+        bottom: auto;
+    }
+}
+
+/* ───── Card of the chosen chapter ───── */
+
+.graphDepth {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-top: 0.75rem;
+}
+
+.graphDepth legend {
+    padding: 0;
+    font-weight: 600;
+}
+
+.graphDepth label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.graphNone {
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+    text-align: center;
+}
+
+.graphNone[hidden] {
+    display: none;
+}
+
+.graphNone button {
+    margin-top: 0.75rem;
+}
+
+.graphHiddenText {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+}
+
+.graphDescription,
+.graphAlone:not(:empty) {
+    margin-top: 0.5rem;
+    color: var(--text);
+}
+
+.graphPage .relatedCardAction a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-top: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.graphPage .relatedCardAction a:focus-visible {
+    outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+    .graphCategory,
+    .graphDepth label,
+    .graphGroup > summary,
+    .graphPage .relatedCardAction a {
+        min-height: 44px;
+    }
+
+    .graphLocate {
+        width: 44px;
+    }
+}
+
+/* On a phone, every line above the graph is taken from it. */
+@media (max-width: 480px) {
+    .graphHeader {
+        margin-bottom: 0.5rem;
+    }
+
+    .graphHeader .pageTitle {
+        font-size: 1.35rem;
+    }
+
+    .graphCounts {
+        font-size: 0.875rem;
+    }
+
+    .graphToolbar .graphMenu > summary {
+        padding-inline: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .graphToolbar .graphMenu > summary > .icon:not(.graphChevron) {
+        display: none;
+    }
+}
+
+/* Wide: one row of controls, and the graph takes what the window leaves. */
+@media (min-width: 1100px) {
+    .page.graphPage {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        margin: 0;
+        min-height: 0;
+    }
+
+    .graphContent {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .graphToolbar {
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, auto) minmax(14rem, auto);
+    }
+
+    .graphSearch {
+        grid-column: auto;
+    }
+
+    .graphMain {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .graphPage .relatedFrame {
+        flex: 1;
+        height: auto;
+        min-height: 16rem;
+    }
+}

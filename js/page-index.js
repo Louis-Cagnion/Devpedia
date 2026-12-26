@@ -47,7 +47,7 @@ export function countChapters(entry) {
  *
  * @returns {string}
  */
-function formatCount(count, keyStem) {
+export function formatCount(count, keyStem) {
     // <html lang> is a BCP-47 tag, set by lang.js: 0 is singular in "fr" and "pt-BR".
     const rules = new Intl.PluralRules(document.documentElement.lang || "fr");
     const form = rules.select(count) === "one" ? "One" : "Other";

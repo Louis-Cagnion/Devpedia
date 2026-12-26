@@ -73,7 +73,7 @@ A `[label](url)` written in a chapter renders as a real link: `js/parser.js` tur
 
 A chapter's links to other chapters make a map of related notions, shown in two places:
 
-- **On a chapter**, the folded "related notions" block draws its neighbours as one named cloud per category around it, with a second level on demand (60 chapters drawn at most) and the same links as a list. Nothing is downloaded while it stays folded.
+- **On a chapter**, the folded "related notions" block draws its neighbours as one named cloud per category around it, with a second level on demand (60 chapters drawn at most) and the same links as a list, each chapter with its short description. Nothing is downloaded while it stays folded.
 - **On its own page** (`?view=graph`, the "Graph" link of the navbar), every chapter with one color per category: search, category filters, depth around the selected chapter, its description and an equivalent list.
 
 Inside a graph's frame the mouse wheel zooms and dragging moves; on a touch screen, one finger still scrolls a chapter page and two fingers move its graph.
@@ -84,7 +84,7 @@ Inside a graph's frame the mouse wheel zooms and dragging moves; on a touch scre
 node scripts/generate-graph.js
 ```
 
-**Code**: `js/graph-*.js` (drawing on a canvas with the vendored D3 selection and zoom modules), `css/graph.css`.
+**Code**: `js/graph-*.js` (drawing on a canvas with the vendored D3 selection and zoom modules), `css/graph.css`, `css/graph-page.css`.
 
 **Tests**: `node --test tests/*.test.js`; one of them fails when the committed graph files are older than the content. The deployment does not run them.
 

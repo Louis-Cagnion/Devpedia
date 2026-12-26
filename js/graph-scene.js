@@ -111,7 +111,7 @@ export function buildStyle(scene, { selected, theme, factor, near }) {
             : { color: mixColor(node.color, theme.background, 0.8), radius, z: 2 };
     });
     // The more links, the fainter each one: a dense graph must not turn into a grey disc.
-    const fade = scene.edges.length > 3000 ? 0.93 : scene.edges.length > 300 ? 0.86 : 0.66;
+    const fade = scene.edges.length > 3000 ? 0.85 : scene.edges.length > 300 ? 0.78 : 0.6;
     const quiet = mixColor(theme.muted, theme.background, fade);
     const hidden = mixColor(theme.muted, theme.background, 0.95);
     const bright = mixColor(theme.accent, theme.background, 0.25);

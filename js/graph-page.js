@@ -4,7 +4,13 @@
  * search, category filters, depth around the choice and the equivalent list.
  */
 import { loadLibrary, setStatus } from "./graph-block.js";
-import { categoryFilters, depthControl, searchField } from "./graph-controls.js";
+import {
+    bindMenus,
+    categoryFilters,
+    depthControl,
+    helpMenu,
+    searchField,
+} from "./graph-controls.js";
 import { chapterKey, loadGraph } from "./graph-data.js";
 import { loadDescriptions } from "./graph-descriptions.js";
 import { errorDetail } from "./graph-errors.js";
@@ -21,11 +27,9 @@ import {
 import { mapScene } from "./graph-scene.js";
 import { createGraphView } from "./graph-view.js";
 import { t } from "./i18n.js";
+import { formatCount } from "./page-index.js";
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
-
-// Above the site's mobile limit, the list sits beside the graph and starts unfolded.
-const WIDE = "(min-width: 1100px)";
 
 // Kept while the module lives: "Back" from a chapter finds the graph as it was left.
 const memory = { query: "", hidden: new Set(), depth: 1, chosen: null };
@@ -103,7 +107,7 @@ function buildMap({ header, content }, { graph, chapters }, library, signal) {
                 parts.frame.focus({ preventScroll: true });
                 view.select(null);
             },
-            extra: [box, alone],
+            extra: chapter ? [box, alone, depth.element] : [],
         });
         if (chapter)
             describe(box, chapter, { signal, done: view.refresh, retried: false });
@@ -119,9 +123,11 @@ function buildMap({ header, content }, { graph, chapters }, library, signal) {
     }
 
     const index = createIndex({
-        open: window.matchMedia(WIDE).matches,
+        open: false,
         onClear: () => view.select(null),
         onLocate: found => {
+            // The open list may cover the dot it is about to show.
+            index.element.open = false;
             view.reveal(positionOf(found));
             parts.frame.scrollIntoView({ block: "nearest", behavior: "instant" });
             parts.card.querySelector("a").focus({ preventScroll: true });
@@ -155,7 +161,6 @@ function buildMap({ header, content }, { graph, chapters }, library, signal) {
         const chosen = memory.chosen;
         shown = keptChapters(chapters, memory.hidden);
         parts.frame.hidden = !shown.length;
-        zooms.hidden = !shown.length;
         none.hidden = shown.length > 0;
         if (!shown.length) {
             memory.chosen = null;
@@ -171,17 +176,17 @@ function buildMap({ header, content }, { graph, chapters }, library, signal) {
             view.select(position);
     }
 
-    header.append(zooms);
+    const help = helpMenu();
+    parts.frame.append(graphBox("graphCorner", help, zooms));
+    bindMenus([filters.element, index.element, help], signal);
+    const categories = new Set(chapters.map(({ c }) => c));
+    const counts = createTag("p", { class: "graphCounts" });
+    counts.textContent = `${formatCount(chapters.length, "chapterCount")} · `
+        + formatCount(categories.size, "categoryCount");
+    header.append(counts);
     content.replaceChildren(
-        graphBox("graphPanel", search, filters.element, index.element),
-        graphBox(
-            "graphMain",
-            parts.frame,
-            none,
-            depth.element,
-            graphBox("relatedHint", t("graphPageHint")),
-            graphBox("relatedHint graphKeys", t("graphPageKeys")),
-        ),
+        graphBox("graphToolbar", search, filters.element, index.element),
+        graphBox("graphMain", parts.frame, none),
     );
     apply();
 }

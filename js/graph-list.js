@@ -9,6 +9,7 @@ import { chapterKey } from "./graph-data.js";
 import { categoryGroups } from "./graph-explore.js";
 import { degreesOf } from "./graph-scene.js";
 import { t, tEntityLabel } from "./i18n.js";
+import { createIcon } from "./icons.js";
 import { buildNavUrl } from "./nav-url.js";
 import { resolveAcrossLanguages } from "./router-language-fallback.js";
 import { createTag } from "./tags.js";
@@ -133,13 +134,19 @@ export function createFrame(label) {
  * @returns {HTMLElement}
  */
 export function zoomButtons(view) {
+    const button = (icon, key, onClick) => {
+        const created = graphButton("", onClick, {
+            class: "relatedButton graphIconButton",
+            "aria-label": t(key),
+        });
+        created.append(createIcon(icon));
+        return created;
+    };
     return graphBox(
         "relatedZoom",
-        graphButton("\u2212", () => view.zoomBy(1 / ZOOM_STEP), {
-            "aria-label": t("graphZoomOut"),
-        }),
-        graphButton("+", () => view.zoomBy(ZOOM_STEP), { "aria-label": t("graphZoomIn") }),
-        graphButton(t("graphFit"), () => view.fit()),
+        button("minus", "graphZoomOut", () => view.zoomBy(1 / ZOOM_STEP)),
+        button("plus", "graphZoomIn", () => view.zoomBy(ZOOM_STEP)),
+        button("locate-fixed", "graphFit", () => view.fit()),
     );
 }
 
@@ -159,13 +166,16 @@ function element(tag, className, ...children) {
  * @param {string} heading
  * @param {{title: string, category: string, color: string, href: string}[]} chapters
  *
- * @returns {HTMLElement}
+ * @returns {HTMLElement} each item carries an empty line, see writeSummaries()
  */
 export function chapterList(heading, chapters) {
     const groups = categoryGroups(chapters, document.documentElement.lang);
     const sections = groups.map(({ category, color, chapters: group }) => {
-        const items = group.map(({ href, title }) =>
-            element("li", null, chapterLink(href, title)));
+        const items = group.map(chapter => {
+            const line = createTag("p", { class: "relatedSummary" });
+            line.dataset.chapter = chapterKey(chapter);
+            return element("li", null, chapterLink(chapter.href, chapter.title), line);
+        });
         const section = element(
             "div",
             "relatedGroup",
@@ -182,6 +192,17 @@ export function chapterList(heading, chapters) {
         createTag("h2", {}, { textContent: `${heading} (${chapters.length})` }),
         element("div", "relatedGroups", ...sections),
     );
+}
+
+/**
+ * @brief Writes under each chapter of some lists its short description.
+ *
+ * @param {HTMLElement} root holds lists made by chapterList()
+ * @param {Object<string, string>} table see loadDescriptions()
+ */
+export function writeSummaries(root, table) {
+    for (const line of root.querySelectorAll(".relatedSummary"))
+        line.textContent = table[line.dataset.chapter] || t("graphDescriptionMissing");
 }
 
 /**

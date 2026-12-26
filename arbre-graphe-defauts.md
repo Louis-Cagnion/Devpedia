@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 3.7 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 5.1 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -40,7 +40,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 3.3 et 3.4 builder sonnet/medium : pages de catégorie et de sujet, 367 tests
 - [v] 3.5 builder opus/medium : prose des chapitres et tableaux, 384 tests
 - [v] 3.6 et 3.8 builder sonnet/medium : copie et numéros de ligne, échec de chargement, 411 tests
-- [ ] suite : section 9 du plan, 3.7, puis 4.1 à 5.3 (6 tâches)
+- [x] 3.7 session sonnet/high : page du graphe et descriptions des « Notions liées », 416 tests (relecture indépendante en 5.2)
+- [ ] suite : section 9 du plan, 5.1, 5.2, 5.3 ; 4.1 et 4.2 attendent le quota Codex confirmé par Louis
 
 ## Faits pour la suite
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
@@ -48,8 +49,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - 1.2 : 1.3 fournit au sprite les noms de `js/category-identity.js` (16 symboles `lang-*` et `tech-*` à redessiner, plus une icône générique) ; 3.1 : clés `catégorie/sujet`, pas de `groups` sous 4 sujets, « Autres sujets » à écrire ; 1.5 : les `id` de `groupLabels` sont ceux de `groups`.
 - Python `#ffd43b` et JavaScript `#f7df1e` sont presque identiques sur la page Langages (couleurs du plan).
 - 1.1 : absents de JetBrains Mono (police système) : `ᵀᵈᵏⁿ⁻ﬁ✔✖ℹ`, devanagari, CJK, émojis ; la romaine pèse 429 Ko (LCP à mesurer en 5.2, sous-ensemble si besoin) ; jetons lus par le graphe en `#rrggbb` (test).
-- Pour 3.6 : couper les ligatures dans le code (`->` s'affiche en flèche, trompeur pour un débutant).
-- Pour 3.7 : liens du graphe peu visibles sur le nouveau fond (`js/graph-scene.js:148`).
+- 5.2 : page du graphe, au retour d'un chapitre la liste des résultats se rouvre sur le graphe ; contraste des liens et menus au toucher à juger.
+- 5.3 : montrer à Louis la page `?view=graph` (extension Chrome non connectée le 26/12/2026).
 - 0.3 : empreinte « avant » hors dépôt, à régénérer avec `node tests/reading-plan-fingerprint.js write` sur le commit a84e6dcd ; le test du curseur ne voit ni `user-select`, ni `inert`, ni un calque : essai en navigateur requis ; `links` et `caret` dépendent de `.pageBody`, `anchors` de `.rightSidebar .pageOutlineList`.
 - 0.2 : captures identiques à l'octet entre deux passages (comparer avec `cmp`), environ 1 min 50, réseau requis tant que les polices viennent de Google ; références « avant » à régénérer au commit de la 0.2.
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).
