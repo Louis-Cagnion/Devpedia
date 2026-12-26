@@ -124,7 +124,13 @@ describe("router", () => {
         appState.lang = "en";
         appState.categories = struct("one", "held").categories;
         await initI18n();
-        document.body.append(initSidebars(appState.categories).menuDiv);
+        const { leftSidebar, rightSidebar, menuDiv } = initSidebars(appState.categories);
+        document.body.append(
+            leftSidebar,
+            document.createElement("main"),
+            rightSidebar,
+            menuDiv,
+        );
     });
 
     test("opening the graph from the mobile menu focuses the graph page", () => {

@@ -39,12 +39,6 @@ html {
     border-image-repeat: stretch;
 }
 
-@media (max-width: 599px) {
-    .ornateFrame {
-        margin: 8px;
-    }
-}
-
 /* Separators are drawn as borders, which forced colours keep. */
 .rule, .rule-strong {
     border: 0;

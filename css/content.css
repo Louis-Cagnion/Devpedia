@@ -3,12 +3,11 @@
     position: relative;
     max-width: 900px;
     margin: 0 auto;
-    padding: 1.5rem 1.25rem calc(var(--floating-bar-height, 0px) + 1.5rem);
 }
 
 /* Without this, moving the caret near the end of a page can auto-scroll it exactly behind
-   .readerFloatingBar: that bar is fixed, so scrolling alone (the padding above) doesn't stop
-   the browser from placing the caret at a screen position it covers. */
+   .readerFloatingBar: that bar is fixed, so scrolling alone (the margin of <main>) doesn't
+   stop the browser from placing the caret at a screen position it covers. */
 html {
     scroll-padding-bottom: calc(var(--floating-bar-height, 0px) + 1rem);
 }

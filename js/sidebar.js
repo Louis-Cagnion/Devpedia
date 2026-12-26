@@ -248,13 +248,14 @@ export function syncSidebars() {
 }
 
 /**
- * @brief Builds the desktop left/right sidebars and the mobile menu panel, and keeps
- * `categories` for later re-renders.
+ * @brief Builds the desktop left/right sidebars and the mobile menu panel, none of them
+ * attached to the document, and keeps `categories` for later re-renders.
  *
  * @param {Object} initialCategories
  *
- * @returns {{menuDiv: HTMLElement, floatingBar: HTMLElement|null}} the mobile menu panel and the
- *   mobile read-aloud floating bar (null with no Web Speech API), neither yet attached to the document
+ * @returns {{leftSidebar: HTMLElement, rightSidebar: HTMLElement, menuDiv: HTMLElement,
+ *   floatingBar: HTMLElement|null}} the mobile read-aloud "floatingBar" is null with no Web
+ *   Speech API
  */
 export function initSidebars(initialCategories) {
     categories = initialCategories;
@@ -262,14 +263,12 @@ export function initSidebars(initialCategories) {
     leftSidebarDiv = createTag("nav", { class: "leftSidebar" });
     leftSidebarDiv.append(createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("categories") }));
     leftSidebarDiv.append(createTag("div", { class: "sidebarTreeContainer" }));
-    document.body.append(leftSidebarDiv);
 
     rightSidebarDiv = createTag("aside", { class: "rightSidebar" });
     rightSidebarDiv.append(createTag("div", { class: "sidebarOutlineContainer" }));
     const desktopReaderControl = createReaderControl();
     if (desktopReaderControl)
         rightSidebarDiv.append(desktopReaderControl);
-    document.body.append(rightSidebarDiv);
 
     mobileMenuDiv = createTag("div", { class: "menuDiv" });
     mobileMenuDiv.append(createGraphLink("menuGraphLink", t("graphPageTitle")));
@@ -286,5 +285,10 @@ export function initSidebars(initialCategories) {
         floatingBar.append(mobileReaderControl);
     }
 
-    return { menuDiv: mobileMenuDiv, floatingBar };
+    return {
+        leftSidebar: leftSidebarDiv,
+        rightSidebar: rightSidebarDiv,
+        menuDiv: mobileMenuDiv,
+        floatingBar,
+    };
 }

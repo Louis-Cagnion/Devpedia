@@ -133,38 +133,9 @@
 }
 
 @media (min-width: 1100px) {
-    body {
-        padding-inline: 320px;
-    }
     /* what the graph link takes beside it: the right side keeps its width */
     .navBarSearch {
         width: calc(16rem - 5rem - 0.4rem);
-    }
-    /* the navbar "breaks out" of body's padding so it still spans the full width,
-       edge to edge, above both sidebars, with its own content free to use that
-       full width (categories centered across the whole page, not just the middle column) */
-    .navBar {
-        box-sizing: border-box;
-        width: calc(100% + 640px);
-        margin-left: -320px;
-    }
-    .leftSidebar, .rightSidebar {
-        display: block;
-        position: fixed;
-        top: var(--navbar-height, 57px);
-        bottom: 0;
-        width: 320px;
-        overflow-y: auto;
-        padding: 1.25rem 1rem;
-        background-color: var(--bg-deep);
-    }
-    .leftSidebar {
-        left: 0;
-        border-right: 1px solid var(--border);
-    }
-    .rightSidebar {
-        right: 0;
-        border-left: 1px solid var(--border);
     }
     /* Tighter category list on desktop only: base.css's padding is sized for the mobile
        touch target; desktop is mouse-driven, so it can sit closer together. */
@@ -181,15 +152,5 @@
     .leftSidebar .sidebarChildList,
     .leftSidebar .sidebarChapterList {
         margin-block: 0.15rem 0.25rem;
-    }
-    /* the graph page has no outline nor reader: the graph takes the right sidebar's room */
-    body:has(.graphPage) {
-        padding-inline-end: 0;
-    }
-    body:has(.graphPage) .navBar {
-        width: calc(100% + 320px);
-    }
-    body:has(.graphPage) .rightSidebar {
-        display: none;
     }
 }

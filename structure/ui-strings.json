@@ -1,6 +1,7 @@
 {
   "fr": {
     "categories": "Catégories",
+    "skipToContent": "Aller au contenu",
     "onThisPage": "Sur cette page",
     "search": "Rechercher...",
     "introduction": "Introduction",
@@ -179,6 +180,7 @@
   },
   "en": {
     "categories": "Categories",
+    "skipToContent": "Skip to content",
     "onThisPage": "On this page",
     "search": "Search...",
     "introduction": "Introduction",
@@ -424,6 +426,7 @@
   },
   "es": {
     "categories": "Categorías",
+    "skipToContent": "Ir al contenido",
     "onThisPage": "En esta página",
     "search": "Buscar...",
     "introduction": "Introducción",
@@ -669,6 +672,7 @@
   },
   "br": {
     "categories": "Categorias",
+    "skipToContent": "Ir para o conteúdo",
     "onThisPage": "Nesta página",
     "search": "Pesquisar...",
     "introduction": "Introdução",

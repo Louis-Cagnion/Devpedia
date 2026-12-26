@@ -160,23 +160,53 @@ function createAppendSearchbarButton(navBarRightSide, menuDiv, categories) {
 }
 
 /**
- * @brief Generates the navigation bar, the desktop sidebars, and the mobile menu, and appends
- * them to the body.
+ * @brief Builds the link that jumps over the bars, first stop of the keyboard on every page.
+ *
+ * @param {HTMLElement} main
+ *
+ * @returns {HTMLElement}
+ */
+function createSkipLink(main) {
+    const link = createTag(
+        "a",
+        {class: "skipLink", href: `#${main.id}`},
+        {textContent: t("skipToContent")},
+    );
+    link.addEventListener("click", (e) => {
+        // Following the fragment would fire "popstate", which renders the page again.
+        e.preventDefault();
+        // Focusable for this one jump: otherwise a click between two texts would focus <main>.
+        main.setAttribute("tabindex", "-1");
+        main.addEventListener("blur", () => main.removeAttribute("tabindex"), {once: true});
+        main.focus({preventScroll: true});
+        main.scrollIntoView({block: "start"});
+    });
+    return link;
+}
+
+/**
+ * @brief Generates the navigation bar, the page grid (desktop sidebars around <main>) and the
+ * mobile menu, and appends them to the body in the order they are read.
  *
  * @param {Object} categories the category list of what will be in the website
  */
 function generateNavBar(categories = []) {
+    // Not a possible heading id: slugify() only makes lower case ones.
+    const main = createTag("main", {class: "pageMain ornateFrame", id: "mainContent"});
+    document.body.append(createSkipLink(main));
+
     const navBar = createTag("div", {class: "navBar"});
     createAppendLogo(navBar);
     createAppendCategories(navBar, categories);
 
     const searchAndButtonDiv = createTag("div", {class: "searchAndButtonDiv"});
-    const { menuDiv, floatingBar } = initSidebars(categories);
+    const { leftSidebar, rightSidebar, menuDiv, floatingBar } = initSidebars(categories);
     createAppendSearchbarButton(searchAndButtonDiv, menuDiv, categories);
     navBar.append(searchAndButtonDiv);
 
-    document.body.append(navBar);
-    document.body.append(menuDiv);
+    const pageGrid = createTag("div", {class: "pageGrid"});
+    pageGrid.append(leftSidebar, main, rightSidebar);
+    document.body.append(navBar, menuDiv, pageGrid);
     if (floatingBar)
         document.body.append(floatingBar);
 
@@ -187,8 +217,8 @@ function generateNavBar(categories = []) {
     setNavBarHeightVar();
     new ResizeObserver(setNavBarHeightVar).observe(navBar);
 
-    // Same idea for the mobile floating reader bar, so .page can reserve exactly enough room at
-    // the bottom of the document -- a fixed guess fell short whenever its buttons wrapped to 2 rows.
+    /* Same idea for the mobile floating reader bar, so <main> can reserve exactly enough room
+       below it -- a fixed guess fell short whenever its buttons wrapped to 2 rows. */
     if (floatingBar) {
         const setFloatingBarHeightVar = () => {
             document.documentElement.style.setProperty("--floating-bar-height", `${floatingBar.getBoundingClientRect().height}px`);
