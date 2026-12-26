@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : corrections du contrôle complet de la refonte (feuilles 5.2a à 5.2d de `arbre-graphe-defauts.md`), branche `refonte-graphique`.
+> Prochaine tâche : recontrôle 5.2d de la refonte (agent `checker`, lignes non conformes du contrôle et vérifications de la police, cf. `arbre-graphe-defauts.md`), puis gestes au clavier et à la souris dans Chrome, puis fusion sur `main` (autorisée le 26/12/2026) ; faire trancher le LCP du chapitre (2,57 s pour 2,5 s).
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : corrections du contrôle complet, puis rendu (tâche 5.3). Accord de Louis (26/12/2026) : fusionner et pousser sur `main` dès que le nouveau front est utilisable (étapes 2 et 3 et contrôle complet, sans attendre les illustrations).
 > 2. Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).

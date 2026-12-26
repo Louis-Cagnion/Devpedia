@@ -1,21 +1,90 @@
 /* Base styles - mobile-first approach (360px) */
 
-/* Fonts hosted with the site (OFL, licences beside them). The upstream version in each file
-   name keeps a browser cache from serving an older file. */
+/* Fonts hosted with the site (OFL, licences beside them). The version in each file name keeps
+   a browser cache from serving an older file. "Devpedia Serif" is Source Serif 4 cut down by
+   scripts/subset-fonts.py, renamed as its licence asks. */
 @font-face {
-    font-family: "Source Serif 4";
+    font-family: "Devpedia Serif";
     font-style: normal;
-    font-weight: 200 900;
+    font-weight: 400 900;
     font-display: swap;
-    src: url("../assets/fonts/SourceSerif4Variable-Roman-4.005.woff2") format("woff2");
+    src: url("../assets/fonts/DevpediaSerif-Roman-4.005-1.woff2") format("woff2");
 }
 
 @font-face {
-    font-family: "Source Serif 4";
+    font-family: "Devpedia Serif";
     font-style: italic;
-    font-weight: 200 900;
+    font-weight: 400 900;
     font-display: swap;
-    src: url("../assets/fonts/SourceSerif4Variable-Italic-4.005.woff2") format("woff2");
+    src: url("../assets/fonts/DevpediaSerif-Italic-4.005-1.woff2") format("woff2");
+}
+
+/* Local fonts standing in while the serif arrives, scaled so that lines break where they will:
+   Georgia (Apple, Windows), then Noto Serif (Android, Linux). Widths measured on the prose. */
+@font-face {
+    font-family: "Serif fallback Georgia";
+    font-style: normal;
+    font-weight: 400 500;
+    src: local("Georgia");
+    size-adjust: 103.23%;
+    ascent-override: 100.36%;
+    descent-override: 32.45%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Serif fallback Georgia";
+    font-style: normal;
+    font-weight: 600 900;
+    src: local("Georgia Bold"), local("Georgia-Bold");
+    size-adjust: 88.03%;
+    ascent-override: 117.68%;
+    descent-override: 38.05%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Serif fallback Georgia";
+    font-style: italic;
+    font-weight: 400 900;
+    src: local("Georgia Italic"), local("Georgia-Italic");
+    size-adjust: 93.65%;
+    ascent-override: 110.62%;
+    descent-override: 35.77%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Serif fallback Noto";
+    font-style: normal;
+    font-weight: 400 500;
+    src: local("Noto Serif"), local("NotoSerif-Regular");
+    size-adjust: 95.58%;
+    ascent-override: 108.39%;
+    descent-override: 35.05%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Serif fallback Noto";
+    font-style: normal;
+    font-weight: 600 900;
+    src: local("Noto Serif Bold"), local("NotoSerif-Bold");
+    size-adjust: 89.2%;
+    ascent-override: 116.14%;
+    descent-override: 37.56%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Serif fallback Noto";
+    font-style: italic;
+    font-weight: 400 900;
+    src: local("Noto Serif Italic"), local("NotoSerif-Italic");
+    size-adjust: 90.78%;
+    ascent-override: 114.12%;
+    descent-override: 36.9%;
+    line-gap-override: 0%;
 }
 
 @font-face {
@@ -54,7 +123,8 @@
     --gold-strong: #f2b705;
     --code-inline-bg: var(--bg-elevated-2);
     --code-inline: var(--accent-strong);
-    --font-text: "Source Serif 4", Georgia, serif;
+    --font-text: "Devpedia Serif", "Serif fallback Georgia", "Serif fallback Noto", Georgia,
+        serif;
     --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --font-display: var(--font-text);
 }

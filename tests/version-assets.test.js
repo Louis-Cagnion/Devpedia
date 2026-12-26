@@ -46,6 +46,19 @@ describe("versionSite", () => {
             assert.ok(html.includes(`<script type="module">import "./${url}";</script>`));
     });
 
+    test("every preloaded module takes the address of the import map, declared first", () => {
+        const site = stagedSite();
+        versionSite(site, "abc123");
+        const html = read(site, "index.html");
+
+        const map = JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/)[1]);
+        const links = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)];
+        assert.ok(links.length > 0, "no preloaded module");
+        for (const [, url] of links)
+            assert.equal(`./${url}`, map.imports[`./${url.split("?")[0]}`]);
+        assert.ok(html.indexOf("importmap") < html.indexOf("modulepreload"));
+    });
+
     test("every structure/ file fetched by the code takes the version", () => {
         const site = stagedSite();
         versionSite(site, "abc123");

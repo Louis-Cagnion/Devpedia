@@ -19,19 +19,19 @@ colors:
   gold-strong: "#f2b705"
 typography:
   display:
-    fontFamily: "Source Serif 4, Georgia, serif"
+    fontFamily: "Devpedia Serif, Georgia, serif"
     fontSize: "clamp(2.5rem, 1.5rem + 4vw, 4.5rem)"
     lineHeight: 1.1
   title:
-    fontFamily: "Source Serif 4, Georgia, serif"
+    fontFamily: "Devpedia Serif, Georgia, serif"
     fontSize: "clamp(2rem, 1.5rem + 2vw, 3rem)"
     lineHeight: 1.15
   section:
-    fontFamily: "Source Serif 4, Georgia, serif"
+    fontFamily: "Devpedia Serif, Georgia, serif"
     fontSize: "1.75rem"
     lineHeight: 1.25
   body:
-    fontFamily: "Source Serif 4, Georgia, serif"
+    fontFamily: "Devpedia Serif, Georgia, serif"
     fontSize: "1.125rem"
     lineHeight: 1.6
   code:
@@ -107,10 +107,10 @@ The tokens are declared once, in `:root` of `css/base.css`.
 
 ## Typography
 
-**Text and titles:** Source Serif 4 (variable, roman and italic), falling back to Georgia.
+**Text and titles:** Source Serif 4 (variable, roman and italic), falling back to Georgia. The site hosts a subset of it, weights 400 to 900, under the name `Devpedia Serif`: its licence reserves the word “Source” for the unmodified font.
 **Code:** JetBrains Mono 400 and 500, whose box-drawing glyphs keep ASCII diagrams aligned. No ligatures.
 
-Both are hosted in `assets/fonts/`, with `font-display: swap`.
+Both are hosted in `assets/fonts/`, with `font-display: swap`. Until a serif file arrives, `Serif fallback Georgia` or `Serif fallback Noto` stands in: a local font scaled by `size-adjust` so that lines break at about the same places.
 
 ### Hierarchy
 

@@ -491,8 +491,37 @@ function notifyOptimisticPlay() {
     notify();
 }
 
+/* The serif of the text, and how long a page waits for it before being read as it is. */
+const SERIF = '1em "Devpedia Serif"';
+const SERIF_WAIT_MS = 3000;
+// Bumped by each page shown or removed: a plan still waiting for another one is dropped.
+let planRequest = 0;
+
+/**
+ * @brief Builds the reading plan of a page once the serif is there: the plan cuts the text into
+ * one span per word, and a font swapped in afterwards would move each of them on screen.
+ *
+ * @param {HTMLElement} pageDiv
+ */
+export function planReading(pageDiv) {
+    const request = ++planRequest;
+    const build = () => {
+        if (request !== planRequest) return;
+        planRequest++; // the arrival and the time limit both lead here: once is enough
+        buildReadingPlan(pageDiv);
+    };
+    if (!document.fonts?.check || document.fonts.check(SERIF)) return build();
+    const timeoutId = setTimeout(build, SERIF_WAIT_MS);
+    const settle = () => {
+        clearTimeout(timeoutId);
+        build();
+    };
+    document.fonts.load(SERIF).then(settle, settle);
+}
+
 /** @brief Stops any reading and forgets the plan, for a page that reads nothing aloud. */
 export function clearReadingPlan() {
+    planRequest++;
     resetPlayback();
     hasPregenAudio = false;
     plan = [];

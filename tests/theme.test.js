@@ -40,8 +40,10 @@ describe("theme", () => {
     });
 
     test("every declared font is a hosted WOFF2 file, shown before it arrives", () => {
-        assert.ok(FACES.length >= 3, `only ${FACES.length} @font-face`);
-        for (const face of FACES) {
+        // A stand-in made of local fonts only has no file (cf. fonts.test.js).
+        const hosted = FACES.filter(face => !/src:\s*(local\("[^"]*"\)(,\s*)?)+;/.test(face));
+        assert.ok(hosted.length >= 3, `only ${hosted.length} hosted @font-face`);
+        for (const face of hosted) {
             const [, file] = face.match(/url\("\.\.\/(assets\/fonts\/[^"]+\.woff2)"\)/);
             assert.ok(fs.existsSync(path.join(ROOT, file)), file);
             assert.match(face, /font-display:\s*swap/, file);

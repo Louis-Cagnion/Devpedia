@@ -4,7 +4,7 @@ import { createTag } from "./tags.js";
 import { fetchFileToTextOrJson, findCategory, findSubject, getContentDir } from "./utils.js";
 import { setMenuOpen, setPageOutline, syncSidebars } from "./sidebar.js";
 import {
-    buildReadingPlan,
+    planReading,
     clearReadingPlan,
     onPlaybackComplete,
     playAutoAdvanceSilence,
@@ -293,7 +293,7 @@ function makeBodyCaretNavigable(bodyDiv) {
 
 /**
  * @brief Renders a markdown page's full content (notice, breadcrumb, nav, body, chapter nav)
- * into a new page div and builds its reading plan.
+ * into a new page div and asks for its reading plan.
  *
  * @param {string} textInfos
  * @param {string} pageId
@@ -335,7 +335,7 @@ function generatePageContent(
     setPageOutline(outline);
     syncSidebars();
     showPageOutline(pageDiv, outline);
-    buildReadingPlan(pageDiv);
+    planReading(pageDiv);
     addCodeTools(pageDiv);
     return pageDiv;
 }

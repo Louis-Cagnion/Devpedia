@@ -10,6 +10,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const STYLESHEET = /(<link\b[^>]*\bhref=")(css\/[^"?]+\.css)(")/g;
+const MODULE_PRELOAD = /(<link rel="modulepreload" href=")(js\/[^"?]+\.js)(")/g;
 const CLASSIC_SCRIPT = /(<script src=")(js\/[^"?]+\.js)(")/g;
 const MODULE_SCRIPT = /<script type="module" src="(js\/[^"?]+\.js)"><\/script>/g;
 const LOCAL_ASSET = /\b(?:src|href)="(?:\.\/)?(?:js|css)\/[^"?]*"/;
@@ -18,7 +19,7 @@ const ADDRESSES_IN_JS = [
     { name: "structure/", pattern: /(\.\/structure\/[^"'`\s?]+\.json)(?=["'`])/g },
     { name: "icon sprite", pattern: /(\.\/assets\/icons\/sprite\.svg)(?=["'`])/g },
 ];
-/* Font files carry their upstream version in their name, ornaments do not. */
+/* Font files carry their version in their name, ornaments do not. */
 const ADDRESSES_IN_CSS = [
     { name: "ornament", pattern: /(url\(\s*["']?\.\.\/assets\/ornaments\/[^"'()\s?]+)/g },
 ];
@@ -46,6 +47,7 @@ function replaceSome(text, pattern, replace, where) {
 /**
  * @brief Versions index.html. Module entries become inline imports, which follow the import
  * map like every other import: a browser without import maps still loads each module once.
+ * A preloaded module takes the very address the map gives it.
  *
  * @param {string} html
  * @param {string} query "?v=..."
@@ -57,6 +59,7 @@ function versionPage(html, query, modules) {
     const append = (_, before, url, after) => `${before}${url}${query}${after}`;
     let page = replaceSome(html, STYLESHEET, append, "index.html");
     page = replaceSome(page, CLASSIC_SCRIPT, append, "index.html");
+    page = replaceSome(page, MODULE_PRELOAD, append, "index.html");
     page = replaceSome(
         page,
         MODULE_SCRIPT,
