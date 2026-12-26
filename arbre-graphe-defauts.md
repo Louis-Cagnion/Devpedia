@@ -42,11 +42,16 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 3.6 et 3.8 builder sonnet/medium : copie et numéros de ligne, échec de chargement, 411 tests
 - [x] 3.7 session sonnet/high : page du graphe et descriptions des « Notions liées », 416 tests (relecture indépendante en 5.2)
 - [v] 5.1 builder sonnet/medium : livre ouvert (logo et icônes), glyphes remplacés par le sprite, README, DESIGN.md, 429 tests
-- [ ] suite : section 9 du plan, 5.2, 5.3 ; 4.1 et 4.2 attendent le quota Codex confirmé par Louis
+- [x] 5.2 checker opus/high : contrôle complet, à corriger (10 écarts importants, 5 mineurs, aucun critique)
+- [~] 5.2a builder sonnet/medium : finitions (icône collée aux titres de catégorie, segment doré des `<hr>`, filet gris au-dessus du lecteur, losanges et dégradé, bandeau vide des tableaux)
+- [ ] 5.2b builder sonnet/medium : comportements (titre d'onglet, balayage depuis un champ, audio de la page DSL, liste du graphe au retour)
+- [ ] 5.2c builder sonnet/high : saut de page et LCP sur téléphone bridé (police de 429 Ko)
+- [ ] 5.2d checker : rejouer les lignes non conformes ; puis le moniteur joue les gestes au clavier et à la souris dans Chrome
+- [>] 5.2e pré-mortem : écarts mineurs 11 à 15 (`todo.md`)
+- [ ] suite : section 9 du plan, 5.3 ; 4.1 et 4.2 attendent le quota Codex confirmé par Louis
 
 ## Faits pour la suite
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
-- 5.2 : flèches `←` `→` en texte dans `js/page-parts.js:106` (contraire à `DESIGN.md`) ; clé `readerStop` sans appelant ; deux commentaires empilés sur `.navBar .logo` (`css/responsive.css`) ; avis de chapitre suivant et avis « aucune voix » non vus dans un navigateur.
 - 1.3 : `createIcon` (`js/icons.js`) ne pose aucune couleur (`color`, et `--icon-accent` depuis `accent`) ; une icône d'interface hors table s'ajoute au sprite et à `KNOWN` ; `.icon` sans règle CSS (alignement à poser) ; sprite en échec : carré vide de 1em, chaque appelant garde un texte ou un `aria-label` (à rejouer en 5.2).
 - 1.2 : 1.3 fournit au sprite les noms de `js/category-identity.js` (16 symboles `lang-*` et `tech-*` à redessiner, plus une icône générique) ; 3.1 : clés `catégorie/sujet`, pas de `groups` sous 4 sujets, « Autres sujets » à écrire ; 1.5 : les `id` de `groupLabels` sont ceux de `groups`.
 - Python `#ffd43b` et JavaScript `#f7df1e` sont presque identiques sur la page Langages (couleurs du plan).

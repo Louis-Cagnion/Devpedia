@@ -1,8 +1,8 @@
 # TODO : Devpedia
 
-> Prochaine tâche : tâche 5.2 de la refonte (contrôle complet, section 12 du plan, agent `checker`), branche `refonte-graphique`.
+> Prochaine tâche : corrections du contrôle complet de la refonte (feuilles 5.2a à 5.2d de `arbre-graphe-defauts.md`), branche `refonte-graphique`.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
-> 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : prochaine tâche 5.2. Accord de Louis (26/12/2026) : fusionner et pousser sur `main` dès que le nouveau front est utilisable (étapes 2 et 3 et contrôle complet, sans attendre les illustrations).
+> 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : corrections du contrôle complet, puis rendu (tâche 5.3). Accord de Louis (26/12/2026) : fusionner et pousser sur `main` dès que le nouveau front est utilisable (étapes 2 et 3 et contrôle complet, sans attendre les illustrations).
 > 2. Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), fond sur iPhone (point 1, fond étoilé retiré par la refonte : texture à voir en 5.3), vérifications Drupal et PowerShell (à proposer sur la machine Windows).
 
@@ -22,6 +22,14 @@
 - Contenu (4 langues, audio à régénérer ensuite) : deux tableaux séparés par une ligne vide sont fondus en un seul par `js/parser.js` (85 lignes anormales dans 20 chapitres, ex. `encodage-des-textes`) ; un `|` non échappé coupe un tableau de `Langages/Bash/conditions.md`.
 
 - Contenu : le chapitre des pointeurs en C affiche deux titres de récapitulatif (« Résumé » et « 📋 Récapitulatif », « Summary » deux fois en anglais) ; à chercher dans les autres chapitres.
+
+## Pré-mortem de la refonte (après la V1)
+- Entre 1 099 et 1 100 px (zoom de 125 %, fenêtre de 1 374 px) : ni menu, ni colonne, ni lecteur ; `max-width: 1099px` (`css/responsive.css:1`, `css/sidebar.css:277, 352`) contre `min-width: 1100px`.
+- Sprite bloqué : boutons du graphe et du menu vides à l'écran (`zoomButtons()` de `js/graph-list.js`, `createMenuButton()` de `js/nav.js`).
+- Flèches précédent et suivant en caractères texte (`js/page-parts.js:106`), contraire à `DESIGN.md`.
+- Clé `readerStop` sans appelant ; deux commentaires empilés (`css/responsive.css:49-50`) ; double ligne vide (`css/graph-page.css:3-4`) ; paramètre `open` de `createIndex` toujours faux (`js/graph-index.js:26`).
+- Fil d'Ariane : un nom court comme « C » flotte dans sa boîte (`css/content.css:189-196, 309-312`).
+- Hors refonte : audio jamais généré pour les pages de catégorie et « Serveurs web », refusé pour « Cybersécurité » ; avis « aucune voix » affiché même quand l'audio enregistré existe ; `processus.md` (français) en CRLF, copié avec des retours chariot.
 
 ## 0.5 appliquer plan_refonte_graphique.md
 - Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
