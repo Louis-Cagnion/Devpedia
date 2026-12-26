@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 2.1 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 2.2 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -28,7 +28,9 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 1.3 builder sonnet/medium : sprite d'icônes, dessins validés par Louis le 26/12/2026
 - [v] 1.4 builder sonnet/medium : liseré et texture de fond
 - [v] 1.5 builder sonnet/medium, haiku/medium : descriptions en 4 langues
-- [ ] suite : section 9 du plan, 2.1 à 5.3 (19 tâches)
+- [v] 2.1 builder sonnet/low : `js/page-parts.js`, LF, 100 captures identiques
+- À décider par Louis (éléments des maquettes absents du plan) : description sous chaque « Notion liée » (textes déjà dans `structure/graph-desc-*.json`), numéros de ligne des blocs de code
+- [ ] suite : section 9 du plan, 2.2 à 5.3 (18 tâches)
 
 ## Faits pour la suite
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
@@ -43,4 +45,5 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).
 - A3 : `validateInternalLinks` (`scripts/generate-struct.js:253`) vérifie encore les liens écrits dans du code.
 - A2 : `descriptionKey` n'est plus qu'un ré-export de `chapterKey` ; B1 remplace ses usages et le retire.
-- `css/responsive.css` et `js/nav.js` sont en CRLF : ne pas les réécrire en mode texte.
+- 2.1 : fil d'Ariane et précédent/suivant sont dans `js/page-parts.js`, sans import de `router.js` (actions en paramètres) ; ce sont des `<button>`, 2.5 les passe en liens. `.returnButton` est aussi la classe des boutons du lecteur.
+- Captures « avant » : exporter `HEAD` hors dépôt et y lier `audio/`, sinon les boutons de lecture sont grisés.
