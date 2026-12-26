@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 1.3 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 1.5 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -25,9 +25,11 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 1.1 builder sonnet/medium : palette et polices hébergées
 - [ ] 1.6 : contrôle visuel de l'alignement de TOUS les blocs de code alignés (schémas, colonnes de commentaires, tableaux en texte), 4 langues (environ 6 100 blocs, dont 550 schémas)  ; à faire une fois TOUTES les traductions du contenu finies (demande de Louis, 26/12/2026)
 - [v] 1.2 builder sonnet/medium : table des couleurs, icônes et groupes
-- [ ] suite : section 9 du plan, 1.3 à 5.3 (22 tâches)
+- [v] 1.3 builder sonnet/medium : sprite d'icônes
+- [ ] suite : section 9 du plan, 1.4 à 5.3 (21 tâches)
 
 ## Faits pour la suite
+- 1.3 : `createIcon` (`js/icons.js`) ne pose aucune couleur (`color`, et `--icon-accent` depuis `accent`) ; une icône d'interface hors table s'ajoute au sprite et à `KNOWN` ; `.icon` sans règle CSS (alignement à poser) ; sprite en échec : carré vide de 1em, chaque appelant garde un texte ou un `aria-label` (à rejouer en 5.2).
 - 1.2 : 1.3 fournit au sprite les noms de `js/category-identity.js` (16 symboles `lang-*` et `tech-*` à redessiner, plus une icône générique) ; 3.1 : clés `catégorie/sujet`, pas de `groups` sous 4 sujets, « Autres sujets » à écrire ; 1.5 : les `id` de `groupLabels` sont ceux de `groups`.
 - Python `#ffd43b` et JavaScript `#f7df1e` sont presque identiques sur la page Langages (couleurs du plan).
 - 1.1 : absents de JetBrains Mono (police système) : `ᵀᵈᵏⁿ⁻ﬁ✔✖ℹ`, devanagari, CJK, émojis ; la romaine pèse 429 Ko (LCP à mesurer en 5.2, sous-ensemble si besoin) ; jetons lus par le graphe en `#rrggbb` (test).
