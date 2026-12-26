@@ -19,44 +19,7 @@ html {
     outline: none;
 }
 
-/* isolation: isolate gives body its own stacking context so the negative z-index ::before
-   below stays scoped to it (above body's own background, below body's actual children) --
-   without it, a plain <body> has no stacking context of its own, so a negative z-index child
-   falls back to the root's, where it renders behind body's own opaque background instead. */
-body:has(.page) {
-    isolation: isolate;
-}
-
-/* Starfield background, fixed to the viewport rather than scoped to .page's own 900px-wide
-   box, so it spans the full window width instead of stopping at the centered content column. */
-body:has(.page)::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    /* solid var(--bg) first: the non-negotiable scrim that keeps --text/--text-muted
-       contrast identical to every other page type, whatever sits above it */
-    background-color: var(--bg);
-    /* two dot layers (the second offset by half a tile in both x and y, so dots line up
-       along diagonals rather than a plain orthogonal grid), plus two warm/cool corner glows.
-       rgba(var(--x-rgb), alpha) rather than color-mix(): some WebKit builds advertise
-       color-mix() support via @supports but still fail to paint it as a gradient color stop,
-       which silently drops this whole comma-separated background-image (not just that layer). */
-    background-image:
-        radial-gradient(1px 1px at 1px 1px, var(--text-muted) 1px, transparent 0),
-        radial-gradient(1px 1px at 1px 1px, var(--text-muted) 1px, transparent 0),
-        radial-gradient(ellipse at 15% 10%, rgba(var(--accent-warm-rgb), 0.1), transparent 45%),
-        radial-gradient(ellipse at 85% 90%, rgba(var(--accent-rgb), 0.1), transparent 45%);
-    /* tiled starfield (not enumerated dot positions) so it scales to any chapter length
-       for free, no image asset, no extra HTTP request */
-    background-size: 40px 40px, 40px 40px, auto, auto;
-    background-position: 0 0, 20px 20px, 0 0, 0 0;
-    background-repeat: repeat, repeat, no-repeat, no-repeat;
-    opacity: 0.5;
-}
-
-/* Dense-prose text gets an actual opaque panel on the textured background above, the same
+/* Dense-prose text gets an actual opaque panel on the page's textured background, the same
    "raised surface" token already used for blockquote/table/childButton elsewhere on the site.
    A parallelogram rather than a plain rectangle -- top edge offset from the bottom edge, same
    lean as the diagonal band cutting across the reference image's diamonds -- so it reads as

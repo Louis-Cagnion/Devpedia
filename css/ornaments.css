@@ -1,0 +1,66 @@
+/* Ornaments: page texture, gilded frame and separators. */
+
+/* --frame-corner is the only setting of the frame that follows the width. */
+:root {
+    --frame-corner: 28px;
+    --rule-segment: 2.5rem;
+}
+
+@media (min-width: 600px) {
+    :root {
+        --frame-corner: 32px;
+    }
+}
+
+@media (min-width: 800px) {
+    :root {
+        --frame-corner: 40px;
+    }
+}
+
+@media (min-width: 1100px) {
+    :root {
+        --frame-corner: 48px;
+    }
+}
+
+/* Woven grain over the --bg colour that css/base.css paints on the same element. */
+html {
+    background-image: url("../assets/ornaments/grain.png");
+}
+
+/* Painted as a border: nothing lies over the content, clicks and selection pass. If the file
+   fails to load, the plain gold border shows instead. Slices are in the file's own units. */
+.ornateFrame {
+    border: 2px solid var(--gold);
+    border-image-source: url("../assets/ornaments/frame.svg");
+    border-image-slice: 48;
+    border-image-width: var(--frame-corner);
+    border-image-repeat: stretch;
+}
+
+@media (max-width: 599px) {
+    .ornateFrame {
+        margin: 8px;
+    }
+}
+
+/* Separators are drawn as borders, which forced colours keep. */
+.rule, .rule-strong {
+    border: 0;
+    border-top: 1px solid var(--gold-line);
+}
+
+/* Thick segment at the start of the line. */
+.rule-strong {
+    position: relative;
+}
+
+.rule-strong::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: -2.5px;
+    width: var(--rule-segment);
+    border-top: 4px solid var(--gold-strong);
+}

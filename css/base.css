@@ -54,18 +54,17 @@
     --gold-strong: #f2b705;
     --code-inline-bg: var(--bg-elevated-2);
     --code-inline: var(--accent-strong);
-    /* RGB triplets (no "#", no color function) so callers can drop them into rgba(var(--x-rgb), alpha)
-       for a translucent tint without color-mix(), which some WebKit builds fail to paint as a
-       gradient color stop despite advertising support via @supports. */
-    --accent-rgb: 124, 199, 178;
-    --accent-warm-rgb: 240, 184, 102;
     --font-text: "Source Serif 4", Georgia, serif;
     --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --font-display: var(--font-text);
 }
 
-html, body {
+/* On html alone: a background on body would cover the texture of css/ornaments.css. */
+html {
     background-color: var(--bg);
+}
+
+html, body {
     color: var(--text);
     font-family: var(--font-text);
 }
