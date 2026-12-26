@@ -376,3 +376,8 @@ Même procédure que le point 2. Recherche dans `content/` faite le 23/12/2026 :
 
 - `Langages/C/pointeurs.md` ou `Langages/C/memoire.md` (ajout, après relecture) : `free` ne remet pas le pointeur à `NULL` ; dans une variable `static`, l'adresse rendue survit d'un appel à l'autre, et le test `if (!ptr)` de l'appel suivant la croit valide (lecture après libération).
 - `Qualité, performance et outils/Qualité et architecture du code/sanitizers-et-tests-d-allocation.md` (ajout, `--wrap` y est déjà) : lire un rapport Valgrind (`Invalid read`, pile des appels lue de bas en haut, partie « Address ... free'd » qui dit qui a libéré, `definitely lost` contre `still reachable`) ; faire échouer chaque allocation tour à tour, puis rappeler la fonction après le premier échec.
+
+## 57. Notions de l'exercice « son propre `timeout` » en C (session `/professor` du 26/12/2026)
+
+- Chapitre C sur les signaux et les processus (à repérer dans `content/`, après relecture) : `alarm` et `SIGALRM`, `sigaction` qui remplace la mort par défaut par une fonction, appel bloquant interrompu (`-1` et `EINTR`), lecture de l'état d'un enfant (`WIFEXITED`, `WEXITSTATUS`, `WIFSIGNALED`, `WTERMSIG`, sens du `W`), code `128 + signal`.
+- Même chapitre : groupes de processus (`PGID` hérité, `setpgid`, `kill` avec un nombre négatif), pourquoi un petit-enfant survit à un signal envoyé à l'enfant seul.
