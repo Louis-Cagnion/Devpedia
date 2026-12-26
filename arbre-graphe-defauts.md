@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 3.2 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 3.3 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -36,7 +36,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 2.5 builder sonnet/low : fil d'Ariane et précédent/suivant en liens, 287 tests
 - [v] 2.6 builder sonnet/medium : sommaire suivi et repliable, lecteur sur une rangée, 310 tests
 - [v] 3.1 builder sonnet/medium : composant d'index (`js/page-index.js`), 335 tests
-- [ ] suite : section 9 du plan, 3.2 à 5.3 (12 tâches)
+- [v] 3.2 builder sonnet/medium : accueil, audio régénéré en 4 langues, 355 tests
+- [ ] suite : section 9 du plan, 3.3 à 5.3 (11 tâches)
 
 ## Faits pour la suite
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
@@ -61,6 +62,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - 2.6 : `js/reader.js` à 737 lignes (plafond 750, à scinder avant 3.5) ; une interface placée dans `.pageBody` s'exclut de `tests/caret.test.js` ; tout défilement animé passe par `scrollBehavior()` (`js/motion.js`).
 - 5.1 : « ⋯ » et les émojis des boutons du lecteur à remplacer par des icônes du sprite.
 - 3.1 : à juger au branchement : icône au-dessus du texte à 4 colonnes (seuil `13em`), maquette à côté ; index hors de `.pageBody` ; en français, les tables de textes se lisent par `t("categorySummaries")[id]`, pas par `tEntityLabel`.
+- 3.2 : `#` devient `h2` au parseur, chaque gabarit pose son `h1` avant le plan de lecture (paramètre `decorate`) ; bloc d'interface neuf : `IGNORED_SELECTOR` (`js/reader.js`).
+- 5.1 : clé `homeIntro` sans usage (`structure/ui-strings.json`, `tests/ui-strings.test.js:89`) à retirer.
 - 2.5 : `.pageMain` est un conteneur (`@container`) ; reprendre les règles « Reflow » de `css/layout.css` ; tout libellé neuf en flex ou grille : `overflow-wrap: anywhere`, à mesurer dans les 4 langues.
 - 2.6 : `behavior: "smooth"` en dur (`js/sidebar.js:171`, `js/reader.js:554, 566, 672`), à couper sous mouvement réduit.
 - 3.5 : retirer `max-width: 900px` de `.page`, texte limité à 68 caractères.

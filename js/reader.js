@@ -59,12 +59,12 @@ export function hasUsableVoice() {
 /* Elements read as one spoken unit; other elements are structural containers, walked but never
    read as a block. `table` is handled separately (cf. collectTableSegments), not walked down to
    its `th`/`td` -- reading each cell in isolation was the exact complaint behind the table audit. */
-const LEAF_TAGS = new Set(["H2", "H3", "H4", "H5", "H6", "P", "LI"]);
+const LEAF_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6", "P", "LI"]);
 
 /* Generated UI, not page content -- cf. page-parts.js's createAppendPageNav and
-   createBreadcrumb, router.js's generateChildList and page-outline.js's folding block. */
-const IGNORED_SELECTOR =
-    ".pageNav, .pageNavBottom, .pageBreadcrumb, .childList, .pageOutlineBlock";
+   createBreadcrumb, router.js's generateChildList, page-outline.js and page-home.js. */
+const IGNORED_SELECTOR = ".pageNav, .pageNavBottom, .pageBreadcrumb, .childList, "
+    + ".pageOutlineBlock, .homeReader, .homeAccess, .homeIndex";
 
 /* The reading plan: an ordered list of {kind: "speak", text, lang, group, highlightTarget, words}
    and {kind: "pause", element} entries, rebuilt by buildReadingPlan() on every page render.
@@ -268,7 +268,7 @@ export function onStatusChange(listener) {
  * English voice at all, in which case it's folded into the surrounding sentence instead. Also
  * wraps each entry's own highlight target and `words` list for word-level highlighting.
  *
- * @param {HTMLElement} leaf a single h2-h6/p/li element
+ * @param {HTMLElement} leaf a single h1-h6/p/li element
  * @param {string} lang the page's language, e.g. "fr", "en"
  * @param {string} context the page's subject or category id
  * @param {string} pageId the page's own id

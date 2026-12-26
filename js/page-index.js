@@ -40,6 +40,21 @@ export function countChapters(entry) {
 }
 
 /**
+ * @brief Words a number of things in the active language, in the singular or the plural.
+ *
+ * @param {number} count a whole number, 0 or more
+ * @param {string} keyStem of structure/ui-strings.json, before "One" or "Other"
+ *
+ * @returns {string}
+ */
+function formatCount(count, keyStem) {
+    // <html lang> is a BCP-47 tag, set by lang.js: 0 is singular in "fr" and "pt-BR".
+    const rules = new Intl.PluralRules(document.documentElement.lang || "fr");
+    const form = rules.select(count) === "one" ? "One" : "Other";
+    return t(keyStem + form).replace("{n}", count);
+}
+
+/**
  * @brief Words a number of chapters in the active language.
  *
  * @param {number} count a whole number, 0 or more
@@ -47,10 +62,18 @@ export function countChapters(entry) {
  * @returns {string} "1 chapitre", "168 chapitres"...
  */
 export function formatChapterCount(count) {
-    // <html lang> is a BCP-47 tag, set by lang.js: 0 is singular in "fr" and "pt-BR".
-    const rules = new Intl.PluralRules(document.documentElement.lang || "fr");
-    const key = rules.select(count) === "one" ? "chapterCountOne" : "chapterCountOther";
-    return t(key).replace("{n}", count);
+    return formatCount(count, "chapterCount");
+}
+
+/**
+ * @brief Words a number of categories in the active language.
+ *
+ * @param {number} count a whole number, 0 or more
+ *
+ * @returns {string} "1 catégorie", "12 catégories"...
+ */
+export function formatCategoryCount(count) {
+    return formatCount(count, "categoryCount");
 }
 
 /**

@@ -5,6 +5,7 @@ import {
     navigateToSubject,
     navigateToChapter,
     openGraphPage,
+    exploreKnowledge,
 } from "./router.js";
 import { GRAPH_PAGE_ID, GRAPH_URL, buildNavUrl } from "./nav-url.js";
 import { createReaderControl } from "./reader-control.js";
@@ -299,7 +300,7 @@ function createMenu(graphClass) {
     const list = createTag("ul", { class: "sidebarMenu" });
     [
         ["homeLink", "house", "home", "./", openHome],
-        ["exploreLink", "layers", "exploreKnowledge", "./", openHome],
+        ["exploreLink", "layers", "exploreKnowledge", "./", exploreKnowledge],
         [graphClass, "network", "graphPageTitle", GRAPH_URL, openGraphPage],
     ].forEach(([className, icon, textKey, href, onOpen]) => {
         const link = createNavLink(href, onOpen, { class: className });

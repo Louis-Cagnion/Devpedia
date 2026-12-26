@@ -6,6 +6,7 @@ import { initMenuDrawer, initSidebars, setMenuOpen } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
 import { initI18n, t } from "./i18n.js";
+import { appendWordmark } from "./page-parts.js";
 
 // The width from which css/layout.css shows the side columns.
 const WIDE_QUERY = "(min-width: 1100px)";
@@ -17,7 +18,7 @@ const WIDE_QUERY = "(min-width: 1100px)";
  */
 function createLogo() {
     const logo = createTag("a", {class: "logo", href: "./"});
-    logo.append("Dev", createTag("span", {class: "logoEnd"}, {textContent: "pedia"}));
+    appendWordmark(logo);
     logo.addEventListener("click", (e) => {
         if (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();

@@ -40,6 +40,7 @@ import {
 import { bindChapterShortcuts } from "./router-chapter-shortcuts.js";
 import { attachContentLinkHandler } from "./router-content-links.js";
 import { showPageOutline } from "./page-outline.js";
+import { decorateHomePage, focusHomeIndex } from "./page-home.js";
 
 /**
  * @brief Renders the result of {@link resolveAcrossLanguages}, in the active language if found
@@ -283,6 +284,7 @@ function makeBodyCaretNavigable(bodyDiv) {
  * @param {string|null} [notice] shown when this page had to be substituted from another language
  * @param {string|null} [titleOverride] translated title to use instead of the page's own `#` heading
  * @param {string|null} [extraClass] extra class on the page div (e.g. "chapterPage" for a stylized background)
+ * @param {function(HTMLElement)|null} [decorate] changes the page div before it is read
  *
  * @returns {HTMLElement} the page div
  */
@@ -295,6 +297,7 @@ function generatePageContent(
     notice = null,
     titleOverride = null,
     extraClass = null,
+    decorate = null,
 ) {
     const text = parseMdContent(textInfos);
     const pageDiv = createTag("div", {class: `page${extraClass ? " " + extraClass : ""} ${pageId}Div`});
@@ -315,6 +318,7 @@ function generatePageContent(
     appendBottomChapterNav(pageDiv, pageId, previousChapter, nextChapter, navigateToEntry);
     attachContentLinkHandler(pageDiv, navigateToTarget);
     document.querySelector("main").append(pageDiv);
+    decorate?.(pageDiv);
     setPageOutline(outline);
     syncSidebars();
     showPageOutline(pageDiv, outline);
@@ -354,7 +358,28 @@ export async function generateHomePage() {
     pushNavUrl(window.location.pathname);
     const homeInfos = await fetchFileToTextOrJson(`./${getContentDir()}/acceuil.md`, 'text');
     if (render !== currentRender) return;
-    generatePageContent(homeInfos, 'acceuil');
+    generatePageContent(
+        homeInfos,
+        'acceuil',
+        null,
+        null,
+        null,
+        null,
+        null,
+        "homePage",
+        pageDiv => decorateHomePage(pageDiv, {
+            onChapter: navigateToChapter,
+            onCategory: loadCategory,
+            onGraph: openGraphPage,
+        }),
+    );
+}
+
+/** @brief Brings the reader to the index of the home page, opening that page if needed. */
+export async function exploreKnowledge() {
+    closeMobileMenu();
+    if (!document.querySelector("main .homeIndex")) await generateHomePage();
+    focusHomeIndex();
 }
 
 /**

@@ -9,6 +9,15 @@ import { createIcon } from "./icons.js";
 import { buildNavUrl } from "./nav-url.js";
 
 /**
+ * @brief Writes the two-coloured name of the site at the end of an element.
+ *
+ * @param {HTMLElement} element
+ */
+export function appendWordmark(element) {
+    element.append("Dev", createTag("span", {class: "logoEnd"}, {textContent: "pedia"}));
+}
+
+/**
  * @brief Builds a real link which a plain click follows in place. A modified or middle click
  * is left to the browser, which opens the address.
  *
