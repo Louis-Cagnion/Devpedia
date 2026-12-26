@@ -1,6 +1,7 @@
 /*
  * The icon sprite assets/icons/sprite.svg and createIcon() of js/icons.js: every name of
- * the identity table drawn, one family of strokes, no colour of its own, licence present.
+ * the identity table and of the interface drawn, one family of strokes, no colour of its
+ * own, licence present.
  * Run with: node --test tests/*.test.js
  */
 import assert from "node:assert/strict";
@@ -10,7 +11,7 @@ import { after, before, describe, test } from "node:test";
 import { DOMParser, parseHTML } from "linkedom";
 
 import { CATEGORIES, SUBJECTS } from "../js/category-identity.js";
-import { createIcon } from "../js/icons.js";
+import { createIcon, INTERFACE_ICONS } from "../js/icons.js";
 import { ROOT, readText } from "./site-harness.js";
 
 const sprite = readText("assets/icons/sprite.svg");
@@ -18,8 +19,10 @@ const symbols = [...new DOMParser()
     .parseFromString(sprite, "image/svg+xml")
     .querySelectorAll("symbol")];
 const ids = symbols.map(symbol => symbol.getAttribute("id"));
-const names = [...new Set([...Object.values(CATEGORIES), ...Object.values(SUBJECTS)]
-    .map(({ icon }) => icon))];
+const names = [...new Set([
+    ...[...Object.values(CATEGORIES), ...Object.values(SUBJECTS)].map(({ icon }) => icon),
+    ...INTERFACE_ICONS,
+])];
 
 // A fill, stroke or colour given by value: a hex code or a colour name.
 const PAINTED = /(?:fill|stroke|color)\s*[=:]\s*"?\s*(?!none|currentColor|var\()[#a-z]/i;
@@ -28,14 +31,14 @@ const PAINTED = /(?:fill|stroke|color)\s*[=:]\s*"?\s*(?!none|currentColor|var\()
 const offenders = breaks => symbols.filter(breaks).map(symbol => symbol.getAttribute("id"));
 
 describe("icon sprite", () => {
-    test("every icon name of the table, and the generic one, has one symbol", () => {
+    test("every icon name of the site, and the generic one, has one symbol", () => {
         const missing = [...names, "generic"].filter(name => !ids.includes(name));
 
         assert.deepEqual(missing, []);
         assert.equal(new Set(ids).size, ids.length, "an id is used twice");
     });
 
-    test("no symbol is left that neither the table nor the generic icon asks for", () => {
+    test("no symbol is left that neither the site nor the generic icon asks for", () => {
         const unused = ids.filter(id => id !== "generic" && !names.includes(id));
 
         assert.deepEqual(unused, []);

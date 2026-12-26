@@ -1,6 +1,10 @@
 {
   "fr": {
     "categories": "Catégories",
+    "home": "Accueil",
+    "exploreKnowledge": "Explorer les connaissances",
+    "mainMenu": "Menu principal",
+    "sidebarPosition": "Chapitre {n} sur {total}",
     "skipToContent": "Aller au contenu",
     "onThisPage": "Sur cette page",
     "search": "Rechercher...",
@@ -178,6 +182,10 @@
   },
   "en": {
     "categories": "Categories",
+    "home": "Home",
+    "exploreKnowledge": "Explore knowledge",
+    "mainMenu": "Main menu",
+    "sidebarPosition": "Chapter {n} of {total}",
     "skipToContent": "Skip to content",
     "onThisPage": "On this page",
     "search": "Search...",
@@ -422,6 +430,10 @@
   },
   "es": {
     "categories": "Categorías",
+    "home": "Inicio",
+    "exploreKnowledge": "Explorar los conocimientos",
+    "mainMenu": "Menú principal",
+    "sidebarPosition": "Capítulo {n} de {total}",
     "skipToContent": "Ir al contenido",
     "onThisPage": "En esta página",
     "search": "Buscar...",
@@ -666,6 +678,10 @@
   },
   "br": {
     "categories": "Categorias",
+    "home": "Início",
+    "exploreKnowledge": "Explorar os conhecimentos",
+    "mainMenu": "Menu principal",
+    "sidebarPosition": "Capítulo {n} de {total}",
     "skipToContent": "Ir para o conteúdo",
     "onThisPage": "Nesta página",
     "search": "Pesquisar...",

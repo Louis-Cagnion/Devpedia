@@ -1,10 +1,30 @@
 /*
- * Navigation elements of a page: breadcrumb and previous/next rows. Navigation actions are
- * received as parameters, so that nothing here imports router.js.
+ * Navigation elements of the site: links, breadcrumb and previous/next rows. Navigation
+ * actions are received as parameters, so that nothing here imports router.js.
  */
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
 import { t, tEntityLabel } from "./i18n.js";
+
+/**
+ * @brief Builds a real link which a plain click follows in place. A modified or middle click
+ * is left to the browser, which opens the address.
+ *
+ * @param {string} href address of the page
+ * @param {function()} onOpen
+ * @param {Object<string, string>} [attributes]
+ *
+ * @returns {HTMLAnchorElement}
+ */
+export function createNavLink(href, onOpen, attributes = {}) {
+    const link = createTag("a", {href, ...attributes});
+    link.addEventListener("click", (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onOpen();
+    });
+    return link;
+}
 
 /**
  * @brief Moves the bottom prev/next row below the child list, which is appended after the page

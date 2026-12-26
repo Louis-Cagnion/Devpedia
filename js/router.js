@@ -2,7 +2,7 @@ import { appState } from "./state.js";
 import { parseAppendText, parseMdContent } from "./parser.js";
 import { createTag } from "./tags.js";
 import { fetchFileToTextOrJson, findCategory, findSubject, getContentDir } from "./utils.js";
-import { setPageOutline, syncSidebars } from "./sidebar.js";
+import { setMenuOpen, setPageOutline, syncSidebars } from "./sidebar.js";
 import {
     buildReadingPlan,
     clearReadingPlan,
@@ -162,7 +162,7 @@ window.addEventListener("popstate", () => {
 });
 
 function closeMobileMenu() {
-    document.querySelector(".menuDiv").classList.remove("visible");
+    setMenuOpen(false);
 }
 
 /* Current chapter's neighbors, kept in sync by renderChapter/clearChapterNeighbors so the

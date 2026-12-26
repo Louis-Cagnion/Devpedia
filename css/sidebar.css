@@ -2,13 +2,13 @@
     display: none;
 }
 
-/* top of the left column: logo, search, language, graph */
+/* top of the left column: logo, search, language, menu */
 .sidebarHead {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
     margin-bottom: 1rem;
-    padding-bottom: 1rem;
+    padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--gold-line);
 }
 
@@ -25,163 +25,280 @@
     padding-inline-start: 0.5rem;
 }
 
-.sidebarTree, .sidebarChildList, .sidebarChapterList {
+/* the "Categories" title of the column and of the drawer */
+.sidebarScroll > .sidebarSectionTitle,
+.menuDiv > .sidebarSectionTitle {
+    padding-inline-start: 8px;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.sidebarMenu, .sidebarTree, .sidebarPoints {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.sidebarTree {
-    counter-reset: sidebarCategoryCounter;
+.sidebarMenu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0.35rem 8px;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.3;
 }
 
-.sidebarChildList, .sidebarChapterList {
-    margin-block: 0.3rem 0.5rem;
-    margin-inline-start: 0.5rem;
-    padding-inline-start: 0.6rem;
+.sidebarMenu .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+/* Every point and line is placed from the centre of an entry's first line, --point-y; the
+   room above a first point keeps its 22px switch off the parent title. */
+.sidebarTree {
+    --row-pad: 0.45rem;
+    --point-y: calc(var(--row-pad) + 0.675em);
+    --switch-room: max(2px, calc(22px - var(--point-y)));
+    --point-ground: var(--bg);
+    font-size: 0.95rem;
+    line-height: 1.35;
+}
+
+.menuDiv .sidebarTree {
+    --point-ground: var(--bg-deep);
+}
+
+.sidebarTree li {
+    position: relative;
+}
+
+.sidebarTree a {
+    position: relative;
+    display: block;
+    padding: var(--row-pad) 8px;
+    border-radius: var(--radius);
+    color: var(--text);
+    scroll-margin-top: 22px;
+}
+
+.sidebarMenu a:hover, .sidebarTree a:hover {
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .sidebarMenu a:hover, .sidebarTree a:hover {
+        background-color: var(--bg-elevated);
+    }
+}
+
+.sidebarMenu a[aria-current], .sidebarTree a[aria-current="page"] {
+    background-color: var(--accent-fill);
+}
+
+.sidebarMenu a:focus-visible, .sidebarTree a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* a category: icon in its colour, name, chevron */
+.sidebarTree .sidebarCategoryLink {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.sidebarCategoryLink .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: calc(0.675em - 10px);
+    color: var(--category-color);
+}
+
+.sidebarCategoryLink .sidebarLabel {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebarCategoryLink .sidebarChevron {
+    width: 1em;
+    height: 1em;
+    margin-top: 0.175em;
+    color: var(--text-muted);
+}
+
+[dir="rtl"] .sidebarChevron {
+    transform: scaleX(-1);
+}
+
+.sidebarCategoryLink[aria-expanded="true"] .sidebarChevron {
+    transform: rotate(90deg);
+}
+
+/* The line of a level stands 10px into its entries, 20px right of the parent line: under
+   the category icon for the first level. */
+.sidebarPoints {
+    padding-block-start: var(--switch-room);
+    padding-inline-start: 20px;
+}
+
+.sidebarCategoryItem > .sidebarPoints {
+    padding-inline-start: 28px;
+}
+
+.sidebarTree .sidebarPoints a {
+    padding-inline-start: 22px;
+}
+
+.sidebarPosition {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* a point: a hollow ring; on the path, a disc in the category colour, drawn as a border so
+   that forced colours keep it */
+.sidebarPoints a::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: 6px;
+    top: calc(var(--point-y) - 4px);
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    background-color: var(--point-ground);
+}
+
+.sidebarPoints a[aria-current]::before {
+    inset-inline-start: 4px;
+    top: calc(var(--point-y) - 6px);
+    width: 12px;
+    height: 12px;
+    border: 6px solid var(--category-color);
+    box-shadow: 0 0 0 2px var(--point-ground);
+}
+
+/* the line which joins the points of a level, from the first to the last */
+.sidebarPoints > li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 9px;
+    top: 0;
+    bottom: 0;
     border-inline-start: 2px solid var(--border);
 }
 
-.sidebarCategoryButton, .sidebarSubjectButton, .sidebarChapterButton {
-    display: block;
-    width: 100%;
-    text-align: start;
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    /* padding sized so the button's real height reaches the 44px touch-target
-       recommendation (accessibilite-ux.md) -- measured, not guessed. */
-    padding: 0.85rem 0.5rem;
-    margin: 0.1rem 0;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
+.sidebarPoints > li:first-child::before {
+    top: var(--point-y);
 }
 
-.sidebarCategoryButton {
-    position: relative;
-    color: var(--text);
-    font-weight: 600;
-    counter-increment: sidebarCategoryCounter;
-    padding-inline-start: 3rem;
+.sidebarPoints > li:last-child::before {
+    bottom: auto;
+    height: var(--point-y);
 }
 
-/* diamond outline (rotated) -- carries only the shape, no text, so the rotation
-   doesn't distort the counter digits in ::after below */
-.sidebarCategoryButton::before {
+.sidebarPoints > li:only-child::before {
+    content: none;
+}
+
+/* The path, in the category colour: from the parent's point down the parent line, then the
+   switch. First the start, under the parent entry. */
+.sidebarSubjectLink:has(~ ul > li.onPath)::after,
+.sidebarCategoryLink:has(~ ul > li.onPath)::after {
     content: "";
     position: absolute;
-    inset-inline-start: 0.4rem;
-    top: 50%;
-    width: 1.4rem;
-    height: 1.4rem;
-    border: 1px solid var(--text-muted);
-    transform: translateY(-50%) rotate(45deg);
-    transition: border-color 0.15s ease;
+    z-index: 2;
+    inset-inline-start: 9px;
+    top: calc(var(--point-y) + 6px);
+    bottom: 0;
+    border-inline-start: 2px solid var(--category-color);
 }
 
-/* category number, unrotated and overlaid on the diamond above */
-.sidebarCategoryButton::after {
-    content: counter(sidebarCategoryCounter, decimal-leading-zero);
+/* 17px: the centre of the category icon, which the line leaves from below */
+.sidebarCategoryLink:has(~ ul > li.onPath)::after {
+    inset-inline-start: 17px;
+    top: calc(var(--point-y) + 12px);
+}
+
+.sidebarPoints > li.feeds::after,
+.sidebarPoints > li.onPath::after {
+    content: "";
     position: absolute;
-    inset-inline-start: 0.4rem;
-    top: 50%;
-    width: 1.4rem;
-    transform: translateY(-50%);
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    text-align: center;
-    color: var(--text-muted);
+    z-index: 2;
+    inset-inline-start: -11px;
+    top: 0;
+    bottom: 0;
+    border-inline-start: 2px solid var(--category-color);
+}
+
+.sidebarPoints > li.onPath::after {
+    bottom: auto;
+    height: max(0px, calc(var(--point-y) - 22px));
+}
+
+.sidebarPoints > li.feeds:first-child::after {
+    top: calc(-1 * var(--switch-room));
+}
+
+.sidebarPoints > li.onPath:first-child::after {
+    top: calc(-1 * var(--switch-room));
+    height: max(0px, calc(var(--switch-room) + var(--point-y) - 22px));
+}
+
+/* 22 by 22px whatever the text size: its ends sit on the parent line and on the point */
+.sidebarSwitch {
+    position: absolute;
+    z-index: 2;
+    inset-inline-start: -11px;
+    top: calc(var(--point-y) - 22px);
+    color: var(--category-color);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
     pointer-events: none;
 }
 
-.sidebarCategoryButton.open::before, .sidebarCategoryButton.current::before,
-.sidebarCategoryButton:hover::before {
-    border-color: var(--accent);
+[dir="rtl"] .sidebarSwitch {
+    transform: scaleX(-1);
 }
 
-.sidebarCategoryButton.open::after, .sidebarCategoryButton.current::after,
-.sidebarCategoryButton:hover::after {
-    color: var(--accent);
+/* 44px for a finger, and in the drawer */
+@media (max-width: 1099px), (pointer: coarse) {
+    .sidebarTree {
+        --row-pad: max(0.2rem, calc((44px - 1.35em) / 2));
+    }
+
+    .sidebarMenu a {
+        min-height: 44px;
+    }
 }
 
-/* Same diamond motif one and two levels down, unnumbered (only the category level, already
-   the site's top-level navigation entries, carries a number) and shrinking with depth: the
-   smaller a diamond, the deeper in the chapter tree, so size alone reads as depth. */
-.sidebarSubjectButton {
-    position: relative;
-    padding-inline-start: 2.3rem;
-}
+@media (forced-colors: active) {
+    /* an SVG keeps its own colour here: a pale category would vanish on a light theme */
+    .sidebarSwitch {
+        color: CanvasText;
+    }
 
-.sidebarSubjectButton::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0.5rem;
-    top: 50%;
-    width: 1rem;
-    height: 1rem;
-    border: 1px solid var(--text-muted);
-    transform: translateY(-50%) rotate(45deg);
-    transition: border-color 0.15s ease;
-}
+    .sidebarCategoryLink .icon {
+        color: inherit;
+    }
 
-.sidebarChapterButton {
-    position: relative;
-    padding-inline-start: 1.8rem;
-}
-
-.sidebarChapterButton::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0.55rem;
-    top: 50%;
-    width: 0.6rem;
-    height: 0.6rem;
-    border: 1px solid var(--text-muted);
-    transform: translateY(-50%) rotate(45deg);
-    transition: border-color 0.15s ease;
-}
-
-.sidebarSubjectButton.open::before, .sidebarSubjectButton.current::before,
-.sidebarSubjectButton:hover::before,
-.sidebarChapterButton.current::before, .sidebarChapterButton:hover::before {
-    border-color: var(--accent);
-}
-
-/* Same dark semi-transparent panel as .childButton/.page p elsewhere in the theme, instead of
-   the old flat --bg-elevated fill. Composited over the sidebar's own --bg-deep background this
-   lands at ~9.4:1 contrast against var(--accent) text, above the 5.03:1 --bg-elevated gave and
-   still clear of the WCAG AA floor (4.5:1) that ruled out --bg-hover/color-mix() here before. */
-.sidebarCategoryButton.open, .sidebarSubjectButton.open {
-    background-color: rgba(0, 0, 0, 0.45);
-    color: var(--accent);
-}
-
-.sidebarCategoryButton.current, .sidebarSubjectButton.current, .sidebarChapterButton.current {
-    background-color: rgba(0, 0, 0, 0.45);
-    color: var(--accent);
-    border-inline-start: 3px solid var(--accent);
-    padding-inline-start: calc(0.5rem - 3px);
-}
-
-/* each level's own base padding-inline-start is wider than 0.5rem (room for its own diamond
-   marker) -- override again here, after the shared rule above, so it wins */
-.sidebarCategoryButton.current {
-    padding-inline-start: calc(3rem - 3px);
-}
-
-.sidebarSubjectButton.current {
-    padding-inline-start: calc(2.3rem - 3px);
-}
-
-.sidebarChapterButton.current {
-    padding-inline-start: calc(1.8rem - 3px);
-}
-
-.sidebarCategoryButton:hover, .sidebarSubjectButton:hover, .sidebarChapterButton:hover {
-    background-color: rgba(0, 0, 0, 0.45);
-    color: var(--accent);
+    .sidebarMenu a[aria-current],
+    .sidebarTree a[aria-current="page"] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
 }
 
 .pageOutlineList {

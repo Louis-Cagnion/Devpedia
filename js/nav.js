@@ -2,7 +2,7 @@ import { loadCategory, resumePendingNavigation } from "./router.js";
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
 import { fetchFileToTextOrJson, withPlainLabels } from "./utils.js";
-import { initSidebars } from "./sidebar.js";
+import { initMenuDrawer, initSidebars, setMenuOpen } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
 import { initI18n, t } from "./i18n.js";
@@ -68,7 +68,8 @@ function createSearchBox(categories) {
 
 /**
  * @brief Puts the logo, search and language where the width shows them: on the top bar, or at
- * the head of the left column, and moves them when the width changes.
+ * the head of the left column, and moves them when the width changes. The drawer closes when
+ * the column shows.
  *
  * @param {HTMLElement[]} controls logo, search box and language switcher
  * @param {HTMLElement} navBar
@@ -79,8 +80,11 @@ function placeControls(controls, navBar, sidebarHead) {
     const place = () => {
         // Moving an element drops its focus.
         const focused = document.activeElement;
-        if (wide.matches) sidebarHead.prepend(...controls);
-        else navBar.append(...controls);
+        if (wide.matches) {
+            setMenuOpen(false);
+            sidebarHead.prepend(...controls);
+        } else
+            navBar.append(...controls);
         if (controls.some(control => control.contains(focused)))
             focused.focus({preventScroll: true});
     };
@@ -89,16 +93,16 @@ function placeControls(controls, navBar, sidebarHead) {
 }
 
 /**
- * @brief Builds the button that opens the mobile menu.
- *
- * @param {HTMLElement} menuDiv
+ * @brief Builds the button of the drawer (cf. initMenuDrawer() in js/sidebar.js).
  *
  * @returns {HTMLButtonElement}
  */
-function createMenuButton(menuDiv) {
-    const button = createTag("button", {class: "NavBarButton"}, {textContent: "\u2630"});
-    button.addEventListener("click", () => menuDiv.classList.toggle("visible"));
-    return button;
+function createMenuButton() {
+    return createTag(
+        "button",
+        {class: "NavBarButton", type: "button", "aria-label": t("mainMenu")},
+        {textContent: "\u2630"},
+    );
 }
 
 /**
@@ -140,7 +144,9 @@ function generateNavBar(categories = []) {
     const { leftSidebar, sidebarHead, rightSidebar, menuDiv, floatingBar } =
         initSidebars(categories);
     const navBar = createTag("div", {class: "navBar"});
-    navBar.append(createMenuButton(menuDiv));
+    const menuButton = createMenuButton();
+    navBar.append(menuButton);
+    const menuScrim = initMenuDrawer(menuButton);
     const languageSwitcher = createTag("div", {class: "langSwitcher"});
     initLanguageSwitcher(languageSwitcher);
     const controls = [createLogo(), createSearchBox(categories), languageSwitcher];
@@ -148,7 +154,7 @@ function generateNavBar(categories = []) {
 
     const pageGrid = createTag("div", {class: "pageGrid"});
     pageGrid.append(leftSidebar, main, rightSidebar);
-    document.body.append(navBar, menuDiv, pageGrid);
+    document.body.append(navBar, menuDiv, menuScrim, pageGrid);
     if (floatingBar)
         document.body.append(floatingBar);
 

@@ -90,34 +90,6 @@
     display: none;
 }
 
-/* link to the global graph; the mobile menu has its own (cf. responsive.css) */
-.sidebarGraphLink {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0.5rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-weight: 600;
-}
-
-.sidebarGraphLink:hover {
-    text-decoration: none;
-}
-
-.graphLink:hover,
-.graphLink[aria-current="page"] {
-    border-color: var(--accent);
-    background-color: var(--bg-deep);
-    color: var(--accent);
-}
-
-.graphLink:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
 /* search results dropdown -- --bg-deep + accent-tinted border matches every other floating
    chrome panel on the site (menuDiv, sidebars) */
 .searchResults {
@@ -244,7 +216,8 @@
     color: var(--accent);
 }
 
-.menuDiv {
+.menuDiv,
+.menuScrim {
     display: none;
 }
 
@@ -258,6 +231,11 @@
 @media (min-width: 1100px) {
     .navBar {
         display: none;
+    }
+
+    /* Its button arrives after a request: the room is kept, nothing moves under it. */
+    .sidebarHead .langSwitcher {
+        min-height: 44px;
     }
 
     .sidebarHead .logo {
@@ -297,7 +275,7 @@
 }
 
 /* A column that keeps its head still no longer clips it: the results may cross the frame. */
-@media (min-width: 1100px) and (min-height: 32em) {
+@media (min-width: 1100px) and (min-height: 40em) {
     .sidebarHead .searchResults {
         width: min(22rem, 70vw);
     }

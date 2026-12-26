@@ -164,8 +164,8 @@
 }
 
 /* The head of the left column stays, the tree scrolls under it. In a window too low for both,
-   the whole column scrolls (rule above). */
-@media (min-width: 1100px) and (min-height: 32em) {
+   the whole column scrolls (rule above and last rule). */
+@media (min-width: 1100px) and (min-height: 40em) {
     .leftSidebar {
         display: flex;
         flex-direction: column;
@@ -176,17 +176,65 @@
         padding-bottom: 0;
     }
 
+    /* With a large text the menu gives way and scrolls, the tree keeps some room. */
     .sidebarHead {
-        flex: none;
-        margin-inline: 1rem;
+        flex: 0 1 auto;
+        min-height: 0;
+        margin-inline: 0.75rem;
+    }
+
+    .sidebarHead .sidebarMenu {
+        min-height: 0;
+        overflow-y: auto;
     }
 
     .sidebarScroll {
         flex: 1 1 0;
-        min-height: 0;
+        min-height: min(12rem, 35%);
         overflow-y: auto;
         scroll-padding-block: 1.25rem;
-        padding: 0 1rem 1.25rem;
+        padding: 0 0.75rem 1.25rem;
+    }
+}
+
+/* A low window scrolls the whole column: the logo and the search stay at its top, and the
+   scroll padding keeps the current entry below them, the field growing with the text. */
+@media (min-width: 1100px) and (max-height: 39.99em) {
+    .leftSidebar {
+        padding: env(safe-area-inset-top) 0.75rem 1.25rem;
+        scroll-padding-top: calc(44px + max(44px, 2.5rem));
+    }
+
+    .sidebarHead {
+        display: contents;
+    }
+
+    .sidebarHead .logo,
+    .sidebarHead .searchBox {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background-color: var(--bg);
+    }
+
+    .sidebarHead .logo {
+        min-height: 44px;
+        padding-block: 0;
+        line-height: 1.1;
+    }
+
+    .sidebarHead .searchBox {
+        top: 44px;
+    }
+
+    .sidebarHead .langSwitcher {
+        margin-block: 0.6rem;
+    }
+
+    .sidebarHead .sidebarMenu {
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--gold-line);
     }
 }
 

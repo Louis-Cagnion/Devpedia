@@ -95,12 +95,12 @@ describe("places of the bars", () => {
         assert.ok(!find(".sidebarHead .navBarSearch"));
     });
 
-    test("from 1100px: logo, search, language and graph, above the tree", () => {
+    test("from 1100px: logo, search, language and menu, above the tree", () => {
         setWide(true);
 
         assert.deepEqual(
             classesOf(".sidebarHead"),
-            ["logo", "searchBox", "langSwitcher", "graphLink"],
+            ["logo", "searchBox", "langSwitcher", "sidebarMenu"],
         );
         assert.deepEqual(classesOf(".leftSidebar"), ["sidebarHead", "sidebarScroll"]);
         assert.deepEqual(classesOf(".navBar"), ["NavBarButton"]);
@@ -114,7 +114,7 @@ describe("places of the bars", () => {
             classesOf(".navBar"),
             ["NavBarButton", "logo", "searchBox", "langSwitcher"],
         );
-        assert.deepEqual(classesOf(".sidebarHead"), ["graphLink"]);
+        assert.deepEqual(classesOf(".sidebarHead"), ["sidebarMenu"]);
     });
 
     test("a moved control keeps the focus", () => {

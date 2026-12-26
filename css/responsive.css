@@ -4,36 +4,42 @@
         min-width: 44px;
         min-height: 44px;
     }
+    /* the drawer, under the top bar */
     .menuDiv.visible {
         position: fixed;
         display: block;
         top: var(--navbar-height, 57px);
-        left: 0;
-        right: 0;
-        max-height: calc(100vh - var(--navbar-height, 57px));
+        bottom: 0;
+        inset-inline-start: 0;
+        width: min(20rem, 100vw - 48px);
         overflow-y: auto;
-        padding: 1rem;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+        padding: 1rem 0.75rem calc(1rem + env(safe-area-inset-bottom));
+        padding-left: max(0.75rem, env(safe-area-inset-left));
         background-color: var(--bg-deep);
-        border-top: 1px solid var(--border);
+        border-inline-end: 1px solid var(--border);
         box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
         z-index: 20;
+    }
+    /* a click beside the drawer lands here: what lies under is not activated */
+    .menuDiv.visible + .menuScrim {
+        display: block;
+        position: fixed;
+        inset: var(--navbar-height, 57px) 0 0;
+        background-color: rgba(0, 0, 0, 0.55);
+        cursor: pointer;
+        z-index: 19;
+    }
+    .menuDiv .sidebarMenu {
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--gold-line);
     }
     .menuDiv .sidebarOutlineContainer {
         margin-top: 1rem;
         padding-top: 1rem;
         border-top: 1px solid var(--border);
-    }
-    /* the column is hidden: the graph opens from the hamburger menu */
-    .menuGraphLink {
-        display: flex;
-        align-items: center;
-        min-height: 44px;
-        margin-bottom: 1rem;
-        padding: 0.5rem 0.9rem;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background-color: rgba(0, 0, 0, 0.45);
-        font-weight: 600;
     }
     /* the graph page reads nothing aloud */
     body:has(.graphPage) .readerFloatingBar {
@@ -117,24 +123,5 @@
        their full label — drop the language name and keep only the 🌐 icon */
     .langLabel {
         display: none;
-    }
-}
-
-@media (min-width: 1100px) {
-    /* Tighter category list on desktop only: base.css's padding is sized for the mobile
-       touch target; desktop is mouse-driven, so it can sit closer together. */
-    .leftSidebar .sidebarCategoryButton,
-    .leftSidebar .sidebarSubjectButton,
-    .leftSidebar .sidebarChapterButton {
-        padding-block: 0.4rem;
-    }
-    /* Top-level categories only: base.css's margin also serves subjects and chapters.
-       Reopened a little, the diamond markers felt cramped (Louis, 23/08/2026). */
-    .leftSidebar .sidebarCategoryButton {
-        margin-block: 0.3rem;
-    }
-    .leftSidebar .sidebarChildList,
-    .leftSidebar .sidebarChapterList {
-        margin-block: 0.15rem 0.25rem;
     }
 }

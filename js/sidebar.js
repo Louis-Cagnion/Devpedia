@@ -6,15 +6,25 @@ import {
     navigateToChapter,
     openGraphPage,
 } from "./router.js";
-import { GRAPH_PAGE_ID, GRAPH_URL } from "./nav-url.js";
+import { GRAPH_PAGE_ID, GRAPH_URL, buildNavUrl } from "./nav-url.js";
 import { createReaderControl } from "./reader-control.js";
 import { t, tEntityLabel } from "./i18n.js";
+import { CATEGORIES, UNKNOWN_COLOR } from "./category-identity.js";
+import { createIcon } from "./icons.js";
+import { createNavLink } from "./page-parts.js";
+import { findCategory } from "./utils.js";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+// The switch of the dot marker: from the parent line down to the point of the path, 22px.
+const SWITCH_SIZE = "22";
+const SWITCH_PATH = "M1 0C1 11 21 11 21 22";
 
 let categories = [];
 let currentOutline = [];
 let leftSidebarDiv = null;
 let rightSidebarDiv = null;
 let mobileMenuDiv = null;
+let menuButton = null;
 
 const desktopOpenState = { categoryId: null, subjectId: null };
 const mobileOpenState = { categoryId: null, subjectId: null };
@@ -42,108 +52,228 @@ function isSubject(entry) {
 }
 
 /**
- * @brief Builds an "Introduction" entry, linking to a category's or subject's own page.
+ * @brief Builds an entry of the tree, a real link to its page.
  *
- * @param {Function} onClick
- * @param {boolean} isCurrent
+ * @param {string} className
+ * @param {string} href
+ * @param {string} label
+ * @param {Object} state "shown": its page is the one displayed; "onPath": that page is under
+ *   it; "isOpen": whether its list is unfolded, undefined without a list
+ * @param {function()} onOpen
  *
- * @returns {HTMLElement}
+ * @returns {HTMLAnchorElement}
  */
-function createIntroItem(onClick, isCurrent) {
-    const li = createTag("li");
-    const button = createTag("button", { class: `sidebarChapterButton sidebarIntroButton${isCurrent ? " current" : ""}` }, { textContent: t("introduction") });
-    button.addEventListener("click", onClick);
-    li.append(button);
-    return li;
+function createEntryLink(className, href, label, { shown, onPath, isOpen }, onOpen) {
+    const link = createNavLink(href, onOpen, { class: className });
+    link.append(createTag("span", { class: "sidebarLabel" }, { textContent: label }));
+    if (shown) link.setAttribute("aria-current", "page");
+    else if (onPath) link.setAttribute("aria-current", "true");
+    if (isOpen !== undefined) link.setAttribute("aria-expanded", String(isOpen));
+    return link;
+}
+
+/** @brief Builds the S which leads from a parent line to the point below and after it. */
+function createSwitch() {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "sidebarSwitch");
+    svg.setAttribute("width", SWITCH_SIZE);
+    svg.setAttribute("height", SWITCH_SIZE);
+    svg.setAttribute("viewBox", `0 0 ${SWITCH_SIZE} ${SWITCH_SIZE}`);
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", SWITCH_PATH);
+    svg.append(path);
+    return svg;
 }
 
 /**
- * @brief Builds one collapsible category/subject/chapter tree into `container`, reading and
- * mutating `openState` on click (one category open at a time, one subject open at a time).
+ * @brief Builds the list of one level of the dot marker. The entry of the path gets the
+ * switch, the ones above it carry the parent line down to it.
  *
- * @param {HTMLElement} container
- * @param {{categoryId: string|null, subjectId: string|null}} openState
+ * @param {Array} entries subjects or chapters
+ * @param {number} pathAt index of the entry of the path, -1 without one
+ * @param {function(Object, number): HTMLElement[]} build gives an entry's link and, if it is
+ *   unfolded, its own list
+ *
+ * @returns {HTMLUListElement}
  */
+function createPointList(entries, pathAt, build) {
+    const list = createTag("ul", { class: "sidebarPoints" });
+    entries.forEach((entry, at) => {
+        const item = createTag("li");
+        item.append(...build(entry, at));
+        if (at < pathAt)
+            item.className = "feeds";
+        if (at === pathAt) {
+            item.className = "onPath";
+            // Before the entry: the switches then read from the outer level inwards.
+            item.prepend(createSwitch());
+        }
+        list.append(item);
+    });
+    return list;
+}
+
 /**
- * @brief Builds a chapter's sidebar button, current chapter or under a subject alike.
+ * @brief Follows the link of a category or subject: shows its page, its list unfolded. On the
+ * page already shown, there is nowhere to go: the list folds or unfolds instead.
+ *
+ * @param {{categoryId: string|null, subjectId: string|null}} openState
+ * @param {"categoryId"|"subjectId"} key
+ * @param {string} id
+ * @param {Boolean} shown
+ * @param {function()} navigate
+ */
+function followBranch(openState, key, id, shown, navigate) {
+    if (shown) {
+        openState[key] = openState[key] === id ? null : id;
+        return;
+    }
+    openState[key] = id;
+    navigate();
+}
+
+/** @brief Reports whether a chapter's page is the one displayed. */
+function isChapterShown(categoryId, subjectId, chapter) {
+    return appState.curCategory === categoryId
+        && appState.curSubject === subjectId
+        && appState.curPageId === chapter.id;
+}
+
+/**
+ * @brief Builds a chapter's link, the current one with its position among its neighbours.
  *
  * @param {string} categoryId
  * @param {string|null} subjectId
  * @param {{id: string, label: string}} chapter
+ * @param {number} at index of the chapter
+ * @param {number} total chapters of its list
  *
- * @returns {HTMLElement}
+ * @returns {HTMLAnchorElement}
  */
-function createChapterButton(categoryId, subjectId, chapter) {
-    const isCurrent = appState.curPageId === chapter.id;
-    const button = createTag("button", { class: `sidebarChapterButton${isCurrent ? " current" : ""}` }, { textContent: chapter.label });
-    button.addEventListener("click", () => navigateToChapter(categoryId, subjectId, chapter.id));
-    return button;
+function createChapterLink(categoryId, subjectId, chapter, at, total) {
+    const shown = isChapterShown(categoryId, subjectId, chapter);
+    const link = createEntryLink(
+        "sidebarChapterLink",
+        buildNavUrl(categoryId, subjectId, chapter.id),
+        chapter.label,
+        { shown },
+        () => navigateToChapter(categoryId, subjectId, chapter.id),
+    );
+    if (shown) {
+        const position = t("sidebarPosition").replace("{n}", at + 1).replace("{total}", total);
+        link.append(
+            createTag("span", { class: "sidebarPosition" }, { textContent: position }));
+    }
+    return link;
 }
 
-function renderTree(container, openState) {
-    container.innerHTML = "";
-    const ul = createTag("ul", { class: "sidebarTree" });
-    categories.forEach(category => {
-        if (category.id === "acceuil")
-            return;
-        const isOpen = openState.categoryId === category.id;
-        const isCategoryCurrent = isOpen && appState.curPageId === category.id;
-        const li = createTag("li", { class: "sidebarCategoryItem" });
-        const button = createTag("button", { class: `sidebarCategoryButton${isOpen ? " open" : ""}${isCategoryCurrent ? " current" : ""}` }, { textContent: tEntityLabel("categoryLabels", category.id, category.label) });
-        button.addEventListener("click", () => {
-            if (isOpen) {
-                // already open: just collapse it, without navigating away from the current page
-                openState.categoryId = null;
-                renderTree(container, openState);
-            } else {
-                openState.categoryId = category.id;
-                openState.subjectId = null;
-                loadCategory(category.id);
-                renderTree(container, openState);
-            }
-        });
-        li.append(button);
+/**
+ * @brief Builds a subject's link and, if it is unfolded, the list of its chapters.
+ *
+ * @param {string} categoryId
+ * @param {Object} subject
+ * @param {{categoryId: string|null, subjectId: string|null}} openState
+ * @param {function()} redraw rebuilds the tree
+ *
+ * @returns {HTMLElement[]}
+ */
+function createSubjectParts(categoryId, subject, openState, redraw) {
+    const { id, chapters } = subject;
+    const onPath = appState.curCategory === categoryId && appState.curSubject === id;
+    const shown = onPath && appState.curPageId === id;
+    const isOpen = chapters.length ? openState.subjectId === id : undefined;
+    const link = createEntryLink(
+        "sidebarSubjectLink",
+        buildNavUrl(categoryId, id, id),
+        tEntityLabel("subjectLabels", id, subject.label),
+        { shown, onPath, isOpen },
+        () => {
+            followBranch(openState, "subjectId", id, shown,
+                () => navigateToSubject(categoryId, id));
+            redraw();
+        },
+    );
+    if (!isOpen)
+        return [link];
+    const pathAt = chapters.findIndex(chapter => isChapterShown(categoryId, id, chapter));
+    const list = createPointList(chapters, pathAt,
+        (chapter, at) => [createChapterLink(categoryId, id, chapter, at, chapters.length)]);
+    return [link, list];
+}
 
-        if (isOpen) {
-            const childUl = createTag("ul", { class: "sidebarChildList" });
-            childUl.append(createIntroItem(() => loadCategory(category.id), isCategoryCurrent));
-            childrenOf(category).forEach(entry => {
-                const childLi = createTag("li");
-                if (isSubject(entry)) {
-                    const subjectOpen = openState.subjectId === entry.id;
-                    const subjectCurrent = subjectOpen && appState.curPageId === entry.id;
-                    const subjectButton = createTag("button", { class: `sidebarSubjectButton${subjectOpen ? " open" : ""}${subjectCurrent ? " current" : ""}` }, { textContent: tEntityLabel("subjectLabels", entry.id, entry.label) });
-                    subjectButton.addEventListener("click", () => {
-                        if (subjectOpen) {
-                            openState.subjectId = null;
-                            renderTree(container, openState);
-                        } else {
-                            openState.subjectId = entry.id;
-                            navigateToSubject(category.id, entry.id);
-                            renderTree(container, openState);
-                        }
-                    });
-                    childLi.append(subjectButton);
-                    if (subjectOpen) {
-                        const chapterUl = createTag("ul", { class: "sidebarChapterList" });
-                        chapterUl.append(createIntroItem(() => navigateToSubject(category.id, entry.id), subjectCurrent));
-                        entry.chapters.forEach(chapter => {
-                            const chapterLi = createTag("li");
-                            chapterLi.append(createChapterButton(category.id, entry.id, chapter));
-                            chapterUl.append(chapterLi);
-                        });
-                        childLi.append(chapterUl);
-                    }
-                } else {
-                    childLi.append(createChapterButton(category.id, null, entry));
-                }
-                childUl.append(childLi);
+/**
+ * @brief Builds a category of the tree: its icon in its colour, its link and, if it is
+ * unfolded, its subjects or chapters.
+ *
+ * @param {Object} category
+ * @param {{categoryId: string|null, subjectId: string|null}} openState
+ * @param {function()} redraw rebuilds the tree
+ *
+ * @returns {HTMLLIElement}
+ */
+function createCategoryItem(category, openState, redraw) {
+    const { id } = category;
+    const identity = CATEGORIES[id];
+    const entries = childrenOf(category);
+    const onPath = appState.curCategory === id;
+    const shown = onPath && appState.curPageId === id;
+    const isOpen = entries.length ? openState.categoryId === id : undefined;
+    const link = createEntryLink(
+        "sidebarCategoryLink",
+        buildNavUrl(id, null, id),
+        tEntityLabel("categoryLabels", id, category.label),
+        { shown, onPath, isOpen },
+        () => {
+            followBranch(openState, "categoryId", id, shown, () => {
+                openState.subjectId = null;
+                loadCategory(id);
             });
-            li.append(childUl);
-        }
-        ul.append(li);
+            redraw();
+        },
+    );
+    link.prepend(createIcon(identity?.icon ?? "generic"));
+    if (entries.length) {
+        const chevron = createIcon("chevron-right");
+        chevron.classList.add("sidebarChevron");
+        link.append(chevron);
+    }
+    const item = createTag("li", {
+        class: "sidebarCategoryItem",
+        style: `--category-color: ${identity?.color ?? UNKNOWN_COLOR}`,
     });
-    container.append(ul);
+    item.append(link);
+    if (!isOpen)
+        return item;
+    const pathAt = entries.findIndex(entry => isSubject(entry)
+        ? onPath && appState.curSubject === entry.id
+        : isChapterShown(id, null, entry));
+    item.append(createPointList(entries, pathAt, (entry, at) => isSubject(entry)
+        ? createSubjectParts(id, entry, openState, redraw)
+        : [createChapterLink(id, null, entry, at, entries.length)]));
+    return item;
+}
+
+/**
+ * @brief Builds the category/subject/chapter tree into `container`, one category and one
+ * subject unfolded at a time. The focus stays on the entry it was on.
+ *
+ * @param {HTMLElement} container
+ * @param {{categoryId: string|null, subjectId: string|null}} openState
+ */
+function renderTree(container, openState) {
+    const active = document.activeElement;
+    const focused = active && container.contains(active) ? active.getAttribute("href") : null;
+    const tree = createTag("ul", { class: "sidebarTree" });
+    const redraw = () => renderTree(container, openState);
+    categories
+        .filter(category => category.id !== "acceuil")
+        .forEach(category => tree.append(createCategoryItem(category, openState, redraw)));
+    container.replaceChildren(tree);
+    if (focused)
+        [...tree.querySelectorAll("a")]
+            .find(link => link.getAttribute("href") === focused)
+            ?.focus({ preventScroll: true });
 }
 
 /**
@@ -182,48 +312,118 @@ function renderOutline(container) {
  * subject's chapter list otherwise leaves it out of sight after a prev/next navigation).
  */
 function scrollCurrentEntryIntoView() {
-    const current = leftSidebarDiv.querySelector(".sidebarTree .current");
-    if (current) current.scrollIntoView({ block: "nearest" });
+    leftSidebarDiv.querySelector('.sidebarTree [aria-current="page"]')
+        ?.scrollIntoView({ block: "nearest" });
 }
 
 /**
- * @brief Link to the page of the global graph: a real link, which a plain click opens in
- * place.
+ * @brief Builds the entries above the categories: home, the index of the site (on the home
+ * page) and the global graph.
  *
- * @param {string} className
- * @param {string} label visible text
+ * @param {string} graphClass classes of the link to the graph
  *
- * @returns {HTMLAnchorElement}
+ * @returns {HTMLUListElement}
  */
-function createGraphLink(className, label) {
-    const link = createTag("a", {
-        class: `graphLink ${className}`,
-        href: GRAPH_URL,
-        "aria-label": t("graphPageTitle"),
-    }, { textContent: label });
-    link.addEventListener("click", (e) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        openGraphPage();
+function createMenu(graphClass) {
+    const openHome = () => loadCategory("acceuil");
+    const list = createTag("ul", { class: "sidebarMenu" });
+    [
+        ["homeLink", "house", "home", "./", openHome],
+        ["exploreLink", "layers", "exploreKnowledge", "./", openHome],
+        [graphClass, "network", "graphPageTitle", GRAPH_URL, openGraphPage],
+    ].forEach(([className, icon, textKey, href, onOpen]) => {
+        const link = createNavLink(href, onOpen, { class: className });
+        link.append(createIcon(icon), createTag("span", {}, { textContent: t(textKey) }));
+        const item = createTag("li");
+        item.append(link);
+        list.append(item);
     });
-    return link;
+    return list;
 }
 
-function markGraphLinks() {
-    const current = appState.curPageId === GRAPH_PAGE_ID;
-    document.querySelectorAll(".graphLink").forEach(link => {
-        if (current) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-    });
+/** @brief Marks the menu entry of the page displayed; on a category's page, "Explorer". */
+function markMenuLinks() {
+    const page = appState.curPageId;
+    const onCategory = page !== "acceuil"
+        && appState.curCategory === page
+        && Boolean(findCategory({ id: page }));
+    const marks = {
+        homeLink: page === "acceuil" ? "page" : null,
+        exploreLink: onCategory ? "true" : null,
+        graphLink: page === GRAPH_PAGE_ID ? "page" : null,
+    };
+    for (const root of [leftSidebarDiv, mobileMenuDiv]) {
+        for (const [className, mark] of Object.entries(marks)) {
+            const link = root.querySelector(`.sidebarMenu .${className}`);
+            if (mark) link.setAttribute("aria-current", mark);
+            else link.removeAttribute("aria-current");
+        }
+    }
 }
 
 function renderAll() {
-    markGraphLinks();
+    markMenuLinks();
     renderTree(leftSidebarDiv.querySelector(".sidebarTreeContainer"), desktopOpenState);
     scrollCurrentEntryIntoView();
+    // Fonts that arrive afterwards move the entries down.
+    document.fonts?.ready.then(scrollCurrentEntryIntoView);
     renderOutline(rightSidebarDiv.querySelector(".sidebarOutlineContainer"));
     renderTree(mobileMenuDiv.querySelector(".sidebarTreeContainer"), mobileOpenState);
     renderOutline(mobileMenuDiv.querySelector(".sidebarOutlineContainer"));
+}
+
+/**
+ * @brief Opens or closes the drawer. Opened, it gets the focus on the entry of the page
+ * displayed; closed with the focus inside, it gives it back to its button.
+ *
+ * @param {Boolean} open
+ */
+export function setMenuOpen(open) {
+    const hadFocus = mobileMenuDiv.contains(document.activeElement);
+    mobileMenuDiv.classList.toggle("visible", open);
+    menuButton?.setAttribute("aria-expanded", String(open));
+    if (open) {
+        const entry = mobileMenuDiv.querySelector('[aria-current="page"]')
+            ?? mobileMenuDiv.querySelector("a");
+        entry.focus();
+    } else if (hadFocus)
+        menuButton?.focus();
+}
+
+/**
+ * @brief Makes `button` open and close the drawer, which Escape, a click beside it and the
+ * focus leaving it close too.
+ *
+ * @param {HTMLButtonElement} button
+ *
+ * @returns {HTMLElement} the scrim, to append right after the drawer
+ */
+export function initMenuDrawer(button) {
+    menuButton = button;
+    const isOpen = () => mobileMenuDiv.classList.contains("visible");
+    button.setAttribute("aria-controls", mobileMenuDiv.id);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => setMenuOpen(!isOpen()));
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !isOpen()) return;
+        setMenuOpen(false);
+        button.focus();
+    });
+    document.addEventListener("click", (e) => {
+        // The path of the event, not the tree: the entry clicked may have been rebuilt since.
+        const path = e.composedPath();
+        if (!isOpen() || path.includes(mobileMenuDiv) || path.includes(button)) return;
+        setMenuOpen(false);
+        // A field or a link clicked beside the drawer keeps the focus it just got.
+        if (!e.target.closest("a[href], button, input, label, [tabindex]"))
+            button.focus();
+    });
+    mobileMenuDiv.addEventListener("focusout", (e) => {
+        const next = e.relatedTarget;
+        if (next && next !== button && !mobileMenuDiv.contains(next))
+            setMenuOpen(false);
+    });
+    return createTag("div", { class: "menuScrim" });
 }
 
 /**
@@ -260,10 +460,10 @@ export function syncSidebars() {
 export function initSidebars(initialCategories) {
     categories = initialCategories;
 
-    leftSidebarDiv = createTag("nav", { class: "leftSidebar" });
-    // js/nav.js puts the logo, search and language before this link when the column shows.
+    leftSidebarDiv = createTag("nav", { class: "leftSidebar", "aria-label": t("mainMenu") });
+    // js/nav.js puts the logo, search and language before the menu when the column shows.
     const sidebarHead = createTag("div", { class: "sidebarHead" });
-    sidebarHead.append(createGraphLink("sidebarGraphLink", t("graphPageTitle")));
+    sidebarHead.append(createMenu("graphLink"));
     const sidebarScroll = createTag("div", { class: "sidebarScroll" });
     sidebarScroll.append(
         createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("categories") }));
@@ -276,8 +476,11 @@ export function initSidebars(initialCategories) {
     if (desktopReaderControl)
         rightSidebarDiv.append(desktopReaderControl);
 
-    mobileMenuDiv = createTag("div", { class: "menuDiv" });
-    mobileMenuDiv.append(createGraphLink("menuGraphLink", t("graphPageTitle")));
+    mobileMenuDiv = createTag(
+        "nav",
+        { class: "menuDiv", id: "sidebarDrawer", "aria-label": t("mainMenu") },
+    );
+    mobileMenuDiv.append(createMenu("graphLink menuGraphLink"));
     mobileMenuDiv.append(createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("categories") }));
     mobileMenuDiv.append(createTag("div", { class: "sidebarTreeContainer" }));
     mobileMenuDiv.append(createTag("div", { class: "sidebarOutlineContainer" }));

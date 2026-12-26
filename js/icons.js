@@ -8,8 +8,11 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 // scripts/version-assets.js versions this address in the published copy.
 const SPRITE = "./assets/icons/sprite.svg";
 const FALLBACK = "generic";
+// Icons of the interface, which the identity table does not name.
+export const INTERFACE_ICONS = ["house", "layers", "chevron-right"];
 const KNOWN = new Set([
     FALLBACK,
+    ...INTERFACE_ICONS,
     ...[CATEGORIES, SUBJECTS].flatMap(table => Object.values(table).map(({ icon }) => icon)),
 ]);
 const reported = new Set();
@@ -17,8 +20,8 @@ const reported = new Set();
 /**
  * @brief Builds an icon hidden from screen readers, 1em wide and high unless styled.
  *
- * @param {string} name an icon name of js/category-identity.js; any other one gives the
- *   generic icon and a warning, once per name
+ * @param {string} name an icon name of js/category-identity.js or of INTERFACE_ICONS; any
+ *   other one gives the generic icon and a warning, once per name
  *
  * @returns {SVGSVGElement}
  */
