@@ -152,6 +152,18 @@ describe("tables", () => {
         assert.deepEqual(labelled, read());
     });
 
+    test("css drops a header without any column name, wider than a phone", () => {
+        const css = styles("css/content.css");
+        const [, wide] = css.match(/@media \(min-width: 600px\)\s*\{([\s\S]*?\})\s*\}/);
+        const [, selector] = wide.match(/([^{}]+)\{\s*display:\s*none;/);
+        const hidden = text => [...render(text).page.querySelectorAll("thead")]
+            .map(thead => thead.matches(selector.trim()));
+
+        assert.deepEqual(hidden("# T\n\n| | |\n|---|---|\n| a | b |"), [true]);
+        assert.deepEqual(hidden("# T\n\n| | B |\n|---|---|\n| a | b |"), [false]);
+        assert.deepEqual(hidden(TABLE), [false]);
+    });
+
     test("css centres every column but the first, and names the values on a phone", () => {
         const css = styles("css/content.css");
         const [, cells] = css.match(/\}\s*th, td\s*\{([^}]*)\}/);

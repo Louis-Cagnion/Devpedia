@@ -5,7 +5,7 @@
     margin-top: 1.5rem;
 }
 
-/* The bar that opens the block: same dark panel and diamond as the site's chapter cards. */
+/* The bar that opens the block: a dark panel, a link icon and a chevron. */
 .relatedNotions > summary {
     display: flex;
     align-items: center;
@@ -25,13 +25,9 @@
     display: none;
 }
 
-.relatedNotions > summary::before {
-    content: "";
+.relatedNotions > summary .icon {
     flex-shrink: 0;
-    width: 0.65rem;
-    height: 0.65rem;
-    border: 1px solid var(--accent);
-    transform: rotate(45deg);
+    color: var(--accent);
 }
 
 /* Chevron: points down when closed, up when open. */
@@ -44,10 +40,6 @@
     border-right: 2px solid var(--text-muted);
     border-bottom: 2px solid var(--text-muted);
     transform: translateY(-25%) rotate(45deg);
-}
-
-.relatedNotions[open] > summary::before {
-    background-color: var(--accent);
 }
 
 .relatedNotions[open] > summary::after {
@@ -265,15 +257,15 @@
     font-size: 1.1rem;
 }
 
-/* The diamond of a category takes the colour of its dots. */
+/* The dot of a category takes the colour of its dots on the graph. */
 .relatedGroup h3::before {
     content: "";
     display: inline-block;
     width: 0.6rem;
     height: 0.6rem;
     margin-inline-end: 0.75rem;
+    border-radius: 50%;
     background-color: var(--tone);
-    transform: rotate(45deg);
 }
 
 .relatedGroup ul {

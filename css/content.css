@@ -409,6 +409,17 @@ th {
     background-color: var(--bg-elevated);
 }
 
+/* A table whose columns have no name shows no empty header; a rule closes its top. */
+@media (min-width: 600px) {
+    table:not(:has(th:not(:empty))) {
+        border-top: 1px solid var(--gold-line);
+    }
+
+    thead:not(:has(th:not(:empty))) {
+        display: none;
+    }
+}
+
 /* On a phone, one card per row: its first cell as a banner, then each value beside the name
    of its column. The names come from an attribute, which the reader does not read. */
 @media (max-width: 599.98px) {

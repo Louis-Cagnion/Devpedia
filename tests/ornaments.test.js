@@ -108,6 +108,28 @@ describe("frame", () => {
     });
 });
 
+describe("separators", () => {
+    test("the thick segment is not clipped by the box of its <hr>", () => {
+        assert.match(declarationsOf(".rule-strong"), /overflow:\s*visible;/);
+    });
+});
+
+describe("old style", () => {
+    test("no stylesheet draws a diamond", () => {
+        for (const [file, css] of SHEETS) {
+            const diamonds = rules(css).filter(([selectors, body]) =>
+                /rotate\(45deg\)/.test(body)
+                && selectors.some(selector => /::?before$/.test(selector)));
+            assert.deepEqual(diamonds.map(([selectors]) => selectors), [], file);
+        }
+    });
+
+    test("no gradient goes from the cool accent to the warm one", () => {
+        for (const [file, css] of SHEETS)
+            assert.doesNotMatch(css, /gradient\([^;]*--accent-warm/, file);
+    });
+});
+
 describe("background", () => {
     test("the texture sits on html and weighs 15 KB at most", () => {
         const [, file] = declarationsOf("html")

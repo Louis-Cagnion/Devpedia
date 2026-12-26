@@ -182,7 +182,7 @@ export function chapterList(heading, chapters) {
             createTag("h3", {}, { textContent: category }),
             element("ul", null, ...items),
         );
-        // The diamond of the heading takes the colour of the category's dots.
+        // The dot before the heading takes the colour of the category's dots.
         section.style.setProperty("--tone", color);
         return section;
     });

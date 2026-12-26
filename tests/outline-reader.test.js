@@ -326,8 +326,26 @@ describe("styles, motion and texts", () => {
     });
 
     test("the current entry is told apart by more than its colour", () => {
-        assert.match(styles("css/sidebar.css"),
-            /\[aria-current="location"\]::before\s*\{[^}]*background-color/);
+        const css = styles("css/sidebar.css");
+
+        const current = String.raw`\[aria-current="location"\]\s*\{`;
+
+        const bar = String.raw`[^}]*border-inline-start-color:\s*var\(--accent\)`;
+
+        assert.match(css, new RegExp(current + bar));
+        assert.match(
+            css,
+            /forced-colors: active\)\s*\{\s*\.pageOutlineList a\s*\{[^}]*Canvas;/,
+        );
+        assert.match(css,
+            /\[aria-current="location"\]\s*\{\s*border-inline-start-color:\s*Highlight;/);
+    });
+
+    test("the line between the outline and the reading buttons is gilded", () => {
+        const [, control] = styles("css/reader.css")
+            .match(/\.rightSidebar \.readerControl\s*\{([^}]*)\}/);
+
+        assert.match(control, /border-top:\s*1px solid var\(--gold-line\);/);
     });
 
     test("the block leaves the page from 1100px", () => {

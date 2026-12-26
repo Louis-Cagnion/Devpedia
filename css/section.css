@@ -2,10 +2,15 @@
    The index below is styled by css/index-list.css. */
 
 .sectionTitle {
+    margin-bottom: 0.5rem;
+}
+
+/* The reader wraps the icon and the name in one span (js/reader-highlight.js). */
+.sectionTitle,
+.sectionTitle > .readerSegment {
     display: flex;
     align-items: center;
     gap: 0.4em;
-    margin-bottom: 0.5rem;
 }
 
 .sectionTitle span {

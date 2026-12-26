@@ -316,24 +316,7 @@
     line-height: 1.3;
 }
 
-/* Same shrinking diamond as the category/subject/chapter tree: its size reads as the depth of
-   the heading (outline-h2..h6, set by createOutlineList() in page-outline.js). */
-.pageOutlineList a::before {
-    content: "";
-    display: inline-block;
-    border: 1px solid var(--accent);
-    transform: rotate(45deg);
-    margin-inline-end: 0.6em;
-    vertical-align: middle;
-}
-
-.outline-h2 a::before { width: 0.7rem; height: 0.7rem; }
-.outline-h3 a::before { width: 0.4rem; height: 0.4rem; }
-.outline-h4 a::before { width: 0.34rem; height: 0.34rem; }
-.outline-h5 a::before,
-.outline-h6 a::before { width: 0.28rem; height: 0.28rem; }
-
-/* The section on screen: a bar, a filled diamond and the colour of the text. */
+/* The section on screen: a bar, a ground and the colour of the text. */
 .pageOutlineList a {
     border-inline-start: 3px solid transparent;
 }
@@ -344,10 +327,6 @@
     color: var(--text);
 }
 
-.pageOutlineList a[aria-current="location"]::before {
-    background-color: var(--accent);
-}
-
 /* 44px for a finger, and in the folding block */
 @media (max-width: 1099px), (pointer: coarse) {
     .pageOutlineList a {
@@ -355,13 +334,9 @@
         align-items: center;
         min-height: 44px;
     }
-
-    .pageOutlineList a::before {
-        flex: none;
-    }
 }
 
-/* Forced colours paint a transparent border too, and drop the fill of the diamond. */
+/* Forced colours paint a transparent border too, and drop the ground. */
 @media (forced-colors: active) {
     .pageOutlineList a {
         border-inline-start-color: Canvas;
@@ -378,10 +353,15 @@
     text-decoration: none;
 }
 
-.pageOutlineList .outline-h3 { margin-inline-start: 1.3rem; }
-.pageOutlineList .outline-h4 { margin-inline-start: 2.2rem; }
+/* The depth of a heading (outline-h2..h6, set in page-outline.js) reads as its indent. */
+.pageOutlineList .outline-h3 { margin-inline-start: 1rem; }
+.pageOutlineList .outline-h4 { margin-inline-start: 2rem; }
 .pageOutlineList .outline-h5,
-.pageOutlineList .outline-h6 { margin-inline-start: 3.2rem; }
+.pageOutlineList .outline-h6 { margin-inline-start: 3rem; }
+
+.pageOutlineList li:not(.outline-h2) a {
+    font-size: 0.85rem;
+}
 
 /* The same outline folded under the title, where there is no right panel. */
 .pageOutlineBlock {

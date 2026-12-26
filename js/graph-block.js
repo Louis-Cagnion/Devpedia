@@ -5,6 +5,7 @@
  */
 import { errorDetail, graphError } from "./graph-errors.js";
 import { t } from "./i18n.js";
+import { createIcon } from "./icons.js";
 import { createTag } from "./tags.js";
 
 const IMPORT_TIMEOUT_MS = 20000;
@@ -191,8 +192,10 @@ export function appendRelatedNotions(pageDiv, chapter) {
     const details = createTag("details", { class: "relatedNotions" });
     const status = createTag("div", { class: "relatedStatus", role: "status" });
     const content = createTag("div");
+    const summary = createTag("summary", {}, { textContent: t("graphTitle") });
+    summary.prepend(createIcon("link"));
     details.append(
-        createTag("summary", {}, { textContent: t("graphTitle") }),
+        summary,
         status,
         content,
     );

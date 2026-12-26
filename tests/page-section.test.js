@@ -79,6 +79,20 @@ describe("category page", () => {
         }
     });
 
+    test("the icon stays apart from the name, once the reader has wrapped both", async () => {
+        const spaced = [...readText("css/section.css")
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            .matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+            .filter(([, , body]) =>
+                /display:\s*flex;/.test(body) && /gap:\s*0\.4em;/.test(body))
+            .map(([, selector]) => selector.trim());
+        await open("langages");
+        const holder = find("main h1 .icon").parentNode;
+
+        assert.equal(holder.className, "readerSegment");
+        assert.ok(spaced.some(selector => holder.matches(selector)), spaced.join());
+    });
+
     test("the count follows the data", async t => {
         const tests = site.appState.categories.find(one => one.id === "tests");
         tests.chapters.push({ id: "new", label: "New" });

@@ -98,3 +98,13 @@ test("a successful opening downloads graph.json once", async () => {
     assert.equal(requests, 1);
     assert.match(text, /not in the graph yet/);
 });
+
+test("the bar of the block opens with the link icon, not a drawn shape", () => {
+    const page = dom.document.createElement("div");
+    appendRelatedNotions(page, { categoryId: "a", subjectId: null, pageId: "absent" });
+    const summary = page.querySelector("summary");
+
+    assert.match(summary.firstElementChild?.querySelector("use").getAttribute("href") ?? "",
+        /#link$/);
+    assert.ok(summary.textContent.length > 0);
+});

@@ -48,6 +48,8 @@ html {
 /* Thick segment at the start of the line. */
 .rule-strong {
     position: relative;
+    /* An <hr> clips its content by default. */
+    overflow: visible;
 }
 
 .rule-strong::before {

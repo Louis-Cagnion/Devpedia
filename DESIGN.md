@@ -89,7 +89,7 @@ The tokens are declared once, in `:root` of `css/base.css`.
 
 ### Secondary
 
-- **Gold** (`gold`): the frame and list markers. `gold-line` draws the separators, `gold-strong` the thick segment before a section title. `--accent-warm` has the same value as `gold` and colours the graph and the scrollbar.
+- **Gold** (`gold`): the frame and list markers. `gold-line` draws the separators, `gold-strong` the thick segment before a section title. `--accent-warm` has the same value as `gold` and colours the graph.
 
 ### Neutral
 
@@ -154,6 +154,10 @@ The page is flat: depth comes from the darker or lighter ground and from lines. 
 - **Search field**: the box is the `<label>`; the ring is turquoise on focus; the key hint leaves when typing.
 - **Sidebar tree**: a line joins the points of a level; the path to the current page takes the category colour.
 - **Index entry**: icon in its identity colour, name, muted summary; underline on hover, inset focus ring.
+- **Page outline**: entries indented by the depth of their heading; a turquoise bar and a raised ground mark the section on screen.
+- **Related notions**: a link icon and a chevron on the bar; a round dot in the category colour before each group.
+- **Table**: gilded lines between rows; a header with no column name is not shown.
+- **Scrollbar**: a plain turquoise thumb on the deep ground.
 - **Chapter row**: number outlined in the identity colour, title, chevron, a gilded line below.
 - **Code block**: deep ground, copy button above, line numbers that are never copied.
 - **Charts and graph**: deep ground; the graph takes its colours from the tokens and the identity table.

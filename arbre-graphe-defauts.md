@@ -43,8 +43,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [x] 3.7 session sonnet/high : page du graphe et descriptions des « Notions liées », 416 tests (relecture indépendante en 5.2)
 - [v] 5.1 builder sonnet/medium : livre ouvert (logo et icônes), glyphes remplacés par le sprite, README, DESIGN.md, 429 tests
 - [x] 5.2 checker opus/high : contrôle complet, à corriger (10 écarts importants, 5 mineurs, aucun critique)
-- [~] 5.2a builder sonnet/medium : finitions (icône collée aux titres de catégorie, segment doré des `<hr>`, filet gris au-dessus du lecteur, losanges et dégradé, bandeau vide des tableaux)
-- [ ] 5.2b builder sonnet/medium : comportements (titre d'onglet, balayage depuis un champ, audio de la page DSL, liste du graphe au retour)
+- [v] 5.2a builder sonnet/medium : finitions (icône collée aux titres de catégorie, segment doré des `<hr>`, filet gris au-dessus du lecteur, losanges et dégradé, bandeau vide des tableaux)
+- [~] 5.2b builder sonnet/medium : comportements (titre d'onglet, balayage depuis un champ, audio de la page DSL, liste du graphe au retour)
 - [ ] 5.2c builder sonnet/high : saut de page et LCP sur téléphone bridé (police de 429 Ko)
 - [ ] 5.2d checker : rejouer les lignes non conformes ; puis le moniteur joue les gestes au clavier et à la souris dans Chrome
 - [>] 5.2e pré-mortem : écarts mineurs 11 à 15 (`todo.md`)
