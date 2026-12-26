@@ -195,7 +195,7 @@ function scrollCurrentEntryIntoView() {
  *
  * @returns {HTMLAnchorElement}
  */
-export function createGraphLink(className, label) {
+function createGraphLink(className, label) {
     const link = createTag("a", {
         class: `graphLink ${className}`,
         href: GRAPH_URL,
@@ -253,16 +253,22 @@ export function syncSidebars() {
  *
  * @param {Object} initialCategories
  *
- * @returns {{leftSidebar: HTMLElement, rightSidebar: HTMLElement, menuDiv: HTMLElement,
- *   floatingBar: HTMLElement|null}} the mobile read-aloud "floatingBar" is null with no Web
- *   Speech API
+ * @returns {{leftSidebar: HTMLElement, sidebarHead: HTMLElement, rightSidebar: HTMLElement,
+ *   menuDiv: HTMLElement, floatingBar: HTMLElement|null}} "sidebarHead" is the top of the left
+ *   column; the mobile read-aloud "floatingBar" is null with no Web Speech API
  */
 export function initSidebars(initialCategories) {
     categories = initialCategories;
 
     leftSidebarDiv = createTag("nav", { class: "leftSidebar" });
-    leftSidebarDiv.append(createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("categories") }));
-    leftSidebarDiv.append(createTag("div", { class: "sidebarTreeContainer" }));
+    // js/nav.js puts the logo, search and language before this link when the column shows.
+    const sidebarHead = createTag("div", { class: "sidebarHead" });
+    sidebarHead.append(createGraphLink("sidebarGraphLink", t("graphPageTitle")));
+    const sidebarScroll = createTag("div", { class: "sidebarScroll" });
+    sidebarScroll.append(
+        createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("categories") }));
+    sidebarScroll.append(createTag("div", { class: "sidebarTreeContainer" }));
+    leftSidebarDiv.append(sidebarHead, sidebarScroll);
 
     rightSidebarDiv = createTag("aside", { class: "rightSidebar" });
     rightSidebarDiv.append(createTag("div", { class: "sidebarOutlineContainer" }));
@@ -287,6 +293,7 @@ export function initSidebars(initialCategories) {
 
     return {
         leftSidebar: leftSidebarDiv,
+        sidebarHead,
         rightSidebar: rightSidebarDiv,
         menuDiv: mobileMenuDiv,
         floatingBar,

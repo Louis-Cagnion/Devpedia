@@ -126,6 +126,15 @@
         padding: 1.25rem 1rem;
     }
 
+    /* No bar above: the safe area is the columns' and the frame's to keep. */
+    .leftSidebar, .rightSidebar {
+        padding-top: max(1.25rem, env(safe-area-inset-top));
+    }
+
+    .pageMain {
+        margin-top: max(var(--frame-gap), env(safe-area-inset-top));
+    }
+
     .leftSidebar {
         border-right: 1px solid var(--border);
     }
@@ -151,6 +160,33 @@
             100dvh - var(--navbar-height, 57px) - var(--frame-gap) - var(--frame-gap-bottom)
         );
         min-height: calc(36rem + 2 * var(--frame-corner));
+    }
+}
+
+/* The head of the left column stays, the tree scrolls under it. In a window too low for both,
+   the whole column scrolls (rule above). */
+@media (min-width: 1100px) and (min-height: 32em) {
+    .leftSidebar {
+        display: flex;
+        flex-direction: column;
+        /* over the frame, which the search results cross */
+        z-index: 25;
+        overflow: visible;
+        padding-inline: 0;
+        padding-bottom: 0;
+    }
+
+    .sidebarHead {
+        flex: none;
+        margin-inline: 1rem;
+    }
+
+    .sidebarScroll {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        scroll-padding-block: 1.25rem;
+        padding: 0 1rem 1.25rem;
     }
 }
 

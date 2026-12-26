@@ -1,8 +1,7 @@
 .navBar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.4rem;
     background-color: var(--bg-deep);
     border-bottom: 1px solid var(--border);
     padding: calc(0.5rem + env(safe-area-inset-top)) 0.75rem 0.5rem;
@@ -16,47 +15,53 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    min-height: 44px;
+    flex-shrink: 0;
     font-size: 1.15rem;
     font-weight: 600;
+    color: var(--text);
+    padding: 0.5rem 0.4rem;
+}
+
+.logoEnd {
     color: var(--accent);
-    background: transparent;
-    border: none;
-    padding: 0.5rem 0.9rem;
-    margin: 0;
-    cursor: pointer;
 }
 
-.categories {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.4rem;
-    min-width: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
-    background: transparent;
+.logo:hover {
+    text-decoration: none;
 }
 
-.searchAndButtonDiv {
-    position: relative;
-    margin-inline-start: auto;
-    margin-inline-end: 0;
+.logo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* The box of the field, drawn by the label that holds it and the hint of its chord. */
+.searchField {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    flex-shrink: 0;
-    background: transparent;
-}
-
-/* search bar */
-.navBarSearch {
-    max-width: 100%;
-    min-width: 0;
-    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.7rem;
     background-color: var(--bg-elevated-2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 0.45rem 0.7rem;
+    cursor: text;
+}
+
+.searchField:focus-within {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.navBarSearch {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding: 0.45rem 0;
+    background: transparent;
+    border: none;
     color: var(--text);
 }
 
@@ -64,31 +69,43 @@
     color: var(--text-muted);
 }
 
-.navBarSearch:focus {
+.navBarSearch:focus-visible {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
-/* link to the global graph; the mobile menu has its own (cf. responsive.css) */
-.navGraphLink {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    align-self: stretch;
-    flex: 0 0 5rem;
-    background-color: var(--bg-elevated-2);
+.searchKeys {
+    flex-shrink: 0;
+    padding: 0.1rem 0.4rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-family: var(--font-text);
+    font-size: 0.75rem;
     white-space: nowrap;
 }
 
-.navGraphLink:hover {
+/* The room goes to what is typed. */
+.navBarSearch:focus ~ .searchKeys,
+.navBarSearch:not(:placeholder-shown) ~ .searchKeys {
+    display: none;
+}
+
+/* link to the global graph; the mobile menu has its own (cf. responsive.css) */
+.sidebarGraphLink {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.sidebarGraphLink:hover {
     text-decoration: none;
 }
 
-/* accent reaches 4.5:1 on --bg-deep, not on the lighter fills of the category buttons */
 .graphLink:hover,
 .graphLink[aria-current="page"] {
     border-color: var(--accent);
@@ -102,8 +119,7 @@
 }
 
 /* search results dropdown -- --bg-deep + accent-tinted border matches every other floating
-   chrome panel on the site (categoriesDropdown/menuDiv, sidebars), not the old flat
-   --bg-elevated surface */
+   chrome panel on the site (menuDiv, sidebars) */
 .searchResults {
     display: none;
     position: absolute;
@@ -140,7 +156,8 @@
     cursor: pointer;
 }
 
-.searchResultButton:hover {
+.searchResultButton:hover,
+.searchResultButton:focus-visible {
     background-color: var(--bg-hover);
 }
 
@@ -227,62 +244,61 @@
     color: var(--accent);
 }
 
-/* navBar categories */
-.categories > button,
-.categoriesMoreButton,
-.categoriesDropdownOption {
-    padding: 0.5rem 0.9rem;
-    background-color: var(--bg-elevated-2);
-    color: var(--text);
-    border: none;
-    border-radius: var(--radius);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.categories > button:hover,
-.categoriesMoreButton:hover,
-.categoriesDropdownOption:hover {
-    background-color: var(--bg-hover);
-    color: var(--accent);
-}
-
-/* "Voir plus" button: hidden until the categories row overflows even in compact form */
-.categoriesMoreButton {
-    display: none;
-    flex-shrink: 0;
-}
-
-.categoriesMoreButton.overflowing {
-    display: inline-flex;
-}
-
-/* full category list, alphabetical, opened by .categoriesMoreButton */
-.categoriesDropdown {
-    display: none;
-    position: fixed;
-    top: var(--navbar-height, 57px);
-    left: 0;
-    right: 0;
-    max-height: calc(100vh - var(--navbar-height, 57px));
-    overflow-y: auto;
-    margin: 0;
-    padding: 1rem;
-    list-style: none;
-    background-color: var(--bg-deep);
-    border-top: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
-    z-index: 20;
-}
-
-.categoriesDropdown.visible {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: center;
-}
-
 .menuDiv {
     display: none;
+}
+
+.searchBox,
+.langSwitcher {
+    position: relative;
+}
+
+/* From this width the left column holds what the bar held (cf. js/nav.js): the bar goes, and
+   --navbar-height measures 0. */
+@media (min-width: 1100px) {
+    .navBar {
+        display: none;
+    }
+
+    .sidebarHead .logo {
+        justify-content: flex-start;
+        /* In vw at most: the column is 22vw wide whatever the text size. */
+        font-size: min(1.7rem, 3vw);
+    }
+
+    .sidebarHead .searchResults,
+    .sidebarHead .langDropdown {
+        inset-inline: 0 auto;
+    }
+
+    .sidebarHead .searchResults {
+        width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .sidebarHead .langButton {
+        min-height: 44px;
+        width: 100%;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .sidebarHead .searchBox {
+        container-type: inline-size;
+    }
+
+    /* In em: with a doubled text size the hint would take the whole field. */
+    @container (max-width: 12em) {
+        .searchKeys {
+            display: none;
+        }
+    }
+}
+
+/* A column that keeps its head still no longer clips it: the results may cross the frame. */
+@media (min-width: 1100px) and (min-height: 32em) {
+    .sidebarHead .searchResults {
+        width: min(22rem, 70vw);
+    }
 }
