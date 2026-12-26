@@ -36,6 +36,8 @@ export function createIndex({ open, onLocate, onClear }) {
     let chosenIndex = null;
     // Whether the list was unfolded before a search unfolded it, null outside a search.
     let openBeforeSearch = null;
+    // Searched text of the previous rendering, null before the first.
+    let drawnQuery = null;
 
     /** @brief Item of a chapter: its link, a note and the button that shows it. */
     function row(chapter, note) {
@@ -159,9 +161,14 @@ export function createIndex({ open, onLocate, onClear }) {
             );
     }
 
-    /** @brief Unfolds the list for a search, and gives it back its state afterwards. */
+    /** @brief Unfolds the list for a typed search, and gives it back its state afterwards. */
     function foldFor(query) {
+        // The text of the first rendering was kept from an earlier visit, not typed.
+        const typed = drawnQuery !== null && query !== drawnQuery;
+        drawnQuery = query;
         if (query) {
+            if (!typed)
+                return;
             openBeforeSearch ??= element.open;
             element.open = true;
         } else if (openBeforeSearch !== null) {

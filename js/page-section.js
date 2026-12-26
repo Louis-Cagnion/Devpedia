@@ -34,11 +34,10 @@ function rewriteTitle(pageDiv, category, subject) {
         title.setAttribute("style", identityStyle(identity));
         title.append(createIcon(identity?.icon ?? "generic"));
     }
-    title.append(createTag(
-        "span",
-        {},
-        {textContent: tEntityLabel(kind, entry.id, entry.label)},
-    ));
+    const name = tEntityLabel(kind, entry.id, entry.label);
+    /* A subject's name stays bare text: the reading plan cuts it into the clauses its
+       audio was recorded with, which a wrapping element would merge. */
+    title.append(subject ? name : createTag("span", {}, {textContent: name}));
 }
 
 /**

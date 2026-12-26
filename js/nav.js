@@ -6,7 +6,12 @@ import { initMenuDrawer, initSidebars, setMenuOpen } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
 import { initI18n, t } from "./i18n.js";
-import { appendWordmark, createLoadError, focusFrame } from "./page-parts.js";
+import {
+    appendWordmark,
+    createLoadError,
+    focusFrame,
+    setTabTitle,
+} from "./page-parts.js";
 import { errorDetail } from "./graph-errors.js";
 import { createIcon } from "./icons.js";
 
@@ -215,6 +220,7 @@ function showStartupError(error, hasStrings) {
         fetchStructJson();
     }));
     document.body.append(main);
+    setTabTitle(texts.message);
 }
 
 /** @brief Loads the struct and the texts, then builds the site. */

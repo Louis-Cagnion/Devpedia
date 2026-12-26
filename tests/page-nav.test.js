@@ -219,3 +219,34 @@ describe("strings and styles", () => {
         assert.doesNotMatch(rules.join(""), /text-transform|background-color:\s*var/);
     });
 });
+
+describe("swipe", () => {
+    /** @brief Slides one finger to the left from "target" and reports the address after. */
+    async function swipeLeft(target) {
+        const touch = (type, clientX) => {
+            const event = new site.window.Event(type, { bubbles: true });
+            const fingers = [{ clientX, clientY: 300 }];
+            Object.assign(event, { touches: fingers, changedTouches: fingers });
+            target.dispatchEvent(event);
+        };
+        touch("touchstart", 300);
+        touch("touchend", 180);
+        await site.settle();
+        return site.window.location.search;
+    }
+
+    test("started in a field, it keeps the chapter", async t => {
+        for (const markup of ['input type="search"', "textarea"]) {
+            const field = site.document.createElement(markup.split(" ")[0]);
+            if (markup.includes("search")) field.setAttribute("type", "search");
+            site.document.body.append(field);
+            t.after(() => field.remove());
+
+            assert.equal(await swipeLeft(field), CHAPTER, markup);
+        }
+    });
+
+    test("started in the text, it opens the next chapter", async () => {
+        assert.notEqual(await swipeLeft(find("main .pageBody p")), CHAPTER);
+    });
+});

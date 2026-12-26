@@ -166,6 +166,8 @@ describe("startup", () => {
 
         assert.ok(errorBox().textContent.includes(STRINGS.en.loadFailed));
         assert.equal(errorBox().querySelector("button").textContent, STRINGS.en.retry);
+        const failure = STRINGS.en.loadFailed.replace(/\.$/, "");
+        assert.equal(site.document.title, `${failure}, Devpedia`);
         blocked = [];
         await retry();
         assert.ok(errorBox() === null);

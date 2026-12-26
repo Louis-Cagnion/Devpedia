@@ -8,6 +8,19 @@ import { t, tEntityLabel } from "./i18n.js";
 import { createIcon } from "./icons.js";
 import { buildNavUrl } from "./nav-url.js";
 
+const SITE_NAME = "Devpedia";
+
+/**
+ * @brief Names the browser tab after the page shown: "Page, Devpedia", or the name of the
+ * site alone when the page bears it.
+ *
+ * @param {string} [name] title of the page, or a message ending with a full stop
+ */
+export function setTabTitle(name = "") {
+    const page = name.replace(/\.$/, "");
+    document.title = page && page !== SITE_NAME ? `${page}, ${SITE_NAME}` : SITE_NAME;
+}
+
 /**
  * @brief Writes the two-coloured name of the site at the end of an element.
  *

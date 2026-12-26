@@ -5,9 +5,10 @@
     margin-bottom: 0.5rem;
 }
 
-/* The reader wraps the icon and the name in one span (js/reader-highlight.js). */
-.sectionTitle,
-.sectionTitle > .readerSegment {
+/* The reader wraps the icon and the name in one span (js/reader-highlight.js). A subject's
+   title, without icon, may be cut into several: they stay inline. */
+.categoryPage .sectionTitle,
+.categoryPage .sectionTitle > .readerSegment {
     display: flex;
     align-items: center;
     gap: 0.4em;

@@ -27,3 +27,29 @@ test("a search without match quotes the typed text as it is", () => {
 
     assert.ok(index.element.textContent.includes(`« ${query} »`), index.element.textContent);
 });
+
+test("a search kept from a visit leaves the list folded until something is typed", () => {
+    const index = createIndex({ open: false, onLocate() {}, onClear() {} });
+    const render = query => index.render(
+        { chapters: [], shown: [], query, chosen: null, near: null });
+
+    render("pointeur");
+    assert.equal(index.element.open, false);
+    render("pointeurs");
+    assert.equal(index.element.open, true);
+    render("");
+    assert.equal(index.element.open, false);
+});
+
+test("a search typed in an empty field unfolds the list, once per text", () => {
+    const index = createIndex({ open: false, onLocate() {}, onClear() {} });
+    const render = (query, shown = []) => index.render(
+        { chapters: shown, shown, query, chosen: null, near: null });
+
+    render("");
+    render("pointeur");
+    assert.equal(index.element.open, true);
+    index.element.open = false;
+    render("pointeur", [{ index: 0, c: 0, category: "C", title: "T", href: "?c=a" }]);
+    assert.equal(index.element.open, false);
+});

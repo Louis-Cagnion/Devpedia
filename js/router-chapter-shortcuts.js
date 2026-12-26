@@ -16,7 +16,9 @@ function isTextInput(target) {
 // The local graph (graph-local.js): arrows and swipes made there stay there.
 const GRAPH_SELECTOR = ".relatedGraph";
 const SWIPE_MIN_DISTANCE_PX = 60;
-const SWIPE_IGNORED_SELECTOR = `pre, .tableWrapper, .chartWrapper, ${GRAPH_SELECTOR}`;
+// Not the text of a page, editable for its caret: a swipe there changes chapter.
+const SWIPE_IGNORED_SELECTOR =
+    `input, textarea, pre, .tableWrapper, .chartWrapper, ${GRAPH_SELECTOR}`;
 
 /**
  * @brief Binds ArrowLeft/ArrowRight and the single-finger horizontal swipe to the neighbors of
@@ -41,7 +43,7 @@ export function bindChapterShortcuts(getNeighbors, openEntry) {
     });
 
     /* One finger, swipe left for next, like a photo gallery (Louis, 23/08/2026). A second
-       finger, or a start in a sideways-scrolling block or the graph, cancels it. */
+       finger, or a start in a field, a sideways-scrolling block or the graph, cancels it. */
     let swipeStartX = null;
     let swipeStartY = null;
 

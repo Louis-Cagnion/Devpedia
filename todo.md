@@ -29,6 +29,7 @@
 - Flèches précédent et suivant en caractères texte (`js/page-parts.js:106`), contraire à `DESIGN.md`.
 - Clé `readerStop` sans appelant ; deux commentaires empilés (`css/responsive.css:49-50`) ; double ligne vide (`css/graph-page.css:3-4`) ; paramètre `open` de `createIndex` toujours faux (`js/graph-index.js:26`).
 - Fil d'Ariane : un nom court comme « C » flotte dans sa boîte (`css/content.css:189-196, 309-312`).
+- Avant de générer l'audio des pages de sujet et de catégorie : « Serveurs web » affiche son libellé à la place du titre du Markdown (date de vérification perdue) et le nom d'une catégorie reste dans un `<span>` ; le plan de lecture diffère alors de celui de `scripts/generate-audio.mjs`, qui refuserait l'audio (`js/page-section.js`, `rewriteTitle`).
 - Hors refonte : audio jamais généré pour les pages de catégorie et « Serveurs web », refusé pour « Cybersécurité » ; avis « aucune voix » affiché même quand l'audio enregistré existe ; `processus.md` (français) en CRLF, copié avec des retours chariot.
 
 ## 0.5 appliquer plan_refonte_graphique.md

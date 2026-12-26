@@ -38,6 +38,7 @@ import {
     createBreadcrumb,
     createLoadError,
     focusFrame,
+    setTabTitle,
 } from "./page-parts.js";
 import { errorDetail } from "./graph-errors.js";
 import { addCodeTools } from "./code-copy.js";
@@ -330,6 +331,7 @@ function generatePageContent(
     attachContentLinkHandler(pageDiv, navigateToTarget);
     document.querySelector("main").append(pageDiv);
     decorate?.(pageDiv);
+    setTabTitle(pageDiv.querySelector(".pageTitle")?.textContent);
     setPageOutline(outline);
     syncSidebars();
     showPageOutline(pageDiv, outline);
@@ -358,6 +360,7 @@ function showLoadError(error, onRetry) {
         replayingUrl(onRetry);
     }));
     main.append(pageDiv);
+    setTabTitle(texts.message);
     setPageOutline([]);
     syncSidebars();
     showPageOutline(pageDiv, []);
@@ -579,6 +582,7 @@ function showNewGraphPage() {
     const pageDiv = createGraphPage(GRAPH_PAGE_ID);
     attachContentLinkHandler(pageDiv, navigateToTarget);
     document.querySelector("main").append(pageDiv);
+    setTabTitle(t("graphPageTitle"));
     setPageOutline([]);
     syncSidebars();
     showPageOutline(pageDiv, []);
