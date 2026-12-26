@@ -2,161 +2,103 @@ import { loadCategory, resumePendingNavigation } from "./router.js";
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
 import { fetchFileToTextOrJson, withPlainLabels } from "./utils.js";
-import { createGraphLink, initSidebars } from "./sidebar.js";
+import { initSidebars } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
-import { initI18n, t, tEntityLabel } from "./i18n.js";
+import { initI18n, t } from "./i18n.js";
+
+// The width from which css/layout.css shows the side columns.
+const WIDE_QUERY = "(min-width: 1100px)";
 
 /**
- * @brief Returns the trailing "(ABBR)" part of a label, or the label itself if it has none.
+ * @brief Builds the logo, a link to the home page which a plain click follows in place.
  *
- * @param {string} label
+ * @returns {HTMLAnchorElement}
+ */
+function createLogo() {
+    const logo = createTag("a", {class: "logo", href: "./"});
+    logo.append("Dev", createTag("span", {class: "logoEnd"}, {textContent: "pedia"}));
+    logo.addEventListener("click", (e) => {
+        if (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (appState.curCategory !== "acceuil")
+            loadCategory("acceuil");
+    });
+    return logo;
+}
+
+/**
+ * @brief Names the chord that opens the search, as the keyboard of the system prints it.
  *
  * @returns {string}
  */
-function getShortLabel(label) {
-    const match = label.match(/\(([^)]+)\)\s*$/);
-    return match ? match[1] : label;
+function searchChord() {
+    return /Mac|iPhone|iPad/.test(navigator.platform ?? "") ? "\u2318 K" : "Ctrl + K";
 }
 
 /**
- * @brief Shows the short form of any category button whose full label no longer fits, hiding
- * trailing buttons one by one (revealing "Voir plus") if even the short labels don't all fit.
- * Re-evaluated whenever the categories bar is resized.
- *
- * @param {HTMLElement} categoriesDiv
- * @param {HTMLElement[]} categoryButtons
- * @param {HTMLElement} moreButton
- */
-function watchCategoriesOverflow(categoriesDiv, categoryButtons, moreButton) {
-    const setCompact = (compact) => {
-        categoryButtons.forEach(button => {
-            button.textContent = compact ? button.dataset.shortLabel : button.dataset.fullLabel;
-        });
-    };
-    const showFirst = (count) => {
-        categoryButtons.forEach((button, i) => {
-            button.style.display = i < count ? "" : "none";
-        });
-    };
-    const fits = () => categoriesDiv.scrollWidth <= categoriesDiv.clientWidth;
-    const recheck = () => {
-        moreButton.classList.remove("overflowing");
-        showFirst(categoryButtons.length);
-        setCompact(false);
-        if (!fits()) setCompact(true);
-
-        if (!fits()) {
-            moreButton.classList.add("overflowing");
-            let visible = categoryButtons.length;
-            while (!fits() && visible > 0) {
-                showFirst(--visible);
-            }
-        }
-    };
-    new ResizeObserver(recheck).observe(categoriesDiv);
-}
-
-/**
- * @brief Builds the (initially hidden) "Voir plus" button and its dropdown listing every
- * category alphabetically.
+ * @brief Builds the search field, the hint of its chord and its list of results.
  *
  * @param {Object} categories
  *
- * @returns {HTMLElement} the button, not yet attached to navBar
+ * @returns {HTMLElement}
  */
-function createCategoriesOverflowMenu(categories) {
-    const moreButton = createTag("button", {class: "categoriesMoreButton"}, {textContent: t("seeMore")});
-    const dropdown = createTag("ul", {class: "categoriesDropdown"});
-    [...categories]
-        .map(category => ({ category, label: tEntityLabel("categoryLabels", category.id, category.label) }))
-        .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-        .forEach(({ category, label }) => {
-            const li = createTag("li");
-            const optionButton = createTag("button", {class: "categoriesDropdownOption"}, {textContent: label});
-            optionButton.addEventListener("click", () => {
-                dropdown.classList.remove("visible");
-                loadCategory(category.id);
-            });
-            li.append(optionButton);
-            dropdown.append(li);
-        });
-
-    moreButton.addEventListener("click", () => dropdown.classList.toggle("visible"));
-    document.addEventListener("click", (e) => {
-        if (!moreButton.contains(e.target) && !dropdown.contains(e.target))
-            dropdown.classList.remove("visible");
-    });
-
-    document.body.append(dropdown);
-    return moreButton;
-}
-
-/**
- * @brief Creates and attaches the (desktop) categories row to navBar.
- *
- * @param {HTMLElement} navBar
- * @param {Object} categories
- */
-function createAppendCategories(navBar, categories = []) {
-    const categoriesDiv = createTag("div", {class: "categories"});
-    const categoryButtons = categories.map(category => {
-        const label = tEntityLabel("categoryLabels", category.id, category.label);
-        const link = createTag("button", { class: `${category.id}-button`}, {textContent: label})
-        link.dataset.fullLabel = label;
-        link.dataset.shortLabel = getShortLabel(label);
-        link.addEventListener("click", () => loadCategory(category.id));
-        categoriesDiv.appendChild(link);
-        return link;
-    });
-    /* moreButton lives inside categoriesDiv (not a navBar-level sibling) so it shares
-       the categories' own gap/centering (see watchCategoriesOverflow). */
-    const moreButton = createCategoriesOverflowMenu(categories);
-    categoriesDiv.append(moreButton);
-    navBar.append(categoriesDiv);
-    watchCategoriesOverflow(categoriesDiv, categoryButtons, moreButton);
-}
-
-/**
- * @brief Creates and attaches the navbar logo, which navigates home when clicked.
- *
- * @param {HTMLElement} navBar
- */
-function createAppendLogo(navBar) {
-    const logo = createTag("button", {class: "logo"}, {textContent: "Devpedia"});
-    logo.addEventListener("click", (e) => {
-        if (appState.curCategory !== 'acceuil')
-            loadCategory('acceuil');
-    })
-    navBar.append(logo);
-}
-
-/**
- * @brief Creates and attaches the graph link, search bar, language switcher, and mobile menu
- * button.
- *
- * @param {HTMLElement} navBarRightSide
- * @param {HTMLElement} menuDiv
- * @param {Object} categories
- */
-function createAppendSearchbarButton(navBarRightSide, menuDiv, categories) {
-    // Before the search bar, which gives up its width: no category leaves the row for it.
-    navBarRightSide.append(createGraphLink("navGraphLink", t("graphNav")));
+function createSearchBox(categories) {
+    const box = createTag("div", {class: "searchBox"});
     const searchBar = createTag("input", {
-            class: "navBarSearch",
-            type:"search",
-            name: "search",
-            placeholder: t("search")
-        });
-    navBarRightSide.append(searchBar);
-    initSearch(navBarRightSide, searchBar, categories);
-    initLanguageSwitcher(navBarRightSide);
+        class: "navBarSearch",
+        type: "search",
+        name: "search",
+        placeholder: t("search"),
+        "aria-label": t("search"),
+        "aria-keyshortcuts": "Control+K Meta+K",
+    });
+    // A <label>: a click on the hint reaches the field.
+    const field = createTag("label", {class: "searchField"});
+    const keys = createTag(
+        "kbd",
+        {class: "searchKeys", "aria-hidden": "true"},
+        {textContent: searchChord()},
+    );
+    field.append(searchBar, keys);
+    box.append(field);
+    initSearch(box, searchBar, categories);
+    return box;
+}
 
-    const menuButton = createTag("button", {class: "NavBarButton"}, {textContent: '☰'})
-    navBarRightSide.append(menuButton);
-    menuButton.addEventListener("click", e => {
-        menuDiv.classList.toggle("visible");
-    })
+/**
+ * @brief Puts the logo, search and language where the width shows them: on the top bar, or at
+ * the head of the left column, and moves them when the width changes.
+ *
+ * @param {HTMLElement[]} controls logo, search box and language switcher
+ * @param {HTMLElement} navBar
+ * @param {HTMLElement} sidebarHead
+ */
+function placeControls(controls, navBar, sidebarHead) {
+    const wide = window.matchMedia(WIDE_QUERY);
+    const place = () => {
+        // Moving an element drops its focus.
+        const focused = document.activeElement;
+        if (wide.matches) sidebarHead.prepend(...controls);
+        else navBar.append(...controls);
+        if (controls.some(control => control.contains(focused)))
+            focused.focus({preventScroll: true});
+    };
+    place();
+    wide.addEventListener("change", place);
+}
+
+/**
+ * @brief Builds the button that opens the mobile menu.
+ *
+ * @param {HTMLElement} menuDiv
+ *
+ * @returns {HTMLButtonElement}
+ */
+function createMenuButton(menuDiv) {
+    const button = createTag("button", {class: "NavBarButton"}, {textContent: "\u2630"});
+    button.addEventListener("click", () => menuDiv.classList.toggle("visible"));
+    return button;
 }
 
 /**
@@ -195,14 +137,14 @@ function generateNavBar(categories = []) {
     const main = createTag("main", {class: "pageMain ornateFrame", id: "mainContent"});
     document.body.append(createSkipLink(main));
 
+    const { leftSidebar, sidebarHead, rightSidebar, menuDiv, floatingBar } =
+        initSidebars(categories);
     const navBar = createTag("div", {class: "navBar"});
-    createAppendLogo(navBar);
-    createAppendCategories(navBar, categories);
-
-    const searchAndButtonDiv = createTag("div", {class: "searchAndButtonDiv"});
-    const { leftSidebar, rightSidebar, menuDiv, floatingBar } = initSidebars(categories);
-    createAppendSearchbarButton(searchAndButtonDiv, menuDiv, categories);
-    navBar.append(searchAndButtonDiv);
+    navBar.append(createMenuButton(menuDiv));
+    const languageSwitcher = createTag("div", {class: "langSwitcher"});
+    initLanguageSwitcher(languageSwitcher);
+    const controls = [createLogo(), createSearchBox(categories), languageSwitcher];
+    placeControls(controls, navBar, sidebarHead);
 
     const pageGrid = createTag("div", {class: "pageGrid"});
     pageGrid.append(leftSidebar, main, rightSidebar);

@@ -2,6 +2,16 @@
     display: none;
 }
 
+/* top of the left column: logo, search, language, graph */
+.sidebarHead {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gold-line);
+}
+
 .sidebarSectionTitle {
     color: var(--text-muted);
     text-transform: uppercase;

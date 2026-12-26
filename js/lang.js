@@ -44,7 +44,7 @@ async function fetchAvailableLanguages() {
 }
 
 /**
- * @brief Builds the "Langue" button + dropdown in the navbar, hidden if no translation exists
+ * @brief Builds the "Langue" button + dropdown, hidden if no translation exists
  * yet. Selecting a language stores it and reloads the page to restart cleanly in it.
  *
  * @param {HTMLElement} container positioned-relative element the dropdown attaches to

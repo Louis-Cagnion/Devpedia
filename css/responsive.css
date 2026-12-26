@@ -1,10 +1,8 @@
 @media (max-width: 1099px) {
     .NavBarButton {
         display: block;
-    }
-    .searchAndButtonDiv {
-        flex-shrink: 1;
-        min-width: 0;
+        min-width: 44px;
+        min-height: 44px;
     }
     .menuDiv.visible {
         position: fixed;
@@ -25,13 +23,7 @@
         padding-top: 1rem;
         border-top: 1px solid var(--border);
     }
-    .categories {
-        display: none;
-    }
-    /* mobile opens the graph from the hamburger menu */
-    .navGraphLink {
-        display: none;
-    }
+    /* the column is hidden: the graph opens from the hamburger menu */
     .menuGraphLink {
         display: flex;
         align-items: center;
@@ -47,44 +39,40 @@
     body:has(.graphPage) .readerFloatingBar {
         display: none;
     }
-    /* mobile already lists every category in the hamburger menu's sidebar tree */
-    .categoriesMoreButton, .categoriesDropdown {
-        display: none !important;
-    }
-    /* two-row mobile header: "Devpedia" alone on its own full-width row, then a
-       second row with the menu button on the left, the search bar filling the
-       middle, and the language switcher on the right */
+    /* one row: menu, logo, search, language; it wraps only for a doubled text size */
     .navBar {
-        display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
+        gap: 0.25rem;
+        padding-inline: 0.4rem;
     }
-    .logo {
-        flex: 1 0 100%;
-        text-align: center;
-        font-size: 1.4rem;
+    /* At 320px the placeholder keeps its whole word. */
+    .navBar .logo {
+        padding-inline: 0;
+        font-size: 1.1rem;
     }
-    .searchAndButtonDiv {
-        flex: 1 0 100%;
-        justify-content: space-between;
+    .navBar .searchField {
+        padding-inline: 0.4rem;
     }
-    .NavBarButton {
-        order: -1;
+    /* The results hang under the whole bar, never past the window. */
+    .navBar .searchBox {
+        position: static;
+        flex: 1 1 4rem;
+        min-width: 0;
     }
-    .navBarSearch {
-        order: 0;
-        flex: 1 1 auto;
+    .navBar .searchResults {
+        inset-inline: 0.5rem;
+        width: auto;
+        overflow-wrap: anywhere;
     }
-    .langButton {
-        order: 1;
+    .navBar .langSwitcher {
+        margin-inline-start: auto;
     }
-    /* the search results dropdown is anchored to searchAndButtonDiv's corner —
-       now that the input sits in the middle of a full-width row, center it under
-       the input instead of pinning it to the row's trailing edge */
-    .searchResults {
-        inset-inline-end: auto;
-        left: 50%;
-        transform: translateX(-50%);
+    .navBar .langButton {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    .searchKeys {
+        display: none;
     }
     .childList {
         grid-template-columns: 1fr;
@@ -133,10 +121,6 @@
 }
 
 @media (min-width: 1100px) {
-    /* what the graph link takes beside it: the right side keeps its width */
-    .navBarSearch {
-        width: calc(16rem - 5rem - 0.4rem);
-    }
     /* Tighter category list on desktop only: base.css's padding is sized for the mobile
        touch target; desktop is mouse-driven, so it can sit closer together. */
     .leftSidebar .sidebarCategoryButton,
