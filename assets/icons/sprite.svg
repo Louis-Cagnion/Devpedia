@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-    <!-- Icons of Lucide (ISC, see LICENSE-lucide.txt). The lang-* and tech-* symbols
-      are drawn for this site; icon-accent is the second colour of a logo. -->
+    <!-- Icons of Lucide (ISC, see LICENSE-lucide.txt). The lang-*, tech-*, flowchart,
+      wave-grid and gears symbols are drawn for this site; icon-accent is the second colour
+      of a logo. -->
     <symbol id="graduation-cap" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round"
         stroke-linejoin="round">
@@ -82,13 +83,34 @@
         <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
         <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
     </symbol>
-    <symbol id="box" viewBox="0 0 24 24" fill="none"
+    <symbol id="wave-grid" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round"
         stroke-linejoin="round">
-        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1
-            1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-        <path d="m3.3 7 8.7 5 8.7-5" />
-        <path d="M12 22V12" />
+        <circle cx="3" cy="3" r="2" fill="currentColor" stroke="none" />
+        <circle cx="7.5" cy="3" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="3" r="0.5" fill="currentColor" stroke="none" />
+        <circle cx="16.5" cy="3" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="3" r="2" fill="currentColor" stroke="none" />
+        <circle cx="3" cy="7.5" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="7.5" cy="7.5" r="0.5" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="7.5" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="16.5" cy="7.5" r="2" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="7.5" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="3" cy="12" r="0.5" fill="currentColor" stroke="none" />
+        <circle cx="7.5" cy="12" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+        <circle cx="16.5" cy="12" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="12" r="0.5" fill="currentColor" stroke="none" />
+        <circle cx="3" cy="16.5" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="7.5" cy="16.5" r="2" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="16.5" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="16.5" cy="16.5" r="0.5" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="16.5" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="3" cy="21" r="2" fill="currentColor" stroke="none" />
+        <circle cx="7.5" cy="21" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="21" r="0.5" fill="currentColor" stroke="none" />
+        <circle cx="16.5" cy="21" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="21" r="2" fill="currentColor" stroke="none" />
     </symbol>
     <symbol id="link" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -114,14 +136,19 @@
             1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" />
         <path d="M20.054 15.987H3.946" />
     </symbol>
-    <symbol id="workflow" viewBox="0 0 24 24" fill="none"
+    <symbol id="gears" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round"
         stroke-linejoin="round">
-        <rect width="8" height="8" x="3" y="3" rx="2" />
-        <path d="M7 11v4a2 2 0 0 0 2 2h4" />
-        <rect width="8" height="8" x="13" y="13" rx="2" />
+        <circle cx="9" cy="15" r="5" />
+        <path d="M14 15 16.5 15M12.54 18.54 14.3 20.3M9 20 9 22.5M5.46 18.54 3.7 20.3M4 15 1.5
+            15M5.46 11.46 3.7 9.7M9 10 9 7.5M12.54 11.46 14.3 9.7" />
+        <circle cx="9" cy="15" r="1.5" />
+        <circle cx="17.5" cy="6.5" r="3" />
+        <path d="M19.62 8.62 21.04 10.04M16.72 9.4 16.21 11.33M14.6 7.28 12.67 7.79M15.38 4.38
+            13.96 2.96M18.28 3.6 18.79 1.67M20.4 5.72 22.33 5.21" />
+        <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
     </symbol>
-    <symbol id="tech-flowchart" viewBox="0 0 24 24" fill="none"
+    <symbol id="flowchart" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round"
         stroke-linejoin="round">
         <rect x="8" y="2" width="8" height="4" rx="2" />
