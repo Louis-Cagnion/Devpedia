@@ -55,6 +55,11 @@
     font-style: italic;
 }
 
+/* Outside the flex buttons, the space between an icon and its text. */
+.readerAutoAdvanceNotice .icon, .readerUnavailableNotice .icon, .readerMenuItem .icon {
+    margin-inline-end: 0.4em;
+}
+
 .readerRateWrapper {
     position: relative;
 }

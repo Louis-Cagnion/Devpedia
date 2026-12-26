@@ -1,6 +1,7 @@
 import { createTag } from "./tags.js";
 import { fetchFileToTextOrJson } from "./utils.js";
 import { rememberCurrentPageForLanguageSwitch } from "./nav-url.js";
+import { createIcon } from "./icons.js";
 
 const STORAGE_KEY = "devpedia-lang";
 const FRENCH_OPTION = { code: "", label: "Français" };
@@ -57,7 +58,8 @@ export async function initLanguageSwitcher(container) {
     const currentCode = getStoredLanguage();
     const currentLabel = languages.find(l => l.code === currentCode)?.label ?? "Français";
     const button = createTag("button", { class: "langButton" }, { title: "Language / Langue" });
-    button.append("🌐 ", createTag("span", { class: "langLabel" }, { textContent: currentLabel }));
+    const label = createTag("span", { class: "langLabel" }, { textContent: currentLabel });
+    button.append(createIcon("globe"), label);
     const dropdown = createTag("ul", { class: "langDropdown" });
     languages.forEach(language => {
         const li = createTag("li");

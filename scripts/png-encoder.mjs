@@ -1,7 +1,6 @@
 /**
  * @brief Minimal from-scratch PNG encoder (zlib is Node's own built-in, no image library
- * needed for the flat-color icons this project draws). Shared by generate-pwa-icons.mjs and
- * generate-favicon.mjs so the encoding logic exists in exactly one place.
+ * needed for the icons this project draws), used by book-icon.mjs.
  */
 import zlib from "node:zlib";
 

@@ -28,10 +28,12 @@ Chapters live under `content/`, grouped into 12 top-level categories, most split
 - **Languages**: general-purpose programming languages: C, C++, PHP, Python, JavaScript, OCaml (functional, contrasted with the imperative style of the others); markup languages: HTML, CSS; shells: Bash (incl. cron scheduling), Zsh, PowerShell; and domain-specific languages: Regex, SQL. Data science/AI tooling for Python lives in its own cross-cutting category below, not under Python itself
 - **Data**: data end to end, covering how a value is actually represented in memory (*Représentation des données*: integer overflow, IEEE 754 floats, text encodings, memory layout, pseudo-randomness), organizing it once it outgrows a single table (*Bases de données*: star schema, medallion architecture, bridge tables, warehouses vs. data lakes, indexes, ORMs, high-traffic patterns), the Python tooling for data science and classical ML (*Data Science*: NumPy, pandas, Matplotlib, Jupyter, scikit-learn), and extracting information from existing documents (*Traitement de documents*)
 - **Security**: the major vulnerability families and secure development practices (*Cybersécurité*: OWASP Top 10, dependency/API/secrets security, WAF, HashiCorp Vault...), everything about a user's identity (authentication vs. authorization, sessions/tokens, OAuth2/OIDC/SSO, MFA), and offensive security (*Sécurité offensive*: low-level program execution, memory corruption, reverse engineering basics, privilege escalation, CTF)
+- **Tests**: testing vocabulary (QA, ISTQB), the test pyramid and suite architecture, unit, integration and end-to-end tests, TDD, coverage, mocks, stubs and fakes, property-based and mutation testing, interface tests in a headless browser, and Node's built-in test runner
 - **Infrastructure & DevOps**: data exchange between systems (APIs, HTTP, WebSocket, JSON, the cloud), containers (Docker: images, Dockerfiles, volumes/networking, Compose, security), Kubernetes (core concepts, services/ingress, ConfigMaps/Secrets, autoscaling/rolling updates), server administration, operating system internals (building one step by step), workflow automation (n8n), and CI/CD (the concept, Azure DevOps, pipeline YAML, vs. GitHub Actions)
 - **Networks** covers IP addressing and routing, sockets and non-blocking I/O, peer-to-peer protocols, SSH tunnels and port forwarding.
 - **Code Quality, Performance & Tools**: single responsibility and low coupling, avoiding repetition via indexed/dispatch structures, single source of truth (*Qualité et architecture du code*); language-agnostic optimization: profiling, avoiding fixed delays, cutting round trips, parallelism, cache locality/SIMD, never recomputing a result nothing could have changed (*Performance*); and Git, from everyday commands to its internal object model
 - **AI**: neural network fundamentals through production LLM systems (gradient descent, CNN/RNN/Transformer architectures, PyTorch, prompt engineering, agents, RAG, monitoring, EU AI Act, chatbots), vision (OCR, document understanding, layout detection), voice synthesis, and game AI by imitation
+- **Blockchain**: core concepts, Solidity, deploying and calling a smart contract, the blockchain networks, and backends on ICP
 - **UI-UX**: interface design fundamentals for absolute beginners (visual hierarchy, color and contrast, typography, spacing/grid, Nielsen's heuristics, UX-level accessibility); each chapter redirects to the relevant CSS/HTML chapter for implementation
 - **Project Management & Organization**: the human side of a software project, covering team roles, a project's lifecycle, writing an actionable ticket (*Organisation en entreprise*), and Agile/Scrum/Kanban methodologies (*Gestion de projet*)
 
@@ -41,7 +43,7 @@ Security isn't confined to the Security category alone: it's also woven into whi
 
 ## Translations
 
-`content/` is the French source of truth, translated by hand into `content-<lang>/`. `scripts/apply-variable-glossary.mjs` retrofits `scripts/variable-glossary.json`'s identifier renaming onto translated files with zero API calls, reusing the text-segmentation logic in `scripts/markdown-segmenter.mjs` (which splits a chapter into natural-language vs. code/markdown-syntax pieces so only the former ever gets rewritten). Currently translated (see `structure/languages.json`): English, Spanish, Portuguese (Brazil). The language switcher lives in the navbar (`js/lang.js`).
+`content/` is the French source of truth, translated by hand into `content-<lang>/`. `scripts/apply-variable-glossary.mjs` retrofits `scripts/variable-glossary.json`'s identifier renaming onto translated files with zero API calls, reusing the text-segmentation logic in `scripts/markdown-segmenter.mjs` (which splits a chapter into natural-language vs. code/markdown-syntax pieces so only the former ever gets rewritten). Currently translated (see `structure/languages.json`): English, Spanish, Portuguese (Brazil). The language switcher (`js/lang.js`) sits at the head of the left column from 1100px, on the top bar below.
 
 ## Running locally
 
@@ -53,7 +55,15 @@ Devpedia is a static site: no build step, and no dependency to install in the br
 ./scripts/dev.sh
 ```
 
-then open `http://localhost:8000`. Node is only needed for that regeneration step; the site itself still runs on plain static files. To skip it and serve as-is, use `python3 -m http.server` directly.
+then open `http://localhost:8000`. Node is only needed for that regeneration step (and the graph data also needs `npm install`, without which the committed files are kept); the site itself runs on plain static files. To skip the regeneration and serve as-is, use `python3 -m http.server` directly.
+
+The tests run on Node's built-in runner, after `npm install`:
+
+```bash
+node --test tests/*.test.js
+```
+
+`scripts/capture-pages.mjs <output folder outside the repository>` takes reference screenshots of the five page templates, in every language and at five widths (Node 22+ and Chrome or Chromium).
 
 ## Content structure
 
@@ -65,7 +75,7 @@ node scripts/generate-struct.js
 
 A subject's own description page is the `.md` file inside its folder whose title (its `# Heading`) matches the folder name (e.g. `cpp.md` titled "C++" inside `content/Langages/C++/`); every other `.md` file in that folder becomes one of its chapters. A category with no subject subfolders, such as UI-UX or Networks, lists its `.md` files as chapters directly and takes its intro text from `description.md`. Nesting stops at exactly these 2 levels (category → subject → chapters): a subfolder inside a subject's own folder is silently ignored rather than erroring, see the comment above `buildCategory()` in `scripts/generate-struct.js`.
 
-Ids are slugified from folder and file names, with diacritics transliterated: an accented folder name like `Représentation des données` yields `representation-des-donnees`, so it can be linked to from other chapters (`js/text.js`'s `slugify()`, shared between the browser and this script). Cross-chapter links are plain query strings (`?c=<category>&s=<subject>&p=<chapter>`, the `&s=` part only for categories that have subjects). Running `node scripts/generate-struct.js` validates every such link found in `content/` against the freshly built structure and throws (listing each broken link) if a rename left any dangling, so there is no silent breakage; a link to a category folded away by a past reorganization resolves against `js/legacy-category-redirects.js` first (see "Interface" below) instead of being reported broken.
+Ids are slugified from folder and file names, with diacritics transliterated: an accented folder name like `Représentation des données` yields `representation-des-donnees`, so it can be linked to from other chapters (`js/text.js`'s `slugify()`, shared between the browser and this script). Cross-chapter links are plain query strings (`?c=<category>&s=<subject>&p=<chapter>`, the `&s=` part only for categories that have subjects). Running `node scripts/generate-struct.js` validates every such link found in `content/` against the freshly built structure and throws (listing each broken link) if a rename leaves any dangling, so there is no silent breakage; a link using a category id listed in `js/legacy-category-redirects.js` (see "Interface" below) resolves to its new location instead of being reported broken.
 
 A `[label](url)` written in a chapter renders as a real link: `js/parser.js` turns it into an `<a>` (external URLs open in a new tab; internal ones get a `contentLink` class), and `js/router.js` makes it actually navigate, reading `?c=&s=&p=` from the URL at startup, and intercepting a plain click on a `contentLink` to route through the SPA instead of reloading the page.
 
@@ -74,7 +84,7 @@ A `[label](url)` written in a chapter renders as a real link: `js/parser.js` tur
 A chapter's links to other chapters make a map of related notions, shown in two places:
 
 - **On a chapter**, the folded "related notions" block draws its neighbours as one named cloud per category around it, with a second level on demand (60 chapters drawn at most) and the same links as a list, each chapter with its short description. Nothing is downloaded while it stays folded.
-- **On its own page** (`?view=graph`, the "Graph" link of the navbar), every chapter with one color per category: search, category filters, depth around the selected chapter, its description and an equivalent list.
+- **On its own page** (`?view=graph`, the "Knowledge graph" entry of the site menu), every chapter with one color per category: search, category filters, depth around the selected chapter, its description and an equivalent list.
 
 Inside a graph's frame the mouse wheel zooms and dragging moves; on a touch screen, one finger still scrolls a chapter page and two fingers move its graph.
 
@@ -86,25 +96,30 @@ node scripts/generate-graph.js
 
 **Code**: `js/graph-*.js` (drawing on a canvas with the vendored D3 selection and zoom modules), `css/graph.css`, `css/graph-page.css`.
 
-**Tests**: `node --test tests/*.test.js`; one of them fails when the committed graph files are older than the content. The deployment does not run them.
+**Tests**: one test of `tests/generate-graph.test.js` fails when the committed graph files are older than the content. The deployment does not run the tests.
 
 ## Interface
 
 Besides Markdown rendering, the site includes a few hand-built pieces worth knowing about if you're navigating the code:
 
-- `js/sidebar.js`: left sidebar (category → subject → chapter tree) and right sidebar (on-page outline), merged into a single mobile menu below a breakpoint
-- `js/search.js`: navbar search over every category/subject/chapter title, accent-insensitive
+- `js/nav.js`: builds the page. From 1100px, the logo, search and language switcher head the left column and there is no top bar; below, they share one top bar with the menu button
+- `js/sidebar.js`: the left column (Home, Explore knowledge and Knowledge graph entries, then the category, subject and chapter tree) and the right column (on-page outline and read-aloud controls). Below 1100px the left column becomes a drawer, the outline folds under the page title (`js/page-outline.js`) and the reading controls move to a bar at the bottom of the window
+- `js/page-home.js`, `js/page-section.js` and `js/page-index.js`: the home page (quick access, index of the categories) and the category and subject pages (title, chapter count, index), with the colour, icon and subject groups of `js/category-identity.js`
+- `js/search.js`: search over every category, subject and chapter title, accent-insensitive, reached with Ctrl+K (Command+K on a Mac)
+- `js/code-copy.js`: line numbers and a copy button on code blocks
+- `js/reader.js` and `js/reader-control.js`: read-aloud of a page, from pre-generated audio (`scripts/generate-audio.mjs`) or the browser's speech synthesis
+- `js/icons.js` and `assets/icons/sprite.svg`: the icons of the interface, taken from Lucide, plus a few logos drawn for this site
 - `js/lang.js`: language switcher, keeps you on the equivalent page after reloading in a new language
-- `js/router.js`: besides SPA routing, a chapter page gets a return button plus, when applicable, previous/next chapter buttons (stacked, arrow pinned to the outer edge, label wrapping instead of truncating); ArrowLeft/ArrowRight trigger the same previous/next navigation from the keyboard, mirroring the on-screen arrows (including in RTL), and so does a single-finger horizontal swipe on touch devices (swipe left for next, ignored inside a code block/table/chart/graph or with a second finger down), both in `js/router-chapter-shortcuts.js`. A target (from a URL, a language switch, or a stale bookmark) that doesn't exist in the active language is resolved against English then French (`resolveAcrossLanguages`) instead of failing: the page renders in whichever language actually has it, with a translated notice, while the rest of the site (chrome, other pages) stays in the language the reader picked
-- `js/legacy-category-redirects.js`: when a top-level category is folded into another as a subject (a "Content" reorganization), its old id is added here (`LEGACY_CATEGORY_REDIRECTS`) so a link still using it (an old bookmark, an external link, an unrewritten cross-chapter link) keeps resolving to the new location, following the chain if that location was itself folded away again later. Shared as-is between the browser router and `scripts/generate-struct.js`'s link validation
-- `manifest.json` + `icons/` + the `apple-touch-icon`/`apple-mobile-web-app-*` tags in `index.html`: lets the site be added to a phone's home screen and launched in standalone mode (no browser chrome), notably needed on iOS for the lock-screen/Bluetooth media controls in `js/reader.js` to target the site instead of falling through to another app
-- `js/i18n.js`: fixed UI chrome (sidebar labels, search placeholder, return button, reader controls...) is looked up by key from `structure/ui-strings.json` (one table per language) via `t(key)`, instead of being hardcoded per language in each file; content translation (Markdown files) is unrelated and lives under `content-<lang>/`. A category's or subject's `label` in `struct-*.json` is always its raw folder name (in French, see "Content structure" above), since a folder name must stay identical across languages; `tEntityLabel(kind, id, fallback)` looks up a translated display label from `ui-strings.json`'s `categoryLabels`/`subjectLabels` tables and falls back to that raw name if none exists yet for the active language, so a category/subject can show a translated name in the sidebar, navbar, breadcrumb and search before every chapter under it is translated
+- `js/router.js`: besides SPA routing, a chapter page gets a breadcrumb and previous/next chapter links, at the top (hidden on a phone) and at the bottom. ArrowLeft/ArrowRight trigger the same previous/next navigation from the keyboard (mirrored in RTL), and so does a single-finger horizontal swipe on touch devices (swipe left for next, ignored inside a code block, table, chart or graph, or with a second finger down), both in `js/router-chapter-shortcuts.js`. A target (from a URL, a language switch, or a bookmark) that doesn't exist in the active language is resolved against English then French (`resolveAcrossLanguages`): the page renders in whichever language has it, with a translated notice, while the rest of the site stays in the language the reader picked
+- `js/legacy-category-redirects.js`: when a top-level category is folded into another as a subject, its former id goes in `LEGACY_CATEGORY_REDIRECTS`, so that a link using it (a bookmark, an external link, a cross-chapter link) resolves to the new location, following the chain over several moves. Shared by the browser router and the link validation of `scripts/generate-struct.js`
+- `manifest.json` + `icons/` + the `apple-touch-icon`/`apple-mobile-web-app-*` tags in `index.html`: lets the site be added to a phone's home screen and launched in standalone mode (no browser chrome), notably needed on iOS for the lock-screen/Bluetooth media controls in `js/reader.js` to target the site instead of falling through to another app. `scripts/generate-favicon.mjs` and `scripts/generate-pwa-icons.mjs` write the icons from the `book-open` symbol of the sprite
+- `js/i18n.js`: fixed interface texts are looked up by key in `structure/ui-strings.json` (one table per language) via `t(key)`; content translation (Markdown files) is separate and lives under `content-<lang>/`. A category's or subject's `label` in `struct-*.json` is its raw folder name (in French, see "Content structure" above), since a folder name must stay identical across languages; `tEntityLabel(kind, id, fallback)` looks up a translated label in the `categoryLabels`/`subjectLabels` tables and falls back to that raw name, so a category or subject can show a translated name before every chapter under it is translated
 
 ## Design
 
-`css/` is one file per concern: `init.css` (browser resets), `base.css` (`:root` design tokens, see below), `navbar.css`/`sidebar.css`/`content.css`/`reader.css` (per-area rules), `responsive.css` (breakpoints, kept separate rather than interleaved so a component's mobile/desktop variants aren't split across files), `charts.css` and `graph.css`. Fonts (Inter for body text, JetBrains Mono for code, Orbitron for the display accents below) load from Google Fonts via a single `<link>` in `index.html`.
+[DESIGN.md](DESIGN.md) describes the visual system: a dark petrol ground, ivory serif text, a turquoise accent for what can be acted on and gilded lines for structure.
 
-The palette is Nord-derived (`--bg`, `--bg-elevated`, `--bg-elevated-2`, `--accent`, `--accent-strong`...), extended with `--bg-deep` (a near-black tone for the navbar/both sidebars, visually distinct from page content), `--accent-warm` (Nord's own Aurora orange, paired with the existing cyan `--accent` for a warm-to-cool accent) and `--font-display` (Orbitron, reserved for short labels and markers: never body text, which stays on Inter for legibility at length). Every page (home, category, subject, chapter alike) gets the same stylized treatment: a tiled starfield + warm/cool radial-gradient wash spanning the full viewport width behind the content (`body::before`, fixed), paragraphs/list items as a parallelogram panel (`clip-path`) rather than a plain rectangle, and a diamond marker (echoing the sidebar's own numbered category markers) that shrinks with heading depth on titles and with tree depth in the sidebar/outline.
+`css/` is one file per concern: `init.css` (browser resets), `base.css` (fonts and `:root` colour tokens), `ornaments.css` (texture, frame, rules), `layout.css` (page grid), `navbar.css`, `sidebar.css`, `content.css`, `code.css`, `index-list.css`, `home.css`, `section.css`, `reader.css`, `charts.css`, `graph.css`, `graph-page.css` and `responsive.css` (the bars and drawer below 1100px). The fonts (Source Serif 4 and JetBrains Mono) are hosted in `assets/fonts/` with their licences.
 
 ## AI usage
 

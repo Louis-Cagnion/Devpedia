@@ -68,3 +68,11 @@ html, body {
     color: var(--text);
     font-family: var(--font-text);
 }
+
+/* An icon never shrinks, sits on the middle of its text and leaves the click to its parent:
+   a button may replace it while the click is still travelling. */
+:where(.icon) {
+    flex: none;
+    vertical-align: -0.125em;
+    pointer-events: none;
+}

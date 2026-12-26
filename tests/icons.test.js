@@ -38,6 +38,16 @@ describe("icon sprite", () => {
         assert.equal(new Set(ids).size, ids.length, "an id is used twice");
     });
 
+    test("the icons of the logo, the menu and the reader are in the sprite", () => {
+        const asked = [
+            "book-open", "menu", "globe", "ellipsis", "volume-2", "volume-x", "skip-back",
+            "play", "pause", "rotate-ccw", "rewind", "fast-forward", "timer",
+        ];
+
+        assert.deepEqual(asked.filter(name => !ids.includes(name)), []);
+        assert.deepEqual(asked.filter(name => !INTERFACE_ICONS.includes(name)), []);
+    });
+
     test("no symbol is left that neither the site nor the generic icon asks for", () => {
         const unused = ids.filter(id => id !== "generic" && !names.includes(id));
 

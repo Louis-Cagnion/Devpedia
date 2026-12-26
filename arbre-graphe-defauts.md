@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 5.1 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 5.2 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -41,10 +41,12 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 3.5 builder opus/medium : prose des chapitres et tableaux, 384 tests
 - [v] 3.6 et 3.8 builder sonnet/medium : copie et numéros de ligne, échec de chargement, 411 tests
 - [x] 3.7 session sonnet/high : page du graphe et descriptions des « Notions liées », 416 tests (relecture indépendante en 5.2)
-- [ ] suite : section 9 du plan, 5.1, 5.2, 5.3 ; 4.1 et 4.2 attendent le quota Codex confirmé par Louis
+- [v] 5.1 builder sonnet/medium : livre ouvert (logo et icônes), glyphes remplacés par le sprite, README, DESIGN.md, 429 tests
+- [ ] suite : section 9 du plan, 5.2, 5.3 ; 4.1 et 4.2 attendent le quota Codex confirmé par Louis
 
 ## Faits pour la suite
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
+- 5.2 : flèches `←` `→` en texte dans `js/page-parts.js:106` (contraire à `DESIGN.md`) ; clé `readerStop` sans appelant ; deux commentaires empilés sur `.navBar .logo` (`css/responsive.css`) ; avis de chapitre suivant et avis « aucune voix » non vus dans un navigateur.
 - 1.3 : `createIcon` (`js/icons.js`) ne pose aucune couleur (`color`, et `--icon-accent` depuis `accent`) ; une icône d'interface hors table s'ajoute au sprite et à `KNOWN` ; `.icon` sans règle CSS (alignement à poser) ; sprite en échec : carré vide de 1em, chaque appelant garde un texte ou un `aria-label` (à rejouer en 5.2).
 - 1.2 : 1.3 fournit au sprite les noms de `js/category-identity.js` (16 symboles `lang-*` et `tech-*` à redessiner, plus une icône générique) ; 3.1 : clés `catégorie/sujet`, pas de `groups` sous 4 sujets, « Autres sujets » à écrire ; 1.5 : les `id` de `groupLabels` sont ceux de `groups`.
 - Python `#ffd43b` et JavaScript `#f7df1e` sont presque identiques sur la page Langages (couleurs du plan).
@@ -59,15 +61,12 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - 2.1 : fil d'Ariane et précédent/suivant sont dans `js/page-parts.js`, sans import de `router.js` (actions en paramètres) ; ce sont des `<button>`, 2.5 les passe en liens. `.returnButton` est aussi la classe des boutons du lecteur.
 - 2.3 : hauteur du liseré et des colonnes suit `--navbar-height` (à mettre à 0 si la barre haute disparaît sur ordinateur).
 - 2.4 : la barre gauche est `.sidebarHead` puis `.sidebarScroll` (qui défile) ; `.menuDiv` précède `.pageGrid` dans le DOM (cibler `.leftSidebar .sidebarTree `.current`) ; le bouton menu n'a ni nom ni `aria-expanded` ; fenêtre de moins de 512 px de haut : logo et recherche hors écran au chargement d'un chapitre.
-- 5.1 : `README.md` (lignes 44, 77, 96) parle encore de la barre haute ; ☰ et 🌐 à remplacer par des icônes du sprite.
 - 2.4 : colonnes en `sticky`, garder leur `scroll-padding-block` ; entrée active du menu hors écran au premier chargement (défaut antérieur, refaire défiler après `document.fonts.ready`).
 - 5.2 : entre 1 099 et 1 100 px (zoom fractionnaire, DPR 1,25), le bouton menu s'affiche sans ouvrir le tiroir (antérieur à 2.4) ; au tiroir, les liens du sommaire font 28 px (2.6).
 - 2.5 : un lien d'interface passe par `createNavLink` (le gestionnaire des liens de contenu ignore un clic déjà traité) ; sur un nœud linkedom, `assert.ok(x === null)`, un `assert.equal` qui échoue ne rend pas la main.
 - 2.6 : `js/reader.js` à 737 lignes (plafond 750, à scinder avant 3.5) ; une interface placée dans `.pageBody` s'exclut de `tests/caret.test.js` ; tout défilement animé passe par `scrollBehavior()` (`js/motion.js`).
-- 5.1 : « ⋯ » et les émojis des boutons du lecteur à remplacer par des icônes du sprite.
 - 3.1 : à juger au branchement : icône au-dessus du texte à 4 colonnes (seuil `13em`), maquette à côté ; index hors de `.pageBody` ; en français, les tables de textes se lisent par `t("categorySummaries")[id]`, pas par `tEntityLabel`.
 - 3.2 : `#` devient `h2` au parseur, chaque gabarit pose son `h1` avant le plan de lecture (paramètre `decorate`) ; bloc d'interface neuf : `IGNORED_SELECTOR` (`js/reader.js`).
-- 5.1 : clé `homeIntro` sans usage (`structure/ui-strings.json`, `tests/ui-strings.test.js:89`) à retirer.
 - 3.3 : pages de sujet : l'audio lit le titre `#` du Markdown, le `h1` affiche `subjectLabels` ; saut de `h1` à `h3` à régler en 3.5.
 - 3.6 : `.hljs-regexp` et `.hljs-template-tag` à 3,4 de contraste sur `#020f13` ; `pre` garde `line-height: normal` (schémas), les numéros de ligne aussi ; une cellule de tableau ne passe jamais en `grid` ni `flex`, aucun texte ajouté dans un tableau (audio).
 - 5.2 : 494 tableaux sans nom de colonne par langue montrent un bandeau d'en-tête vide : à masquer (`:has`).

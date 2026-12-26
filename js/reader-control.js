@@ -1,5 +1,6 @@
 import { createTag } from "./tags.js";
 import { t } from "./i18n.js";
+import { createIcon, setIconLabel } from "./icons.js";
 import {
     SPEECH_SUPPORTED,
     hasUsableVoice,
@@ -13,6 +14,43 @@ import {
     READER_RATES,
     onStatusChange,
 } from "./reader.js";
+
+// The icon of each label of the reader, a key of structure/ui-strings.json.
+const LABEL_ICONS = {
+    readerListen: "volume-2",
+    readerRestart: "skip-back",
+    readerPreviousParagraph: "rewind",
+    readerNextParagraph: "fast-forward",
+    readerReplay: "rotate-ccw",
+    readerPause: "pause",
+    readerResume: "play",
+    readerContinue: "play",
+    readerUnavailable: "volume-x",
+};
+
+/**
+ * @brief Writes one label of the reader in an element, its icon first.
+ *
+ * @param {Element} element
+ * @param {string} key a key of LABEL_ICONS
+ */
+function setLabel(element, key) {
+    setIconLabel(element, LABEL_ICONS[key], t(key));
+}
+
+/**
+ * @brief Builds one button of the control.
+ *
+ * @param {string} className its own class, "returnButton" comes with it
+ * @param {string} [key] a key of LABEL_ICONS; without it the button is left empty
+ *
+ * @returns {HTMLButtonElement}
+ */
+function createButton(className, key) {
+    const button = createTag("button", { class: `returnButton ${className}` });
+    if (key) setLabel(button, key);
+    return button;
+}
 
 /* What the bar of a phone leaves out, listed in its "more" menu: the label, the action, and
    whether it shows while reading or at rest. */
@@ -42,8 +80,8 @@ function createMoreMenu() {
             "aria-label": t("readerMore"),
             "aria-expanded": "false",
         },
-        { textContent: "\u22EF" },
     );
+    button.append(createIcon("ellipsis"));
     const menu = createTag("ul", { class: "readerMoreMenu" });
     const isOpen = () => menu.classList.contains("visible");
     const setOpen = open => {
@@ -55,11 +93,8 @@ function createMoreMenu() {
         button.focus({ preventScroll: true });
     };
     const items = MORE_ACTIONS.map(({ key, action, whileReading }) => {
-        const option = createTag(
-            "button",
-            { class: "readerMenuItem", type: "button" },
-            { textContent: t(key) },
-        );
+        const option = createTag("button", { class: "readerMenuItem", type: "button" });
+        setLabel(option, key);
         option.addEventListener("click", () => {
             dismiss();
             action();
@@ -105,37 +140,17 @@ export function createReaderControl() {
     const wrapper = createTag("div", { class: "readerControl" });
     hasUsableVoice().then(usable => {
         if (!usable) {
-            wrapper.replaceChildren(
-                createTag("p", { class: "readerUnavailableNotice" }, { textContent: t("readerUnavailable") })
-            );
+            const notice = createTag("p", { class: "readerUnavailableNotice" });
+            setLabel(notice, "readerUnavailable");
+            wrapper.replaceChildren(notice);
         }
     });
-    const listenButton = createTag(
-        "button",
-        { class: "returnButton readerListenButton" },
-        { textContent: t("readerListen") }
-    );
-    const restartButton = createTag(
-        "button",
-        { class: "returnButton readerRestartButton" },
-        { textContent: t("readerRestart") }
-    );
-    const primaryButton = createTag("button", { class: "returnButton readerPrimaryButton" });
-    const replayButton = createTag(
-        "button",
-        { class: "returnButton readerReplayButton" },
-        { textContent: t("readerReplay") }
-    );
-    const previousButton = createTag(
-        "button",
-        { class: "returnButton readerPreviousButton" },
-        { textContent: t("readerPreviousParagraph") }
-    );
-    const nextButton = createTag(
-        "button",
-        { class: "returnButton readerNextButton" },
-        { textContent: t("readerNextParagraph") }
-    );
+    const listenButton = createButton("readerListenButton", "readerListen");
+    const restartButton = createButton("readerRestartButton", "readerRestart");
+    const primaryButton = createButton("readerPrimaryButton");
+    const replayButton = createButton("readerReplayButton", "readerReplay");
+    const previousButton = createButton("readerPreviousButton", "readerPreviousParagraph");
+    const nextButton = createButton("readerNextButton", "readerNextParagraph");
     const rateWrapper = createTag("div", { class: "readerRateWrapper" });
     const rateButton = createTag(
         "button",
@@ -187,15 +202,15 @@ export function createReaderControl() {
         restartButton.classList.toggle("visible", !inProgress);
         listenButton.disabled = restartButton.disabled = !status.hasPlan;
         primaryButton.classList.toggle("visible", inProgress);
-        primaryButton.textContent = status.isPausedAtCode ? t("readerContinue")
-            : status.isPlaying ? t("readerPause")
-            : t("readerResume");
+        setLabel(primaryButton, status.isPausedAtCode ? "readerContinue"
+            : status.isPlaying ? "readerPause"
+            : "readerResume");
         replayButton.classList.toggle("visible", inProgress);
         previousButton.classList.toggle("visible", inProgress);
         nextButton.classList.toggle("visible", inProgress);
         more.applyStatus(inProgress, status.hasPlan);
         // Always visible (idle and playing alike), unlike the pairs above: a speed choice applies to whichever comes next.
-        rateButton.textContent = `⏱ ×${status.rate}`;
+        setIconLabel(rateButton, "timer", `×${status.rate}`);
         rateOptionButtons.forEach((optionButton, i) => {
             optionButton.classList.toggle("current", READER_RATES[i] === status.rate);
         });

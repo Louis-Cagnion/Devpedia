@@ -217,10 +217,18 @@
         background-color: var(--bg);
     }
 
+    /* Beside the name, the book takes no height from the column. */
     .sidebarHead .logo {
+        flex-direction: row;
+        gap: 0.4rem;
         min-height: 44px;
         padding-block: 0;
         line-height: 1.1;
+    }
+
+    .sidebarHead .logo .icon {
+        width: 1.2em;
+        height: 1.2em;
     }
 
     .sidebarHead .searchBox {

@@ -283,6 +283,37 @@ describe("reading bar", () => {
             /\.readerFloatingBar \.readerMoreWrapper\s*\{\s*display:\s*block;/);
     });
 
+    test("its buttons take icons from the sprite, which follow the state", async () => {
+        const reader = await import("../js/reader.js");
+        const symbol = selector => control.querySelector(`${selector} use`)
+            ?.getAttribute("href").split("#")[1];
+        const atRest = {
+            ".readerListenButton": "volume-2",
+            ".readerRestartButton": "skip-back",
+            ".readerPreviousButton": "rewind",
+            ".readerNextButton": "fast-forward",
+            ".readerReplayButton": "rotate-ccw",
+            ".readerRateButton": "timer",
+            ".readerMoreButton": "ellipsis",
+        };
+        for (const [selector, name] of Object.entries(atRest))
+            assert.equal(symbol(selector), name, selector);
+        assert.equal(control.querySelector(".readerListenButton").textContent,
+            STRINGS.fr.readerListen);
+        assert.match(control.querySelector(".readerRateButton").textContent, /^×/);
+        const primary = control.querySelector(".readerPrimaryButton");
+        const shown = () => [symbol(".readerPrimaryButton"), primary.textContent];
+        localStorage.setItem("devpedia-lang", "en");
+
+        await reader.startReading();
+        assert.deepEqual(shown(), ["pause", STRINGS.fr.readerPause]);
+        reader.triggerPrimaryAction();
+        assert.deepEqual(shown(), ["play", STRINGS.fr.readerResume]);
+
+        reader.clearReadingPlan();
+        localStorage.setItem("devpedia-lang", "");
+    });
+
     test("no popover attribute, which iOS 16 lacks", () => {
         assert.doesNotMatch(readText("js/reader-control.js"), /popover/);
     });

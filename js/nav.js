@@ -8,6 +8,7 @@ import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "
 import { initI18n, t } from "./i18n.js";
 import { appendWordmark, createLoadError, focusFrame } from "./page-parts.js";
 import { errorDetail } from "./graph-errors.js";
+import { createIcon } from "./icons.js";
 
 // The only texts written in the code: shown when ui-strings.json itself cannot be loaded.
 const FALLBACK_TEXTS = {
@@ -27,7 +28,10 @@ const WIDE_QUERY = "(min-width: 1100px)";
  */
 function createLogo() {
     const logo = createTag("a", {class: "logo", href: "./"});
-    appendWordmark(logo);
+    // One box for the name: a flex logo would split "Dev" from "pedia".
+    const name = createTag("span", {class: "logoName"});
+    appendWordmark(name);
+    logo.append(createIcon("book-open"), name);
     logo.addEventListener("click", (e) => {
         if (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
@@ -107,11 +111,12 @@ function placeControls(controls, navBar, sidebarHead) {
  * @returns {HTMLButtonElement}
  */
 function createMenuButton() {
-    return createTag(
+    const button = createTag(
         "button",
         {class: "NavBarButton", type: "button", "aria-label": t("mainMenu")},
-        {textContent: "\u2630"},
     );
+    button.append(createIcon("menu"));
+    return button;
 }
 
 /**

@@ -14,6 +14,7 @@ import { AUTO_ADVANCE_SILENCE_SECONDS } from "./reader-auto-advance-silence.js";
 import "./router-media-session.js";
 import { resolveNextChapterAcrossSite, resolvePreviousChapterAcrossSite } from "./router-chapter-order.js";
 import { t } from "./i18n.js";
+import { setIconLabel } from "./icons.js";
 import { resolveAcrossLanguages } from "./router-language-fallback.js";
 import {
     GRAPH_PAGE_ID,
@@ -229,7 +230,8 @@ onPlaybackComplete(() => {
     if (!next) return;
     const notices = [];
     document.querySelectorAll(".readerControl").forEach(control => {
-        const notice = createTag("p", { class: "readerAutoAdvanceNotice" }, { textContent: autoAdvanceNoticeText(AUTO_ADVANCE_SILENCE_SECONDS) });
+        const notice = createTag("p", { class: "readerAutoAdvanceNotice" });
+        setIconLabel(notice, "play", autoAdvanceNoticeText(AUTO_ADVANCE_SILENCE_SECONDS));
         control.append(notice);
         notices.push(notice);
     });
@@ -240,7 +242,9 @@ onPlaybackComplete(() => {
             autoAdvancePending = false;
             navigateToEntry(next);
         },
-        secondsRemaining => notices.forEach(notice => { notice.textContent = autoAdvanceNoticeText(secondsRemaining); })
+        secondsRemaining => notices.forEach(notice => {
+            setIconLabel(notice, "play", autoAdvanceNoticeText(secondsRemaining));
+        })
     );
 });
 

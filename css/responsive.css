@@ -47,9 +47,15 @@
         padding-inline: 0.4rem;
     }
     /* At 320px the placeholder keeps its whole word. */
+    /* The book over the name: 44px hold both, and the search keeps its width. */
     .navBar .logo {
-        padding-inline: 0;
+        padding: 0;
         font-size: 1.1rem;
+        line-height: 1.1;
+    }
+    .navBar .logo .icon {
+        width: 1.15em;
+        height: 1.15em;
     }
     .navBar .searchField {
         padding-inline: 0.4rem;
@@ -153,7 +159,7 @@
 
 @media (max-width: 480px) {
     /* below this width, the search bar + language button no longer fit alongside
-       their full label — drop the language name and keep only the 🌐 icon */
+       their full label: drop the language name and keep only the globe icon */
     .langLabel {
         display: none;
     }

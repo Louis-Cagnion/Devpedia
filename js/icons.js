@@ -20,6 +20,19 @@ export const INTERFACE_ICONS = [
     "minus",
     "locate-fixed",
     "circle-help",
+    "book-open",
+    "menu",
+    "globe",
+    "ellipsis",
+    "volume-2",
+    "volume-x",
+    "skip-back",
+    "play",
+    "pause",
+    "rotate-ccw",
+    "rewind",
+    "fast-forward",
+    "timer",
 ];
 const KNOWN = new Set([
     FALLBACK,
@@ -53,4 +66,16 @@ export function createIcon(name) {
     use.setAttribute("href", `${SPRITE}#${symbol}`);
     icon.append(use);
     return icon;
+}
+
+/**
+ * @brief Writes an icon and a text in an element, in place of what it holds. The text alone
+ * names a button: it stays if the sprite fails.
+ *
+ * @param {Element} element
+ * @param {string} name as for createIcon()
+ * @param {string} text
+ */
+export function setIconLabel(element, name, text) {
+    element.replaceChildren(createIcon(name), text);
 }

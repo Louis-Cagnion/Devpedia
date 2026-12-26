@@ -86,9 +86,12 @@ for (const lang of LANGUAGES) {
             test(name, () => assertNoFault(faults(lang, name)));
         }
 
-        test("homeIntro", () => {
-            const problem = fault(STRINGS[lang]?.homeIntro, Infinity);
-            assertNoFault(problem ? [`${lang} homeIntro: ${problem}`] : []);
+        test("no glyph or emoji in the labels of the reader", () => {
+            const drawn = Object.entries(STRINGS[lang])
+                .filter(([key]) => key.startsWith("reader"))
+                .filter(([, text]) => /[\p{So}\p{Sm}\p{Extended_Pictographic}]/u.test(text));
+
+            assert.deepEqual(drawn, []);
         });
     });
 }

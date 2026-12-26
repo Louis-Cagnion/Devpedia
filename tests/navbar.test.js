@@ -168,6 +168,31 @@ describe("logo", () => {
     });
 });
 
+describe("icons of the bars", () => {
+    const symbolsOf = selector => [...find(selector).querySelectorAll("use")]
+        .map(use => use.getAttribute("href").split("#")[1]);
+
+    test("the logo draws an open book before the name, which alone names the link", () => {
+        assert.deepEqual(symbolsOf(".logo"), ["book-open"]);
+        // getAttribute(): the className of an SVG element is no string.
+        assert.deepEqual([...find(".logo").children].map(one => one.getAttribute("class")),
+            ["icon", "logoName"]);
+        assert.equal(find(".logo .icon").getAttribute("aria-hidden"), "true");
+        assert.equal(find(".logo").textContent, "Devpedia");
+    });
+
+    test("the menu button is an icon with a name", () => {
+        assert.deepEqual(symbolsOf(".NavBarButton"), ["menu"]);
+        assert.equal(find(".NavBarButton").textContent, "");
+        assert.equal(find(".NavBarButton").getAttribute("aria-label"), STRINGS.fr.mainMenu);
+    });
+
+    test("the language button draws a globe beside the name of the language", () => {
+        assert.deepEqual(symbolsOf(".langButton"), ["globe"]);
+        assert.equal(find(".langButton").textContent, "Français");
+    });
+});
+
 describe("Ctrl+K", () => {
     for (const modifier of ["ctrlKey", "metaKey"]) {
         test(`${modifier} + K opens the search from the text of a chapter`, async () => {
