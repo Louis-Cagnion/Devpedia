@@ -1,14 +1,15 @@
 # TODO : Devpedia
 
-> Prochaine tâche : tâche 1.5 de la refonte (textes en 4 langues), branche `refonte-graphique`.
+> Prochaine tâche : tâche 1.5 de la refonte (relecture des textes français par Louis, puis traductions), branche `refonte-graphique`.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
-> 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : prochaine tâche 1.5, puis 1.4. Fusion dans `main` avec son accord seulement.
+> 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : prochaine tâche 1.5, puis 2.1. Fusion dans `main` avec son accord seulement.
 > 2. Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
-> Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), fond sur iPhone (point 1), vérifications Drupal et PowerShell (à proposer sur la machine Windows).
+> Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), fond sur iPhone (point 1, fond étoilé retiré par la refonte : texture à voir en 5.3), vérifications Drupal et PowerShell (à proposer sur la machine Windows).
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
 ## 0. Graphe des connaissances : défauts restants
+- `content/Sécurité/Fondamentaux/fondamentaux.md:7` : « Ce subject » au lieu de « Ce sujet » (à corriger sur la branche de contenu).
 - `npm audit` : 3 vulnérabilités hautes sous `linkedom` (dépendance de développement), à revoir quand `linkedom` accepte `htmlparser2` 11.
 - À essayer par Louis sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre ; touche « suivant » d'un casque pendant un chargement ; ouverture de « Notions liées » en 4G lente (gain non mesuré).
 - Au menu mobile, ouvrir un chapitre, un sujet ou une catégorie au clavier doit aussi laisser le focus sur `body` (déduit du code, non joué).
