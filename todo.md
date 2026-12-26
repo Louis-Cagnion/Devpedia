@@ -362,3 +362,8 @@ Même procédure que le point 2. Recherche dans `content/` faite le 23/12/2026 :
 - Même chapitre, pièges : la réponse du serveur n'a pas la forme du résultat de la fonction ; un JSON n'accepte que les guillemets doubles ; une valeur attendue calculée par le même code que la fonction testée est toujours d'accord avec elle ; la fausse fonction accepte toute adresse, donc un décalage de page qui n'avance pas passe inaperçu sans contrôle de l'adresse ; preuve d'un test : remettre le bug et le voir échouer.
 - `Tests/mocks-stubs-et-fakes-en-detail.md` (ajout) : ce qu'une fausse réponse ne vérifie jamais (réglage inconnu que le vrai serveur ignore sans erreur, forme réelle de la réponse), tableau fausse fonction, serveur local, appel réel.
 - `Langages/Python/variables.md` ou le chapitre qui présente les f-strings (ajout, après vérification) : accolades doublées `{{` et `}}` dans une f-string, jamais dans une chaîne ordinaire.
+
+## 56. Notions de la séance `get_next_line` face à un `malloc` en échec (session `/professor` du 26/12/2026)
+
+- `Langages/C/pointeurs.md` ou `Langages/C/memoire.md` (ajout, après relecture) : `free` ne remet pas le pointeur à `NULL` ; dans une variable `static`, l'adresse rendue survit d'un appel à l'autre, et le test `if (!ptr)` de l'appel suivant la croit valide (lecture après libération).
+- `Qualité, performance et outils/Qualité et architecture du code/sanitizers-et-tests-d-allocation.md` (ajout, `--wrap` y est déjà) : lire un rapport Valgrind (`Invalid read`, pile des appels lue de bas en haut, partie « Address ... free'd » qui dit qui a libéré, `definitely lost` contre `still reachable`) ; faire échouer chaque allocation tour à tour, puis rappeler la fonction après le premier échec.
