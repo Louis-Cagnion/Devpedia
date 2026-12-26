@@ -61,6 +61,22 @@ describe("versionSite", () => {
         assert.match(read(site, "js/i18n.js"), /ui-strings\.json\$\{search\}/);
     });
 
+    test("the icon sprite fetched by the code takes the version", () => {
+        const site = stagedSite();
+        versionSite(site, "abc123");
+
+        assert.match(read(site, "js/icons.js"), /"\.\/assets\/icons\/sprite\.svg\?v=abc123"/);
+    });
+
+    test("a sprite address that is not found stops the deployment", () => {
+        const site = stagedSite();
+        const source = read(site, "js/icons.js")
+            .replace('"./assets/icons/sprite.svg"', '"./assets/icons/other.svg"');
+        fs.writeFileSync(path.join(site, "js/icons.js"), source);
+
+        assert.throws(() => versionSite(site, "abc123"), /js\/: nothing matches .*sprite/);
+    });
+
     test("an address that is not found stops the deployment", () => {
         const site = stagedSite();
         fs.writeFileSync(path.join(site, "index.html"), "<head></head>");
