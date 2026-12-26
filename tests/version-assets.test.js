@@ -68,6 +68,22 @@ describe("versionSite", () => {
         assert.match(read(site, "js/icons.js"), /"\.\/assets\/icons\/sprite\.svg\?v=abc123"/);
     });
 
+    test("every ornament named by a stylesheet takes the version", () => {
+        const site = stagedSite();
+        versionSite(site, "abc123");
+        const css = read(site, "css/ornaments.css");
+
+        assert.match(css, /url\("\.\.\/assets\/ornaments\/frame\.svg\?v=abc123"\)/);
+        assert.doesNotMatch(css, /assets\/ornaments\/[^"?]+"/);
+    });
+
+    test("an ornament address that is not found stops the deployment", () => {
+        const site = stagedSite();
+        fs.writeFileSync(path.join(site, "css/ornaments.css"), "html { color: red; }");
+
+        assert.throws(() => versionSite(site, "abc123"), /css\/: nothing matches .*ornaments/);
+    });
+
     test("a sprite address that is not found stops the deployment", () => {
         const site = stagedSite();
         const source = read(site, "js/icons.js")

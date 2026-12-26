@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * @brief Adds `?v=<version>` to the addresses of the css, js, structure/ and icon sprite files
- * of a staged copy of the site, so that a browser cache never mixes two deployments.
- * Rewrites in place.
+ * @brief Adds `?v=<version>` to the addresses of the css, js, structure/, icon sprite and
+ * ornament files of a staged copy of the site, so that a browser cache never mixes two
+ * deployments. Rewrites in place.
  * Run with: node scripts/version-assets.js <site directory> <version>
  */
 import fs from "node:fs";
@@ -17,6 +17,10 @@ const LOCAL_ASSET = /\b(?:src|href)="(?:\.\/)?(?:js|css)\/[^"?]*"/;
 const ADDRESSES_IN_JS = [
     { name: "structure/", pattern: /(\.\/structure\/[^"'`\s?]+\.json)(?=["'`])/g },
     { name: "icon sprite", pattern: /(\.\/assets\/icons\/sprite\.svg)(?=["'`])/g },
+];
+/* Font files carry their upstream version in their name, ornaments do not. */
+const ADDRESSES_IN_CSS = [
+    { name: "ornament", pattern: /(url\(\s*["']?\.\.\/assets\/ornaments\/[^"'()\s?]+)/g },
 ];
 
 /**
@@ -68,7 +72,57 @@ function versionPage(html, query, modules) {
 }
 
 /**
- * @brief Versions a staged site: index.html and the file addresses written in js/.
+ * @brief Files of one folder of the site, subfolders included.
+ *
+ * @param {string} siteDir
+ * @param {string} folder
+ * @param {string} extension with its dot
+ *
+ * @returns {string[]} sorted paths relative to the site, with "/"
+ */
+function listFiles(siteDir, folder, extension) {
+    return fs.readdirSync(path.join(siteDir, folder), { recursive: true })
+        .filter(name => name.endsWith(extension))
+        .map(name => `${folder}/${name.split(path.sep).join("/")}`)
+        .sort();
+}
+
+/**
+ * @brief Versions the addresses written inside files, each kind found at least once.
+ *
+ * @param {string} siteDir
+ * @param {string[]} files paths relative to the site, all in the same folder
+ * @param {{name: string, pattern: RegExp}[]} addresses patterns global
+ * @param {string} query "?v=..."
+ *
+ * @returns {string} what was versioned, for the log
+ *
+ * @throws {Error} if a kind of address is found in no file
+ */
+function versionAddresses(siteDir, files, addresses, query) {
+    const folder = files[0]?.split("/")[0];
+    const counts = addresses.map(() => 0);
+    for (const name of files) {
+        const file = path.join(siteDir, name);
+        const source = fs.readFileSync(file, "utf-8");
+        const versioned = addresses.reduce(
+            (text, { pattern }, kind) => text.replace(pattern, address => {
+                counts[kind] += 1;
+                return `${address}${query}`;
+            }),
+            source,
+        );
+        if (versioned !== source) fs.writeFileSync(file, versioned);
+    }
+    addresses.forEach(({ pattern }, kind) => {
+        if (!counts[kind]) throw new Error(`${folder}/: nothing matches ${pattern}`);
+    });
+    return addresses.map(({ name }, kind) => `${counts[kind]} ${name}`).join(" and ")
+        + ` addresses in ${folder}/`;
+}
+
+/**
+ * @brief Versions a staged site: index.html and the file addresses written in js/ and css/.
  *
  * @param {string} siteDir holds index.html, css/ and js/
  * @param {string} version letters and digits, typically the commit hash
@@ -79,34 +133,17 @@ export function versionSite(siteDir, version) {
     if (!/^[0-9A-Za-z]+$/.test(version ?? ""))
         throw new Error(`version "${version}" refused: letters and digits expected`);
     const query = `?v=${version}`;
-    const modules = fs.readdirSync(path.join(siteDir, "js"), { recursive: true })
-        .filter(name => name.endsWith(".js"))
-        .map(name => `js/${name.split(path.sep).join("/")}`)
-        .sort();
+    const modules = listFiles(siteDir, "js", ".js");
+    const sheets = listFiles(siteDir, "css", ".css");
 
-    const counts = ADDRESSES_IN_JS.map(() => 0);
-    for (const module of modules) {
-        const file = path.join(siteDir, module);
-        const source = fs.readFileSync(file, "utf-8");
-        const versioned = ADDRESSES_IN_JS.reduce(
-            (text, { pattern }, kind) => text.replace(pattern, address => {
-                counts[kind] += 1;
-                return `${address}${query}`;
-            }),
-            source,
-        );
-        if (versioned !== source) fs.writeFileSync(file, versioned);
-    }
-    ADDRESSES_IN_JS.forEach(({ pattern }, kind) => {
-        if (!counts[kind]) throw new Error(`js/: nothing matches ${pattern}`);
-    });
+    const inScripts = versionAddresses(siteDir, modules, ADDRESSES_IN_JS, query);
+    const inSheets = versionAddresses(siteDir, sheets, ADDRESSES_IN_CSS, query);
 
     const index = path.join(siteDir, "index.html");
     const page = versionPage(fs.readFileSync(index, "utf-8"), query, modules);
     fs.writeFileSync(index, page);
     console.log(`Version ${version}: ${modules.length} modules mapped, `
-        + ADDRESSES_IN_JS.map(({ name }, kind) => `${counts[kind]} ${name}`).join(" and ")
-        + " addresses in js/.");
+        + `${inScripts}, ${inSheets}.`);
 }
 
 const isMainModule = process.argv[1]
