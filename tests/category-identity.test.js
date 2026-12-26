@@ -19,6 +19,8 @@ const SITE_SUBJECTS = SITE.flatMap(category =>
     (category.subjects ?? []).map(subject => `${category.id}/${subject.id}`));
 // Below this number of subjects, a group of one would tell nothing.
 const GROUPED_FROM = 4;
+// Beyond this number of subjects, a shade stops telling them apart. Logos are not counted.
+const SHARED_AT_MOST = 4;
 // What the page of the global graph has shown before the colours were written down.
 const MAP_COLOURS = {
     "fondamentaux": "#fcae9c",
@@ -96,6 +98,18 @@ describe("identity table", () => {
             const colours = subjects.map(subject => SUBJECTS[`${id}/${subject.id}`].color);
             assert.equal(new Set(colours).size, colours.length, `${id}: ${colours}`);
         }
+    });
+
+    test("a shade serves 4 subjects at most, logos aside", () => {
+        const users = {};
+        for (const [key, { color, icon }] of Object.entries(SUBJECTS))
+            if (!/^(lang|tech)-/.test(icon))
+                (users[color] ??= []).push(key);
+        const crowded = Object.entries(users)
+            .filter(([, keys]) => keys.length > SHARED_AT_MOST)
+            .map(([color, keys]) => `${color}: ${keys.join(", ")}`);
+
+        assert.deepEqual(crowded, []);
     });
 
     test("every colour reads at 3:1 on the page and on the graph frame", () => {
