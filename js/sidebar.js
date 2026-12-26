@@ -13,6 +13,7 @@ import { CATEGORIES, UNKNOWN_COLOR } from "./category-identity.js";
 import { createIcon } from "./icons.js";
 import { createNavLink } from "./page-parts.js";
 import { findCategory } from "./utils.js";
+import { renderOutline } from "./page-outline.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 // The switch of the dot marker: from the parent line down to the point of the path, 22px.
@@ -277,37 +278,6 @@ function renderTree(container, openState) {
 }
 
 /**
- * @brief Builds the "on this page" outline (the current chapter's `##`-`######` headings) into
- * `container`.
- *
- * @param {HTMLElement} container
- */
-function renderOutline(container) {
-    container.innerHTML = "";
-    if (!currentOutline.length)
-        return;
-    container.append(createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("onThisPage") }));
-    const ul = createTag("ul", { class: "pageOutlineList" });
-    currentOutline.forEach(({ level, id, text }) => {
-        const li = createTag("li", { class: `outline-h${level}` });
-        const link = createTag("a", { href: `#${id}` }, { textContent: text });
-        /* The browser's own "jump to fragment on click" never fires here (confirmed: even a
-           bare `location.hash = id` assignment, with no click/router involved, doesn't scroll
-           on this page) -- scrolled explicitly instead of relying on it. */
-        link.addEventListener("click", (e) => {
-            const target = document.getElementById(id);
-            if (!target) return;
-            e.preventDefault();
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-            history.pushState(null, "", `#${id}`);
-        });
-        li.append(link);
-        ul.append(li);
-    });
-    container.append(ul);
-}
-
-/**
  * @brief Scrolls the desktop sidebar just enough to show the current page's entry (a long
  * subject's chapter list otherwise leaves it out of sight after a prev/next navigation).
  */
@@ -367,9 +337,9 @@ function renderAll() {
     scrollCurrentEntryIntoView();
     // Fonts that arrive afterwards move the entries down.
     document.fonts?.ready.then(scrollCurrentEntryIntoView);
-    renderOutline(rightSidebarDiv.querySelector(".sidebarOutlineContainer"));
+    renderOutline(
+        rightSidebarDiv.querySelector(".sidebarOutlineContainer"), currentOutline);
     renderTree(mobileMenuDiv.querySelector(".sidebarTreeContainer"), mobileOpenState);
-    renderOutline(mobileMenuDiv.querySelector(".sidebarOutlineContainer"));
 }
 
 /**
@@ -483,7 +453,6 @@ export function initSidebars(initialCategories) {
     mobileMenuDiv.append(createMenu("graphLink menuGraphLink"));
     mobileMenuDiv.append(createTag("div", { class: "sidebarSectionTitle" }, { textContent: t("categories") }));
     mobileMenuDiv.append(createTag("div", { class: "sidebarTreeContainer" }));
-    mobileMenuDiv.append(createTag("div", { class: "sidebarOutlineContainer" }));
 
     /* Independent of .menuDiv (rather than living inside it): "Continuer après le bloc de
        code" must stay reachable without first reopening the hamburger menu. */

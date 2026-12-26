@@ -67,7 +67,9 @@ describe("protected reading caret", () => {
         test(`the text of a ${name} takes the caret and cannot be edited`, async () => {
             await site.openUrl(address);
             const texts = [...site.document.querySelectorAll(".pageBody")]
-                .flatMap(body => [...body.querySelectorAll(TEXT_SELECTOR)]);
+                .flatMap(body => [...body.querySelectorAll(TEXT_SELECTOR)])
+                // The folding outline is interface, not page text: the caret steps over it.
+                .filter(element => !element.closest(".pageOutlineBlock"));
             const outOfReach = texts.filter(element => !acceptsCaret(element))
                 .map(element => element.tagName);
 

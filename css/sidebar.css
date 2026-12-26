@@ -334,6 +334,45 @@
 .outline-h5 a::before { width: 0.34rem; height: 0.34rem; }
 .outline-h6 a::before { width: 0.28rem; height: 0.28rem; }
 
+/* The section on screen: a bar, a filled diamond and the colour of the text. */
+.pageOutlineList a {
+    border-inline-start: 3px solid transparent;
+}
+
+.pageOutlineList a[aria-current="location"] {
+    border-inline-start-color: var(--accent);
+    background-color: var(--bg-elevated);
+    color: var(--text);
+}
+
+.pageOutlineList a[aria-current="location"]::before {
+    background-color: var(--accent);
+}
+
+/* 44px for a finger, and in the folding block */
+@media (max-width: 1099px), (pointer: coarse) {
+    .pageOutlineList a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .pageOutlineList a::before {
+        flex: none;
+    }
+}
+
+/* Forced colours paint a transparent border too, and drop the fill of the diamond. */
+@media (forced-colors: active) {
+    .pageOutlineList a {
+        border-inline-start-color: Canvas;
+    }
+
+    .pageOutlineList a[aria-current="location"] {
+        border-inline-start-color: Highlight;
+    }
+}
+
 .pageOutlineList a:hover {
     background-color: var(--bg-hover);
     color: var(--accent);
@@ -343,3 +382,55 @@
 .pageOutlineList .outline-h4 { margin-inline-start: 1.3rem; }
 .pageOutlineList .outline-h5 { margin-inline-start: 2.2rem; }
 .pageOutlineList .outline-h6 { margin-inline-start: 3.2rem; }
+
+/* The same outline folded under the title, where there is no right panel. */
+.pageOutlineBlock {
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+}
+
+.pageOutlineBlock > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    list-style: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pageOutlineBlock > summary::-webkit-details-marker {
+    display: none;
+}
+
+.pageOutlineBlock > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.pageOutlineBlock > summary .icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+}
+
+.pageOutlineBlock[open] > summary .icon {
+    transform: rotate(90deg);
+}
+
+.pageOutlineBlock .pageOutlineList {
+    padding: 0 0.5rem 0.5rem;
+}
+
+.pageOutlineBlock a {
+    text-decoration: none;
+}
+
+@media (min-width: 1100px) {
+    .pageOutlineBlock {
+        display: none;
+    }
+}

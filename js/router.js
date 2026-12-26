@@ -39,6 +39,7 @@ import {
 } from "./page-parts.js";
 import { bindChapterShortcuts } from "./router-chapter-shortcuts.js";
 import { attachContentLinkHandler } from "./router-content-links.js";
+import { showPageOutline } from "./page-outline.js";
 
 /**
  * @brief Renders the result of {@link resolveAcrossLanguages}, in the active language if found
@@ -316,6 +317,7 @@ function generatePageContent(
     document.querySelector("main").append(pageDiv);
     setPageOutline(outline);
     syncSidebars();
+    showPageOutline(pageDiv, outline);
     buildReadingPlan(pageDiv);
     return pageDiv;
 }
@@ -509,6 +511,7 @@ function showNewGraphPage() {
     document.querySelector("main").append(pageDiv);
     setPageOutline([]);
     syncSidebars();
+    showPageOutline(pageDiv, []);
     window.scrollTo(0, 0);
 }
 

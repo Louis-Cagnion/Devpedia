@@ -59,7 +59,7 @@
     position: relative;
 }
 
-.readerRateMenu {
+.readerRateMenu, .readerMoreMenu {
     display: none;
     position: absolute;
     top: calc(100% + 0.4rem);
@@ -75,11 +75,11 @@
     z-index: 30;
 }
 
-.readerRateMenu.visible {
+.readerRateMenu.visible, .readerMoreMenu.visible {
     display: block;
 }
 
-.readerRateOption {
+.readerRateOption, .readerMenuItem {
     display: block;
     width: 100%;
     text-align: start;
@@ -92,9 +92,29 @@
     cursor: pointer;
 }
 
-.readerRateOption:hover {
+.readerRateOption:hover, .readerMenuItem:hover {
     background-color: var(--bg-hover);
     color: var(--accent);
+}
+
+/* The "more" menu, shown on a phone only (cf. responsive.css). */
+.readerMoreWrapper {
+    display: none;
+    position: relative;
+}
+
+.readerMoreMenu {
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+}
+
+.readerMenuItem {
+    min-height: 44px;
+}
+
+.readerMenuItem:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 .readerRateOption.current {

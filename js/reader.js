@@ -26,6 +26,7 @@ import {
     findVisibleEntryIndex,
     adjacentParagraphIndex,
 } from "./reader-navigation.js";
+import { scrollBehavior } from "./motion.js";
 
 /* Web Speech API only (no cloud TTS, no auto-hosted engine): the site is 100% static
    (GitHub Pages), so this is the only option with zero cost and zero infrastructure.
@@ -60,9 +61,10 @@ export function hasUsableVoice() {
    its `th`/`td` -- reading each cell in isolation was the exact complaint behind the table audit. */
 const LEAF_TAGS = new Set(["H2", "H3", "H4", "H5", "H6", "P", "LI"]);
 
-/* Router-generated UI, not page content -- cf. page-parts.js's createAppendPageNav and
-   createBreadcrumb, and router.js's generateChildList. */
-const IGNORED_SELECTOR = ".pageNav, .pageNavBottom, .pageBreadcrumb, .childList";
+/* Generated UI, not page content -- cf. page-parts.js's createAppendPageNav and
+   createBreadcrumb, router.js's generateChildList and page-outline.js's folding block. */
+const IGNORED_SELECTOR =
+    ".pageNav, .pageNavBottom, .pageBreadcrumb, .childList, .pageOutlineBlock";
 
 /* The reading plan: an ordered list of {kind: "speak", text, lang, group, highlightTarget, words}
    and {kind: "pause", element} entries, rebuilt by buildReadingPlan() on every page render.
@@ -551,7 +553,7 @@ function speakNext() {
         isPausedAtCode = true;
         pauseAudioEl();
         clearHighlight();
-        entry.element.scrollIntoView({ behavior: "smooth", block: "center" });
+        entry.element.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         notify();
         return;
     }
@@ -563,7 +565,7 @@ function speakNext() {
     /* Checked against the entry's own highlightTarget, not the whole leaf: a long paragraph's
        later clauses need their own scroll trigger too. */
     if (!isElementFullyVisible(entry.highlightTarget))
-        entry.highlightTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+        entry.highlightTarget.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     if (hasPregenAudio) speakNextViaAudio(entry);
     // canPlay() already keeps a French page with no pregen audio from reaching here at all.
     else if (!isFrenchPage()) {
@@ -669,7 +671,7 @@ export async function startFromVisible() {
     if (!canPlay()) return;
     resetPlayback();
     const index = findVisibleEntryIndex(plan);
-    plan[index]?.group?.scrollIntoView({ behavior: "smooth", block: "start" });
+    plan[index]?.group?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     planIndex = index;
     const myGeneration = generation;
     notifyOptimisticPlay();

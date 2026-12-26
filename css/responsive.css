@@ -36,11 +36,6 @@
         padding-bottom: 0.75rem;
         border-bottom: 1px solid var(--gold-line);
     }
-    .menuDiv .sidebarOutlineContainer {
-        margin-top: 1rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--border);
-    }
     /* the graph page reads nothing aloud */
     body:has(.graphPage) .readerFloatingBar {
         display: none;
@@ -95,26 +90,50 @@
         border-top: 1px solid var(--border);
         box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.4);
     }
+    /* One row: the buttons share the width and wrap their own text; only the notice of the
+       next chapter, or of a missing voice, takes a line of its own. */
     .readerFloatingBar .readerControl {
         flex-direction: row;
         flex-wrap: wrap;
         width: 100%;
+        font-size: 0.95rem;
     }
     .readerFloatingBar .readerListenButton,
     .readerFloatingBar .readerRestartButton,
     .readerFloatingBar .readerPrimaryButton,
     .readerFloatingBar .readerReplayButton,
     .readerFloatingBar .readerPreviousButton,
-    .readerFloatingBar .readerNextButton,
-    .readerFloatingBar .readerRateButton {
-        flex: 1 1 auto;
+    .readerFloatingBar .readerNextButton {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding-inline: 0.5rem;
         justify-content: center;
+        text-align: center;
+        overflow-wrap: break-word;
+    }
+    .readerFloatingBar .readerRateButton,
+    .readerFloatingBar .readerMoreButton {
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        height: 100%;
+        padding-inline: 0.5rem;
+    }
+    .readerFloatingBar .readerAutoAdvanceNotice,
+    .readerFloatingBar .readerUnavailableNotice {
+        flex: 1 0 100%;
     }
     /* The bar itself is pinned to the bottom of the screen here, so a menu opening downward (the
        desktop default) would land below the viewport -- open upward instead. */
-    .readerFloatingBar .readerRateMenu {
+    .readerFloatingBar .readerRateMenu,
+    .readerFloatingBar .readerMoreMenu {
         top: auto;
         bottom: calc(100% + 0.4rem);
+        inset-inline: auto 0;
+    }
+    .readerFloatingBar .readerRateOption {
+        min-height: 44px;
     }
 }
 
@@ -122,6 +141,16 @@
 @media (max-width: 599.98px) {
     .pageNav {
         display: none;
+    }
+    /* The bar keeps the main action and the speed; the rest is in its menu. */
+    .readerFloatingBar .readerRestartButton,
+    .readerFloatingBar .readerPreviousButton,
+    .readerFloatingBar .readerNextButton,
+    .readerFloatingBar .readerReplayButton {
+        display: none;
+    }
+    .readerFloatingBar .readerMoreWrapper {
+        display: block;
     }
 }
 
