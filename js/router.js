@@ -319,7 +319,7 @@ function generatePageContent(textInfos, pageId, withReturnButton, previousChapte
     }
     appendBottomChapterNav(pageDiv, pageId, previousChapter, nextChapter, navigateToEntry);
     attachContentLinkHandler(pageDiv, navigateToTarget);
-    document.body.append(pageDiv);
+    document.querySelector("main").append(pageDiv);
     setPageOutline(outline);
     syncSidebars();
     buildReadingPlan(pageDiv);
@@ -511,7 +511,7 @@ function showNewGraphPage() {
     appState.navigationStack = [{type: 'home'}];
     const pageDiv = createGraphPage(GRAPH_PAGE_ID);
     attachContentLinkHandler(pageDiv, navigateToTarget);
-    document.body.append(pageDiv);
+    document.querySelector("main").append(pageDiv);
     setPageOutline([]);
     syncSidebars();
     window.scrollTo(0, 0);

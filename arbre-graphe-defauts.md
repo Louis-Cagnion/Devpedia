@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 2.2 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 2.3 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -29,8 +29,9 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 1.4 builder sonnet/medium : liseré et texture de fond
 - [v] 1.5 builder sonnet/medium, haiku/medium : descriptions en 4 langues
 - [v] 2.1 builder sonnet/low : `js/page-parts.js`, LF, 100 captures identiques
-- À décider par Louis (éléments des maquettes absents du plan) : description sous chaque « Notion liée » (textes déjà dans `structure/graph-desc-*.json`), numéros de ligne des blocs de code
-- [ ] suite : section 9 du plan, 2.2 à 5.3 (18 tâches)
+- Décision de Louis (26/12/2026) : « les 2 » (description sous chaque « Notion liée » en 3.7, numéros de ligne en 3.6) ; « quand le nouveau front est utilisable tu peux le push sur main » : après les étapes 2 et 3 et le contrôle complet (5.2), sans attendre les illustrations
+- [v] 2.2 builder opus/medium : grille de page, 220 tests, aucun débordement
+- [ ] suite : section 9 du plan, 2.3 à 5.3 (17 tâches)
 
 ## Faits pour la suite
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
@@ -46,4 +47,9 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - A3 : `validateInternalLinks` (`scripts/generate-struct.js:253`) vérifie encore les liens écrits dans du code.
 - A2 : `descriptionKey` n'est plus qu'un ré-export de `chapterKey` ; B1 remplace ses usages et le retire.
 - 2.1 : fil d'Ariane et précédent/suivant sont dans `js/page-parts.js`, sans import de `router.js` (actions en paramètres) ; ce sont des `<button>`, 2.5 les passe en liens. `.returnButton` est aussi la classe des boutons du lecteur.
+- 2.3 : hauteur du liseré et des colonnes suit `--navbar-height` (à mettre à 0 si la barre haute disparaît sur ordinateur).
+- 2.4 : colonnes en `sticky`, garder leur `scroll-padding-block` ; entrée active du menu hors écran au premier chargement (défaut antérieur, refaire défiler après `document.fonts.ready`).
+- 2.5 : `.pageMain` est un conteneur (`@container`) ; reprendre les règles « Reflow » de `css/layout.css` ; tout libellé neuf en flex ou grille : `overflow-wrap: anywhere`, à mesurer dans les 4 langues.
+- 2.6 : `behavior: "smooth"` en dur (`js/sidebar.js:171`, `js/reader.js:554, 566, 672`), à couper sous mouvement réduit.
+- 3.5 : retirer `max-width: 900px` de `.page`, texte limité à 68 caractères.
 - Captures « avant » : exporter `HEAD` hors dépôt et y lier `audio/`, sinon les boutons de lecture sont grisés.

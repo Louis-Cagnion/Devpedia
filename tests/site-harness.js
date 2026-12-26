@@ -164,6 +164,8 @@ export async function startSite({ readMarkdown = readText } = {}) {
     };
     site.setLanguage("");
     await initI18n();
-    window.document.body.append(initSidebars(appState.categories).menuDiv);
+    const { leftSidebar, rightSidebar, menuDiv } = initSidebars(appState.categories);
+    const main = window.document.createElement("main");
+    window.document.body.append(leftSidebar, main, rightSidebar, menuDiv);
     return site;
 }

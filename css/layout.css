@@ -1,0 +1,162 @@
+/* Page grid: the framed content between two side columns from 1100px, alone below. */
+
+/* --frame-gap separates the frame from the window's edges and from the columns. */
+:root {
+    --frame-gap: 8px;
+}
+
+@media (min-width: 600px) {
+    :root {
+        --frame-gap: 12px;
+    }
+}
+
+/* The bottom margin also clears the mobile reading bar, whose height holds the safe area. */
+.pageMain {
+    --frame-gap-bottom: calc(
+        max(var(--floating-bar-height, 0px), env(safe-area-inset-bottom)) + var(--frame-gap)
+    );
+    container-type: inline-size;
+    min-width: 0;
+    /* Fills the window even while a page loads, and never makes it scroll on its own. */
+    min-height: calc(
+        100svh - var(--navbar-height, 57px) - var(--frame-gap) - var(--frame-gap-bottom)
+    );
+    margin-block: var(--frame-gap) var(--frame-gap-bottom);
+    margin-left: max(var(--frame-gap), env(safe-area-inset-left));
+    margin-right: max(var(--frame-gap), env(safe-area-inset-right));
+    padding: var(--frame-corner);
+    scroll-margin-top: calc(var(--navbar-height, 57px) + var(--frame-gap));
+}
+
+/* Reflow at 320px or with a doubled text size: a long word breaks rather than leaving the
+   frame. "anywhere" where the box would otherwise be as wide as its longest word. */
+.pageMain {
+    overflow-wrap: break-word;
+}
+
+.pageMain :is(h1, h2, h3, h4, h5, h6, legend, label),
+.pageMain :is(summary, .childButton, .pageBreadcrumb) {
+    overflow-wrap: anywhere;
+}
+
+.pageMain fieldset {
+    min-width: 0;
+}
+
+.pageMain :is(.pageBreadcrumb, .relatedZoom) {
+    flex-wrap: wrap;
+}
+
+/* A previous/next button is never narrower than its longest word. */
+.pageMain :is(.prevButton, .nextButton, .chapterNavLabel) {
+    min-width: min-content;
+}
+
+/* In em, so that a doubled text size counts as a narrow frame: one button per row. */
+@container (max-width: 19em) {
+    .pageMain :is(.pageNav, .pageNavBottom) {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pageMain :is(.prevButton, .nextButton, .chapterNavLabel) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .pageMain :is(.prevButton, .nextButton) {
+        justify-content: space-between;
+        width: 100%;
+        max-width: none;
+    }
+}
+
+.pageMain:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Above the window until the keyboard reaches it; fixed, it adds no width to the page. */
+.skipLink {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 8px);
+    left: calc(env(safe-area-inset-left) + 8px);
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    transform: translateY(-200%);
+}
+
+.skipLink:focus {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+    transform: none;
+}
+
+@media (min-width: 1100px) {
+    /* In vw at most: a doubled text size must not leave the content without room. */
+    .pageGrid {
+        --side-left: min(15rem, 22vw);
+        --side-right: min(15rem, 22vw);
+        display: grid;
+        grid-template-columns: var(--side-left) minmax(0, 1fr) var(--side-right);
+        max-width: 1760px;
+        margin-inline: auto;
+    }
+
+    /* The scroll padding keeps the current entry off the window's own scroll padding:
+       bringing it into view then moves this column alone. */
+    .leftSidebar, .rightSidebar {
+        display: block;
+        position: sticky;
+        top: var(--navbar-height, 57px);
+        align-self: start;
+        height: calc(100vh - var(--navbar-height, 57px));
+        height: calc(100dvh - var(--navbar-height, 57px));
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+        scroll-padding-block: 1.25rem;
+        padding: 1.25rem 1rem;
+    }
+
+    .leftSidebar {
+        border-right: 1px solid var(--border);
+    }
+
+    .rightSidebar {
+        border-left: 1px solid var(--border);
+    }
+
+    /* The graph page has no outline nor reader: the graph takes the right column's room. */
+    .pageGrid:has(.graphPage) {
+        grid-template-columns: var(--side-left) minmax(0, 1fr);
+    }
+
+    .pageGrid:has(.graphPage) .rightSidebar {
+        display: none;
+    }
+
+    /* The graph shares out the height of the frame, which stays usable in a low window. */
+    .pageMain:has(.graphPage) {
+        display: flex;
+        flex-direction: column;
+        height: calc(
+            100dvh - var(--navbar-height, 57px) - var(--frame-gap) - var(--frame-gap-bottom)
+        );
+        min-height: calc(36rem + 2 * var(--frame-corner));
+    }
+}
+
+@media (min-width: 1440px) {
+    .pageGrid {
+        --side-left: min(17rem, 22vw);
+        --side-right: min(18rem, 22vw);
+    }
+}

@@ -424,8 +424,8 @@ Chaque tâche se fait dans l'ordre test, code, contrôle, puis commit sur la bra
 | 3.3 Catégories | `js/router.js`, `js/page-parts.js` | 12 pages relues ; plus aucun titre « Description » ; titre et icône à la couleur | 3.2 | sonnet, medium |
 | 3.4 Sous-catégories | `js/router.js`, `js/page-parts.js` | C (31 chapitres), Renforcer l'authentification (1) et XML (0) corrects | 3.3 | sonnet, medium |
 | 3.5 Prose des chapitres | `css/content.css`, `css/charts.css`, `js/parser.js`, `js/reader.js`, `js/frontmatter.js` | Un `h1`, niveaux sans saut ; empreinte du plan de lecture inchangée ; lignes de 68 caractères ; le plus long chapitre relu | 3.4 | opus, medium |
-| 3.6 Blocs de code | `css/code.css`, `js/code-copy.js`, `js/router.js` | Texte copié égal à la source, tabulations et lignes vides comprises ; bouton non lu, non atteint par le curseur, atteint par Tab | 3.5 | sonnet, medium |
-| 3.7 Graphe | `js/graph-page.js`, `js/graph-controls.js`, `js/graph-list.js`, `css/graph.css` | Critères du tableau de la section 5 ; tests du graphe verts ; clavier et toucher rejoués | 2.2, 1.2, 1.5, corrections du graphe finies | sonnet, high |
+| 3.6 Blocs de code | `css/code.css`, `js/code-copy.js`, `js/router.js` | Texte copié égal à la source, tabulations et lignes vides comprises ; bouton non lu, non atteint par le curseur, atteint par Tab ; numéros de ligne non copiés, non lus, hors du curseur | 3.5 | sonnet, medium |
+| 3.7 Graphe | `js/graph-page.js`, `js/graph-controls.js`, `js/graph-list.js`, `css/graph.css` | Critères du tableau de la section 5 ; tests du graphe verts ; clavier et toucher rejoués ; description sous chaque « Notion liée » (`structure/graph-desc-*.json`) | 2.2, 1.2, 1.5, corrections du graphe finies | sonnet, high |
 | 3.8 Échec de chargement | `js/utils.js`, `js/router.js`, `js/page-parts.js` | Fichier bloqué : message et « Réessayer » dans le cadre, navigation utilisable | 3.6 | sonnet, medium |
 
 ### Étape 4 : illustrations de la V1
@@ -564,6 +564,7 @@ Plan validé par Louis le 25/12/2026, recommandations comprises, sauf D8 : préc
 D1 à D4 et D9 se tranchent sur la planche d'essai (0.1), pas sur ce texte.
 
 Choix de Louis sur la planche (25/12/2026), qui priment sur les recommandations et les tâches :
+- Ajouts du 26/12/2026 : numéros de ligne des blocs de code (tâche 3.6) et description sous chaque « Notion liée » (tâche 3.7).
 - Police : Source Serif 4 partout (D1 : A).
 - Recherche et langue : dans la barre gauche (D2 : C) ; la tâche 2.3 change en conséquence.
 - Barre gauche : les 12 catégories, la branche active ouverte (D3 : A).
