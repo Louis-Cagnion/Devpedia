@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 1.5 (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : 2.1 (refonte, branche `refonte-graphique`)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -27,7 +27,7 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 1.2 builder sonnet/medium : table des couleurs, icônes et groupes
 - [v] 1.3 builder sonnet/medium : sprite d'icônes, dessins validés par Louis le 26/12/2026
 - [v] 1.4 builder sonnet/medium : liseré et texture de fond
-- [~] 1.5 builder sonnet/medium : textes français, à relire avant les traductions
+- [v] 1.5 builder sonnet/medium, haiku/medium : descriptions en 4 langues
 - [ ] suite : section 9 du plan, 2.1 à 5.3 (19 tâches)
 
 ## Faits pour la suite
