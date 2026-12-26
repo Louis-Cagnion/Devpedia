@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * @brief Adds `?v=<version>` to the addresses of the css, js and structure/ files of a staged
- * copy of the site, so that a browser cache never mixes two deployments. Rewrites in place.
+ * @brief Adds `?v=<version>` to the addresses of the css, js, structure/ and icon sprite files
+ * of a staged copy of the site, so that a browser cache never mixes two deployments.
+ * Rewrites in place.
  * Run with: node scripts/version-assets.js <site directory> <version>
  */
 import fs from "node:fs";
@@ -12,8 +13,11 @@ const STYLESHEET = /(<link\b[^>]*\bhref=")(css\/[^"?]+\.css)(")/g;
 const CLASSIC_SCRIPT = /(<script src=")(js\/[^"?]+\.js)(")/g;
 const MODULE_SCRIPT = /<script type="module" src="(js\/[^"?]+\.js)"><\/script>/g;
 const LOCAL_ASSET = /\b(?:src|href)="(?:\.\/)?(?:js|css)\/[^"?]*"/;
-/* A whole address between quotes; js/i18n.js builds its own from its module address. */
-const STRUCTURE_FILE = /(\.\/structure\/[^"'`\s?]+\.json)(?=["'`])/g;
+/* Whole addresses between quotes; js/i18n.js builds its own from its module address. */
+const ADDRESSES_IN_JS = [
+    { name: "structure/", pattern: /(\.\/structure\/[^"'`\s?]+\.json)(?=["'`])/g },
+    { name: "icon sprite", pattern: /(\.\/assets\/icons\/sprite\.svg)(?=["'`])/g },
+];
 
 /**
  * @brief Replaces every match of a pattern, which must match at least once.
@@ -64,7 +68,7 @@ function versionPage(html, query, modules) {
 }
 
 /**
- * @brief Versions a staged site: index.html and the structure/ addresses written in js/.
+ * @brief Versions a staged site: index.html and the file addresses written in js/.
  *
  * @param {string} siteDir holds index.html, css/ and js/
  * @param {string} version letters and digits, typically the commit hash
@@ -80,23 +84,29 @@ export function versionSite(siteDir, version) {
         .map(name => `js/${name.split(path.sep).join("/")}`)
         .sort();
 
-    let structureCount = 0;
+    const counts = ADDRESSES_IN_JS.map(() => 0);
     for (const module of modules) {
         const file = path.join(siteDir, module);
         const source = fs.readFileSync(file, "utf-8");
-        const versioned = source.replace(STRUCTURE_FILE, address => {
-            structureCount += 1;
-            return `${address}${query}`;
-        });
+        const versioned = ADDRESSES_IN_JS.reduce(
+            (text, { pattern }, kind) => text.replace(pattern, address => {
+                counts[kind] += 1;
+                return `${address}${query}`;
+            }),
+            source,
+        );
         if (versioned !== source) fs.writeFileSync(file, versioned);
     }
-    if (!structureCount) throw new Error(`js/: nothing matches ${STRUCTURE_FILE}`);
+    ADDRESSES_IN_JS.forEach(({ pattern }, kind) => {
+        if (!counts[kind]) throw new Error(`js/: nothing matches ${pattern}`);
+    });
 
     const index = path.join(siteDir, "index.html");
     const page = versionPage(fs.readFileSync(index, "utf-8"), query, modules);
     fs.writeFileSync(index, page);
     console.log(`Version ${version}: ${modules.length} modules mapped, `
-        + `${structureCount} structure/ addresses in js/.`);
+        + ADDRESSES_IN_JS.map(({ name }, kind) => `${counts[kind]} ${name}`).join(" and ")
+        + " addresses in js/.");
 }
 
 const isMainModule = process.argv[1]

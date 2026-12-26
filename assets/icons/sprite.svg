@@ -1,0 +1,551 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+    <!-- Icons of Lucide (ISC, see LICENSE-lucide.txt). The lang-* and tech-* symbols
+      are drawn for this site; icon-accent is the second colour of a logo. -->
+    <symbol id="graduation-cap" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0
+            0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+        <path d="M22 10v6" />
+        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+    </symbol>
+    <symbol id="code-xml" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="m18 16 4-4-4-4" />
+        <path d="m6 8-4 4 4 4" />
+        <path d="m14.5 4-5 16" />
+    </symbol>
+    <symbol id="settings" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0
+            1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0
+            0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0
+            1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0
+            3.319-1.915" />
+        <circle cx="12" cy="12" r="3" />
+    </symbol>
+    <symbol id="database" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+        <path d="M3 12a9 3 0 0 0 18 0" />
+    </symbol>
+    <symbol id="square-check" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="m16 9-5.5 5.5L8 12" />
+    </symbol>
+    <symbol id="cloud" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />
+    </symbol>
+    <symbol id="network" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="16" y="16" width="6" height="6" rx="1" />
+        <rect x="2" y="16" width="6" height="6" rx="1" />
+        <rect x="9" y="2" width="6" height="6" rx="1" />
+        <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+        <path d="M12 12V8" />
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1
+            1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1
+            1z" />
+    </symbol>
+    <symbol id="brain" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 18V5" />
+        <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" />
+        <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" />
+        <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" />
+        <path d="M18 18a4 4 0 0 0 2-7.465" />
+        <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" />
+        <path d="M6 18a4 4 0 0 1-2-7.465" />
+        <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" />
+    </symbol>
+    <symbol id="monitor" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="20" height="14" x="2" y="3" rx="2" />
+        <line x1="8" x2="16" y1="21" y2="21" />
+        <line x1="12" x2="12" y1="17" y2="21" />
+    </symbol>
+    <symbol id="box" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1
+            1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+        <path d="m3.3 7 8.7 5 8.7-5" />
+        <path d="M12 22V12" />
+    </symbol>
+    <symbol id="layers" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0
+            1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+        <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+        <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    </symbol>
+    <symbol id="hard-drive" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M10 16h.01" />
+        <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2
+            0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+        <path d="M21.946 12.013H2.054" />
+        <path d="M6 16h.01" />
+    </symbol>
+    <symbol id="workflow" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="8" height="8" x="3" y="3" rx="2" />
+        <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+        <rect width="8" height="8" x="13" y="13" rx="2" />
+    </symbol>
+    <symbol id="sigma" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0
+            0 0 .4.8H17a1 1 0 0 0 1-1v-2" />
+    </symbol>
+    <symbol id="axis-3d" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M13.5 10.5 15 9" />
+        <path d="M4 4v15a1 1 0 0 0 1 1h15" />
+        <path d="M4.293 19.707 6 18" />
+        <path d="m9 15 1.5-1.5" />
+    </symbol>
+    <symbol id="lang-c" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M15.5 9a4 4 0 1 0 0 6" />
+    </symbol>
+    <symbol id="lang-cpp" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <g stroke-width="1.5">
+        <path d="M9 9.75a2.75 2.75 0 1 0 0 4.5" />
+        <path d="M12.5 10.5v3M11 12h3" />
+        <path d="M17.5 10.5v3M16 12h3" />
+        </g>
+    </symbol>
+    <symbol id="lang-php" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <ellipse cx="12" cy="12" rx="11" ry="8" />
+        <g stroke-width="1.5">
+        <path d="M5 17v-7h1.5a2 2 0 0 1 0 4H5" />
+        <path d="M10.5 14V7m0 3H12a1.5 1.5 0 0 1 1.5 1.5V14" />
+        <path d="M16 17v-7h1.5a2 2 0 0 1 0 4H16" />
+        </g>
+    </symbol>
+    <symbol id="lang-python" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 7.5H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h3V14a2 2 0 0 1 2-2h4a2 2 0 0 0 2-2V5a2
+            2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2.5" />
+        <path d="M12 16.5h7a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-3V10a2 2 0 0 1-2 2h-4a2 2 0 0 0-2
+            2v5a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.5" style="stroke: var(--icon-accent,
+            currentColor)" />
+        <circle cx="11" cy="5.25" r="1" fill="currentColor" stroke="none" />
+        <circle cx="13" cy="18.75" r="1" stroke="none" style="fill: var(--icon-accent,
+            currentColor)" />
+    </symbol>
+    <symbol id="lang-javascript" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M10.5 8v6.25a1.75 1.75 0 0 1-3.5 0" />
+        <path d="M17 9c-.4-.65-1.1-1-2-1-1.2 0-2 .7-2 1.75 0 2.5 4 1.75 4 4.5 0 1.05-.8 1.75-2
+            1.75-.9 0-1.65-.4-2-1.1" />
+    </symbol>
+    <symbol id="lang-html" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3.5 3h17L19 18.5 12 21l-7-2.5Z" />
+        <path d="M15.5 7.5h-7l.5 4.25h6l-.4 4.25-2.6 1-2.6-1" />
+    </symbol>
+    <symbol id="lang-css" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3.5 3h17L19 18.5 12 21l-7-2.5Z" />
+        <path d="M8.5 7.5h7L15 16l-3 1-3-1" />
+        <path d="M10 11.75h5.25" />
+    </symbol>
+    <symbol id="lang-bash" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="m6 9 3 3-3 3" />
+        <path d="M12 15h5" />
+    </symbol>
+    <symbol id="lang-zsh" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="m6 9 3 3-3 3" />
+        <path d="M12 15h5" />
+    </symbol>
+    <symbol id="lang-powershell" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="m6 9 3 3-3 3" />
+        <path d="M12 15h5" />
+    </symbol>
+    <symbol id="lang-ocaml" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 21v-5l-2-3c0-2 1-3 2.5-3.5C5.5 6 7 4.5 9 4.5s3.5 2 4 5c.3 1.5 2.5 2
+            2.5-.5V6a2 2 0 0 1 2-2h2L22 6.5V8h-3v4c0 2.5-1 3.5-2 4.5V21" />
+        <path d="M8 21v-5c2 1 4 1 6 0l-.5 5" />
+    </symbol>
+    <symbol id="lang-dsl" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3 3 7.5l9 4.5 9-4.5Z" />
+        <path d="m3 12 9 4.5 9-4.5" />
+        <path d="m3 16.5 9 4.5 9-4.5" />
+    </symbol>
+    <symbol id="lang-xml" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="m7 7-5 5 5 5" />
+        <path d="m17 7 5 5-5 5" />
+        <path d="m14 5-4 14" />
+    </symbol>
+    <symbol id="blocks" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1
+            1 0 0 0-1-1H2" />
+        <rect x="14" y="2" width="8" height="8" rx="1" />
+    </symbol>
+    <symbol id="gauge" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="m12 14 4-4" />
+        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+    </symbol>
+    <symbol id="tech-git" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M10.6 2.6a2 2 0 0 1 2.8 0l8 8a2 2 0 0 1 0 2.8l-8 8a2 2 0 0 1-2.8 0l-8-8a2 2 0
+            0 1 0-2.8Z" />
+        <path d="M9 6l6.5 6.5M12 9v7" />
+        <circle cx="12" cy="9" r="1.75" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="16" r="1.75" fill="currentColor" stroke="none" />
+        <circle cx="15.5" cy="12.5" r="1.75" fill="currentColor" stroke="none" />
+    </symbol>
+    <symbol id="table-2" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3 9h18" />
+        <path d="M9 3v18" />
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+    </symbol>
+    <symbol id="chart-scatter" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+        <circle cx="18.5" cy="5.5" r=".5" fill="currentColor" />
+        <circle cx="11.5" cy="11.5" r=".5" fill="currentColor" />
+        <circle cx="7.5" cy="16.5" r=".5" fill="currentColor" />
+        <circle cx="17.5" cy="14.5" r=".5" fill="currentColor" />
+        <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+    </symbol>
+    <symbol id="binary" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="14" y="14" width="4" height="6" rx="2" />
+        <rect x="6" y="4" width="4" height="6" rx="2" />
+        <path d="M6 20h4" />
+        <path d="M14 10h4" />
+        <path d="M6 14h2v6" />
+        <path d="M14 4h2v6" />
+    </symbol>
+    <symbol id="file-search" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4
+            2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+        <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+        <circle cx="11.5" cy="14.5" r="2.5" />
+        <path d="M13.3 16.3 15 18" />
+    </symbol>
+    <symbol id="arrow-left-right" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M8 3 4 7l4 4" />
+        <path d="M4 7h16" />
+        <path d="m16 21 4-4-4-4" />
+        <path d="M20 17H4" />
+    </symbol>
+    <symbol id="tech-docker" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 12h16c.25-2 1.75-3 4-2.5-.25 2-1.5 3.25-3.25 3.25C17.5 17.5 14 20 9.5 20 5
+            20 2 17 2 12Z" />
+        <path d="M4 12V8h12v4M8 12V4h4v8" />
+        <circle cx="7" cy="15.75" r="1" fill="currentColor" stroke="none" />
+    </symbol>
+    <symbol id="tech-kubernetes" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12.0 1.5 20.21 5.45 22.24 14.34 16.56 21.46 7.44 21.46 1.76 14.34 3.79 5.45Z"
+            />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M12.0 9.5L12.0 5.5M13.95 10.44L17.08 7.95M14.44 12.56L18.34 13.45M13.08
+            14.25L14.82 17.86M10.92 14.25L9.18 17.86M9.56 12.56L5.66 13.45M10.05 10.44L6.92
+            7.95" />
+    </symbol>
+    <symbol id="infinity" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8" />
+    </symbol>
+    <symbol id="server-cog" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="m10.852 14.772-.383.923" />
+        <path d="M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923" />
+        <path d="m13.148 9.228.383-.923" />
+        <path d="m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544" />
+        <path d="m14.772 10.852.923-.383" />
+        <path d="m14.772 13.148.923.383" />
+        <path d="M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5"
+            />
+        <path d="M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5"
+            />
+        <path d="M6 18h.01" />
+        <path d="M6 6h.01" />
+        <path d="m9.228 10.852-.923-.383" />
+        <path d="m9.228 13.148-.923.383" />
+    </symbol>
+    <symbol id="scaling" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path d="M14 15H9v-5" />
+        <path d="M16 3h5v5" />
+        <path d="M21 3 9 15" />
+    </symbol>
+    <symbol id="cpu" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 20v2" />
+        <path d="M12 2v2" />
+        <path d="M17 20v2" />
+        <path d="M17 2v2" />
+        <path d="M2 12h2" />
+        <path d="M2 17h2" />
+        <path d="M2 7h2" />
+        <path d="M20 12h2" />
+        <path d="M20 17h2" />
+        <path d="M20 7h2" />
+        <path d="M7 20v2" />
+        <path d="M7 2v2" />
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <rect x="8" y="8" width="8" height="8" rx="1" />
+    </symbol>
+    <symbol id="globe" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+    </symbol>
+    <symbol id="bug" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 20v-9" />
+        <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" />
+        <path d="M14.12 3.88 16 2" />
+        <path d="M21 21a4 4 0 0 0-3.81-4" />
+        <path d="M21 5a4 4 0 0 1-3.55 3.97" />
+        <path d="M22 13h-4" />
+        <path d="M3 21a4 4 0 0 1 3.81-4" />
+        <path d="M3 5a4 4 0 0 0 3.55 3.97" />
+        <path d="M6 13H2" />
+        <path d="m8 2 1.88 1.88" />
+        <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" />
+    </symbol>
+    <symbol id="fingerprint" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+        <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+        <path d="M2 12a10 10 0 0 1 18-6" />
+        <path d="M2 16h.01" />
+        <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+        <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+        <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+        <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+    </symbol>
+    <symbol id="ticket" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0
+            0-2-2H4a2 2 0 0 0-2 2Z" />
+        <path d="M13 5v2" />
+        <path d="M13 17v2" />
+        <path d="M13 11v2" />
+    </symbol>
+    <symbol id="key-round" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1
+            1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0
+            1 0-4-4z" />
+        <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+    </symbol>
+    <symbol id="smartphone" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
+        <path d="M12 18h.01" />
+    </symbol>
+    <symbol id="crosshair" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="22" x2="18" y1="12" y2="12" />
+        <line x1="6" x2="2" y1="12" y2="12" />
+        <line x1="12" x2="12" y1="6" y2="2" />
+        <line x1="12" x2="12" y1="22" y2="18" />
+    </symbol>
+    <symbol id="brain-circuit" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 13h4" />
+        <path d="M12 18h6a2 2 0 0 1 2 2v1" />
+        <path d="M12 8h8" />
+        <path d="M12 9a4.17 4.17 0 0 1-3 4" />
+        <path d="M16 8V5a2 2 0 0 1 2-2" />
+        <path d="M6 18a4 4 0 0 1-2-7.465" />
+        <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" />
+        <path d="M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518" />
+        <circle cx="16" cy="13" r=".5" fill="currentColor" />
+        <circle cx="18" cy="3" r=".5" fill="currentColor" />
+        <circle cx="20" cy="21" r=".5" fill="currentColor" />
+        <circle cx="20" cy="8" r=".5" fill="currentColor" />
+    </symbol>
+    <symbol id="message-square-text" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2
+            21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+        <path d="M7 11h10" />
+        <path d="M7 15h6" />
+        <path d="M7 7h8" />
+    </symbol>
+    <symbol id="bot" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 8V4H8" />
+        <rect width="16" height="12" x="4" y="8" rx="2" />
+        <path d="M2 14h2" />
+        <path d="M20 14h2" />
+        <path d="M15 13v2" />
+        <path d="M9 13v2" />
+    </symbol>
+    <symbol id="sliders-horizontal" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M10 5H3" />
+        <path d="M12 19H3" />
+        <path d="M14 3v4" />
+        <path d="M16 17v4" />
+        <path d="M21 12h-9" />
+        <path d="M21 19h-5" />
+        <path d="M21 5h-7" />
+        <path d="M8 10v4" />
+        <path d="M8 12H3" />
+    </symbol>
+    <symbol id="scan-eye" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+        <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+        <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+        <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+        <circle cx="12" cy="12" r="1" />
+        <path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0
+            0 0 13.888 0" />
+    </symbol>
+    <symbol id="audio-lines" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 10v3" />
+        <path d="M6 6v11" />
+        <path d="M10 3v18" />
+        <path d="M14 8v7" />
+        <path d="M18 5v13" />
+        <path d="M22 10v3" />
+    </symbol>
+    <symbol id="scale" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3v18" />
+        <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" />
+        <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" />
+        <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" />
+        <path d="M7 21h10" />
+    </symbol>
+    <symbol id="gamepad-2" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <line x1="6" x2="10" y1="11" y2="11" />
+        <line x1="8" x2="8" y1="9" y2="13" />
+        <line x1="15" x2="15.01" y1="12" y2="12" />
+        <line x1="18" x2="18.01" y1="10" y2="10" />
+        <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0
+            0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17
+            18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4
+            0 0 0 17.32 5" />
+    </symbol>
+    <symbol id="split" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M16 3h5v5" />
+        <path d="M8 3H3v5" />
+        <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />
+        <path d="m15 9 6-6" />
+    </symbol>
+    <symbol id="users" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <circle cx="9" cy="7" r="4" />
+    </symbol>
+    <symbol id="square-kanban" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M8 7v7" />
+        <path d="M12 7v4" />
+        <path d="M16 7v9" />
+    </symbol>
+    <symbol id="generic" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4
+            2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+        <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+    </symbol>
+</svg>
