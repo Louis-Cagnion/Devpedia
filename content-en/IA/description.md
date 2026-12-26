@@ -2,7 +2,7 @@
 order: 9
 ---
 
-# Description
+# AI
 
 This section covers modern artificial intelligence, starting from a common foundation (**Fundamentals of Deep Learning**: how a model learns and works internally), then three families of models built on that foundation depending on the type of data handled: text, up to large language models (**NLP and LLM**, followed by concrete application examples in **LLM Applications**), images, in particular character recognition (**Vision and OCR**), and audio, speech synthesis (**AI Voice**). A separate family, **Structured Decision Models**, stands apart from the generative approach of these text models, favoring fast, calibrated decisions that code can consume directly. The **Production and Governance** part covers what surrounds an AI system once in real use: monitoring, regulation, obligations on the data flowing through it, whatever the modality involved.
 

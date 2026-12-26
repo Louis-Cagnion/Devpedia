@@ -65,7 +65,7 @@ export function buildNavUrl(categoryId, subjectId, pageId) {
 
 /* True while replayingUrl() is replaying the current URL (initial load, back/forward), making
    pushNavUrl() below a no-op. Every click to a new page must call pushNavUrl() itself, including
-   generateChildList() callbacks in router.js -- skipping it stuck the URL on the previous page
+   the index's callbacks in router.js -- skipping it stuck the URL on the previous page
    (Louis, 2026-08-16). */
 let isReplayingUrl = false;
 

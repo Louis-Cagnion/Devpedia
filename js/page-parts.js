@@ -38,7 +38,7 @@ export function createNavLink(href, onOpen, attributes = {}) {
 }
 
 /**
- * @brief Moves the bottom prev/next row below the child list, which is appended after the page
+ * @brief Moves the bottom prev/next row below the index, which is appended after the page
  * content was generated.
  *
  * @param {HTMLElement} pageDiv

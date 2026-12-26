@@ -1,0 +1,55 @@
+/* Page of a category or of a subject (js/page-section.js): title, introduction and count.
+   The index below is styled by css/index-list.css. */
+
+/* The grid of a category takes the whole frame. */
+.page.categoryPage {
+    max-width: none;
+}
+
+.page.sectionPage .sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: 0;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    line-height: 1.15;
+}
+
+.page.sectionPage .sectionTitle::before {
+    content: none;
+}
+
+.sectionTitle span {
+    min-width: 0;
+}
+
+.page.categoryPage .sectionTitle {
+    color: var(--identity-color);
+}
+
+.sectionTitle .icon {
+    flex-shrink: 0;
+    color: var(--identity-color);
+}
+
+/* The introduction is read on the page itself, without the panel of a chapter's text. */
+.page.sectionPage .pageBody > p {
+    padding: 0;
+    background: none;
+    clip-path: none;
+    font-size: 1.1rem;
+    line-height: 1.55;
+}
+
+.page .categoryMeta {
+    margin: 0 0 1rem;
+    padding: 0;
+    background: none;
+    clip-path: none;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}

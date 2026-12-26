@@ -75,9 +75,6 @@
     .searchKeys {
         display: none;
     }
-    .childList {
-        grid-template-columns: 1fr;
-    }
     .readerFloatingBar {
         display: flex;
         position: fixed;

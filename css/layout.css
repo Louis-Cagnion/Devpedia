@@ -36,7 +36,7 @@
 }
 
 .pageMain :is(h1, h2, h3, h4, h5, h6, legend, label),
-.pageMain :is(summary, .childButton, .pageBreadcrumb) {
+.pageMain :is(summary, .pageBreadcrumb) {
     overflow-wrap: anywhere;
 }
 

@@ -62,9 +62,9 @@ export function hasUsableVoice() {
 const LEAF_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6", "P", "LI"]);
 
 /* Generated UI, not page content -- cf. page-parts.js's createAppendPageNav and
-   createBreadcrumb, router.js's generateChildList, page-outline.js and page-home.js. */
-const IGNORED_SELECTOR = ".pageNav, .pageNavBottom, .pageBreadcrumb, .childList, "
-    + ".pageOutlineBlock, .homeReader, .homeAccess, .homeIndex";
+   createBreadcrumb, page-outline.js, page-home.js, page-section.js and page-index.js. */
+const IGNORED_SELECTOR = ".pageNav, .pageNavBottom, .pageBreadcrumb, .pageOutlineBlock, "
+    + ".homeReader, .homeAccess, .homeIndex, .categoryMeta, .pageIndex";
 
 /* The reading plan: an ordered list of {kind: "speak", text, lang, group, highlightTarget, words}
    and {kind: "pause", element} entries, rebuilt by buildReadingPlan() on every page render.

@@ -13,7 +13,7 @@ import {
 import { AUTO_ADVANCE_SILENCE_SECONDS } from "./reader-auto-advance-silence.js";
 import "./router-media-session.js";
 import { resolveNextChapterAcrossSite, resolvePreviousChapterAcrossSite } from "./router-chapter-order.js";
-import { t, tEntityLabel } from "./i18n.js";
+import { t } from "./i18n.js";
 import { resolveAcrossLanguages } from "./router-language-fallback.js";
 import {
     GRAPH_PAGE_ID,
@@ -35,12 +35,12 @@ import {
     appendBottomChapterNav,
     createAppendPageNav,
     createBreadcrumb,
-    moveBottomNavToEnd,
 } from "./page-parts.js";
 import { bindChapterShortcuts } from "./router-chapter-shortcuts.js";
 import { attachContentLinkHandler } from "./router-content-links.js";
 import { showPageOutline } from "./page-outline.js";
 import { decorateHomePage, focusHomeIndex } from "./page-home.js";
+import { decorateSectionPage } from "./page-section.js";
 
 /**
  * @brief Renders the result of {@link resolveAcrossLanguages}, in the active language if found
@@ -282,7 +282,6 @@ function makeBodyCaretNavigable(bodyDiv) {
  * @param {{categoryId: string, subjectId: string|null, id: string, label: string}|null} [nextChapter]
  * @param {HTMLElement|null} [breadcrumb]
  * @param {string|null} [notice] shown when this page had to be substituted from another language
- * @param {string|null} [titleOverride] translated title to use instead of the page's own `#` heading
  * @param {string|null} [extraClass] extra class on the page div (e.g. "chapterPage" for a stylized background)
  * @param {function(HTMLElement)|null} [decorate] changes the page div before it is read
  *
@@ -295,7 +294,6 @@ function generatePageContent(
     nextChapter = null,
     breadcrumb = null,
     notice = null,
-    titleOverride = null,
     extraClass = null,
     decorate = null,
 ) {
@@ -310,11 +308,6 @@ function generatePageContent(
     pageDiv.append(bodyDiv);
     const outline = parseAppendText(bodyDiv, pageId, text);
     makeBodyCaretNavigable(bodyDiv);
-    if (titleOverride) {
-        const titleEl = pageDiv.querySelector(".pageTitle");
-        if (titleEl)
-            titleEl.textContent = titleOverride;
-    }
     appendBottomChapterNav(pageDiv, pageId, previousChapter, nextChapter, navigateToEntry);
     attachContentLinkHandler(pageDiv, navigateToTarget);
     document.querySelector("main").append(pageDiv);
@@ -324,28 +317,6 @@ function generatePageContent(
     showPageOutline(pageDiv, outline);
     buildReadingPlan(pageDiv);
     return pageDiv;
-}
-
-/**
- * @brief Builds and appends a clickable list of subjects or chapters.
- *
- * @param {HTMLElement} pageDiv where the list will be attached to
- * @param {Array} items subjects or chapters to list
- * @param {string} listId
- * @param {Function} onSelect called with the selected item
- */
-function generateChildList(pageDiv, items, listId, onSelect) {
-    const ul = createTag("ul", {class: `childList ${listId}List`})
-    items.forEach(item => {
-        // A subject needs a translated label; a chapter's label is already translated at the source.
-        const label = Array.isArray(item.chapters) ? tEntityLabel("subjectLabels", item.id, item.label) : item.label;
-        const button = createTag("button", {class: `childButton ${item.id}button`}, {textContent: label})
-        button.addEventListener("click", (e) => onSelect(item));
-        const li = createTag("li", {class: `${listId}List`});
-        li.append(button);
-        ul.append(li);
-    });
-    pageDiv.append(ul);
 }
 
 /** @brief Renders the home page. Pushes a bare URL (no query params) rather than buildNavUrl()'s usual "?c=...", since "acceuil" isn't a real struct.json entry. */
@@ -361,7 +332,6 @@ export async function generateHomePage() {
     generatePageContent(
         homeInfos,
         'acceuil',
-        null,
         null,
         null,
         null,
@@ -434,10 +404,27 @@ async function renderChapter(categoryId, path, chapter, subjectId = null, resolv
         currentNextChapter,
         createBreadcrumb(category, subject, chapter, loadCategory, navigateToSubject),
         fallbackNoticeFor(lang),
-        null,
         "chapterPage",
     );
     appendRelatedNotions(pageDiv, {categoryId, subjectId, pageId: chapter.id});
+}
+
+/**
+ * @brief Binds the layout of a category's or subject's page to the pages its index opens.
+ *
+ * @param {Object} category
+ * @param {Object|null} subject null for the category's own page
+ * @param {string} lang language of every page opened from this one
+ *
+ * @returns {function(HTMLElement)} for generatePageContent()'s `decorate`
+ */
+function sectionDecorator(category, subject, lang) {
+    return pageDiv => decorateSectionPage(pageDiv, {
+        category,
+        subject,
+        onSubject: one => renderResolvedTarget({lang, category, subject: one, chapter: null}),
+        onChapter: chapter => renderResolvedTarget({lang, category, subject, chapter}),
+    });
 }
 
 /**
@@ -457,20 +444,16 @@ async function renderSubject(category, subject, lang = appState.lang) {
     const path = `./${contentDir}/${category.folder}/${subject.folder}/${subject.id}.md`;
     const subjectInfos = await fetchFileToTextOrJson(path, 'text');
     if (render !== currentRender) return;
-    const pageDiv = generatePageContent(
+    generatePageContent(
         subjectInfos,
         subject.id,
         currentPreviousChapter,
         currentNextChapter,
         createBreadcrumb(category, subject, null, loadCategory, navigateToSubject),
         fallbackNoticeFor(lang),
-        tEntityLabel("subjectLabels", subject.id, subject.label),
+        "sectionPage subjectPage",
+        sectionDecorator(category, subject, lang),
     );
-    generateChildList(pageDiv, subject.chapters ?? [], subject.id, (chapter) => {
-        pushNavUrl(buildNavUrl(category.id, subject.id, chapter.id));
-        renderChapter(category.id, `./${contentDir}/${category.folder}/${subject.folder}/${chapter.id}.md`, chapter, subject.id, category, subject, lang);
-    });
-    moveBottomNavToEnd(pageDiv);
 }
 
 /**
@@ -489,26 +472,16 @@ async function renderCategory(category, lang = appState.lang) {
     const contentDir = getContentDir(lang);
     const pageInfos = await fetchFileToTextOrJson(`./${contentDir}/${category.folder}/description.md`, 'text');
     if (render !== currentRender) return;
-    const pageDiv = generatePageContent(
+    generatePageContent(
         pageInfos,
         category.id,
         currentPreviousChapter,
         currentNextChapter,
         createBreadcrumb(category, null, null, loadCategory, navigateToSubject),
         fallbackNoticeFor(lang),
+        "sectionPage categoryPage",
+        sectionDecorator(category, null, lang),
     );
-    if (category.subjects) {
-        generateChildList(pageDiv, category.subjects, category.id, (subject) => {
-            pushNavUrl(buildNavUrl(category.id, subject.id, subject.id));
-            renderSubject(category, subject, lang);
-        });
-    } else if (category.chapters) {
-        generateChildList(pageDiv, category.chapters, category.id, (chapter) => {
-            pushNavUrl(buildNavUrl(category.id, null, chapter.id));
-            renderChapter(category.id, `./${contentDir}/${category.folder}/${chapter.id}.md`, chapter, null, category, null, lang);
-        });
-    }
-    moveBottomNavToEnd(pageDiv);
 }
 
 /** @brief Opens the page of the global graph. No-op if it's already the one displayed. */

@@ -83,7 +83,7 @@ export function formatCategoryCount(count) {
  *
  * @returns {string}
  */
-function identityStyle(identity) {
+export function identityStyle(identity) {
     const accent = identity?.accent ? `; --icon-accent: ${identity.accent}` : "";
     return `--identity-color: ${identity?.color ?? UNKNOWN_COLOR}${accent}`;
 }
