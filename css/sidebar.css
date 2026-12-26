@@ -316,9 +316,8 @@
     line-height: 1.3;
 }
 
-/* same shrinking-diamond motif as the category/subject/chapter tree and the chapter's own
-   headings, instead of a plain bullet -- size again reads as heading depth (outline-h2..h6,
-   set by sidebar.js's renderOutline() from the actual heading level). */
+/* Same shrinking diamond as the category/subject/chapter tree: its size reads as the depth of
+   the heading (outline-h2..h6, set by createOutlineList() in page-outline.js). */
 .pageOutlineList a::before {
     content: "";
     display: inline-block;
@@ -328,10 +327,10 @@
     vertical-align: middle;
 }
 
-.outline-h2 a::before { width: 0.85rem; height: 0.85rem; }
-.outline-h3 a::before { width: 0.7rem; height: 0.7rem; }
-.outline-h4 a::before { width: 0.4rem; height: 0.4rem; }
-.outline-h5 a::before { width: 0.34rem; height: 0.34rem; }
+.outline-h2 a::before { width: 0.7rem; height: 0.7rem; }
+.outline-h3 a::before { width: 0.4rem; height: 0.4rem; }
+.outline-h4 a::before { width: 0.34rem; height: 0.34rem; }
+.outline-h5 a::before,
 .outline-h6 a::before { width: 0.28rem; height: 0.28rem; }
 
 /* The section on screen: a bar, a filled diamond and the colour of the text. */
@@ -379,8 +378,9 @@
     text-decoration: none;
 }
 
-.pageOutlineList .outline-h4 { margin-inline-start: 1.3rem; }
-.pageOutlineList .outline-h5 { margin-inline-start: 2.2rem; }
+.pageOutlineList .outline-h3 { margin-inline-start: 1.3rem; }
+.pageOutlineList .outline-h4 { margin-inline-start: 2.2rem; }
+.pageOutlineList .outline-h5,
 .pageOutlineList .outline-h6 { margin-inline-start: 3.2rem; }
 
 /* The same outline folded under the title, where there is no right panel. */

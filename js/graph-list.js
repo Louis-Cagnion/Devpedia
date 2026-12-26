@@ -169,7 +169,7 @@ export function chapterList(heading, chapters) {
         const section = element(
             "div",
             "relatedGroup",
-            createTag("h4", {}, { textContent: category }),
+            createTag("h3", {}, { textContent: category }),
             element("ul", null, ...items),
         );
         // The diamond of the heading takes the colour of the category's dots.
@@ -179,7 +179,7 @@ export function chapterList(heading, chapters) {
     return element(
         "div",
         null,
-        createTag("h3", {}, { textContent: `${heading} (${chapters.length})` }),
+        createTag("h2", {}, { textContent: `${heading} (${chapters.length})` }),
         element("div", "relatedGroups", ...sections),
     );
 }

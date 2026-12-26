@@ -27,9 +27,9 @@ describe("backslashes and code spans", () => {
     });
 
     test("a code span ending with a backslash shows it in a heading and the outline", () => {
-        const { page, outline } = render("## Couper par `\\`");
+        const { page, outline } = render("# Titre", "## Couper par `\\`");
 
-        assert.equal(page.querySelector("h3").innerHTML, "Couper par <code>\\</code>");
+        assert.equal(page.querySelector("h2").innerHTML, "Couper par <code>\\</code>");
         assert.equal(outline[0].text, "Couper par \\");
     });
 

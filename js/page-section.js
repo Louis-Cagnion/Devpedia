@@ -7,7 +7,7 @@ import { createTag } from "./tags.js";
 import { tEntityLabel } from "./i18n.js";
 import { createIcon } from "./icons.js";
 import { findSubject } from "./utils.js";
-import { moveBottomNavToEnd } from "./page-parts.js";
+import { moveBottomNavToEnd, resetTitle } from "./page-parts.js";
 import { CATEGORIES } from "./category-identity.js";
 import {
     countChapters,
@@ -18,21 +18,17 @@ import {
 } from "./page-index.js";
 
 /**
- * @brief Puts the h1 in place of the title written in the Markdown: the translated name of the
- * category, with its icon and colour, or of the subject.
+ * @brief Rewrites the title of the page: the translated name of the category, with its icon
+ * and colour, or of the subject.
  *
- * @param {HTMLElement} body the .pageBody of the page
+ * @param {HTMLElement} pageDiv
  * @param {Object} category
  * @param {Object|null} subject
  */
-function replaceTitle(body, category, subject) {
-    const written = body.querySelector(".pageTitle");
+function rewriteTitle(pageDiv, category, subject) {
     const entry = subject ?? category;
     const kind = subject ? "subjectLabels" : "categoryLabels";
-    const title = createTag(
-        "h1",
-        {class: "pageTitle sectionTitle", id: written?.id ?? entry.id},
-    );
+    const title = resetTitle(pageDiv, "sectionTitle");
     if (!subject) {
         const identity = CATEGORIES[category.id];
         title.setAttribute("style", identityStyle(identity));
@@ -43,13 +39,11 @@ function replaceTitle(body, category, subject) {
         {},
         {textContent: tEntityLabel(kind, entry.id, entry.label)},
     ));
-    written?.remove();
-    body.prepend(title);
 }
 
 /**
  * @brief Turns the rendered text of a description into a category's or subject's page. Call
- * before the reading plan is built, since the title is replaced.
+ * before the reading plan is built, since the title is rewritten.
  *
  * @param {HTMLElement} pageDiv
  * @param {{category: Object, subject: Object|null, onSubject: function(Object),
@@ -57,7 +51,7 @@ function replaceTitle(body, category, subject) {
  *   actions take a subject or a chapter of the struct
  */
 export function decorateSectionPage(pageDiv, {category, subject, onSubject, onChapter}) {
-    replaceTitle(pageDiv.querySelector(".pageBody"), category, subject);
+    rewriteTitle(pageDiv, category, subject);
     if (subject) {
         const chapters = subject.chapters ?? [];
         pageDiv.append(createChapterList(category.id, subject.id, chapters, onChapter));

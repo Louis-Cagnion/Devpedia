@@ -18,6 +18,26 @@ export function appendWordmark(element) {
 }
 
 /**
+ * @brief Empties the title of a page for the caller to write it anew, keeping its id. A text
+ * without title, as when its file is missing, receives one.
+ *
+ * @param {HTMLElement} pageDiv
+ * @param {string} className added to the title
+ *
+ * @returns {HTMLHeadingElement}
+ */
+export function resetTitle(pageDiv, className) {
+    let title = pageDiv.querySelector(".pageTitle");
+    if (!title) {
+        title = createTag("h1", {class: "pageTitle"});
+        pageDiv.querySelector(".pageBody").prepend(title);
+    }
+    title.classList.add(className);
+    title.replaceChildren();
+    return title;
+}
+
+/**
  * @brief Builds a real link which a plain click follows in place. A modified or middle click
  * is left to the browser, which opens the address.
  *

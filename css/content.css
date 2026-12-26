@@ -1,13 +1,24 @@
-/* page layout, common to home / category / subject / chapter pages. */
-.page {
-    position: relative;
-    max-width: 900px;
-    margin: 0 auto;
+/* Text of a page (js/parser.js) and its navigation rows, common to every page. */
+
+/* A line of 68 characters on average: "0", the unit "ch", is wider than most letters.
+   Code, tables, charts and the rules of the sections take the whole frame. */
+.pageBody {
+    --measure: 60ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+
+.pageBody > :is(p, blockquote, .content-list) {
+    max-width: var(--measure);
+}
+
+/* Short presentations, under a title whose width they share. */
+:is(.homePage, .categoryPage) .pageBody {
+    --measure: none;
 }
 
 /* Without this, moving the caret near the end of a page can auto-scroll it exactly behind
-   .readerFloatingBar: that bar is fixed, so scrolling alone (the margin of <main>) doesn't
-   stop the browser from placing the caret at a screen position it covers. */
+   .readerFloatingBar, which is fixed: the margin of <main> alone doesn't stop the browser. */
 html {
     scroll-padding-bottom: calc(var(--floating-bar-height, 0px) + 1rem);
 }
@@ -18,140 +29,139 @@ html {
     outline: none;
 }
 
-/* Dense-prose text gets an actual opaque panel on the page's textured background, the same
-   "raised surface" token already used for blockquote/table elsewhere on the site.
-   A parallelogram rather than a plain rectangle -- top edge offset from the bottom edge, same
-   lean as the diagonal band cutting across the reference image's diamonds -- so it reads as
-   part of the same graphic language rather than a generic rounded card. clip-path replaces
-   border-radius here: a polygon's corners are sharp by construction, rounding them back in
-   would need a more complex path than this shape calls for. */
-.page p {
-    position: relative;
-    background-color: rgba(0, 0, 0, 0.45);
-    padding: 0.6rem 1.3rem;
-    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 100%, 1rem 100%);
-}
-
-/* Corner brackets (gradient accents on every single paragraph/list item) were dropped here:
-   on a page with a dozen+ paragraphs, that much repeated color read as noise rather than
-   structure. The parallelogram + dark panel above already sets p/li apart from plain text on
-   the texture -- color is reserved for the rarer, more structural elements below (titles,
-   blockquote, tables, code), where it still reads as deliberate rather than repetitive. */
-
-/* List items can't just reuse .page p's rule above: clip-path clips its whole element,
-   pseudo-elements included, even ones positioned outside the box via a negative inset -- so a
-   marker placed to the left of a clipped <li> gets clipped away exactly like the native
-   ::marker did (see the fix further down), and a marker placed *inside* the clip region sits on
-   top of the dark panel instead of outside it, which Louis asked to avoid. The panel here moves
-   to a ::after inset from the left by a fixed gutter (1.3rem), carrying its own clip-path scoped
-   to *its own* box -- the <li> itself stays completely unclipped, so a ::before marker anywhere
-   on it, gutter included, always renders. */
-.page .content-list li {
-    position: relative;
-    isolation: isolate;
-    padding: 0.6rem 1.2rem 0.6rem 2.6rem;
-}
-
-.page .content-list li::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-inline-start: 1.3rem;
-    inset-inline-end: 0;
-    inset-block: 0;
-    background-color: rgba(0, 0, 0, 0.45);
-    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 100%, 1rem 100%);
-}
-
-/* Diamond accent echoing the sidebar's category markers, tying a page's own titles back
-   to the site's new theme instead of leaving them as plain text over the texture. */
-.page .pageTitle,
-.page h3, .page h4, .page h5, .page h6 {
-    position: relative;
-    padding-inline-start: 1.6rem;
-}
-
-.page .pageTitle::before,
-.page h3::before, .page h4::before, .page h5::before, .page h6::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    top: 0.5em;
-    border: 1px solid var(--accent);
-    transform: translateY(-50%) rotate(45deg);
-}
-
-/* shrinks with heading depth, same principle as the sidebar's category/subject/chapter
-   diamonds: size alone reads as how deep a heading sits in the page's own outline */
-.page .pageTitle::before { width: 1rem; height: 1rem; }
-.page h3::before { width: 0.8rem; height: 0.8rem; }
-.page h4::before { width: 0.6rem; height: 0.6rem; }
-.page h5::before { width: 0.5rem; height: 0.5rem; }
-.page h6::before { width: 0.4rem; height: 0.4rem; }
-
-.page .pageTitle {
-    border-bottom: 2px solid transparent;
-    border-image: linear-gradient(90deg, var(--accent-warm), var(--accent)) 1;
-}
-
-/* Subtitles get the same gradient-bar idea as .pageTitle, but sized to the text itself
-   (width: fit-content) rather than the full line, and the gradient reversed -- reads as a
-   section break rather than a repeat of the main title's full-width treatment. */
-.page h3, .page h4, .page h5, .page h6 {
-    width: fit-content;
-    padding-bottom: 0.3rem;
-    border-bottom: 2px solid transparent;
-    border-image: linear-gradient(90deg, var(--accent), var(--accent-warm)) 1;
-}
-
-/* underlined even at rest (unlike the global `a`) — a link whose label is itself an inline
-   code span has no color of its own to read as a link by (`code` sets its own text color,
-   overriding the inherited one), so the underline is what actually marks it as clickable */
-.page a {
-    text-decoration: underline;
-}
-
-.pageTitle {
-    color: var(--accent);
-    font-size: 1.6rem;
-    margin: 0 0 1rem 0;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid var(--border);
-}
-
-h3, h4, h5, h6 {
-    color: var(--text);
-    margin: 1.5rem 0 0.5rem 0;
-}
-
-/* Every element scrollIntoView() can target during read-aloud playback, so its start lands below
-   the sticky navbar instead of hidden behind it -- scroll-margin-top isn't inherited, so each
-   finer-grained target (.readerSegment/code/tr, not just the whole h2-h6/p/li) needs its own. */
-h2, h3, h4, h5, h6, p, li, .readerSegment, code, tr {
+/* Every element scrollIntoView() can target during read-aloud playback, so its start lands
+   below the sticky navbar: scroll-margin-top isn't inherited, each target needs its own. */
+h1, h2, h3, h4, h5, h6, p, li, .readerSegment, code, tr {
     scroll-margin-top: calc(var(--navbar-height, 57px) + 1rem);
 }
 
-h3 {
-    font-size: 1.25rem;
+/* ───── Headings ───── */
+
+.pageTitle {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    line-height: 1.15;
+    text-wrap: balance;
 }
 
-h4, h5, h6 {
-    font-size: 1.1rem;
-    color: var(--accent-strong);
+.pageBody :is(h2, h3, h4, h5, h6) {
+    margin: 2rem 0 0.75rem;
+    line-height: 1.25;
 }
 
-p {
-    color: var(--text-muted);
-    line-height: 1.6;
+/* Thick segment, title, thin rule to the end of the last line. Not a flex container: the
+   text, its code and its links would each become a column. */
+.pageBody h2 {
+    --segment: min(var(--rule-segment), 10cqi);
+    position: relative;
+    margin-top: 2.5rem;
+    padding-inline-start: calc(var(--segment) + min(1rem, 3cqi));
+    overflow-x: clip;
+    font-size: 1.75rem;
 }
 
-strong {
-    color: var(--text);
+/* Centred on the rule of ::after when the title holds on one line. */
+.pageBody h2::before {
+    content: "";
+    position: absolute;
+    top: calc(0.675em - 2.5px);
+    inset-inline-start: 0;
+    width: var(--segment);
+    border-top: 4px solid var(--gold-strong);
+}
+
+/* As wide as the title but taking no room on the line, so it never wraps alone; the title
+   cuts what goes past its end. */
+.pageBody h2::after {
+    content: "";
+    display: inline-block;
+    width: 100%;
+    margin-inline: 1rem calc(-100% - 1rem);
+    border-top: 1px solid var(--gold-line);
+    vertical-align: 0.3em;
+}
+
+.pageBody h3 {
+    font-size: 1.4rem;
+}
+
+.pageBody h4 {
+    font-size: 1.2rem;
+}
+
+.pageBody :is(h5, h6) {
+    font-size: 1.125rem;
+}
+
+.pageBody h6 {
+    font-weight: 600;
+}
+
+/* ───── Running text ───── */
+
+/* underlined even at rest (unlike the global `a`): a link whose label is itself an inline
+   code span has no color of its own to read as a link by */
+.page a {
+    text-decoration: underline;
 }
 
 em {
     color: var(--accent-strong);
     font-style: italic;
+}
+
+.content-list {
+    margin: 0 0 1.5rem;
+    padding-inline-start: 1.5rem;
+}
+
+/* Room for the numbers, two digits included. */
+ol.content-list {
+    padding-inline-start: 2.25rem;
+}
+
+.content-list li {
+    margin: 0.4rem 0;
+    padding-inline-start: 0.25rem;
+}
+
+.content-list li::marker {
+    color: var(--gold);
+}
+
+ol.content-list li::marker {
+    font-weight: 600;
+}
+
+/* Quotes, and the notice of a page shown in another language (router.js). */
+blockquote, .pageFallbackNotice {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border-inline-start: 2px solid var(--gold-line);
+    background-color: var(--bg-elevated);
+}
+
+.pageFallbackNotice {
+    font-style: italic;
+}
+
+blockquote p {
+    margin: 0;
+}
+
+blockquote p + p {
+    margin-top: 0.5rem;
+}
+
+hr {
+    margin: 1.5rem 0;
+    border: none;
+    border-top: 1px solid var(--gold-line);
+}
+
+/* The section below brings its own rule. */
+.pageBody hr:has(+ h2) {
+    display: none;
 }
 
 /* Where the page sits in the site, from the home page down to itself. */
@@ -230,7 +240,7 @@ em {
     margin-inline-start: auto;
 }
 
-/* previous chapter above next chapter, both right-aligned — a single row would make two
+/* previous chapter above next chapter, both right-aligned: a single row would make two
    chapter titles side by side uncomfortably long */
 .chapterNav {
     display: flex;
@@ -310,304 +320,155 @@ em {
     opacity: 0.75;
 }
 
-/* markdown content lists (bullet/numbered lists inside a page's text) */
-.content-list {
-    margin: 0.5rem 0 1.5rem 0;
-    padding-inline-start: 1.4rem;
-}
+/* ───── Code ───── */
 
-.content-list li {
-    margin: 0.4rem 0;
-    padding-inline-end: 1.2rem;
-    color: var(--text-muted);
-}
-
-.content-list li:first-child {
-    margin-top: -0.2rem;
-}
-
-.content-list li::marker {
-    color: var(--accent);
-}
-
-/* Native ::marker is positioned in the list's own reserved gutter, outside the <li>'s own box
-   -- which .page p/.content-list li's clip-path (further up this file) was silently
-   clipping away, since a pseudo-element belongs to its host's clip region regardless of where
-   it visually sits. Markers are rebuilt here as an ordinary ::before instead, inside the panel's
-   existing left padding, so they're guaranteed to fall within the visible clipped area. */
-.page .content-list {
-    list-style: none;
-}
-
-.page ul.content-list li::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0.3rem;
-    top: 50%;
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 1px solid var(--accent);
-    transform: translateY(-50%) rotate(45deg);
-}
-
-.page ol.content-list {
-    counter-reset: chapterListCounter;
-}
-
-.page ol.content-list li {
-    counter-increment: chapterListCounter;
-}
-
-.page ol.content-list li::before {
-    content: counter(chapterListCounter) ".";
-    position: absolute;
-    inset-inline-start: 0.1rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--accent);
-    font-weight: 600;
-    font-size: 1em;
-}
-
-/* inline code and fenced code blocks — always LTR: code syntax reads left-to-right
-   regardless of the page's language, exactly like on GitHub or MDN's Arabic docs */
+/* Always left to right, whatever the language of the page. The hosted font holds the
+   box-drawing and arrow glyphs: a fallback of another width misaligns ASCII-art tables.
+   No ligatures: "->" would show as an arrow which nobody can type. */
 code {
-    /* the hosted file holds the box-drawing and arrow glyphs: a fallback font of another
-       width misaligns ASCII-art tables */
-    font-family: var(--font-mono);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
     background-color: var(--code-inline-bg);
     color: var(--code-inline);
-    padding: 0.15em 0.4em;
-    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-variant-ligatures: none;
     direction: ltr;
     unicode-bidi: embed;
-    vertical-align: middle;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
-/* Inline code was the one piece of page content left with no tie to the new theme at all --
-   a tinted background is enough to tie it in while still blending into the surrounding
-   sentence; a visible border read as too sharp an edge for something this frequent (as
-   frequent as strong/em within a paragraph), so it was dropped in favor of color alone. */
-.page code {
-    background-color: var(--code-inline-bg);
-}
-
-/* .hljs (css/vendor/hljs-theme.css, loaded after this file) sets its own near-black
-   background (#1e1e1e) on highlighted blocks, but `.page pre code` is more specific
-   (1 class + 2 elements vs 1 class) and was winning regardless -- painting every code block,
-   highlighted or not, in the old light Nord grey. Matched to --bg-deep (close enough to
-   #1e1e1e that highlighted and unhighlighted blocks now read the same) instead of overriding
-   it away. */
-.page pre code {
-    background-color: var(--bg-deep);
-}
-
-/* td already uses --bg-elevated-2 (cf. below) — a plain `code` span there would be
-   invisible against its own background, so it needs a lighter shade to stand out */
-td code {
-    background-color: var(--bg-hover);
-}
-
+/* The font's own line height joins the vertical strokes of ASCII-art boxes. */
 pre {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin: 0.5rem 0 1.5rem 0;
+    margin: 0 0 1.5rem;
     overflow: hidden;
+    border: 1px solid var(--bg-hover);
+    border-radius: var(--radius);
+    background-color: var(--bg-deep);
+    font-size: 1rem;
+    line-height: normal;
     direction: ltr;
     text-align: left;
 }
 
-/* The fading corner-bracket accent originally tried on every paragraph (dropped there for
-   being too repeated) moved here instead: code blocks are rare enough per page that the
-   same warm-to-cool pairing reads as a deliberate accent rather than noise. Plain rectangle,
-   so (unlike the parallelogram p/li used to be) the brackets are just two straight strips
-   anchored at the real corners -- no clip-path tracing needed. */
-.page pre {
-    position: relative;
-}
-
-.page pre::before, .page pre::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-}
-
-.page pre::before {
-    background-image:
-        linear-gradient(to right, var(--accent-warm), transparent 50%),
-        linear-gradient(to top, var(--accent-warm), transparent 50%);
-    background-position: bottom left, bottom left;
-    background-size: 100% 2px, 2px 100%;
-    background-repeat: no-repeat, no-repeat;
-}
-
-.page pre::after {
-    background-image:
-        linear-gradient(to left, var(--accent), transparent 50%),
-        linear-gradient(to bottom, var(--accent), transparent 50%);
-    background-position: top right, top right;
-    background-size: 100% 2px, 2px 100%;
-    background-repeat: no-repeat, no-repeat;
-}
-
-/* `code` is inline by default: without this, an unhighlighted fenced block (no `.hljs` class)
-   paints its background one line-box at a time instead of one contiguous block, unlike a
-   highlighted one (hljs-theme.css's own `.hljs` class already gives it this box). */
+/* A block box paints one background and scrolls on its own, highlighted or not. */
 pre code {
     display: block;
     overflow-x: auto;
     padding: 1em;
+    color: var(--text);
+    font-size: 1em;
 }
 
-/* markdown tables */
+/* Wins over the background of .hljs (css/vendor/hljs-theme.css), loaded after this file. */
+.page pre code {
+    background: none;
+}
+
+/* ───── Tables ───── */
+
 .tableWrapper {
     overflow-x: auto;
-    margin: 0.5rem 0 1.5rem 0;
-}
-
-/* same fading corner brackets as .page pre, around the table as a whole rather than
-   re-coloring every individual cell border (cf. th/td below, left as plain var(--border)) */
-.page .tableWrapper {
-    position: relative;
-}
-
-.page .tableWrapper::before, .page .tableWrapper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-}
-
-.page .tableWrapper::before {
-    background-image:
-        linear-gradient(to right, var(--accent-warm), transparent 50%),
-        linear-gradient(to top, var(--accent-warm), transparent 50%);
-    background-position: bottom left, bottom left;
-    background-size: 100% 2px, 2px 100%;
-    background-repeat: no-repeat, no-repeat;
-}
-
-.page .tableWrapper::after {
-    background-image:
-        linear-gradient(to left, var(--accent), transparent 50%),
-        linear-gradient(to bottom, var(--accent), transparent 50%);
-    background-position: top right, top right;
-    background-size: 100% 2px, 2px 100%;
-    background-repeat: no-repeat, no-repeat;
+    margin: 0 0 1.5rem;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.5;
 }
 
 th, td {
-    padding: 0.5rem 0.8rem;
-    border: 1px solid var(--border);
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid var(--gold-line);
+    text-align: center;
+    vertical-align: middle;
+}
+
+:is(th, td):first-child {
     text-align: start;
 }
 
 th {
+    border-bottom-width: 2px;
     background-color: var(--bg-elevated);
-    color: var(--text);
 }
 
-td {
-    color: var(--text-muted);
-    background-color: var(--bg-elevated-2);
+/* On a phone, one card per row: its first cell as a banner, then each value beside the name
+   of its column. The names come from an attribute, which the reader does not read. */
+@media (max-width: 599.98px) {
+    table, tbody, tr, td {
+        display: block;
+    }
+
+    /* Out of sight, still there for screen readers. */
+    thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .tableWrapper {
+        position: relative;
+    }
+
+    tr {
+        margin-bottom: 1rem;
+        border: 1px solid var(--gold-line);
+    }
+
+    tr:last-child {
+        margin-bottom: 0;
+    }
+
+    td {
+        --label: 32cqi;
+        display: flow-root;
+        border-bottom-color: var(--bg-hover);
+        text-align: start;
+    }
+
+    td:first-child {
+        border-bottom-color: var(--gold-line);
+        background-color: var(--bg-elevated);
+        font-weight: 600;
+    }
+
+    td:last-child {
+        border-bottom: 0;
+    }
+
+    /* A float in the padding, not a grid: each piece of a sentence would become an item. */
+    td[data-label] {
+        padding-inline-start: calc(var(--label) + 1.6rem);
+    }
+
+    td[data-label]::before {
+        content: attr(data-label);
+        content: attr(data-label) / "";
+        float: inline-start;
+        width: var(--label);
+        margin-inline: calc(-1 * var(--label) - 0.8rem) 0.8rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
 }
 
-/* Table cells were still the light blue-grey Nord surfaces from before this redesign, the one
-   piece of page content left out of the semi-transparent-black panel treatment everywhere
-   else (p/li/blockquote) -- brought in line here, plus an accent-tinted grid instead of the
-   plain neutral --border, echoing the warm/cool frame around the table as a whole. */
-.page th, .page td {
-    border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
-}
+/* With a doubled text size, the name goes above its value. */
+@container (max-width: 13em) {
+    td[data-label] {
+        padding-inline-start: 0.8rem;
+    }
 
-.page th {
-    background-color: rgba(0, 0, 0, 0.55);
-}
-
-.page td {
-    background-color: rgba(0, 0, 0, 0.4);
-}
-
-/* notes / callouts (markdown blockquotes) */
-blockquote {
-    margin: 0.5rem 0 1.5rem 0;
-    padding: 0.7rem 1rem;
-    border-inline-start: 3px solid var(--accent);
-    background-color: var(--bg-elevated);
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-    border-start-end-radius: var(--radius);
-    border-end-end-radius: var(--radius);
-}
-
-/* Same parallelogram/semi-transparent-black panel as .page p, but with a gradient left
-   edge (same pairing as .pageTitle/h3-h6's underline) instead of the plain solid accent border
-   used elsewhere on the site -- a thin second polygon tracing the exact same diagonal as the
-   panel's own left edge, so the gradient stripe follows the lean rather than staying vertical. */
-.page blockquote {
-    position: relative;
-    background-color: rgba(0, 0, 0, 0.45);
-    border-inline-start: none;
-    padding-inline-start: 1.5rem;
-    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 100%, 1rem 100%);
-}
-
-.page blockquote::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, var(--accent-warm), var(--accent));
-    clip-path: polygon(0 0, 4px 0, calc(1rem + 4px) 100%, 1rem 100%);
-}
-
-/* A paragraph nested inside a blockquote sits on the blockquote's own panel already -- reset
-   the panel/shape .page p would otherwise add a second time. */
-.page blockquote p {
-    background: none;
-    padding: 0;
-    clip-path: none;
-}
-
-blockquote p {
-    margin: 0;
-}
-
-blockquote p + p {
-    margin-top: 0.5rem;
-}
-
-/* markdown horizontal rules */
-hr {
-    margin: 1.5rem 0;
-    border: none;
-    border-top: 1px solid var(--border);
-}
-
-/* shown when a page doesn't exist yet in the active language and got substituted from another
-   one (cf. router-language-fallback.js's resolveAcrossLanguages / router.js's fallbackNoticeFor)
-   -- same dark panel + gradient left edge as .page blockquote, italicized to read as a system
-   message rather than authored page content. Gradient reversed (accent-strong first) to stay
-   visually distinct from a blockquote's accent-warm start. */
-.pageFallbackNotice {
-    position: relative;
-    margin: 0 0 1rem 0;
-    padding: 0.7rem 1rem 0.7rem 1.5rem;
-    background-color: rgba(0, 0, 0, 0.45);
-    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 100%, 1rem 100%);
-    font-style: italic;
-    color: var(--text-muted);
-}
-
-.pageFallbackNotice::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, var(--accent-strong), var(--accent));
-    clip-path: polygon(0 0, 4px 0, calc(1rem + 4px) 100%, 1rem 100%);
+    td[data-label]::before {
+        display: block;
+        float: none;
+        width: auto;
+        margin-inline: 0;
+    }
 }

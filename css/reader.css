@@ -151,46 +151,33 @@
     z-index: 9999;
 }
 
-/* Base highlight for the segment read aloud (cf. setHighlightedEntry() in reader.js).
-   .readerSegment is an inline wrapper, painting one line-box at a time. `tr.readerActiveParagraph`
-   covers a table row: connector words with no DOM word of their own fall back to this tint. */
-.readerSegment.readerActiveParagraph, code.readerActiveParagraph {
-    background-color: color-mix(in srgb, var(--accent) 15%, transparent);
-    border-radius: 0.25rem;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-}
-
+/* Highlight of the segment read aloud (cf. setHighlightedEntry() in reader-highlight.js), an
+   inline wrapper painted one line at a time. */
 .readerSegment.readerActiveParagraph {
     padding: 4px;
+    border-radius: 0.25rem;
+    background-color: color-mix(in srgb, var(--accent) 15%, transparent);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
-/* `tr.readerActiveParagraph` alone would be invisible: a cell's own background-color always
-   paints over its row's. Tinting each cell directly instead, mixed into its opaque base
-   (Louis, 2026-08-16: the highlight silently stopped showing once rows became the target). */
+/* Code and header cells have a background of their own: the tint is mixed into it. */
+code.readerActiveParagraph {
+    background-color: color-mix(in srgb, var(--accent) 25%, var(--code-inline-bg));
+}
+
+/* A row is tinted cell by cell: its header cells would paint over its own background. */
 tr.readerActiveParagraph > td {
-    background-color: color-mix(in srgb, var(--accent) 15%, var(--bg-elevated-2));
+    background-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 tr.readerActiveParagraph > th {
-    background-color: color-mix(in srgb, var(--accent) 15%, var(--bg-elevated));
+    background-color: color-mix(in srgb, var(--accent) 25%, var(--bg-elevated));
 }
 
-/* Rules above target a table's generic (non-.page) surface; inside chapter content -- the only
-   place a table with this class actually renders -- .page td/th already darken to
-   rgba(0,0,0,0.4)/(0.55) instead (content.css), so the highlight needs its own base here too,
-   or a row lighting up would revert it to the old flat surface. */
-.page tr.readerActiveParagraph > td {
-    background-color: color-mix(in srgb, var(--accent) 15%, var(--bg-deep));
-}
-
-.page tr.readerActiveParagraph > th {
-    background-color: color-mix(in srgb, var(--accent) 20%, var(--bg-deep));
-}
-
-/* The one active word (cf. setActiveWord() in reader.js), replacing readerActiveParagraph's
-   softer highlight with a stronger tint so it reads as "this exact word". */
+/* The one active word (cf. setActiveWord() in reader-highlight.js), replacing the highlight
+   of its segment with a stronger tint so it reads as "this exact word". */
 .readerWord.readerActiveWord {
-    background-color: color-mix(in srgb, var(--accent) 45%, transparent);
     border-radius: 0.2rem;
+    background-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }

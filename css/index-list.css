@@ -206,13 +206,6 @@
     scale: -1 1;
 }
 
-/* A plain sentence, without the panel content.css gives to paragraphs. */
-.page .indexEmpty {
-    padding: 0;
-    background: none;
-    clip-path: none;
-}
-
 @media (pointer: coarse) {
     .page .indexLink,
     .page .indexRow {

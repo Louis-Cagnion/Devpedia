@@ -112,7 +112,7 @@ function isCodeFence(line) {
     return codeFenceRegex.test(line);
 }
 
-const headingRegex = /^(#{1,5})\s+(.*)/;
+const headingRegex = /^(#{1,6})\s+(.*)/;
 
 /**
  * @brief Builds a kebab-case anchor id from `text`.
@@ -192,46 +192,49 @@ function isTableSeparatorRow(line) {
 }
 
 /**
- * @brief Derives the CSS text-align implied by a separator cell's colons (e.g. `:--:`),
- * or null for the default.
+ * @brief Builds a table row.
  *
- * @param {string} cell
+ * @param {string} line
+ * @param {function(string, number): HTMLElement} createCell takes a cell's HTML and its index
  *
- * @returns {string|null}
+ * @returns {HTMLTableRowElement}
  */
-function tableColumnAlign(cell) {
-    const left = cell.startsWith(":");
-    const right = cell.endsWith(":");
-    if (left && right) return "center";
-    if (right) return "right";
-    if (left) return "left";
-    return null;
+function createTableRow(line, createCell) {
+    const row = createTag("tr", {role: "row"});
+    row.append(...splitTableRow(line).map((cell, i) => createCell(mdToHtmlFormatting(cell), i)));
+    return row;
 }
 
-function createTableFromLines(headerLine, separatorLine, bodyLines, homeDiv, fileName) {
-    const aligns = splitTableRow(separatorLine).map(tableColumnAlign);
-    const table = createTag("table", {class: `${fileName}Table`});
-
-    const headRow = createTag("tr");
-    splitTableRow(headerLine).forEach((cell, i) => {
-        const th = createTag("th", aligns[i] ? {style: `text-align:${aligns[i]}`} : {}, {innerHTML: mdToHtmlFormatting(cell)});
-        headRow.append(th);
-    });
-    const thead = createTag("thead");
+/**
+ * @brief Appends a table. On a phone css/content.css shows its rows as cards: `data-label`
+ * then gives the name of a value's column, and the roles keep it a table for screen readers.
+ *
+ * @param {string} headerLine
+ * @param {Array<string>} bodyLines
+ * @param {HTMLElement} homeDiv
+ * @param {string} fileName
+ */
+function appendTable(headerLine, bodyLines, homeDiv, fileName) {
+    const headRow = createTableRow(
+        headerLine,
+        innerHTML => createTag("th", {role: "columnheader"}, {innerHTML}),
+    );
+    const labels = [...headRow.children].map(cell => cell.textContent);
+    const thead = createTag("thead", {role: "rowgroup"});
     thead.append(headRow);
-    table.append(thead);
 
-    const tbody = createTag("tbody");
-    bodyLines.forEach(bodyLine => {
-        const tr = createTag("tr");
-        splitTableRow(bodyLine).forEach((cell, i) => {
-            const td = createTag("td", aligns[i] ? {style: `text-align:${aligns[i]}`} : {}, {innerHTML: mdToHtmlFormatting(cell)});
-            tr.append(td);
-        });
-        tbody.append(tr);
-    });
-    table.append(tbody);
+    const tbody = createTag("tbody", {role: "rowgroup"});
+    tbody.append(...bodyLines.map(line => createTableRow(line, (innerHTML, i) => {
+        const label = i > 0 && labels[i];
+        return createTag(
+            "td",
+            {role: "cell", ...(label && {"data-label": label})},
+            {innerHTML},
+        );
+    })));
 
+    const table = createTag("table", {class: `${fileName}Table`, role: "table"});
+    table.append(thead, tbody);
     const wrapper = createTag("div", {class: "tableWrapper"});
     wrapper.append(table);
     homeDiv.append(wrapper);
@@ -239,14 +242,15 @@ function createTableFromLines(headerLine, separatorLine, bodyLines, homeDiv, fil
 
 /**
  * @brief Renders a markdown body into `homeDiv`. Its first line must be a `# ` heading,
- * used as the page's title (`h2`); further `##`-`######` headings render as `h3`-`h6`,
- * each given an anchor id.
+ * used as the page's title and only `h1`; further headings render as `h2`-`h6` by their
+ * nesting, so that a depth skipped in the markdown leaves no gap. Each gets an anchor id.
  *
  * @param {HTMLElement} homeDiv
  * @param {string} fileName
  * @param {string} text
  *
- * @returns {Array<{level: number, id: string, text: string}>} the page's `h3`-`h6` headings, in order
+ * @returns {Array<{level: number, id: string, text: string}>} the page's `h2`-`h6` headings,
+ *   in order
  */
 export function parseAppendText(homeDiv, fileName, text) {
     /* Blank lines are noise between blocks, but significant inside a fenced code block
@@ -268,6 +272,8 @@ export function parseAppendText(homeDiv, fileName, text) {
        its own line; reset to null by every other block kind below, so unrelated charts don't group. */
     let lastChartRow = null;
     const usedIds = new Set();
+    // Markdown depths of the headings the current text is nested in, the page's title first.
+    const openDepths = [1];
     const outline = [];
     /* Local to this call, not module-level: a previous call's leftover open quote/list would
        otherwise leak into the next page rendered (e.g. a null-deref if its own first line is a quote). */
@@ -362,7 +368,7 @@ export function parseAppendText(homeDiv, fileName, text) {
                 bodyLines.push(lines[j]);
                 j++;
             }
-            createTableFromLines(line, lines[i + 1], bodyLines, homeDiv, fileName);
+            appendTable(line, bodyLines, homeDiv, fileName);
             i = j;
             continue;
         }
@@ -371,10 +377,14 @@ export function parseAppendText(homeDiv, fileName, text) {
             openList = false;
             openQuote = false;
             lastChartRow = null;
-            const level = Math.min(headingMatch[1].length + 1, 6);
-            const rawText = headingMatch[2];
+            const [, { length: depth }, rawText] = headingMatch;
+            const isPageTitle = depth === 1 && usedIds.size === 0;
+            if (!isPageTitle) {
+                while (openDepths.length > 1 && openDepths.at(-1) >= depth) openDepths.pop();
+                openDepths.push(depth);
+            }
+            const level = Math.min(openDepths.length, 6);
             const headingText = mdToHtmlFormatting(rawText);
-            const isPageTitle = level === 2;
             const className = isPageTitle ? `pageTitle ${fileName}Title` : `${fileName}H${level}`;
             const id = uniqueHeadingId(headingText, usedIds);
             homeDiv.append(createTag(`h${level}`, {class: className, id}, {innerHTML: headingText}));

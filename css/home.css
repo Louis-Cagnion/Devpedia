@@ -1,31 +1,10 @@
 /* Home page (js/page-home.js): presentation, quick access and index of the categories.
    It takes the whole frame, without the right column. */
 
-.page.homePage {
-    max-width: none;
-}
-
-.page.homePage .homeTitle {
-    margin: 0 0 0.5rem;
-    padding: 0;
-    border: 0;
-    color: var(--text);
-    font-family: var(--font-display);
+.homeTitle {
+    margin-bottom: 0.5rem;
     font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
     line-height: 1.1;
-}
-
-.page.homePage .homeTitle::before {
-    content: none;
-}
-
-/* The presentation is read on the page itself, without the panel of a chapter's text. */
-.page.homePage .pageBody p {
-    padding: 0;
-    background: none;
-    clip-path: none;
-    font-size: 1.15rem;
-    line-height: 1.55;
 }
 
 /* Below 1100px the bar at the bottom of the window reads the page. */
@@ -142,11 +121,8 @@
     outline-offset: 2px;
 }
 
-.page .homeCounts {
+.homeCounts {
     margin: 0;
-    padding: 0;
-    background: none;
-    clip-path: none;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }

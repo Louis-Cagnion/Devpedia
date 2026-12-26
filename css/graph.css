@@ -235,6 +235,11 @@
     background-color: rgba(0, 0, 0, 0.4);
 }
 
+.relatedList h2 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1.25rem;
+}
+
 .relatedGroups {
     columns: 16rem;
     column-gap: 1.5rem;
@@ -245,15 +250,21 @@
     break-inside: avoid;
 }
 
-.page .relatedGroup h4 {
-    margin-top: 0.5rem;
+.relatedGroup h3 {
+    margin: 0.5rem 0;
     break-after: avoid;
+    font-size: 1.1rem;
 }
 
 /* The diamond of a category takes the colour of its dots. */
-.page .relatedGroup h4::before {
-    border-color: var(--tone);
+.relatedGroup h3::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-inline-end: 0.75rem;
     background-color: var(--tone);
+    transform: rotate(45deg);
 }
 
 .relatedGroup ul {
@@ -289,10 +300,6 @@
 
 /* ───── Page of the global graph ───── */
 
-.page.graphPage {
-    max-width: none;
-}
-
 .graphHeader {
     display: flex;
     flex-wrap: wrap;
@@ -302,13 +309,14 @@
     margin-bottom: 0.75rem;
 }
 
-.page .graphHeader .pageTitle {
+.graphHeader .pageTitle {
     margin: 0;
+    font-size: 1.6rem;
 }
 
 /* On a phone, every line of the title is taken from the graph. */
 @media (max-width: 480px) {
-    .page .graphHeader .pageTitle {
+    .graphHeader .pageTitle {
         font-size: 1.2rem;
     }
 }

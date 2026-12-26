@@ -7,7 +7,7 @@ import { createTag } from "./tags.js";
 import { t } from "./i18n.js";
 import { createIcon } from "./icons.js";
 import { GRAPH_URL, buildNavUrl } from "./nav-url.js";
-import { appendWordmark, createNavLink } from "./page-parts.js";
+import { appendWordmark, createNavLink, resetTitle } from "./page-parts.js";
 import { createReaderControl } from "./reader-control.js";
 import { scrollBehavior } from "./motion.js";
 import {
@@ -34,19 +34,6 @@ export function focusHomeIndex() {
     if (!title) return;
     title.focus({preventScroll: true});
     title.scrollIntoView({behavior: scrollBehavior(), block: "start"});
-}
-
-/**
- * @brief Builds the title of the page, the two-coloured name of the site.
- *
- * @param {string} id
- *
- * @returns {HTMLHeadingElement}
- */
-function createTitle(id) {
-    const title = createTag("h1", {class: "pageTitle homeTitle", id});
-    appendWordmark(title);
-    return title;
 }
 
 /**
@@ -122,18 +109,14 @@ function createIndexSection(onCategory) {
 
 /**
  * @brief Turns the rendered text of acceuil.md into the home page. Call before the reading
- * plan is built, since the title is replaced.
+ * plan is built, since the title is rewritten in two colours.
  *
  * @param {HTMLElement} pageDiv
  * @param {{onChapter: function(string, string, string), onCategory: function(string),
  *   onGraph: function()}} actions
  */
 export function decorateHomePage(pageDiv, actions) {
-    const body = pageDiv.querySelector(".pageBody");
-    const written = body.querySelector(".pageTitle");
-    const title = createTitle(written?.id ?? "devpedia");
-    written?.remove();
-    body.prepend(title);
+    appendWordmark(resetTitle(pageDiv, "homeTitle"));
     inlineReader ??= createReaderControl();
     if (inlineReader) {
         const slot = createTag("div", {class: "homeReader"});

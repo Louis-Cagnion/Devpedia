@@ -275,8 +275,7 @@ export function onStatusChange(listener) {
  * @param {Array} entries the plan being built, appended to in place
  */
 function collectLeafSegments(leaf, lang, context, pageId, entries) {
-    /* Not restricted to a heading level: markdown rendering shifts "##" to H2 or H3 depending on
-       outline depth, so the recap heading isn't reliably one tag across chapters. */
+    // Not restricted to a heading level: the recap heading's own varies across chapters.
     const isRecapHeading = leaf.textContent.trimStart().startsWith(DECORATIVE_EMOJI);
     let buffer = "";
     let segmentNodes = [];
