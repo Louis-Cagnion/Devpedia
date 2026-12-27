@@ -7,6 +7,11 @@
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
+## Illustrations : une image propre à chaque page
+Demande de Louis (27/12/2026) : une gravure par catégorie (12), sous-catégorie (50) et chapitre (491), aucune ne se ressemblant, chacune représentant les thèmes de sa page (l'image des pointeurs ne sert qu'aux pointeurs), comme `Devpedia-maquettes.png`. La section « Illustrations » de `plan_implementation_refonte.md` (9 images partagées, aucune par chapitre) est abandonnée.
+- Essai « Les pointeurs » montré à Louis, à valider : vignette à droite du titre, `codex exec -i <extrait maquette> -i assets/illustrations/poste-et-livres.webp`, charte du plan, 66 s et 24 000 tokens pour une image.
+- Puis : un fichier de scènes (une phrase propre par page), un script de génération reprenable qui s'arrête au refus de quota (quota du forfait gratuit inconnu), WebP de 45 Ko au plus, affichage par page dans `js/page-art.js`.
+
 ## 0. Graphe des connaissances : défauts restants
 - `content/Sécurité/Fondamentaux/fondamentaux.md:7` : « Ce subject » au lieu de « Ce sujet » (à corriger sur la branche de contenu).
 - `npm audit` : 3 vulnérabilités hautes sous `linkedom` (dépendance de développement), à revoir quand `linkedom` accepte `htmlparser2` 11.
