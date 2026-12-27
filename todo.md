@@ -13,6 +13,9 @@ Demande de Louis (27/12/2026) : une gravure par catégorie (12), sous-catégorie
 - Commande : `codex exec --skip-git-repo-check -s workspace-write -i <vignette de la maquette> -i assets/illustrations/poste-et-livres.webp - < consigne.txt`, charte du plan, environ 1 min par image.
 - Puis : un fichier de scènes (une phrase propre par page), un script de génération reprenable qui s'arrête au refus de quota (quota du forfait gratuit inconnu), WebP de 45 Ko au plus, affichage par page dans `js/page-art.js`.
 
+## Vides dans les titres (après validation des images)
+Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et réduire les grands vides laissés par des titres à gros corps et à mots longs. Il autorise à changer la taille de police des titres (titre de page et autres). À jouer avec les vignettes en place, aux largeurs de la charte et dans les 4 langues.
+
 ## 0. Graphe des connaissances : défauts restants
 - `content/Sécurité/Fondamentaux/fondamentaux.md:7` : « Ce subject » au lieu de « Ce sujet » (à corriger sur la branche de contenu).
 - `npm audit` : 3 vulnérabilités hautes sous `linkedom` (dépendance de développement), à revoir quand `linkedom` accepte `htmlparser2` 11.
