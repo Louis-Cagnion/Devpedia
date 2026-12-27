@@ -550,5 +550,6 @@
   "gestion-de-projet-et-organisation/gestion-de-projet/safe-et-scrumban": "Plusieurs petites boucles d'équipes synchronisées dans une grande boucle commune, l'une dorée.",
   "gestion-de-projet-et-organisation/gestion-de-projet/okr": "Un objectif en cible dorée relié à trois jauges de résultats clés partiellement remplies.",
   "gestion-de-projet-et-organisation/gestion-de-projet/nps-et-satisfaction-client": "Une réglette de onze crans avec trois zones de visages en formes, et une balance entre les deux extrêmes.",
-  "gestion-de-projet-et-organisation/gestion-de-projet/decoupage-en-graphe-de-dependances": "Un graphe orienté de tâches sans boucle, plusieurs branches parallèles convergeant, le chemin le plus long doré."
+  "gestion-de-projet-et-organisation/gestion-de-projet/decoupage-en-graphe-de-dependances": "Un graphe orienté de tâches sans boucle, plusieurs branches parallèles convergeant, le chemin le plus long doré.",
+  "langages/c/api-abi-et-lecture-d-un-binaire": "Un bloc source et un bloc binaire reliés à une même bibliothèque, dont deux cases ont échangé leur place, de sorte que la flèche dorée partie du binaire inchangé aboutit à la mauvaise case."
 }

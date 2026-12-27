@@ -346,6 +346,10 @@
             {
               "id": "offsetof-et-litteral-compose",
               "label": "Piloter des champs par leur décalage (offsetof) et le littéral composé"
+            },
+            {
+              "id": "api-abi-et-lecture-d-un-binaire",
+              "label": "API contre ABI et lecture d'un binaire"
             }
           ]
         },
