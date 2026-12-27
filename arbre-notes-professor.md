@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 14/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 15/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : D2.
+Prochaine feuille prête : D3.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -35,7 +35,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 
 ## D. Python
 - [x] D1 builder : `fonctions.md`, `manipuler-des-fichiers-et-dossiers.md`, `gestion-des-erreurs.md`, `variables.md` (§28, §38, §55) (sonnet/medium, 3 min)
-- [ ] D2 builder : `modules-et-environnements.md` (§38, §44, §54)
+- [x] D2 builder : `modules-et-environnements.md` (§38, §44, §54) (sonnet/medium, 3 min)
 - [ ] D3 builder : `cli-avec-argparse.md`, `sous-processus-et-flux-standard.md` (§42)
 
 ## E. OCaml, CSS, JavaScript
@@ -86,7 +86,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [ ] L1 à L8 builder : les huit blocs du §45, un par feuille (le trajet du disque au signal, §17, dans L1)
 
 ## M. Défauts de contenu (§0, §16)
-- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model` ; `$HOME` sans guillemets dans `environnement-propre-d-un-shell.md:182` (4 langues)
+- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model` ; `$HOME` sans guillemets dans `environnement-propre-d-un-shell.md:182` (4 langues) ; affirmation fausse sur `find_namespace_packages` dans `modules-et-environnements.md`, section `pyproject.toml`
 
 ## Ensuite
 - Traductions EN, ES, BR (haiku, une feuille par langue et par chapitre), relecteur entre les langues, `structure/struct*.json`, scènes d'illustration des nouveaux chapitres, audio.
