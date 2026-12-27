@@ -697,6 +697,18 @@
             {
               "id": "lwt-et-evenements",
               "label": "Les tâches Lwt et les événements du navigateur"
+            },
+            {
+              "id": "documentation-du-code",
+              "label": "Documenter son code"
+            },
+            {
+              "id": "exceptions",
+              "label": "Les exceptions"
+            },
+            {
+              "id": "client-javascript-avec-js-of-ocaml",
+              "label": "Le client compilé en JavaScript (27/12/2026)"
             }
           ]
         },
