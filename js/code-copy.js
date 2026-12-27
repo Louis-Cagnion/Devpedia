@@ -130,14 +130,29 @@ function placeCopyButton(block) {
 }
 
 /**
- * @brief Places the button of each block again when its width or the font changes. Without
- * ResizeObserver the buttons stay above the code.
+ * @brief Tells whether the browser can measure text and follow the width of an element.
  *
- * @param {HTMLElement[]} blocks
+ * @returns {boolean}
+ */
+function canMeasure() {
+    return typeof ResizeObserver === "function"
+        && typeof globalThis.Range?.prototype.getBoundingClientRect === "function";
+}
+
+/**
+ * @brief Places the button of each block, at once so that nothing moves after the display,
+ * then again when its width or the font changes. Without ResizeObserver the buttons stay
+ * above the code.
+ *
+ * @param {HTMLElement[]} blocks in the displayed document
  */
 function watchCopyButtons(blocks) {
-    if (typeof ResizeObserver !== "function") return;
+    if (!canMeasure()) return;
     const widths = new WeakMap();
+    for (const block of blocks) {
+        widths.set(block, block.clientWidth);
+        placeCopyButton(block);
+    }
     const observer = new ResizeObserver(entries => requestAnimationFrame(() => {
         for (const {target} of entries) {
             // Moving the button changes the height only.
@@ -182,7 +197,7 @@ function createCopyBar(code) {
         const show = (label, announced) => {
             button.textContent = label;
             status.textContent = announced;
-            if (typeof ResizeObserver === "function") placeCopyButton(bar.parentElement);
+            if (canMeasure()) placeCopyButton(bar.parentElement);
         };
         show(t(result), t(result));
         clearTimeout(timer);
