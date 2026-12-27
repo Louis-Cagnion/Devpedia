@@ -254,6 +254,6 @@ export function createChapterList(categoryId, subjectId, chapters, onChapter) {
         item.append(link);
         list.append(item);
     });
-    index.append(createTag("hr", {class: "rule-strong"}), title, list);
+    index.append(title, list);
     return index;
 }

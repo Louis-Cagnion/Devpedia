@@ -10,6 +10,10 @@ import { t } from "./i18n.js";
 const RESULT_MS = 3000;
 // Width of a tab in a <pre>, in characters.
 const TAB_SIZE = 8;
+// Room kept between the end of a line and the copy button, in pixels.
+const BUTTON_GAP = 12;
+// The button never reaches lower than the third line.
+const LINES_BESIDE = 3;
 
 /**
  * @brief Splits the children of a node into the lines of its text, cloning the highlighting
@@ -80,6 +84,75 @@ function selectCode(code) {
 }
 
 /**
+ * @brief Tells whether the copy button can lie over a block without hiding any of its text.
+ *
+ * @param {{top: number, right: number}[]} lines boxes of the first lines, in pixels from the
+ *   top left corner of the block, its code not scrolled
+ * @param {{bottom: number, left: number}} button its box, from the same corner
+ *
+ * @returns {boolean}
+ */
+export function fitsBesideCode(lines, button) {
+    return lines.every(
+        line => line.top >= button.bottom || line.right <= button.left - BUTTON_GAP,
+    );
+}
+
+/**
+ * @brief Puts the copy button of a block over its first line when that hides nothing, else
+ * above the code.
+ *
+ * @param {HTMLElement} block a .codeBlock in the displayed document
+ */
+function placeCopyButton(block) {
+    const code = block.querySelector("pre > code");
+    let lines = [...code.querySelectorAll(".codeLine")].slice(0, LINES_BESIDE);
+    if (!lines.length) {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        lines = [range];
+    }
+    // Measured with the button over the code, the place it may keep.
+    block.classList.add("codeBlockBeside");
+    const origin = block.getBoundingClientRect();
+    const box = block.querySelector(".codeCopy").getBoundingClientRect();
+    const fits = fitsBesideCode(
+        lines.map(line => {
+            const rect = line.getBoundingClientRect();
+            return {
+                top: rect.top - origin.top,
+                right: rect.right - origin.left + code.parentElement.scrollLeft,
+            };
+        }),
+        {bottom: box.bottom - origin.top, left: box.left - origin.left},
+    );
+    block.classList.toggle("codeBlockBeside", fits);
+}
+
+/**
+ * @brief Places the button of each block again when its width or the font changes. Without
+ * ResizeObserver the buttons stay above the code.
+ *
+ * @param {HTMLElement[]} blocks
+ */
+function watchCopyButtons(blocks) {
+    if (typeof ResizeObserver !== "function") return;
+    const widths = new WeakMap();
+    const observer = new ResizeObserver(entries => requestAnimationFrame(() => {
+        for (const {target} of entries) {
+            // Moving the button changes the height only.
+            if (widths.get(target) === target.clientWidth) continue;
+            widths.set(target, target.clientWidth);
+            placeCopyButton(target);
+        }
+    }));
+    blocks.forEach(block => observer.observe(block));
+    document.fonts?.ready.then(
+        () => blocks.filter(block => block.isConnected).forEach(placeCopyButton),
+    );
+}
+
+/**
  * @brief Builds the bar holding the copy button of a block and the region which announces the
  * result.
  *
@@ -105,12 +178,15 @@ function createCopyBar(code) {
             selectCode(code);
             result = "copyFailed";
         }
-        button.textContent = status.textContent = t(result);
+        // A longer label may no longer fit beside the code.
+        const show = (label, announced) => {
+            button.textContent = label;
+            status.textContent = announced;
+            if (typeof ResizeObserver === "function") placeCopyButton(bar.parentElement);
+        };
+        show(t(result), t(result));
         clearTimeout(timer);
-        timer = setTimeout(() => {
-            button.textContent = t("copyCode");
-            status.textContent = "";
-        }, RESULT_MS);
+        timer = setTimeout(() => show(t("copyCode"), ""), RESULT_MS);
     });
     bar.append(button, status);
     return bar;
@@ -122,11 +198,14 @@ function createCopyBar(code) {
  * @param {HTMLElement} pageDiv
  */
 export function addCodeTools(pageDiv) {
+    const blocks = [];
     for (const code of pageDiv.querySelectorAll(".pageBody pre > code")) {
         const pre = code.parentElement;
         const block = createTag("div", {class: "codeBlock"});
         pre.replaceWith(block);
         block.append(createCopyBar(code), pre);
         numberLines(code);
+        blocks.push(block);
     }
+    watchCopyButtons(blocks);
 }

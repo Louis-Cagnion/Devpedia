@@ -39,6 +39,37 @@ async function copy(block) {
     await site.settle();
 }
 
+describe("place of the copy button", () => {
+    const button = { bottom: 36, left: 500 };
+    let fitsBesideCode;
+
+    before(async () => {
+        ({ fitsBesideCode } = await import("../js/code-copy.js"));
+    });
+
+    test("beside the code when its first lines end before the button", () => {
+        assert.equal(fitsBesideCode([{ top: 16, right: 200 }], button), true);
+        assert.equal(fitsBesideCode([], button), true);
+    });
+
+    test("above the code when a line beside it would pass under it", () => {
+        assert.equal(fitsBesideCode([{ top: 16, right: 600 }], button), false);
+        assert.equal(fitsBesideCode([{ top: 16, right: 495 }], button), false);
+        const second = [{ top: 16, right: 100 }, { top: 30, right: 600 }];
+        assert.equal(fitsBesideCode(second, button), false);
+    });
+
+    test("a long line below the button does not count", () => {
+        const lines = [{ top: 16, right: 100 }, { top: 37, right: 900 }];
+        assert.equal(fitsBesideCode(lines, button), true);
+    });
+
+    test("css lays the button over the code only when it is beside it", () => {
+        assert.match(CSS, /\.codeBlockBeside \.codeBar\s*\{[^}]*position: absolute;/);
+        assert.match(CSS, /\.codeBlock\s*\{[^}]*position: relative;/);
+    });
+});
+
 describe("code blocks", () => {
     before(async () => {
         site = await startCapture({

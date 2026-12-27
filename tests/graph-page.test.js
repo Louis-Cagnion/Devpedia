@@ -11,6 +11,7 @@ import { placeLabels } from "../js/graph-labels.js";
 import { linkCountKey } from "../js/graph-list.js";
 import { degreesOf, edgesBetween, mapDetail, mapScene } from "../js/graph-scene.js";
 import { parseNavParams } from "../js/nav-url.js";
+import { readText } from "./site-harness.js";
 
 const GRAPH = {
     nodes: [
@@ -164,5 +165,21 @@ describe("parseNavParams", () => {
         );
         assert.equal(parseNavParams("?view=other"), null);
         assert.equal(parseNavParams("/"), null);
+    });
+});
+
+describe("card of the chosen chapter", () => {
+    const css = readText("css/graph.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
+    test("takes the whole height of the frame, a part of it on a narrow one", () => {
+        const wide = css.match(/(?:^|\})\s*\.relatedCard\s*\{([^}]*)\}/)[1];
+        const narrow = css.match(
+            /@media \(max-width: 640px\)\s*\{\s*\.relatedCard\s*\{([^}]*)\}/,
+        )[1];
+
+        assert.match(wide, /top: 8px;/);
+        assert.match(wide, /bottom: 8px;/);
+        assert.doesNotMatch(wide, /max-height/);
+        assert.match(narrow, /max-height: 60%;/);
     });
 });

@@ -180,6 +180,39 @@ describe("tables", () => {
 });
 
 describe("css of the text", () => {
+    test("the text takes the whole frame", () => {
+        assert.doesNotMatch(styles("css/content.css"), /--measure|[0-9]ch[;)]\s*\n\s*line/);
+    });
+
+    test("the titles of a text and of an index have the segment and the line", () => {
+        const content = styles("css/content.css");
+        const index = styles("css/index-list.css");
+        const titles = "\\.pageBody :is\\(h2, h3, h4, h5, h6\\)";
+
+        assert.match(content, new RegExp(`${titles}::before\\s*\\{[^}]*border-top: 4px`));
+        assert.match(content, new RegExp(`${titles}::after\\s*\\{[^}]*border-top: 1px`));
+        assert.match(index, /\.indexTitle::before\s*\{[^}]*border-top: 4px/);
+        assert.match(index, /\.indexTitle::after\s*\{[^}]*border-top: 1px/);
+        assert.doesNotMatch(index, /\.indexContents::after/);
+    });
+
+    test("an entry of a grid draws the four lines around it", () => {
+        const index = styles("css/index-list.css");
+
+        assert.match(index, /\.indexItem::before\s*\{[^}]*border-inline-width: 1px/);
+        assert.match(index, /\.indexItem::after\s*\{[^}]*border-block-width: 1px/);
+    });
+
+    test("previous and next share the whole line", () => {
+        const content = styles("css/content.css");
+
+        assert.doesNotMatch(content, /max-width: 22rem/);
+        assert.match(
+            content,
+            /\.chapterNav > a, \.pageNavBottom > a\s*\{[^}]*flex: 1 1 /,
+        );
+    });
+
     test("paragraphs, lists and quotes have no slanted panel left", () => {
         for (const file of ["content", "charts", "home", "section", "index-list"])
             assert.doesNotMatch(styles(`css/${file}.css`), /clip-path/, file);

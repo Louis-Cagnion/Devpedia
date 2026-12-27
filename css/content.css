@@ -1,20 +1,8 @@
 /* Text of a page (js/parser.js) and its navigation rows, common to every page. */
 
-/* A line of 68 characters on average: "0", the unit "ch", is wider than most letters.
-   Code, tables, charts and the rules of the sections take the whole frame. */
 .pageBody {
-    --measure: 60ch;
     font-size: 1.125rem;
     line-height: 1.6;
-}
-
-.pageBody > :is(p, blockquote, .content-list) {
-    max-width: var(--measure);
-}
-
-/* Short presentations, under a title whose width they share. */
-:is(.homePage, .categoryPage) .pageBody {
-    --measure: none;
 }
 
 /* Without this, moving the caret near the end of a page can auto-scroll it exactly behind
@@ -44,24 +32,24 @@ h1, h2, h3, h4, h5, h6, p, li, .readerSegment, code, tr {
     text-wrap: balance;
 }
 
+/* Thick segment, title, thin rule to the end of the last line. Not a flex container: the
+   text, its code and its links would each become a column. */
 .pageBody :is(h2, h3, h4, h5, h6) {
+    --segment: min(var(--rule-segment), 10cqi);
+    position: relative;
     margin: 2rem 0 0.75rem;
+    padding-inline-start: calc(var(--segment) + min(1rem, 3cqi));
+    overflow-x: clip;
     line-height: 1.25;
 }
 
-/* Thick segment, title, thin rule to the end of the last line. Not a flex container: the
-   text, its code and its links would each become a column. */
 .pageBody h2 {
-    --segment: min(var(--rule-segment), 10cqi);
-    position: relative;
     margin-top: 2.5rem;
-    padding-inline-start: calc(var(--segment) + min(1rem, 3cqi));
-    overflow-x: clip;
     font-size: 1.75rem;
 }
 
 /* Centred on the rule of ::after when the title holds on one line. */
-.pageBody h2::before {
+.pageBody :is(h2, h3, h4, h5, h6)::before {
     content: "";
     position: absolute;
     top: calc(0.675em - 2.5px);
@@ -72,7 +60,7 @@ h1, h2, h3, h4, h5, h6, p, li, .readerSegment, code, tr {
 
 /* As wide as the title but taking no room on the line, so it never wraps alone; the title
    cuts what goes past its end. */
-.pageBody h2::after {
+.pageBody :is(h2, h3, h4, h5, h6)::after {
     content: "";
     display: inline-block;
     width: 100%;
@@ -220,34 +208,27 @@ hr {
     scale: -1 1;
 }
 
-/* Previous above next, at the end of the line: two titles side by side would be too long. */
 .pageNav {
     display: flex;
-    justify-content: flex-end;
     margin-bottom: 1.2rem;
 }
 
-/* Second previous/next chapter nav at the bottom of a chapter (cf. appendBottomChapterNav() in
-   router.js) -- `.nextButton`'s own margin-inline-start: auto below pins it to the end even when
-   it's the only button present, rather than `justify-content: space-between` here. */
+/* Second previous/next chapter nav, at the bottom (appendBottomChapterNav()). */
 .pageNavBottom {
-    display: flex;
-    gap: 0.75rem;
     margin-top: 1.5rem;
 }
 
-.pageNavBottom .nextButton {
-    margin-inline-start: auto;
+/* Previous and next share the whole line, one above the other where it is narrow. */
+.chapterNav, .pageNavBottom {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    min-width: 0;
 }
 
-/* previous chapter above next chapter, both right-aligned: a single row would make two
-   chapter titles side by side uncomfortably long */
-.chapterNav {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.4rem;
-    min-width: 0;
+.chapterNav > a, .pageNavBottom > a {
+    flex: 1 1 14rem;
 }
 
 .returnButton, .nextButton, .prevButton {
@@ -278,12 +259,9 @@ hr {
     outline-offset: 2px;
 }
 
-/* The arrow stays pinned to the button's outer edge while the label wraps onto a second line on
-   its own. min-width: 0 overrides a flex item's default min-width: auto, which otherwise keeps
-   this button at its label's full one-line width regardless of max-width below. */
+/* The arrow stays at the outer edge while the label wraps on its own. */
 .nextButton, .prevButton {
     min-width: 0;
-    max-width: 22rem;
 }
 
 .chapterNavArrow {
@@ -291,6 +269,7 @@ hr {
 }
 
 .chapterNavLabel {
+    flex: 1;
     min-width: 0;
     white-space: normal;
     text-align: center;

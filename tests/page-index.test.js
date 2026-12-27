@@ -275,12 +275,12 @@ describe("numbered chapter list", () => {
         onChapter,
     );
 
-    test("a subject: heading, rule and one numbered link per chapter", () => {
+    test("a subject: heading and one numbered link per chapter", () => {
         const list = listOf("langages", "c");
         const { chapters } = subject("langages", "c");
 
         assert.equal(list.querySelector("h2").textContent, STRINGS.fr.contents);
-        assert.ok(list.querySelector("hr.rule-strong") !== null);
+        assert.ok(list.querySelector("hr") === null);
         assert.equal(all(list, "ol").length, 1);
         assert.deepEqual(
             hrefs(list),

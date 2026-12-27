@@ -55,7 +55,8 @@
     min-width: 0;
 }
 
-/* Each entry draws the line before it and the line above it, in the middle of the gap. */
+/* Each entry draws the four lines around it, in the middle of the gap: an entry without
+   neighbour keeps them. The end ones lie on the neighbour's own start lines. */
 .indexItem::before,
 .indexItem::after {
     content: "";
@@ -66,14 +67,15 @@
 
 .indexItem::before {
     inset-block: 0.5rem;
-    inset-inline-start: calc(var(--index-gap) / -2);
-    border-inline-start-width: 1px;
+    inset-inline: calc(var(--index-gap) / -2) calc(var(--index-gap) / -2 - 1px);
+    border-inline-width: 1px;
 }
 
 .indexItem::after {
     inset-inline: calc(var(--index-gap) / -2);
     top: calc(var(--index-gap) / -2);
-    border-top-width: 1px;
+    bottom: calc(var(--index-gap) / -2 - 1px);
+    border-block-width: 1px;
 }
 
 .page .indexLink {
@@ -150,15 +152,16 @@
     min-width: 0;
 }
 
+.indexTitle::before {
+    content: "";
+    flex: 0 0 var(--rule-segment);
+    border-top: 4px solid var(--gold-strong);
+}
+
 .indexTitle::after {
     content: "";
     flex: 1 1 2rem;
     border-top: 1px solid var(--gold-line);
-}
-
-/* "Sommaire" has its thick rule above, not a line beside it. */
-.indexContents::after {
-    content: none;
 }
 
 .indexList {

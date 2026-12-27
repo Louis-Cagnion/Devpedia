@@ -114,7 +114,7 @@ describe("category page", () => {
         assert.equal(parts.at(-1), "pageNavBottom");
         assert.equal(findAll("main .pageIndex h2").length, 4);
         assert.equal(findAll("main .indexLink").length, 13);
-        assert.equal(findAll("main .rule-strong").length, 1);
+        assert.equal(findAll("main .rule-strong").length, 0);
     });
 
     test("3 subjects: no group; no subject: numbered chapters", async () => {
@@ -125,7 +125,7 @@ describe("category page", () => {
         await open("tests");
         assert.equal(findAll("main .indexRow").length, 13);
         assert.equal(find("main .indexContents").textContent, STRINGS.fr.contents);
-        assert.equal(findAll("main .rule-strong").length, 1);
+        assert.equal(findAll("main .rule-strong").length, 0);
     });
 
     test("the old list of buttons is gone", async () => {

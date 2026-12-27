@@ -117,7 +117,7 @@ Both are hosted in `assets/fonts/`, with `font-display: swap`. Until a serif fil
 - **Display**: the home title only.
 - **Title**: the `h1` of a page, `text-wrap: balance`.
 - **Section**: `h2`; `h3` is 1.4rem, `h4` 1.2rem, `h5` and `h6` 1.125rem.
-- **Body**: paragraphs, quotes and lists stop at `60ch` (about 68 characters). Code, tables, charts and the presentations of the home and category pages take the whole frame.
+- **Body**: every text takes the whole frame, without a cap on the length of its lines.
 - **Small**: 0.95rem for breadcrumb and summaries, 0.75rem for the search key hint.
 
 ## Layout
@@ -143,7 +143,7 @@ The page is flat: depth comes from the darker or lighter ground and from lines. 
 
 - **Radius**: `--radius` (6px) on fields, buttons, blocks and menus; 4px on inline code and the search key hint.
 - **Frame** (`.ornateFrame`): the gilded drawing `assets/ornaments/frame.svg` painted as a border image, over a 2px gold border which shows if the file fails.
-- **Rules**: `.rule` is a 1px `gold-line`; `.rule-strong` starts with a 4px `gold-strong` segment (`--rule-segment`, 2.5rem). A section title has the segment before it and the thin line after it.
+- **Rules**: `.rule` is a 1px `gold-line`; `.rule-strong` starts with a 4px `gold-strong` segment (`--rule-segment`, 2.5rem). Every title of a text or of an index (`h2` to `h6`) has the segment before it and the thin line after it; the `h1` of a page has neither.
 - **Texture**: `assets/ornaments/grain.png` over the ground of `html`.
 
 ## Components
@@ -159,7 +159,7 @@ The page is flat: depth comes from the darker or lighter ground and from lines. 
 - **Table**: gilded lines between rows; a header with no column name is not shown.
 - **Scrollbar**: a plain turquoise thumb on the deep ground.
 - **Chapter row**: number outlined in the identity colour, title, chevron, a gilded line below.
-- **Code block**: deep ground, copy button above, line numbers that are never copied.
+- **Code block**: deep ground, copy button over the first line, or above the code when it would hide some of it, line numbers that are never copied.
 - **Charts and graph**: deep ground; the graph takes its colours from the tokens and the identity table.
 
 ## Do's and Don'ts

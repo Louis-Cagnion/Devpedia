@@ -174,10 +174,10 @@
 
 .relatedCard {
     position: absolute;
+    top: 8px;
     bottom: 8px;
     left: 8px;
     width: min(360px, calc(100% - 16px));
-    max-height: 60%;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0.75rem;
@@ -192,6 +192,14 @@
 
 .relatedCard[hidden] {
     display: none;
+}
+
+/* A narrow frame keeps some graph in sight above the card. */
+@media (max-width: 640px) {
+    .relatedCard {
+        top: auto;
+        max-height: 60%;
+    }
 }
 
 .relatedCard strong {

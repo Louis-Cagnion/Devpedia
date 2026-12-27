@@ -57,9 +57,6 @@ export function decorateSectionPage(pageDiv, {category, subject, onSubject, onCh
     } else {
         const count = formatChapterCount(countChapters(category));
         pageDiv.append(createTag("p", {class: "categoryMeta"}, {textContent: count}));
-        // A list of chapters brings its own rule, above "Sommaire".
-        if (category.subjects?.length)
-            pageDiv.append(createTag("hr", {class: "rule-strong"}));
         pageDiv.append(createCategoryIndex(
             category,
             (_, subjectId) => onSubject(findSubject(category, subjectId)),
