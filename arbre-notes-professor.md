@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 5/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 6/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : B3.
+Prochaine feuille prête : B4.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -22,7 +22,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 ## B. Bash et Zsh
 - [x] B1 builder : `redirections-et-pipes.md`, `conditions.md` (§16, §28) (sonnet/medium, 3 min)
 - [x] B2 builder : `commandes-de-base.md` (§12, §20, §33) (sonnet/medium, 3 min)
-- [ ] B3 builder : `expansion-et-jokers.md` et Zsh `expansion-et-jokers-avances.md` (§12, §15, §33)
+- [x] B3 builder : `expansion-et-jokers.md` et Zsh `expansion-et-jokers-avances.md` (§12, §15, §33) (sonnet/medium, 3 min)
 - [ ] B4 builder : `traitement-de-texte.md` (§12, §40, défaut `\|` du §0)
 - [ ] B5 builder : `gestion-des-processus.md`, `variables.md`, `variables-denvironnement.md`, saisie d'une longue commande (§16, §26, §28, §46)
 
@@ -86,7 +86,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [ ] L1 à L8 builder : les huit blocs du §45, un par feuille (le trajet du disque au signal, §17, dans L1)
 
 ## M. Défauts de contenu (§0, §16)
-- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model`
+- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model` ; `$HOME` sans guillemets dans `environnement-propre-d-un-shell.md:182` (4 langues)
 
 ## Ensuite
 - Traductions EN, ES, BR (haiku, une feuille par langue et par chapitre), relecteur entre les langues, `structure/struct*.json`, scènes d'illustration des nouveaux chapitres, audio.
