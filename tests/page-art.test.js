@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
+import { parseHTML } from "linkedom";
 
 import { ROOT, readText } from "./site-harness.js";
 
@@ -36,5 +37,50 @@ describe("illustrations", () => {
             .map(match => `${match[1]}.webp`);
         assert.equal(names.length, 2);
         for (const name of names) assert.ok(name in FILES, name);
+    });
+});
+
+describe("page engravings", () => {
+    const drawn = JSON.parse(readText("structure/illustrations.json"));
+
+    test("the list names exactly the files, each with its size and weight", () => {
+        const folder = path.join(ROOT, "assets/illustrations/pages");
+        const files = fs.readdirSync(folder, {recursive: true})
+            .filter(name => name.endsWith(".webp"))
+            .map(name => name.slice(0, -".webp".length).split(path.sep).join("/"));
+
+        assert.deepEqual([...drawn].sort(), files.sort());
+        for (const key of drawn) {
+            const bytes = fs.readFileSync(path.join(folder, `${key}.webp`));
+            assert.deepEqual(webpSize(bytes), [640, 427], key);
+            assert.ok(bytes.length <= 45_000, `${key}: ${bytes.length} bytes`);
+        }
+    });
+
+    test("a page shows its own engraving, and only one which is listed", async t => {
+        const {document} = parseHTML("<main></main>");
+        globalThis.document = document;
+        const fetched = globalThis.fetch;
+        globalThis.fetch = async () => ({ok: true, json: async () => ["langages/c"]});
+        t.after(() => {
+            globalThis.fetch = fetched;
+        });
+        const {loadPageArtList, prependPageArt} = await import("../js/page-art.js");
+        await loadPageArtList();
+        const page = () => {
+            const div = document.createElement("div");
+            div.innerHTML = '<div class="pageBody"><h1>C</h1></div>';
+            return div;
+        };
+
+        const listed = page();
+        assert.equal(prependPageArt(listed, "langages/c"), true);
+        const image = listed.querySelector(".pageBody > img.pageVignette");
+        assert.equal(image.getAttribute("src"), "assets/illustrations/pages/langages/c.webp");
+        assert.equal(image.getAttribute("alt"), "");
+
+        const unlisted = page();
+        assert.equal(prependPageArt(unlisted, "langages/zsh"), false);
+        assert.equal(unlisted.querySelector("img"), null);
     });
 });

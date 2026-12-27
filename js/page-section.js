@@ -9,7 +9,7 @@ import { createIcon } from "./icons.js";
 import { findSubject } from "./utils.js";
 import { moveBottomNavToEnd, resetTitle } from "./page-parts.js";
 import { CATEGORIES } from "./category-identity.js";
-import { prependIllustration } from "./page-art.js";
+import { prependIllustration, prependPageArt } from "./page-art.js";
 import {
     countChapters,
     createCategoryIndex,
@@ -52,8 +52,9 @@ function rewriteTitle(pageDiv, category, subject) {
  */
 export function decorateSectionPage(pageDiv, {category, subject, onSubject, onChapter}) {
     rewriteTitle(pageDiv, category, subject);
-    if (subject) prependIllustration(pageDiv, "desk", {className: "subjectArt"});
-    else prependIllustration(pageDiv, "library", {className: "categoryArt"});
+    const drawn = prependPageArt(pageDiv, [category.id, subject?.id].filter(Boolean).join("/"));
+    if (!drawn && subject) prependIllustration(pageDiv, "desk", {className: "subjectArt"});
+    else if (!drawn) prependIllustration(pageDiv, "library", {className: "categoryArt"});
     if (subject) {
         const chapters = subject.chapters ?? [];
         pageDiv.append(createChapterList(category.id, subject.id, chapters, onChapter));

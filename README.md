@@ -65,6 +65,8 @@ node --test tests/*.test.js
 
 `scripts/capture-pages.mjs <output folder outside the repository>` takes reference screenshots of the five page templates, in every language and at five widths (Node 22+ and Chrome or Chromium).
 
+Each category, subject and chapter has its own engraving, drawn by Codex: `python3 scripts/generate-illustrations.py` (Pillow and a logged-in `codex` needed) draws the pages of `scripts/illustrations/scenes.json` not drawn yet into `assets/illustrations/pages/`, and lists them in `structure/illustrations.json`, which the site reads. It stops at the first refusal and resumes where it was.
+
 ## Content structure
 
 `structure/struct.json` describes the navigation tree (categories → subjects → chapters) and is generated from `content/`, not hand-edited. After adding, removing, or renaming a chapter/subject/category folder, regenerate it:

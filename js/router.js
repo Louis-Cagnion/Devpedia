@@ -47,6 +47,7 @@ import { attachContentLinkHandler } from "./router-content-links.js";
 import { showPageOutline } from "./page-outline.js";
 import { decorateHomePage, focusHomeIndex } from "./page-home.js";
 import { decorateSectionPage } from "./page-section.js";
+import { prependPageArt } from "./page-art.js";
 
 /**
  * @brief Renders the result of {@link resolveAcrossLanguages}, in the active language if found
@@ -479,6 +480,7 @@ async function renderChapter(categoryId, path, chapter, subjectId = null, resolv
         fallbackNoticeFor(lang),
         "chapterPage",
     );
+    prependPageArt(pageDiv, [categoryId, subjectId, chapter.id].filter(Boolean).join("/"));
     appendRelatedNotions(pageDiv, {categoryId, subjectId, pageId: chapter.id});
 }
 

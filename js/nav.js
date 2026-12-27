@@ -2,6 +2,7 @@ import { loadCategory, resumePendingNavigation } from "./router.js";
 import { appState } from "./state.js";
 import { createTag } from "./tags.js";
 import { fetchFileToTextOrJson, withPlainLabels } from "./utils.js";
+import { loadPageArtList } from "./page-art.js";
 import { initMenuDrawer, initSidebars, setMenuOpen } from "./sidebar.js";
 import { initSearch } from "./search.js";
 import { initLanguageSwitcher, getStoredLanguage, applyDocumentLanguage } from "./lang.js";
@@ -229,7 +230,7 @@ async function fetchStructJson() {
     applyDocumentLanguage(appState.lang);
     const structPath = appState.lang ? `./structure/struct-${appState.lang}.json` : "./structure/struct.json";
     const [struct, strings] = await Promise.allSettled(
-        [fetchFileToTextOrJson(structPath, 'json'), initI18n()]);
+        [fetchFileToTextOrJson(structPath, 'json'), initI18n(), loadPageArtList()]);
     const failed = [struct, strings].find(result => result.status === "rejected");
     if (failed) {
         showStartupError(failed.reason, strings.status === "fulfilled");
