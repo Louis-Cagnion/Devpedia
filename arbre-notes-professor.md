@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 16/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 17/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : E1.
+Prochaine feuille prête : E2.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -39,7 +39,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] D3 builder : `cli-avec-argparse.md`, `sous-processus-et-flux-standard.md` (§42) (sonnet/medium, 3 min)
 
 ## E. OCaml, CSS, JavaScript
-- [ ] E1 builder : OCaml chapitres existants (`inference-de-types`, `programmation-fonctionnelle-vs-imperative`, `filtrage-par-motif-et-types-algebriques`, lancer un fichier, priorité de `;`, avertissements) (§43, §48, §50, §51, §52)
+- [x] E1 builder : OCaml chapitres existants (`inference-de-types`, `programmation-fonctionnelle-vs-imperative`, `filtrage-par-motif-et-types-algebriques`, lancer un fichier, priorité de `;`, avertissements) (§43, §48, §50, §51, §52) (sonnet/medium, 3 min)
 - [ ] E2 builder : nouveaux chapitres OCaml listes et modules (§43, §48)
 - [ ] E3 builder : nouveau chapitre OCaml Lwt et événements (§47, §50, §51, §52)
 - [ ] E4 builder : nouveaux chapitres OCaml documentation, exceptions, client `js_of_ocaml` (§48, §49, §51)
