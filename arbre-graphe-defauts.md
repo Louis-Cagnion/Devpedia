@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : aucune (4.1 et 4.2 attendent Codex, 1.6 attend les traductions)
+Prochaine feuille prête : 4.1 (images demandées à Codex) ; 1.6 attend les traductions
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -51,7 +51,7 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [x] 5.2g moniteur sonnet/high : gestes conformes (curseur, saisie et collage refusés, sélection, Ctrl+K, copie, flèche sur le bouton de copie, Tab, graphe au clavier et à la souris)
 - [>] 5.2e pré-mortem : écarts mineurs 11 à 15 (`todo.md`)
 - [v] 5.3 moniteur et Louis : six retours appliqués, 471 tests, validé par Louis, fusionné et publié le 27/12/2026 (iPhone, Safari et Android non essayés)
-- [ ] 4.1 et 4.2 : illustrations avec Codex, fidèles aux maquettes ; à la demande de Louis
+- [ ] 4.1 et 4.2 : illustrations avec Codex (forfait gratuit), fidèles aux maquettes
 
 ## Faits pour la suite
 - 5.2d : mesurer LCP et CLS sur une copie versionnée comme par `pages.yml` (la copie brute cache environ 0,3 s) ; `version-assets.js` ne versionne pas un `<link rel="preload" as="fetch">` ; repli de police mesuré ici : Noto Serif (Georgia absente) ; Chrome sans fenêtre n'a aucune voix (remplacer `speechSynthesis.getVoices`).
