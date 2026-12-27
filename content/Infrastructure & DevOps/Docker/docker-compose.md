@@ -45,6 +45,81 @@ docker compose down         # arrête et supprime les conteneurs (les volumes no
 - **L'ordre de démarrage** : `depends_on` démarre `base` avant `api`. Cela garantit l'ordre de **démarrage** du conteneur, pas que le service interne (ici [MySQL](https://dev.mysql.com/doc/)) soit déjà prêt à accepter des connexions : une application qui se connecte trop tôt doit encore prévoir une nouvelle tentative (cf. [Attendre sans perdre de temps](/?c=performance&p=attentes-et-temps-morts), rubrique Performance) plutôt que de supposer que la base répond dès le premier instant.
 - **Les volumes déclarés une fois** : `donnees-mysql` défini en bas du fichier est créé automatiquement s'il n'existe pas encore.
 
+## Les volumes d'un service
+
+La clé `volumes:` d'un service [monte](/?c=infrastructure-devops&s=docker&p=volumes-et-reseaux#volumes-nommes-vs-bind-mounts) des dossiers dans son conteneur. La forme de la source, à gauche du `:`, décide du type de montage :
+
+| Écriture | Source | Montage |
+|---|---|---|
+| `./pages:/srv/pages` | Un chemin | **Bind mount** : un dossier de l'hôte (la machine qui fait tourner Docker) |
+| `donnees:/srv/donnees` | Un nom nu | **Volume nommé**, à déclarer dans la rubrique `volumes:` du bas |
+| `./pages:/srv/pages:ro` | `:ro` (*read only*) en fin de ligne | Le conteneur lit le dossier mais ne peut pas y écrire |
+
+```yaml
+services:
+  site:                              # nom du service
+    image: alpine:3.22               # petite image Linux
+    volumes:
+      - ./pages:/srv/pages:ro        # dossier de l'hôte, en lecture seule
+      - donnees:/srv/donnees         # volume nommé
+    command: ["ls", "/srv/pages"]    # liste le dossier monté puis s'arrête
+
+volumes:
+  donnees:                           # déclaration du volume nommé
+```
+
+### Vérifier le fichier sans rien lancer
+
+`docker compose config` lit le fichier et affiche sa version complète, chemins calculés.
+
+```bash
+# affiche la configuration telle que Compose la comprend
+docker compose config
+# ne garde que les erreurs : silencieux si le fichier est valide
+docker compose -f compose.yaml config > /dev/null
+```
+
+`-f` désigne le fichier à lire. `> /dev/null` [jette la sortie normale](/?c=langages&s=bash&p=redirections-et-pipes). Extrait de la sortie pour le bind mount ci-dessus :
+
+```text
+      - type: bind
+        source: /home/utilisateur/projet/pages
+        target: /srv/pages
+        read_only: true
+        bind:
+          create_host_path: true
+```
+
+| Ligne | Ce qu'elle apprend |
+|---|---|
+| `source:` | `./pages` part du dossier du fichier compose, pas de celui où la commande est tapée |
+| `create_host_path: true` | Un dossier source absent est créé vide (à `root`, l'administrateur) |
+
+Une faute de frappe dans le chemin ne provoque donc aucune erreur : le service voit un [dossier vide](/?c=infrastructure-devops&s=docker&p=volumes-et-reseaux#quand-le-dossier-de-l-hote-n-existe-pas).
+
+Un volume nommé oublié dans la rubrique du bas fait en revanche échouer la lecture du fichier (ici service `a`, volume `vol`) :
+
+```text
+service "a" refers to undefined volume vol: invalid compose project
+```
+
+### Un service peut n'avoir aucun volume
+
+Un service **sans état** ne garde aucune donnée propre. C'est le cas d'un outil d'administration de base de données comme [Adminer](https://www.adminer.org) : ses fichiers sont dans l'image, et il agit sur la base en lui envoyant des requêtes par le réseau. Le volume des données concerne seulement le serveur de base.
+
+### `docker run` ne lit pas le fichier compose
+
+Les `volumes:`, `ports:` et `networks:` d'un service ne s'appliquent qu'avec `docker compose`. Lancée par `docker run`, la même image n'a aucun de ces réglages.
+
+```bash
+# le service monte ./pages : la liste des fichiers s'affiche
+docker compose up
+# même image sans -v : « ls: /srv/pages: No such file or directory »
+docker run --rm alpine:3.22 ls /srv/pages
+```
+
+Si l'image contient déjà le dossier mais vide, le programme ne montre qu'un dossier vide, sans erreur. Avec `docker run`, le montage se demande par [`-v`](/?c=infrastructure-devops&s=docker&p=volumes-et-reseaux#volumes-nommes-vs-bind-mounts).
+
 ## Rebuild après un changement de Dockerfile
 
 Compose ne reconstruit pas une image automatiquement à chaque `up` si elle existe déjà en cache :
@@ -52,6 +127,14 @@ Compose ne reconstruit pas une image automatiquement à chaque `up` si elle exis
 ```bash
 docker compose up -d --build   # force la reconstruction des images avant de démarrer
 ```
+
+Au moment de construire, cet avertissement peut apparaître :
+
+```text
+Docker Compose is configured to build using Bake, but buildx isn't installed
+```
+
+[Bake](https://docs.docker.com/build/bake/) est un outil de construction de Docker, fourni par l'extension [buildx](https://github.com/docker/buildx). L'avertissement signale son absence et n'arrête pas la construction : l'image est tout de même construite.
 
 ## Redémarrage automatique en cas de crash
 
@@ -88,13 +171,32 @@ networks:
   mon-reseau:
 ```
 
----
+## Les pièges
 
-## 📋 Récapitulatif
-
-| | |
+| Piège | Conséquence |
 |---|---|
-| **À retenir** | Docker Compose décrit plusieurs services dans un fichier YAML unique et les démarre ensemble, avec un réseau commun automatique. `depends_on` ordonne le démarrage, sans garantir qu'un service interne soit déjà prêt. |
-| **Outils utilisables** | `docker compose up -d`/`logs -f`/`down`, `restart: unless-stopped`, secrets Compose (fichier monté, pas une variable d'environnement). |
-| **Pièges à éviter** | Une erreur d'indentation YAML, qui change silencieusement la structure sans erreur explicite ; supposer qu'un service dépendant est déjà prêt dès son démarrage. |
-| **Bonnes pratiques** | Prévoir une nouvelle tentative de connexion côté application plutôt que de supposer qu'un service dépendant répond dès le premier instant ; déclarer explicitement les réseaux dès qu'on veut les nommer ou en isoler certains. |
+| Mal indenter le YAML | La structure du document peut changer sans erreur explicite |
+| Supposer qu'un service est prêt dès son démarrage | `depends_on` ne garantit que l'ordre de lancement |
+| Oublier de déclarer un volume nommé en bas du fichier | `refers to undefined volume` |
+| Se tromper dans le chemin d'un bind mount | Un dossier vide est créé, sans erreur |
+| Lancer l'image avec `docker run` en attendant les réglages du fichier compose | Ni volume, ni port, ni réseau du service |
+
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
+|---|---|
+| Prévoir une nouvelle tentative de connexion dans l'application | La base peut ne pas répondre dès le premier instant |
+| Déclarer les réseaux à nommer ou à isoler | Seuls les services concernés se voient |
+| Lancer `docker compose config` après une modification | Le fichier est validé sans rien démarrer |
+| Ajouter `:ro` à un montage que le service ne fait que lire | Il ne peut pas modifier les fichiers de l'hôte |
+| Passer les mots de passe par des [secrets Compose](/?c=infrastructure-devops&s=docker&p=bonnes-pratiques-et-securite#secrets-docker-compose-vs-simples-variables-d-environnement) | Un fichier monté, pas une variable d'environnement |
+
+## Ce qu'il faut retenir
+
+| Notion | Résumé |
+|---|---|
+| Docker Compose | Plusieurs services décrits dans un fichier YAML, démarrés ensemble |
+| Réseau | Un réseau commun est créé automatiquement |
+| `depends_on` | Ordonne le démarrage, sans attendre que le service soit prêt |
+| Volumes d'un service | Un chemin donne un bind mount, un nom nu un volume nommé |
+| Outils | `docker compose up -d`, `logs -f`, `down`, `config`, `restart: unless-stopped` |

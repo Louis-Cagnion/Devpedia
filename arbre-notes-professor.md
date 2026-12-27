@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 2/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 3/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : A3.
+Prochaine feuille prête : B1.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -17,7 +17,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 ## A. Docker
 - [x] A1 builder : `Docker/dockerfile.md` (§16, §18, §19, §48, §49) (sonnet/medium, 5 min)
 - [x] A2 builder : `Docker/volumes-et-reseaux.md` (§16, §18) (sonnet/medium, 4 min)
-- [ ] A3 builder : `Docker/concepts-de-base.md`, `commandes-essentielles.md`, `docker-compose.md`, `bonnes-pratiques-et-securite.md` (§16, §18, §19)
+- [x] A3 builder : `Docker/concepts-de-base.md`, `commandes-essentielles.md`, `docker-compose.md`, `bonnes-pratiques-et-securite.md` (§16, §18, §19) (sonnet/medium, 4 min)
 
 ## B. Bash et Zsh
 - [ ] B1 builder : `redirections-et-pipes.md`, `conditions.md` (§16, §28)
