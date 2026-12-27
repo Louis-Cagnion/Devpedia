@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : 5.2d (refonte, branche `refonte-graphique`)
+Prochaine feuille prête : fusion sur `main` (accord de Louis), puis 5.3
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -46,13 +46,16 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [v] 5.2a builder sonnet/medium : finitions (icône collée aux titres de catégorie, segment doré des `<hr>`, filet gris au-dessus du lecteur, losanges et dégradé, bandeau vide des tableaux)
 - [v] 5.2b builder sonnet/medium : comportements (titre d'onglet, balayage depuis un champ, audio de la page DSL, liste du graphe au retour)
 - [x] 5.2c builder sonnet/high : saut de page et LCP sur téléphone bridé (police de 429 Ko)
-- [ ] 5.2d checker : rejouer les lignes non conformes ; puis le moniteur joue les gestes au clavier et à la souris dans Chrome
+- [x] 5.2d checker sonnet/high : écarts 2 à 10 corrigés, 461 tests ; LCP publié de 2,54 à 2,64 s (accueil, chapitre), à corriger
+- [x] 5.2f builder sonnet/low : modules d'entrée préchargés au site versionné, 462 tests, LCP médian de 1,95 à 2,30 s (une passe sujet à 2,74 s sur 18, machine chargée)
+- [x] 5.2g moniteur sonnet/high : gestes conformes (curseur, saisie et collage refusés, sélection, Ctrl+K, copie, flèche sur le bouton de copie, Tab, graphe au clavier et à la souris)
 - [>] 5.2e pré-mortem : écarts mineurs 11 à 15 (`todo.md`)
 - [ ] suite : section 9 du plan, 5.3 ; 4.1 et 4.2 attendent le quota Codex confirmé par Louis
 
 ## Faits pour la suite
+- 5.2d : mesurer LCP et CLS sur une copie versionnée comme par `pages.yml` (la copie brute cache environ 0,3 s) ; `version-assets.js` ne versionne pas un `<link rel="preload" as="fetch">` ; repli de police mesuré ici : Noto Serif (Georgia absente) ; Chrome sans fenêtre n'a aucune voix (remplacer `speechSynthesis.getVoices`).
 - 1.4 : 2.2 pose `.ornateFrame` sur `<main>` seul, avec un `padding` d'au moins `--frame-corner` et sans raccourci `border` ensuite ; une image CSS hors `assets/ornaments/` n'est pas versionnée (`ADDRESSES_IN_CSS`) ; `.rule-strong` sur `<hr>` et le rendu Firefox restent à voir.
-- 5.2c : CLS tenu (0,081 au plus) ; LCP du chapitre à 2,57 s en HTTP/2 pour 2,5 s, à trancher par Louis (piste non mesurée : précharger `structure/struct.json` et `ui-strings.json`).
+- 5.2f : mesurer les seuils sur une copie versionnée ; scripts du scratchpad de session, à réécrire après un redémarrage.
 - 5.2d doit aussi vérifier 5.2c : captures avant et après à 390 et 1586 px (`scripts/shots.mjs`, `diff.py` du scratchpad, sinon à refaire), lecture audio dans un navigateur (début, continuer, bouton grisé), site versionné comme par `pages.yml`, `subset-fonts.py` non relancé depuis sa dernière retouche.
 - 1.3 : `createIcon` (`js/icons.js`) ne pose aucune couleur (`color`, et `--icon-accent` depuis `accent`) ; une icône d'interface hors table s'ajoute au sprite et à `KNOWN` ; `.icon` sans règle CSS (alignement à poser) ; sprite en échec : carré vide de 1em, chaque appelant garde un texte ou un `aria-label` (à rejouer en 5.2).
 - 1.2 : 1.3 fournit au sprite les noms de `js/category-identity.js` (16 symboles `lang-*` et `tech-*` à redessiner, plus une icône générique) ; 3.1 : clés `catégorie/sujet`, pas de `groups` sous 4 sujets, « Autres sujets » à écrire ; 1.5 : les `id` de `groupLabels` sont ceux de `groups`.

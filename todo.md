@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : recontrôle 5.2d de la refonte (agent `checker`, lignes non conformes du contrôle et vérifications de la police, cf. `arbre-graphe-defauts.md`), puis gestes au clavier et à la souris dans Chrome, puis fusion sur `main` (autorisée le 26/12/2026) ; faire trancher le LCP du chapitre (2,57 s pour 2,5 s).
+> Prochaine tâche : fusion de `refonte-graphique` sur `main` (accord de Louis à confirmer), montrer le site à Louis, puis le contenu (point 2). Contrôle complet et recontrôle faits (27/12/2026).
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : corrections du contrôle complet, puis rendu (tâche 5.3). Accord de Louis (26/12/2026) : fusionner et pousser sur `main` dès que le nouveau front est utilisable (étapes 2 et 3 et contrôle complet, sans attendre les illustrations).
 > 2. Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
@@ -31,6 +31,9 @@
 - Fil d'Ariane : un nom court comme « C » flotte dans sa boîte (`css/content.css:189-196, 309-312`).
 - Avant de générer l'audio des pages de sujet et de catégorie : « Serveurs web » affiche son libellé à la place du titre du Markdown (date de vérification perdue) et le nom d'une catégorie reste dans un `<span>` ; le plan de lecture diffère alors de celui de `scripts/generate-audio.mjs`, qui refuserait l'audio (`js/page-section.js`, `rewriteTitle`).
 - Hors refonte : audio jamais généré pour les pages de catégorie et « Serveurs web », refusé pour « Cybersécurité » ; avis « aucune voix » affiché même quand l'audio enregistré existe ; `processus.md` (français) en CRLF, copié avec des retours chariot.
+- Avec la génération d'audio (point 16) : lecture grisée sur les chapitres dont l'audio ne correspond plus au texte (25 en français, 24 en anglais, 39 en espagnol, 41 en portugais, plus 42 sans audio par langue ; comparaison du 27/12/2026, antérieur à la refonte).
+
+- Page du graphe : à la vue d'ensemble, aucun point de « Réseau » (4 chapitres) n'est visible, seul son nom s'affiche (vu dans Chrome le 27/12/2026).
 
 ## 0.5 appliquer plan_refonte_graphique.md
 - Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
