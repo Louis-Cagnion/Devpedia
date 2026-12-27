@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 6/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 7/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : B4.
+Prochaine feuille prête : B5.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -23,7 +23,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] B1 builder : `redirections-et-pipes.md`, `conditions.md` (§16, §28) (sonnet/medium, 3 min)
 - [x] B2 builder : `commandes-de-base.md` (§12, §20, §33) (sonnet/medium, 3 min)
 - [x] B3 builder : `expansion-et-jokers.md` et Zsh `expansion-et-jokers-avances.md` (§12, §15, §33) (sonnet/medium, 3 min)
-- [ ] B4 builder : `traitement-de-texte.md` (§12, §40, défaut `\|` du §0)
+- [x] B4 builder : `traitement-de-texte.md` (§12, §40, défaut `\|` du §0) (sonnet/medium, 3 min)
 - [ ] B5 builder : `gestion-des-processus.md`, `variables.md`, `variables-denvironnement.md`, saisie d'une longue commande (§16, §26, §28, §46)
 
 ## C. Langage C
@@ -96,3 +96,4 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - A2 : juste du premier coup. Signalé, hors des notes et non vérifié : Docker contournerait `ufw` pour un port publié (à vérifier avant tout ajout au chapitre pare-feu).
 - B1 : pour le correctif des défauts de contenu (M1), `redirections-et-pipes.md`, section du tampon de 4 Ko : deux tableaux fondus qui avalent la citation « Piège » (un paragraphe sans `|` entre les blocs corrige). `js/parser.js` saute les lignes vides : ne jamais poser deux blocs à `|` l'un après l'autre.
 - B2 : chaque brief donne à l'agent son sous-dossier du scratchpad.
+- B4 : en anglais, espagnol et portugais, le même tableau des codes de retour avale la phrase `&&` / `||` (un paragraphe entre les deux).

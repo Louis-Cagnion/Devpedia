@@ -11,17 +11,17 @@ Une grande partie de la puissance du [terminal Unix](/?c=shells&s=bash&p=scripts
 ```bash
 # affiche les lignes contenant "erreur"
 grep "erreur" fichier.log
-# insensible à la casse (-i)
+# insensible à la casse (-i) : majuscules et minuscules sont confondues
 grep -i "erreur" fichier.log
 # inverse : affiche les lignes qui NE contiennent PAS "erreur"
 grep -v "erreur" fichier.log
-# recherche récursive dans tous les fichiers d'un dossier
+# recherche récursive : le dossier « . » (l'actuel) et tous ses sous-dossiers
 grep -r "TODO" .
 # affiche aussi le numéro de ligne
 grep -n "erreur" fichier.log
 # compte le nombre de lignes correspondantes, sans les afficher
 grep -c "erreur" fichier.log
-# -E active les regex étendues (cf. chapitre sur les regex)
+# -E active les regex étendues (voir plus bas)
 grep -E "erreur|warning" fichier.log
 # affiche seulement les NOMS des fichiers qui contiennent le motif
 grep -l "TODO" *.md
@@ -29,20 +29,20 @@ grep -l "TODO" *.md
 grep -q "TODO" *.md
 ```
 
-Comme beaucoup de commandes Unix, ces drapeaux sont des initiales de mots anglais plutôt que des lettres arbitraires : `-i` = *ignore case*, `-v` = *invert*, `-r` = *recursive*, `-n` = *line number*, `-c` = *count*, `-E` = *extended (regex)*, `-l` = *files with matches (list)*, `-q` = *quiet*. Une fois ces mots connus, retenir le drapeau devient naturel : ce principe revient dans la plupart des commandes de ce chapitre et du suivant.
+Comme beaucoup de commandes Unix, ces drapeaux sont des initiales de mots anglais plutôt que des lettres arbitraires : `-i` = *ignore case*, `-v` = *invert*, `-r` = *recursive*, `-n` = *line number*, `-c` = *count*, `-E` = *extended (regex)*, `-l` = *files with matches (list)*, `-q` = *quiet*. Une **regex** (*regular expression*, expression rationnelle) est un motif qui décrit une famille de textes (voir [La regex](/?c=langages&s=domain-specific-languages-dsl&p=regex)). Une fois ces mots connus, retenir le drapeau devient naturel : ce principe revient dans la plupart des commandes de ce chapitre et du suivant.
 
 Les drapeaux se combinent, avec parfois des interactions à connaître : `grep -rln "motif" *.md` cumule récursif + liste de fichiers + numéro de ligne, mais `-l` **l'emporte sur `-n`** (on ne peut pas afficher un numéro de ligne quand on n'affiche que des noms de fichiers). Le drapeau ignoré ne provoque aucun avertissement.
 
 ### Chercher plusieurs motifs : `\|` ou `-E`
 
-`grep` utilise par défaut les regex **basiques** (BRE), dans lesquelles l'alternance doit être échappée. Avec `-E` (regex étendues), elle s'écrit naturellement :
+`grep` utilise par défaut les regex **basiques** (BRE, *Basic Regular Expressions*), dans lesquelles l'alternance (le « ou » entre deux motifs) doit être échappée, c'est-à-dire précédée d'un `\`. Avec `-E`, qui active les regex **étendues** (ERE, *Extended Regular Expressions*), elle s'écrit sans `\` :
 
 ```bash
-grep "erreur\|warning" fichier.log    # BRE : l'alternance s'ecrit \|
-grep -E "erreur|warning" fichier.log  # ERE : plus lisible, a preferer
+grep "erreur\|warning" fichier.log    # BRE : l'alternance s'écrit \|
+grep -E "erreur|warning" fichier.log  # ERE : plus lisible, à préférer
 ```
 
-Un `|` non échappé sans `-E` est cherché **littéralement** : `grep "a|b"` cherche la chaîne `a|b`, et ne trouve donc rien la plupart du temps, sans erreur ni avertissement. C'est un piège classique. Voir le chapitre [La regex](/?c=domain-specific-languages-dsl&p=regex) pour la différence BRE/ERE.
+Un `|` non échappé sans `-E` est cherché **littéralement** : `grep "a|b"` cherche la chaîne `a|b`, et ne trouve donc rien la plupart du temps, sans erreur ni avertissement. C'est un piège classique.
 
 ### Le code de retour de `grep`
 
@@ -54,22 +54,24 @@ Un `|` non échappé sans `-E` est cherché **littéralement** : `grep "a|b"` ch
 | `1` | aucune correspondance (ce n'est **pas** une erreur) |
 | `2` | une vraie erreur (fichier illisible, motif invalide) |
 
-C'est ce qui permet de l'enchaîner avec `&&` ou `||` (voir [Redirections et pipes](/?c=shells&s=bash&p=redirections-et-pipes)) :
+Un script peut donc décider de la suite d'après ce résultat.
+
+Ce code permet aussi d'enchaîner `grep` avec `&&` ou `||` (voir [Redirections et pipes](/?c=shells&s=bash&p=redirections-et-pipes)) :
 
 ```bash
-grep -rl "motif" *.md || echo "absent"  # message de repli si rien n'est trouve
+grep -rl "motif" *.md || echo "absent"  # message de repli si rien n'est trouvé
 grep -q "motif" f.txt && traiter f.txt  # ne traite le fichier que s'il contient le motif
 ```
 
 Avec `-q`, `grep` s'arrête dès la première correspondance et n'affiche rien : c'est la forme à privilégier quand seul le résultat du test compte, notamment sur de gros fichiers.
 
-> Ce code de retour `1` explique un comportement déroutant sous `set -e` : un `grep` qui ne trouve rien fait échouer un script entier. La parade habituelle est `grep motif fichier || true`.
+> Ce code de retour `1` explique un comportement déroutant sous `set -e` (réglage qui arrête un script à la première commande en échec) : un `grep` qui ne trouve rien fait échouer un script entier. La parade habituelle est `grep motif fichier || true`.
 
-> **`grep` vs `pgrep`** : malgré le nom similaire, ce sont deux commandes indépendantes qui ne cherchent pas dans la même chose. `grep` cherche un motif dans du **texte** (fichier, sortie d'une commande...). `pgrep` (*process grep*, voir [La gestion des processus](/?c=shells&s=bash&p=gestion-des-processus)) cherche un motif dans la **liste des processus en cours** et renvoie des PID, pas des lignes de texte : `ps aux | grep motif` et `pgrep motif` répondent d'ailleurs à peu près à la même question, en passant par deux chemins différents.
+> **`grep` vs `pgrep`** : malgré le nom similaire, ce sont deux commandes indépendantes qui ne cherchent pas dans la même chose. `grep` cherche un motif dans du **texte** (fichier, sortie d'une commande...). `pgrep` (*process grep*, voir [La gestion des processus](/?c=shells&s=bash&p=gestion-des-processus)) cherche un motif dans la **liste des processus en cours** et renvoie des PID (numéros qui identifient les processus), pas des lignes de texte : `ps aux | grep motif` et `pgrep motif` répondent d'ailleurs à peu près à la même question, en passant par deux chemins différents.
 
 ## `sed` : rechercher et remplacer
 
-`sed` (*stream editor*) lit le texte **une ligne à la fois** et applique à chacune une ou plusieurs commandes d'édition, sans jamais charger tout le fichier en mémoire. Par défaut, il ne modifie rien sur disque : il affiche le résultat sur la sortie standard, ligne par ligne, au fur et à mesure.
+`sed` (*stream editor*, éditeur de flux) lit le texte **une ligne à la fois** et applique à chacune une ou plusieurs commandes d'édition, sans charger tout le fichier en mémoire. Par défaut, il ne modifie rien sur le disque : il affiche le résultat sur la [sortie standard](/?c=langages&s=bash&p=redirections-et-pipes) (l'écran, sauf redirection), ligne par ligne.
 
 Une commande `sed` se décompose en deux parties : une **adresse** optionnelle (quelles lignes concerner) et une **commande** à leur appliquer.
 
@@ -82,7 +84,38 @@ sed '3s/ancien/nouveau/' fichier.txt
 sed '2,4s/ancien/nouveau/' fichier.txt
 ```
 
-La commande la plus utilisée est `s/motif/remplacement/` (le "s" pour *substitute*) : elle recherche `motif` (une [regex](/?c=domain-specific-languages-dsl&p=regex)) et le remplace par `remplacement`. Par défaut, `sed` ne remplace que la **première** occurrence trouvée sur chaque ligne, d'où le drapeau `g` pour traiter aussi les suivantes :
+### Choisir les lignes par un motif
+
+Une adresse peut aussi être un motif entre barres obliques : la commande s'applique à chaque ligne qui le contient. Les exemples suivants utilisent ce fichier d'essai.
+
+```bash
+# printf écrit le texte (\n : retour à la ligne), et > l'enregistre dans config.txt
+printf 'port=80\n# réglages\nrapport=oui\nhost=web # serveur\nPort=9\n' > config.txt
+```
+
+La commande `p` (*print*) affiche une ligne et `d` (*delete*) la retire de la sortie ; `-n` supprime l'affichage automatique (détails plus bas).
+
+```bash
+sed -n '/port/p' config.txt   # port=80 et rapport=oui : « port » est dans « rapport »
+sed '/#/d' config.txt         # retire « # réglages » et aussi « host=web # serveur »
+sed '/^#/d' config.txt        # ^ = début de ligne : retire seulement « # réglages »
+sed -n '/absent/p' config.txt # aucune sortie, aucune erreur, code de retour 0
+```
+
+| Adresse | Lignes concernées |
+|---|---|
+| (aucune) | toutes |
+| `3` | la ligne 3 |
+| `2,4` | les lignes 2 à 4 |
+| `$` | la dernière ligne |
+| `/port/` | celles qui contiennent `port`, n'importe où dans la ligne |
+| `/^#/` | celles qui commencent par `#` |
+
+Le motif est une [regex](/?c=langages&s=domain-specific-languages-dsl&p=regex) et `^` une [ancre](/?c=langages&s=domain-specific-languages-dsl&p=regex#les-ancres) (repère de position, ici le début de ligne). La casse compte : `/port/` ne prend pas `Port=9`. Un motif sans correspondance ne provoque ni message ni échec : `sed` rend le [code de retour](/?c=langages&s=bash&p=traitement-de-texte#le-code-de-retour-de-grep) `0`.
+
+### Remplacer : la commande `s`
+
+La commande la plus utilisée est `s/motif/remplacement/` (`s` pour *substitute*) : elle cherche `motif` et le remplace par `remplacement`. Par défaut, seule la **première** occurrence de chaque ligne change ; le drapeau `g` (*global*) traite aussi les suivantes.
 
 ```bash
 # remplace la 1ère occurrence par ligne, affiche le résultat
@@ -93,24 +126,154 @@ sed 's/ancien/nouveau/g' fichier.txt
 sed -i 's/ancien/nouveau/g' fichier.txt
 ```
 
-L'autre commande courante est `p` (*print*), qui affiche explicitement une ligne ; combinée à `-n` (qui désactive l'affichage automatique de chaque ligne traitée), elle permet de n'afficher que certaines lignes plutôt que tout le fichier :
+`-i` écrase le fichier sans retour possible. Collé à un suffixe, comme `-i.bak`, il garde d'abord une copie de l'original sous le nom du fichier suivi de ce suffixe (`.bak` pour *backup*, sauvegarde).
 
 ```bash
-# -n : n'affiche RIEN par défaut ; '2,4p' : affiche explicitement les lignes 2 à 4
-sed -n '2,4p' fichier.txt
+printf 'port=80\n' > serveur.conf     # fichier d'essai d'une ligne
+sed -i.bak 's/80/8080/' serveur.conf  # serveur.conf est modifié
+cat serveur.conf                      # port=8080
+cat serveur.conf.bak                  # port=80 : l'original
 ```
 
-> **Note :** sans `-n`, `sed '2,4p'` afficherait chaque ligne du fichier une fois (comportement par défaut), et les lignes 2 à 4 une seconde fois (à cause du `p`) : `-n` et `p` fonctionnent presque toujours en paire.
+| Écriture | Effet |
+|---|---|
+| `sed 's/a/b/' f` | affiche le résultat, `f` reste intact |
+| `sed -i 's/a/b/' f` | modifie `f`, sans copie |
+| `sed -i.bak 's/a/b/' f` | copie `f` en `f.bak`, puis modifie `f` |
+| `sed -i .bak 's/a/b/' f` (avec une espace) | erreur avec GNU `sed` (le `sed` courant sous Linux) : `.bak` est lu comme la commande |
+
+Une seconde exécution avec `-i.bak` remplace la copie : `serveur.conf.bak` contient alors la version déjà modifiée, et l'original est perdu.
+
+### Un autre séparateur quand le texte contient des `/`
+
+Le caractère placé après `s` sert de séparateur : `#` évite d'échapper chaque `/` d'un chemin par un `\` (antislash, qui retire au caractère suivant son rôle spécial).
+
+```bash
+# avec /, chaque barre du chemin doit être échappée
+echo /usr/bin/env | sed 's/\/usr\/bin/\/bin/'   # /bin/env
+# avec #, le chemin s'écrit tel quel
+echo /usr/bin/env | sed 's#/usr/bin#/bin#'      # /bin/env
+# dans une adresse, le premier séparateur s'annonce par \
+echo /usr/bin/env | sed -n '\#/usr/#p'          # /usr/bin/env
+```
+
+Le séparateur choisi doit être absent du texte, ou échappé : pour un texte contenant `#`, prendre par exemple `,`.
+
+### Afficher ou supprimer : `p` et `d`
+
+`-n` et `p` fonctionnent en paire pour n'afficher que certaines lignes. `d` fait l'inverse : il retire des lignes de la sortie (le fichier reste intact sans `-i`).
+
+```bash
+printf 'un\ndeux\ntrois\n' > lignes.txt  # fichier d'essai de trois lignes
+sed -n '2p' lignes.txt                   # deux
+sed '2d' lignes.txt                      # un, trois
+sed '2p' lignes.txt                      # un, deux, deux, trois
+sed -n '2d' lignes.txt                   # rien
+```
+
+| Commande | Sans `-n` | Avec `-n` |
+|---|---|---|
+| `2p` | la ligne 2 sort deux fois | la ligne 2 seule |
+| `2d` | tout sauf la ligne 2 | rien |
+
+> **Note :** `sed '2,4p'` (sans `-n`) affiche chaque ligne une fois (comportement par défaut), et les lignes 2 à 4 une seconde fois à cause du `p`.
+
+### Ajouter, insérer, remplacer une ligne : `a`, `i`, `c`
+
+| Commande | Effet sur la ligne visée |
+|---|---|
+| `a` (*append*) | ajoute le texte **après** elle |
+| `i` (*insert*) | insère le texte **avant** elle |
+| `c` (*change*) | la **remplace** par le texte |
+
+```bash
+sed '2a texte' lignes.txt  # un, deux, texte, trois
+sed '2i texte' lignes.txt  # un, texte, deux, trois
+sed '2c texte' lignes.txt  # un, texte, trois
+sed '1a texte' lignes.txt  # un, texte, deux, trois : même sortie que 2i
+```
+
+`1a` et `2i` donnent ici le même résultat, mais `a` ne peut rien placer avant la première ligne, ni `i` rien après la dernière. Sur une plage, `c` remplace l'ensemble par un seul texte : `sed '1,2c texte'` affiche `texte`, puis `trois`.
+
+L'écriture sur une ligne est propre à GNU `sed`. La norme [POSIX](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sed.html), commune aux systèmes de type Unix, demande `a\`, un retour à la ligne, puis le texte (de même pour `i` et `c`).
+
+```bash
+# a\ puis le texte sur la ligne suivante, à l'intérieur des mêmes guillemets
+sed '2a\
+texte' lignes.txt
+```
+
+### Réutiliser le texte trouvé et les groupes
+
+Dans le remplacement, `&` désigne tout le texte trouvé par le motif ; `\&` écrit le caractère `&` lui-même.
+
+```bash
+sed 's/port/[&]/' config.txt   # port=80 devient [port]=80
+sed 's/port/[\&]/' config.txt  # port=80 devient [&]=80
+```
+
+Un [groupe](/?c=langages&s=domain-specific-languages-dsl&p=regex#les-groupes) est une partie du motif entre parenthèses, que le remplacement rappelle par son numéro : `\1` pour la première, `\2` pour la deuxième.
+
+```bash
+# fichier d'essai : un nom de fruit, deux-points, une quantité
+printf 'pommes:3 poires:5\npommes:12\n' > fruits.txt
+# [0-9]* : une suite de chiffres ; -E : les parenthèses forment des groupes
+sed -E 's/(pommes):([0-9]*)/\2 \1/' fruits.txt
+# 3 pommes poires:5
+# 12 pommes
+```
+
+Le `:` fait partie du motif mais pas du remplacement : il disparaît. Sans `g`, `poires:5` ne change pas, et ce motif ne vise que `pommes`.
+
+| Écriture | Résultat |
+|---|---|
+| `sed -E 's/(pommes):([0-9]*)/\2 \1/'` | groupes notés `( )` |
+| `sed 's/\(pommes\):\([0-9]*\)/\2 \1/'` | sans `-E`, groupes notés `\( \)` : même résultat |
+| `sed 's/(pommes):([0-9]*)/\2 \1/'` | `(` est un caractère ordinaire, aucun groupe : erreur `référence \2 invalide`, code 1 |
+| `sed -E 's/(pommes)/\U\1/'` | `\U` (GNU `sed`) met en majuscules ce qui suit : `POMMES:3 poires:5` |
+
+### Protéger le motif du shell
+
+Le [shell](/?c=langages&s=bash&p=architecture-dun-shell) (le programme qui lit la ligne de commande) traite celle-ci avant de lancer `sed`. Sans guillemets, un `*` peut être pris pour un [joker](/?c=langages&s=bash&p=expansion-et-jokers) de noms de fichiers : [Zsh](/?c=langages&s=zsh&p=zsh), un autre shell, refuse alors `sed s/a*b/x/ fichier.txt` avec `no matches found`.
+
+Des guillemets **simples** conviennent à un motif fixe. Des guillemets **doubles** permettent d'y insérer une [variable](/?c=langages&s=bash&p=variables), dont la valeur est alors lue comme un morceau de la commande `sed`.
+
+```bash
+x=port                     # variable qui contient le motif cherché
+sed -n "/$x/p" config.txt  # guillemets doubles : cherche port
+sed -n '/$x/p' config.txt  # guillemets simples : cherche les deux caractères $x
+```
+
+Dans une regex basique, `$` n'est l'ancre de fin de ligne qu'à la fin du motif : placé au début, comme dans `$x`, c'est un caractère ordinaire.
+
+| Valeur de `x` | Commande | Résultat |
+|---|---|---|
+| vide | `sed "s/$x/N/"` | erreur `pas d'expression régulière précédente` |
+| `/tmp` | `sed "s/$x/N/"` | erreur `option inconnue pour « s »` : les `/` cassent la commande |
+| `1.5` | `sed -n "/$x/p"` | trouve aussi `105` : `.` vaut n'importe quel caractère |
+
+Changer de séparateur règle le cas des `/` (`s#$x#N#`), pas celui des autres caractères spéciaux. Une valeur fixe se protège en l'échappant (`1\.5`).
+
+### `sed` ou `grep` ?
+
+`sed -n '/motif/p'` affiche les mêmes lignes que `grep 'motif'`, en plus long.
+
+| Besoin | Outil |
+|---|---|
+| Trouver les lignes qui contiennent un motif | `grep` |
+| Savoir par le code de retour si un motif est présent | `grep -q` (`sed` rend 0 même sans correspondance) |
+| Désigner une ligne par son numéro | `sed` |
+| Transformer le texte | `sed` |
 
 ## `awk` : traiter du texte en colonnes
 
-`awk` découpe automatiquement chaque ligne en champs (`$1`, `$2`...), séparés par défaut par des espaces/tabulations :
+`awk` découpe automatiquement chaque ligne en champs (`$1`, `$2`...), séparés par défaut par des espaces ou des tabulations (le caractère de la touche Tab) :
 
 ```bash
 echo "Jean Dupont 25" | awk '{ print $1 }'      # Jean -> premier champ
 echo "Jean Dupont 25" | awk '{ print $3, $1 }'  # 25 Jean
 
-# -F ',' : change le séparateur de champ pour une virgule
+# -F ',' : sépare les champs aux virgules (CSV : un tableau écrit en texte)
 awk -F ',' '{ print $2 }' donnees.csv
 ```
 
@@ -161,9 +324,9 @@ La **locale** (*locale*) est le réglage de langue et de région de la session :
 | `awk --use-lc-numeric 'BEGIN{printf "%.2f\n", 3.14159}'` (`gawk`) | `3.14` | `3,14` |
 | `awk --use-lc-numeric '{print $2 + 1}' <<< 'a 3.5'` | `4.5` | `4` (lit `3`, ignore `.5`, sans erreur) |
 
-Mesuré avec Bash 5 et `gawk` 5.4. `gawk` ignore la locale par défaut (il écrit `3.14` même en `fr_FR`) : l'option `--use-lc-numeric` la lui fait respecter. D'autres versions d'`awk` la respectent sans option : à vérifier sur la vôtre.
+Mesuré avec Bash 5 et `gawk` 5.4. `gawk` (l'`awk` du projet GNU) ignore la locale par défaut (il écrit `3.14` même en `fr_FR`) : l'option `--use-lc-numeric` la lui fait respecter. D'autres versions d'`awk` la respectent sans option : à vérifier sur la vôtre.
 
-Conséquence : une valeur écrite avec une virgule dans un fichier (`0,500`) est refusée ou tronquée par tout lecteur qui attend un point (JSON, CSV anglo-saxon, `strtod` dans la locale `C`), et un calcul sur un nombre à point peut s'arrêter au point sans message.
+Conséquence : une valeur écrite avec une virgule dans un fichier (`0,500`) est refusée ou tronquée par tout lecteur qui attend un point (JSON, un format texte d'échange de données ; CSV anglo-saxon ; `strtod`, la fonction C qui lit un nombre, dans la locale `C`, la locale neutre par défaut), et un calcul sur un nombre à point peut s'arrêter au point sans message.
 
 ```bash
 # fixe la locale pour cette seule commande : nombres écrits et lus avec un point
@@ -174,6 +337,8 @@ LC_ALL=C awk '{ s += $2 } END { printf "%.2f\n", s }' mesures.txt
 
 ## Combiner ces outils
 
+`access.log` est ici le journal d'un serveur web : une ligne par demande reçue, avec en tête l'adresse IP (le numéro de la machine qui demande) ; `404` signale une page introuvable.
+
 ```bash
 grep "404" access.log | awk '{ print $1 }' | sort | uniq -c | sort -rn
 # 1) garde les lignes d'erreur 404
@@ -183,13 +348,39 @@ grep "404" access.log | awk '{ print $1 }' | sort | uniq -c | sort -rn
 # 5) trie par nombre d'occurrences décroissant -> les IP les plus fréquentes en premier
 ```
 
----
+## Les pièges
 
-## 📋 Récapitulatif
-
-| | |
+| Piège | Conséquence |
 |---|---|
-| **À retenir** | `grep` recherche, `sed` remplace, `awk` traite par colonnes : conçus pour se combiner via des pipes plutôt que d'être utilisés isolément. |
-| **Outils utilisables** | `grep -i`/`-v`/`-r`/`-E`, `sed 's/.../.../'`, `awk '{ print $1 }'`, `cut`, `sort`/`uniq`, `wc`. |
-| **Pièges à éviter** | Un `\|` non échappé sans `-E` dans `grep` est cherché littéralement, sans erreur ni avertissement ; `uniq` sans `sort` préalable ne détecte que les doublons adjacents. |
-| **Bonnes pratiques** | Combiner `sort` avant `uniq` pour dédupliquer correctement ; utiliser `grep -q` plutôt que `grep` simple quand seul le résultat du test (trouvé/pas trouvé) compte. |
+| Un `\|` sans antislash ni `-E` dans `grep` | Cherché littéralement, sans erreur ni avertissement |
+| `uniq` sans `sort` préalable | Seuls les doublons adjacents sont détectés |
+| `grep -rln` | `-l` l'emporte sur `-n`, sans avertissement |
+| `grep` sans résultat sous `set -e` | Code 1 : le script s'arrête |
+| Un nombre décimal avec une locale française | Valeur refusée ou tronquée (`awk`, `printf`) |
+| `/port/` dans `sed` | Prend aussi `rapport` |
+| `sed -i` avec une commande fausse | Le fichier est écrasé ; `sed -ni '2p' f` n'y laisse que la ligne 2 |
+| `-i.bak` exécuté deux fois | La copie de l'original est remplacée |
+| Une variable dans un motif `sed` | Vide ou avec `/` : erreur ; avec `.` : d'autres lignes sont prises |
+| Un motif `sed` sans guillemets | Le shell peut l'interpréter avant `sed` |
+
+## Bonnes pratiques
+
+| Bonne pratique | Pourquoi |
+|---|---|
+| Combiner `sort` avant `uniq` | Les lignes identiques deviennent adjacentes |
+| Utiliser `grep -q` quand seul le résultat du test compte (trouvé ou non) | Rien à afficher, arrêt à la première correspondance |
+| Lancer `sed` sans `-i` d'abord, puis avec `-i.bak` | Le résultat est relu et l'original conservé |
+| Entourer le motif de guillemets simples | Le shell ne le modifie pas |
+| Fixer `LC_ALL=C` pour des nombres destinés à un programme | Le résultat ne dépend plus de la machine |
+
+## Ce qu'il faut retenir
+
+| Outil | À retenir |
+|---|---|
+| Ensemble | `grep` recherche, `sed` remplace, `awk` traite par colonnes : conçus pour se combiner via des pipes plutôt que d'être utilisés isolément |
+| `grep` | `-i`, `-v`, `-r`, `-E` ; son code de retour dit s'il a trouvé |
+| `sed` | Une adresse (numéro ou `/motif/`) puis une commande : `s/.../.../`, `p`, `d`, `a`, `i`, `c` |
+| `awk` | `awk '{ print $1 }'` : un champ par `$1`, `$2`... |
+| `cut` | Extrait des champs ou des caractères |
+| `sort`, `uniq` | Trient et dédupliquent |
+| `wc` | Compte lignes, mots et octets |
