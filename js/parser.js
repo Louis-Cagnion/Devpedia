@@ -1,7 +1,7 @@
 import { createTag } from "./tags.js";
 import { renderChartBlock } from "./charts.js";
 import { splitFrontmatter } from "./frontmatter.js";
-import { slugify } from "./text.js";
+import { bindFrenchPunctuation, slugify } from "./text.js";
 
 /**
  * @brief Strips a file's optional `---`-fenced frontmatter and returns its markdown body.
@@ -79,7 +79,7 @@ function renderLinks(text) {
 function mdToHtmlFormatting(line) {
     return withProtectedLiterals(
         line,
-        text => renderLinks(text)
+        text => renderLinks(bindFrenchPunctuation(text))
             .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
             .replace(/\*(.*?)\*/g, "<em>$1</em>"),
         code => `<code>${escapeHtml(code)}</code>`

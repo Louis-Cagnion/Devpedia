@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, test } from "node:test";
 
-import { listPages, readText, startSite } from "./site-harness.js";
+import { listPages, readText, startSite, plain } from "./site-harness.js";
 import { fetchFileToTextOrJson } from "../js/utils.js";
 
 const STRINGS = JSON.parse(readText("structure/ui-strings.json"));
@@ -81,8 +81,8 @@ describe("a page which cannot be loaded", () => {
 
             const box = errorBox();
             assert.equal(box.getAttribute("role"), "alert");
-            assert.ok(box.textContent.includes(STRINGS.fr.loadFailed));
-            assert.match(box.textContent, /\.md : statut HTTP 404/);
+            assert.ok(plain(box.textContent).includes(STRINGS.fr.loadFailed));
+            assert.match(plain(box.textContent), /\.md : statut HTTP 404/);
             assert.equal(box.querySelector("button").textContent, STRINGS.fr.retry);
             assert.ok(site.document.querySelector(".menuDiv") !== null);
 

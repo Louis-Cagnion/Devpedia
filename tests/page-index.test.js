@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { before, beforeEach, describe, test } from "node:test";
 
 import { CATEGORIES, SUBJECTS, UNKNOWN_COLOR } from "../js/category-identity.js";
-import { LANGUAGES, readStruct, readText, startSite } from "./site-harness.js";
+import { LANGUAGES, readStruct, readText, startSite, plain } from "./site-harness.js";
 
 const STRINGS = JSON.parse(readText("structure/ui-strings.json"));
 const NEW_STRINGS = {
@@ -29,7 +29,7 @@ const textsOf = lang => STRINGS[lang || "fr"];
 const category = id => site.appState.categories.find(one => one.id === id);
 const subject = (categoryId, id) => category(categoryId).subjects.find(one => one.id === id);
 const all = (root, selector) => [...root.querySelectorAll(selector)];
-const names = root => all(root, ".indexName").map(one => one.textContent);
+const names = root => all(root, ".indexName").map(one => plain(one.textContent));
 const hrefs = root => all(root, "a").map(one => one.getAttribute("href"));
 const symbol = link => link.querySelector("use").getAttribute("href").split("#")[1];
 const nothing = () => {};
@@ -114,7 +114,7 @@ describe("category grid of the home page", () => {
                 lang,
             );
             assert.deepEqual(
-                all(grid, ".indexSummary").map(one => one.textContent),
+                all(grid, ".indexSummary").map(one => plain(one.textContent)),
                 shown.map(one => texts.categorySummaries[one.id]),
                 lang,
             );
@@ -197,12 +197,12 @@ describe("subject grid of a category", () => {
                 const identity = SUBJECTS[`langages/${id}`];
 
                 assert.equal(
-                    link.querySelector(".indexName").textContent,
+                    plain(link.querySelector(".indexName").textContent),
                     texts.subjectLabels?.[id] ?? subject("langages", id).label,
                     lang,
                 );
                 assert.equal(
-                    link.querySelector(".indexSummary").textContent,
+                    plain(link.querySelector(".indexSummary").textContent),
                     texts.subjectSummaries[`langages/${id}`],
                     lang,
                 );

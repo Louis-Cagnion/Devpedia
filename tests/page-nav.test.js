@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, test } from "node:test";
 
-import { readText, startSite } from "./site-harness.js";
+import { readText, startSite, plain } from "./site-harness.js";
 
 const STRINGS = JSON.parse(readText("structure/ui-strings.json"));
 const CHAPTER = "?c=langages&s=c&p=pointeurs";
@@ -143,7 +143,7 @@ describe("previous and next", () => {
                 assert.equal(link(row, side).getAttribute("href"), chapterUrl(neighbour.id));
                 assert.equal(kind(row, side), STRINGS.fr[key]);
                 assert.equal(
-                    link(row, side).querySelector(".chapterNavTitle").textContent,
+                    plain(link(row, side).querySelector(".chapterNavTitle").textContent),
                     neighbour.label,
                 );
                 assert.equal(

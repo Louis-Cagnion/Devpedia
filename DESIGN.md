@@ -24,7 +24,7 @@ typography:
     lineHeight: 1.1
   title:
     fontFamily: "Devpedia Serif, Georgia, serif"
-    fontSize: "clamp(2rem, 1.5rem + 2vw, 3rem)"
+    fontSize: "clamp(2rem, 1.5rem + 1.5vw, 2.625rem)"
     lineHeight: 1.15
   section:
     fontFamily: "Devpedia Serif, Georgia, serif"
@@ -115,7 +115,7 @@ Both are hosted in `assets/fonts/`, with `font-display: swap`. Until a serif fil
 ### Hierarchy
 
 - **Display**: the home title only.
-- **Title**: the `h1` of a page, `text-wrap: balance`.
+- **Title**: the `h1` of a page. Lines run to the full width of the column: no `text-wrap: balance`, which leaves a gap on the right.
 - **Section**: `h2`; `h3` is 1.4rem, `h4` 1.2rem, `h5` and `h6` 1.125rem.
 - **Body**: every text takes the whole frame, without a cap on the length of its lines.
 - **Small**: 0.95rem for breadcrumb and summaries, 0.75rem for the search key hint.

@@ -10,6 +10,7 @@ import { parseHTML } from "linkedom";
 
 import { createIndex } from "../js/graph-index.js";
 import { initI18n } from "../js/i18n.js";
+import { plain } from "./site-harness.js";
 
 before(async () => {
     const strings = await readFile(new URL("../structure/ui-strings.json", import.meta.url));
@@ -25,7 +26,7 @@ test("a search without match quotes the typed text as it is", () => {
 
     index.render({ chapters: [], shown: [], query, chosen: null, near: null });
 
-    assert.ok(index.element.textContent.includes(`« ${query} »`), index.element.textContent);
+    assert.ok(plain(index.element.textContent).includes(`« ${query} »`), index.element.textContent);
 });
 
 test("a search kept from a visit leaves the list folded until something is typed", () => {

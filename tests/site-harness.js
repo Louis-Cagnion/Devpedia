@@ -15,6 +15,8 @@ export const LANGUAGES = ["", "en", "es", "br"];
 
 const ORIGIN = "http://localhost/";
 
+/* Displayed French text holds non-breaking spaces where the data holds plain ones. */
+export const plain = text => text.replaceAll("\u00a0", " ");
 export const readText = file => fs.readFileSync(path.join(ROOT, file), "utf-8");
 
 export const readStruct = lang =>

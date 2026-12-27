@@ -27,9 +27,8 @@ h1, h2, h3, h4, h5, h6, p, li, .readerSegment, code, tr {
 
 .pageTitle {
     margin: 0 0 1rem;
-    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    font-size: clamp(2rem, 1.5rem + 1.5vw, 2.625rem);
     line-height: 1.15;
-    text-wrap: balance;
 }
 
 /* Thick segment, title, thin rule to the end of the last line. Not a flex container: the
