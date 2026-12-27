@@ -9,7 +9,8 @@
 
 ## Illustrations : une image propre à chaque page
 Demande de Louis (27/12/2026) : une gravure par catégorie (12), sous-catégorie (50) et chapitre (491), aucune ne se ressemblant, chacune représentant les thèmes de sa page (l'image des pointeurs ne sert qu'aux pointeurs), comme `Devpedia-maquettes.png`. La section « Illustrations » de `plan_implementation_refonte.md` (9 images partagées, aucune par chapitre) est abandonnée.
-- Essai « Les pointeurs » montré à Louis, à valider : vignette à droite du titre, `codex exec -i <extrait maquette> -i assets/illustrations/poste-et-livres.webp`, charte du plan, 66 s et 24 000 tokens pour une image.
+- Style validé par Louis (27/12/2026), vignette à droite du titre. Chaque scène montre le schéma même de la notion (cases, flèches, liens), jamais une métaphore : la commode à tiroirs pour les pointeurs est refusée, les cases mémoire de la maquette sont le modèle (second essai à valider).
+- Commande : `codex exec --skip-git-repo-check -s workspace-write -i <vignette de la maquette> -i assets/illustrations/poste-et-livres.webp - < consigne.txt`, charte du plan, environ 1 min par image.
 - Puis : un fichier de scènes (une phrase propre par page), un script de génération reprenable qui s'arrête au refus de quota (quota du forfait gratuit inconnu), WebP de 45 Ko au plus, affichage par page dans `js/page-art.js`.
 
 ## 0. Graphe des connaissances : défauts restants
