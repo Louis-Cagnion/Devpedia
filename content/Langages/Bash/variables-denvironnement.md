@@ -130,13 +130,82 @@ rm -rf /tmp/essai/
 
 Avant toute suppression, `echo "[$VAR]"` montre la valeur : `[]` trahit une variable vide, alors qu'un `echo $VAR` seul n'afficherait qu'une ligne blanche, facile à ne pas remarquer.
 
----
+## Exiger une variable : `: "${VAR:?message}"`
 
-## 📋 Récapitulatif
+En tête d'un script, cette ligne l'arrête tout de suite, en nommant la variable, si elle est absente ou vide. `:` est une commande qui ne fait rien : elle sert seulement à faire évaluer son argument.
 
-| | |
+```bash
+: "${PORT:?PORT manquant}"   # PORT absente ou vide : message puis arrêt du script
+echo "Port : $PORT"          # atteint seulement si PORT a une valeur
+```
+
+Lancé sans `PORT`, le script affiche une erreur qui contient `PORT: PORT manquant` ; son [code de sortie](/?c=langages&s=bash&p=scripts-et-shebang#codes-de-sortie-exit) est non nul (2 avec `sh` sous dash, 1 avec Bash et zsh).
+
+## Remplir un modèle de configuration : `envsubst`
+
+Un **modèle** est un fichier à trous : au démarrage d'un service, chaque `$NOM` ou `${NOM}` y est remplacé par la valeur de la variable d'environnement de ce nom. C'est le travail d'[`envsubst`](https://www.gnu.org/software/gettext/manual/html_node/envsubst-Invocation.html), un outil du projet GNU gettext. Voici le modèle `site.modele`, pour le [serveur web](/?c=infrastructure-devops&s=serveurs-web&p=serveurs-web) nginx :
+
+```text
+port=${PORT}
+root $DOC_ROOT;
+try_files $uri =404;
+```
+
+`$uri` n'est pas une de nos variables : c'est une variable propre à nginx, qui doit rester telle quelle. Or `envsubst` remplace **tous** les `$nom`, et par rien quand la variable n'existe pas.
+
+```bash
+export PORT=8080 DOC_ROOT=/srv/www
+envsubst < site.modele                     # la 3e ligne devient "try_files  =404;"
+envsubst '$PORT $DOC_ROOT' < site.modele   # seules ces deux variables sont remplacées
+```
+
+La liste se donne entre guillemets **simples**, pour que le shell la transmette sans remplacer lui-même les noms. Avec elle, on obtient :
+
+```text
+port=8080
+root /srv/www;
+try_files $uri =404;
+```
+
+Le script de démarrage vérifie les variables, génère le fichier, puis laisse la place au programme :
+
+```bash
+#!/bin/sh
+: "${PORT:?PORT manquant}"          # arrêt si PORT est absente ou vide
+: "${DOC_ROOT:?DOC_ROOT manquant}"  # idem : envsubst la remplacerait par rien
+envsubst '$PORT $DOC_ROOT' < site.modele > site.conf  # écrit le fichier rempli
+exec "$@"   # remplace le script par la commande reçue en arguments
+```
+
+`"$@"` désigne tous les [arguments du script](/?c=langages&s=bash&p=scripts-et-shebang) ; `exec` fait tourner la commande à la place du script, sans créer de processus supplémentaire. `sh demarrage.sh cat site.conf` génère le fichier, puis l'affiche.
+
+## Les pièges
+
+| Piège | Conséquence |
 |---|---|
-| **À retenir** | Une variable d'environnement est transmise automatiquement aux processus enfants, contrairement à une variable Bash classique : `export` la fait passer de l'une à l'autre, dans un seul sens (parent vers enfant). |
-| **Outils utilisables** | `export`, `$PATH`, `~/.bashrc` (terminal interactif) vs `~/.bash_profile` (login), `alias`, `source`. |
-| **Pièges à éviter** | Modifier une variable exportée dans un sous-script en espérant que ça se répercute sur le script appelant : chaque processus a sa propre copie de l'environnement. Attendre d'un autre terminal qu'il voie une variable exportée ailleurs. Écrire `rm -rf $VAR/` : si `VAR` est vide, la commande vise la racine. |
-| **Bonnes pratiques** | Placer les `export`/`alias` destinés à chaque nouveau terminal dans `~/.bashrc` ; utiliser `source ~/.bashrc` pour appliquer un changement sans rouvrir de terminal. Afficher `echo "[$VAR]"` avant une suppression (les crochets révèlent une valeur vide) et protéger la variable par `"${VAR:?}"`. |
+| Modifier dans un sous-script une variable exportée | Le script appelant ne voit rien : chaque processus a sa copie de l'environnement |
+| Attendre qu'un autre terminal voie une variable exportée | Elle n'existe que dans son shell et les programmes qu'il lance |
+| `rm -rf $VAR/` avec `VAR` vide | La commande vise la racine |
+| `envsubst` sans liste de variables | Les `$nom` propres à l'outil cible sont effacés |
+| Variable de la liste non définie | Remplacée par rien, sans erreur |
+
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
+|---|---|
+| Placer les `export` et `alias` durables dans `~/.bashrc` | Ils existent dans chaque nouveau terminal |
+| Recharger avec `source ~/.bashrc` | Le changement s'applique sans rouvrir de terminal |
+| Afficher `echo "[$VAR]"` avant une suppression | Les crochets révèlent une valeur vide |
+| Exiger une variable avec `"${VAR:?message}"` | Le script s'arrête avant de mal agir |
+| Donner à `envsubst` la liste des variables | Le reste du modèle reste intact |
+
+## Ce qu'il faut retenir
+
+| Sujet | À retenir |
+|---|---|
+| Héritage | Une variable d'environnement est transmise aux processus enfants ; `export` rend une variable de shell transmissible, du parent vers l'enfant seulement |
+| Recherche des commandes | `$PATH` |
+| Configuration | `~/.bashrc` (terminal interactif), `~/.bash_profile` (login) ; `source` pour recharger |
+| Raccourcis | `alias` |
+| Variable obligatoire | `: "${VAR:?message}"` |
+| Modèle de configuration | `envsubst '$A $B' < modele > fichier` |

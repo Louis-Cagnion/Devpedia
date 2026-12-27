@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 7/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 8/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : B5.
+Prochaine feuille prête : C1.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -24,7 +24,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] B2 builder : `commandes-de-base.md` (§12, §20, §33) (sonnet/medium, 3 min)
 - [x] B3 builder : `expansion-et-jokers.md` et Zsh `expansion-et-jokers-avances.md` (§12, §15, §33) (sonnet/medium, 3 min)
 - [x] B4 builder : `traitement-de-texte.md` (§12, §40, défaut `\|` du §0) (sonnet/medium, 3 min)
-- [ ] B5 builder : `gestion-des-processus.md`, `variables.md`, `variables-denvironnement.md`, saisie d'une longue commande (§16, §26, §28, §46)
+- [x] B5 builder : `gestion-des-processus.md`, `variables.md`, `variables-denvironnement.md`, saisie d'une longue commande (§16, §26, §28, §46) (sonnet/medium, 4 min)
 
 ## C. Langage C
 - [ ] C1 builder : `bibliotheques.md` (§35, §46, §53)

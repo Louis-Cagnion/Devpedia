@@ -58,12 +58,36 @@ set -- ${=sz}     # zsh : le = demande explicitement le découpage en mots
 | `set -- ${=sz}` puis `echo "$#"` | (syntaxe propre à zsh) | 2 |
 | `f="a b.txt"; for x in $f; do echo "[$x]"; done` | `[a]` puis `[b.txt]` | `[a b.txt]` |
 
+Pour retrouver dans zsh le comportement de Bash, deux moyens :
+
 | Pour obtenir... | Dans zsh |
 |---|---|
 | Le découpage de Bash, une fois | `${=var}` (ou `$=var`) |
 | Le découpage de Bash partout dans la session | `setopt SH_WORD_SPLIT` (mesuré : `set -- $sz` donne alors 2) |
 
 > **Piège :** un script copié de Bash vers zsh (ou l'inverse) sans changement peut passer sans erreur et se tromper : une boucle `for x in $liste` traite un seul élément au lieu de plusieurs. **Bonne pratique :** garder `"$var"` avec guillemets, qui se comporte pareil partout, et déclarer le shell attendu par un [shebang](/?c=shells&s=bash&p=scripts-et-shebang) (`#!/bin/bash`). Détails zsh : [documentation officielle des expansions](https://zsh.sourceforge.io/Doc/Release/Expansion.html).
+
+### Une variable qui contient des options
+
+Le cas typique est une liste d'options passées au [compilateur](/?c=langages&s=c&p=compilation) C `gcc`, qui transforme un fichier source en programme.
+
+```bash
+CFLAGS="-Wall -Wextra -Werror"   # trois options d'avertissement dans une seule chaîne
+gcc $CFLAGS main.c -o main       # sh, Bash : trois arguments ; zsh : un seul
+gcc "$CFLAGS" main.c -o main     # partout : un seul argument, donc une erreur
+```
+
+| Écriture | `sh` (dash) et Bash | zsh |
+|---|---|---|
+| `gcc $CFLAGS ...` | Compile | `unrecognized command-line option` |
+| `gcc "$CFLAGS" ...` | `unrecognized command-line option` | `unrecognized command-line option` |
+
+`sh script.sh` lance `sh` (souvent `dash`, un shell réduit, sous Debian et Ubuntu) : le même script ne se comporte donc pas pareil selon le shell qui le lance. En Bash comme en zsh, un **tableau** (une liste de valeurs dans une seule variable) garde chaque option séparée ; `sh` n'en a pas.
+
+```bash
+options=(-Wall -Wextra -Werror)     # un tableau de trois éléments
+gcc "${options[@]}" main.c -o main  # chaque élément devient un argument, en Bash et en zsh
+```
 
 ## Substitution de commande
 
@@ -143,13 +167,35 @@ echo "$total"  # vide : total n'existe pas en dehors de la fonction
 
 Voir aussi le chapitre sur les fonctions, et celui sur les variables d'environnement (`export`) pour partager une valeur avec des processus enfants.
 
----
+## Les pièges
 
-## 📋 Récapitulatif
-
-| | |
+| Piège | Conséquence |
 |---|---|
-| **À retenir** | Bash ne connaît qu'un seul type réel, la chaîne de caractères. Assignation sans `$` (`nom="Jean"`), lecture avec `$` (`$nom`) ou `${nom}`, sans aucun espace autour du `=`. `"$(...)"` capture la sortie d'une commande ; `$((...))` évalue une expression numérique. `local` restreint une variable à sa fonction. |
-| **Outils utilisables** | `$(commande)` pour la substitution de commande ; `$((...))`, `((...))` ou `let` pour l'arithmétique ; `bc`/`awk` dès qu'un calcul décimal est nécessaire. |
-| **Pièges à éviter** | Un espace autour du `=` à l'assignation. Une variable ou une substitution de commande non quotée (découpage en mots silencieux). Interpoler une valeur externe non contrôlée dans une commande (`eval`, `ssh hote "$commande"`). Oublier `local` dans une fonction. |
-| **Bonnes pratiques** | Toujours quoter une variable (`"$nom"`) sauf dans un contexte arithmétique explicite. Ne jamais construire une commande à partir d'une donnée externe non contrôlée. Déclarer `local` systématiquement dans une fonction. |
+| Un espace autour du `=` à l'assignation | Bash cherche une commande au lieu d'assigner |
+| Variable ou substitution de commande non quotée | Découpage en mots silencieux |
+| Script passé de Bash à zsh (ou l'inverse) avec `$var` sans guillemets | Découpage différent, sans erreur signalée pour une boucle |
+| Liste d'options mise entre guillemets (`"$CFLAGS"`) | La commande reçoit un seul argument |
+| Valeur externe interpolée dans une commande (`eval`, `ssh hote "$commande"`) | Elle peut exécuter d'autres commandes |
+| `$((a / b))` pour un résultat décimal | La partie décimale disparaît sans erreur |
+| Oublier `local` dans une fonction | Une variable de même nom est écrasée ailleurs |
+
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
+|---|---|
+| Quoter une variable (`"$nom"`), sauf en contexte arithmétique explicite | Même résultat dans tous les shells |
+| Déclarer le shell attendu par un shebang | Le script n'est pas interprété par un autre shell |
+| Ranger plusieurs options dans un tableau (Bash, zsh) | Une option reste un argument |
+| Ne jamais construire une commande à partir d'une donnée externe non contrôlée | Pas d'injection |
+| Utiliser `bc` ou `awk` pour un calcul décimal | L'arithmétique de Bash est entière |
+| Déclarer `local` dans une fonction | La variable ne sort pas de la fonction |
+
+## Ce qu'il faut retenir
+
+| Sujet | À retenir |
+|---|---|
+| Type | Bash ne connaît qu'un seul type réel, la chaîne de caractères |
+| Assigner, lire | `nom="Jean"` sans `$` ni espace autour du `=` ; `$nom` ou `${nom}` pour lire |
+| Capturer une sortie | `"$(commande)"` |
+| Calculer | `$((...))`, `((...))` ou `let` ; `bc`/`awk` pour les décimaux |
+| Portée | `local` restreint une variable à sa fonction |

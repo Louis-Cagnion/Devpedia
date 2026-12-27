@@ -8,6 +8,47 @@ Chaque commande lancée dans un terminal démarre un **processus**. Bash permet 
 
 > Les outils de ce chapitre affichent la consommation **CPU** (*Central Processing Unit*, le processeur) de chaque processus, en pourcentage d'un cœur. Une valeur supérieure à 100 % n'est donc pas une anomalie : elle signifie que le processus occupe plusieurs cœurs en parallèle.
 
+## Saisir une commande longue
+
+Le shell affiche une **invite** (souvent terminée par `$`) quand il attend une commande dans le [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal) ; la touche Entrée envoie la ligne. Tant que la commande n'est pas complète, il affiche une invite de suite (`>` en Bash) et attend le reste.
+
+```bash
+echo abc\
+def        # affiche abcdef : "\" puis Entrée disparaissent, les deux mots sont soudés
+echo abc \
+def        # affiche abc def : l'espace placé avant "\" sépare les deux mots
+echo "un
+deux"      # guillemet ouvert : le shell attend le guillemet fermant
+bonjour() {
+    echo salut
+}          # accolade de fonction ouverte : le shell attend le "}"
+```
+
+Le `\` doit être le tout dernier caractère de la ligne : suivi d'un espace, il ne prolonge plus rien. Après le `}` d'une [fonction](/?c=langages&s=bash&p=fonctions), la commande suivante exige une nouvelle ligne ou un `;` :
+
+```bash
+salut() { echo ok; } salut   # erreur de syntaxe : rien ne sépare "}" de "salut"
+salut() { echo ok; }; salut  # définit la fonction puis l'appelle : affiche ok
+```
+
+Zsh attend de la même façon, avec une invite qui nomme ce qui manque (`dquote>` pour un guillemet double, `function>` pour une fonction).
+
+Pour corriger une ligne sans tout retaper, des raccourcis existent. `Ctrl+A` signifie : garder la touche `Ctrl` enfoncée et appuyer sur `A`.
+
+| Raccourci | Effet en Bash |
+|---|---|
+| `Ctrl+A` | Aller au début de la ligne |
+| `Ctrl+E` | Aller à la fin de la ligne |
+| `Ctrl+W` | Effacer le mot avant le curseur, jusqu'à l'espace précédent (un chemin entier part d'un coup) |
+| `Ctrl+U` | Effacer du curseur jusqu'au début de la ligne (Zsh, lui, efface toute la ligne) |
+| `Ctrl+C` | Abandonner la ligne sans l'exécuter, y compris une commande restée en attente |
+
+Pour voir quel caractère une touche envoie réellement, `showkey -a` affiche son code à chaque frappe ; `Ctrl+D` quitte.
+
+```bash
+showkey -a   # Ctrl+A affiche "^A" (^ note la touche Ctrl) suivi de son numéro, 1
+```
+
 ## Premier plan vs arrière-plan
 
 Par défaut, une commande s'exécute au **premier plan** : le terminal attend qu'elle se termine avant d'accepter une nouvelle commande.
@@ -144,15 +185,65 @@ pgrep -f "long_traitement.sh"  # affiche le(s) PID correspondant au motif donné
 pkill -f "long_traitement.sh"
 ```
 
+`pgrep` compare son motif, une [expression régulière](/?c=langages&s=bash&p=traitement-de-texte) étendue, au **nom** du processus (le nom du programme) et respecte les majuscules.
+
+```bash
+pgrep -a sleep          # affiche le PID ET la ligne de commande : 4242 sleep 30
+pgrep -a 'xorg|Xorg'    # "|" signifie "ou" : cherche les deux écritures
+pgrep -x sleep          # le nom doit être exactement "sleep", pas seulement le contenir
+pgrep -v -x sleep       # inverse : tous les processus SAUF ceux nommés "sleep"
+```
+
+| Option | Effet |
+|---|---|
+| `-a` | Ajoute la ligne de commande complète après le PID |
+| `-f` | Compare le motif à la ligne de commande complète, pas au seul nom |
+| `-x` | Exige une correspondance exacte |
+| `-v` | Inverse la sélection |
+| `-i` | Ignore la différence entre majuscules et minuscules |
+
+Sans `-f`, le nom comparé est limité à 15 caractères : un motif plus long ne trouve rien, et `pgrep` le signale.
+
+Les tâches du **noyau** (le cœur du système d'exploitation) apparaissent avec leur nom entre crochets, par exemple `2 [kthreadd]` : `pgrep -a k | grep -v ' \['` les retire.
+
+Le PID est attribué à la création du processus et ne dit rien de sa nature : filtrer sur la valeur du numéro induit en erreur.
+
+Pour savoir si un programme existe, [`command -v`](/?c=langages&s=bash&p=commandes-de-base) affiche son chemin **sans le lancer**. Taper son nom pour « voir s'il répond » l'exécute pour de bon, et certains programmes agissent dès qu'ils sont lancés sans argument.
+
 > **`kill` vs `pkill`** : `kill` a besoin d'un **PID** déjà connu (`kill 1234`) : c'est le seul moyen d'envoyer un signal à un processus précis sans se tromper de cible. `pkill` évite d'avoir à chercher ce PID à la main : il envoie le signal à tout processus dont le nom (ou la ligne de commande complète avec `-f`) correspond au motif donné, ce qui revient à enchaîner `pgrep` puis `kill` sur chaque PID trouvé. Le risque de `pkill` est donc de cibler plus de processus que prévu si le motif est trop large (ex. `pkill -f script.sh` sur une machine où plusieurs scripts contiennent "script.sh" dans leur nom).
 
----
+## Les pièges
 
-## 📋 Récapitulatif
-
-| | |
+| Piège | Conséquence |
 |---|---|
-| **À retenir** | Un `&` final lance une commande en arrière-plan. `kill` envoie un signal (SIGTERM par défaut, SIGKILL en dernier recours) ; `trap` permet d'intercepter un signal pour un nettoyage propre. `mktemp` crée un fichier temporaire au nom unique ; `trap` sur `EXIT`, `INT` et `TERM` le supprime quelle que soit la sortie du script (`EXIT` seul suffit en Bash, pas en zsh). `timeout` arrête une commande trop longue (code 124), mais Ctrl-C ne l'atteint qu'avec `--foreground`. |
-| **Outils utilisables** | `jobs`/`fg`/`bg`, `ps`/`top`, `pgrep`/`pkill`, `nohup`. |
-| **Pièges à éviter** | Utiliser `kill -9` (SIGKILL) par réflexe : le processus n'a alors aucune chance de nettoyer derrière lui. Un nom de fichier temporaire fixe. Compter sur `trap … EXIT` seul en zsh. Tester le nettoyage par Ctrl-C sur un script lancé avec `&`. Oublier `--foreground` sur un script interactif, ou l'utiliser là où il faut couper toute la descendance. |
-| **Bonnes pratiques** | Toujours essayer `kill` (SIGTERM) avant `kill -9` ; vérifier le motif de `pkill` avant de l'exécuter, pour ne pas cibler plus de processus que prévu. Poser le `trap` avant `mktemp` et l'écrire sur `EXIT`, `INT` et `TERM` ; choisir `--foreground` selon que le script est lancé par un humain ou par une tâche planifiée. |
+| Aucun espace avant le `\` qui prolonge une ligne | Les deux mots sont soudés |
+| `kill -9` (SIGKILL) par réflexe | Le processus n'a aucune chance de nettoyer derrière lui |
+| Nom de fichier temporaire fixe | Deux exécutions se marchent dessus, un lien symbolique peut détourner l'écriture |
+| Compter sur `trap … EXIT` seul en zsh | Le fichier reste après un signal |
+| Tester le nettoyage par Ctrl-C sur un script lancé avec `&` | `SIGINT` y est ignoré : l'essai ne prouve rien |
+| `timeout` sans `--foreground` sur un script interactif | Ctrl-C ne l'atteint pas |
+| `--foreground` là où il faut couper toute la descendance | Les enfants de la commande survivent au délai |
+| Motif de `pkill` trop large | Plus de processus visés que prévu |
+| Lancer un programme pour savoir s'il existe | Il s'exécute réellement |
+
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
+|---|---|
+| Essayer `kill` (SIGTERM) avant `kill -9` | Le processus peut se fermer proprement |
+| Vérifier le motif avec `pgrep -a` avant `pkill` | On voit les processus qui seraient visés |
+| Poser le `trap` avant `mktemp`, sur `EXIT`, `INT` et `TERM` | Le fichier est supprimé dans les deux shells, sans fenêtre de risque |
+| Choisir `--foreground` selon qui lance le script (humain ou tâche planifiée) | Ctrl-C d'un côté, arrêt de toute la descendance de l'autre |
+| Chercher un programme avec `command -v` | Rien n'est exécuté |
+
+## Ce qu'il faut retenir
+
+| Besoin | Moyen |
+|---|---|
+| Continuer une commande sur plusieurs lignes, corriger la ligne | `\` en fin de ligne ; `Ctrl+A`, `E`, `W`, `U`, `C` |
+| Lancer en arrière-plan | `&` final ; `jobs`, `fg`, `bg` |
+| Voir les processus | `ps`, `top`, `pgrep` |
+| Arrêter un processus | `kill` (SIGTERM par défaut, SIGKILL en dernier recours), `pkill` par motif |
+| Nettoyer à la sortie d'un script | `mktemp`, puis `trap` (qui intercepte un signal) sur `EXIT`, `INT`, `TERM` (`EXIT` seul suffit en Bash, pas en zsh) |
+| Limiter la durée | `timeout` (code 124 au dépassement) ; Ctrl-C ne l'atteint qu'avec `--foreground` |
+| Survivre à la fermeture du terminal | `nohup` |
