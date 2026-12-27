@@ -1,6 +1,6 @@
 # Arbre : défauts restants du graphe (todo.md, point 0) (feuilles validées 7/7)
 Statuts : [ ] à faire, [~] en cours, [x] faite, [v] validée, [!] bloquée
-Prochaine feuille prête : fusion sur `main` (accord de Louis), puis 5.3
+Prochaine feuille prête : aucune (4.1 et 4.2 attendent Codex, 1.6 attend les traductions)
 Moniteur : sonnet/high
 
 - A : corrections indépendantes
@@ -50,7 +50,8 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - [x] 5.2f builder sonnet/low : modules d'entrée préchargés au site versionné, 462 tests, LCP médian de 1,95 à 2,30 s (une passe sujet à 2,74 s sur 18, machine chargée)
 - [x] 5.2g moniteur sonnet/high : gestes conformes (curseur, saisie et collage refusés, sélection, Ctrl+K, copie, flèche sur le bouton de copie, Tab, graphe au clavier et à la souris)
 - [>] 5.2e pré-mortem : écarts mineurs 11 à 15 (`todo.md`)
-- [ ] suite : section 9 du plan, 5.3 ; 4.1 et 4.2 attendent le quota Codex confirmé par Louis
+- [v] 5.3 moniteur et Louis : six retours appliqués, 471 tests, validé par Louis, fusionné et publié le 27/12/2026 (iPhone, Safari et Android non essayés)
+- [ ] 4.1 et 4.2 : illustrations avec Codex, fidèles aux maquettes ; à la demande de Louis
 
 ## Faits pour la suite
 - 5.2d : mesurer LCP et CLS sur une copie versionnée comme par `pages.yml` (la copie brute cache environ 0,3 s) ; `version-assets.js` ne versionne pas un `<link rel="preload" as="fetch">` ; repli de police mesuré ici : Noto Serif (Georgia absente) ; Chrome sans fenêtre n'a aucune voix (remplacer `speechSynthesis.getVoices`).
@@ -62,7 +63,6 @@ Reste à Louis : essai sur un vrai téléphone (un doigt, deux doigts, balayage 
 - Python `#ffd43b` et JavaScript `#f7df1e` sont presque identiques sur la page Langages (couleurs du plan).
 - 1.1 : absents de JetBrains Mono (police système) : `ᵀᵈᵏⁿ⁻ﬁ✔✖ℹ`, devanagari, CJK, émojis ; la romaine pèse 429 Ko (LCP à mesurer en 5.2, sous-ensemble si besoin) ; jetons lus par le graphe en `#rrggbb` (test).
 - 5.2 : page du graphe, au retour d'un chapitre la liste des résultats se rouvre sur le graphe ; contraste des liens et menus au toucher à juger.
-- 5.3 : montrer à Louis la page `?view=graph` (extension Chrome non connectée le 26/12/2026).
 - 0.3 : empreinte « avant » hors dépôt, à régénérer avec `node tests/reading-plan-fingerprint.js write` sur le commit a84e6dcd ; le test du curseur ne voit ni `user-select`, ni `inert`, ni un calque : essai en navigateur requis ; `links` et `caret` dépendent de `.pageBody`, `anchors` de `.rightSidebar .pageOutlineList`.
 - 0.2 : captures identiques à l'octet entre deux passages (comparer avec `cmp`), environ 1 min 50, réseau requis tant que les polices viennent de Google ; références « avant » à régénérer au commit de la 0.2.
 - A3 : les trois regex de code sont recopiées de `js/parser.js` ; après A4, les exporter depuis le parser et les importer (à joindre à B2).

@@ -1,8 +1,8 @@
 # TODO : Devpedia
 
-> Prochaine tâche : fusion de `refonte-graphique` sur `main` (accord de Louis à confirmer), montrer le site à Louis, puis le contenu (point 2). Contrôle complet et recontrôle faits (27/12/2026).
+> Prochaine tâche : le contenu (point 2), sur une branche partie de `main`. La refonte est validée par Louis et publiée (27/12/2026).
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
-> 1. Refonte graphique, branche `refonte-graphique` (suivi : `arbre-graphe-defauts.md`) : corrections du contrôle complet, puis rendu (tâche 5.3). Accord de Louis (26/12/2026) : fusionner et pousser sur `main` dès que le nouveau front est utilisable (étapes 2 et 3 et contrôle complet, sans attendre les illustrations).
+> 1. Refonte graphique : restent les illustrations, à créer avec Codex en suivant fidèlement le style des maquettes (demande de Louis, 27/12/2026 ; pas pour le moment, cf. 4.1 et 4.2 de `plan_implementation_refonte.md`).
 > 2. Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), fond sur iPhone (point 1, fond étoilé retiré par la refonte : texture à voir en 5.3), vérifications Drupal et PowerShell (à proposer sur la machine Windows).
 
