@@ -24,6 +24,18 @@ echo "Encore" >> fichier.txt  # ajoute à la fin de fichier.txt, sans écraser
 sort < liste.txt
 ```
 
+### Le piège : lire et écrire le même fichier
+
+Avec `commande < f > f`, le shell (le programme qui lit et exécute les commandes) prépare les redirections **avant** de lancer la commande. `> f` vide donc `f`, et la commande lit un fichier vide : le contenu est perdu, sans message d'erreur.
+
+```bash
+sort < liste.txt > liste.txt  # liste.txt est vidé avant la lecture : il reste vide
+sort < liste.txt > triee.txt  # correct : le résultat va dans un AUTRE fichier
+mv triee.txt liste.txt        # puis "mv" (renommer) remplace l'original
+```
+
+`sort` trie des lignes (voir [le traitement de texte](/?c=langages&s=bash&p=traitement-de-texte)).
+
 ## Rediriger la sortie d'erreur
 
 Les flux sont numérotés : `0` = entrée standard, `1` = sortie standard, `2` = sortie d'erreur.
@@ -57,6 +69,26 @@ ps aux | sort -k 3 -nr | head -5  # les 5 processus qui consomment le plus de CP
 ```
 
 Chaque commande d'un pipe s'exécute simultanément, la sortie de l'une alimentant l'entrée de la suivante au fur et à mesure : ce n'est pas une exécution séquentielle avec stockage intermédiaire.
+
+### Un tube transmet ce qui est écrit, pas ce qui est lu
+
+Un pipe (en français « tube ») transmet à la commande de droite le texte que celle de gauche a **écrit**, jamais les données qu'elle a **lues**. La redirection `<` se place donc sur la commande qui doit lire le fichier.
+
+Le piège apparaît avec une **somme de contrôle** : une courte suite de caractères calculée à partir d'un contenu (une [empreinte par hachage](/?c=securite&s=fondamentaux&p=mots-de-passe-et-hachage)), qui change si le contenu change. La commande [`sha1sum`](https://www.gnu.org/software/coreutils/manual/html_node/sha1sum-invocation.html) la calcule ; avec `-c` (*check*, vérifier), elle la recalcule et la compare à celle notée dans un fichier.
+
+```bash
+echo "contenu à protéger" > donnees.bin        # crée un petit fichier d'exemple
+sha1sum < donnees.bin > somme.sha1             # note sa somme dans somme.sha1
+sha1sum -c somme.sha1 < donnees.bin            # Réussi : sha1sum lit le fichier
+sha1sum < donnees.bin | sha1sum -c somme.sha1  # Échec : il reçoit le texte de la somme
+```
+
+| Détail de `sha1sum -c` | Conséquence |
+|---|---|
+| Dans un fichier de sommes, le nom `-` désigne l'entrée standard | Sans redirection ni pipe, `sha1sum -c somme.sha1` attend une saisie au clavier |
+| Chaque nom donné après `-c` est un fichier qui **liste des sommes** | `sha1sum -c donnees.bin` échoue : `donnees.bin` ne contient aucune somme à vérifier |
+
+Sur un système en français, la troisième ligne affiche `-: Réussi` et la quatrième `-: Échec` (`OK` et `FAILED` en anglais). Dans la quatrième, le second `sha1sum` calcule la somme de la ligne écrite par le premier, et non celle du fichier.
 
 ## Enchaîner des commandes selon leur résultat : `;`, `&&`, `||`
 
@@ -177,13 +209,36 @@ ls -l | tee resultats.txt   # affiche le résultat à l'écran ET l'enregistre d
 | `&&` | Exécute la suivante seulement si la précédente a réussi |
 | `\|\|` | Exécute la suivante seulement si la précédente a échoué |
 
----
+## Les pièges
 
-## 📋 Récapitulatif
-
-| | |
+| Piège | Pourquoi c'est un problème |
 |---|---|
-| **À retenir** | `>`/`>>`/`<` redirigent les flux stdin/stdout/stderr vers ou depuis un fichier ; `\|` connecte la sortie d'une commande à l'entrée de la suivante. `&&`/`\|\|`/`;` enchaînent des commandes selon leur code de sortie. |
-| **Outils utilisables** | `2>&1` (fusionner stderr dans stdout), `/dev/null` (ignorer une sortie), `tee` (afficher et sauvegarder à la fois). |
-| **Pièges à éviter** | `>` qui écrase silencieusement un fichier existant ; l'ordre de `2>&1` par rapport à `>` (`2>&1 > fichier` ne fait pas ce qu'on attend). Mélanger stdout et stderr par `2>&1` dans un tube ou un fichier sans penser au tampon : erreur en avance, ligne coupée, derniers messages perdus au plantage. |
-| **Bonnes pratiques** | Écrire `> fichier 2>&1` (jamais l'inverse) ; préférer un `if` explicite à un `&& ... \|\| ...` dès que la logique conditionnelle est réellement importante. Demander un tampon par ligne (`stdbuf -oL`, `setvbuf`) pour une sortie lue en direct. |
+| `>` à la place de `>>` | `>` écrase silencieusement le contenu d'un fichier existant |
+| `commande < f > f` | `f` est vidé avant d'être lu : son contenu est perdu |
+| `2>&1 > fichier` | La sortie d'erreur reste sur le terminal : l'ordre des redirections compte |
+| `2>&1` vers un tube ou un fichier | Avec le tampon par blocs : erreur en avance, ligne coupée |
+| Plantage avec un tampon non vidé | Les derniers messages sont perdus |
+| `... \| sha1sum -c somme.sha1` | La somme porte sur le texte reçu, pas sur le fichier lu à gauche |
+| `commande && ... \|\| ...` | Ce n'est pas un `if/else` : les deux messages peuvent s'afficher |
+| `&&` ou `\|\|` sous `set -e` | L'échec de la commande de gauche n'interrompt pas le script |
+
+## Bonnes pratiques
+
+| Bonne pratique | Effet |
+|---|---|
+| Écrire `> fichier 2>&1`, jamais l'inverse | Sortie normale et erreurs vont toutes deux dans le fichier |
+| Écrire le résultat dans un autre fichier que celui lu | L'original reste intact pendant la lecture |
+| Placer `<` sur la commande qui doit lire le fichier | Elle reçoit les données, pas le texte d'une autre commande |
+| Préférer un `if` explicite à `&& ... \|\| ...` | La logique importante se comporte comme prévu |
+| Demander un tampon par ligne (`stdbuf -oL`, `setvbuf`) | Une sortie lue en direct reste dans l'ordre |
+
+## Ce qu'il faut retenir
+
+| Notion | À retenir |
+|---|---|
+| `>`, `>>`, `<`, `2>` | Relient les flux `stdin`, `stdout` et `stderr` à des fichiers |
+| `\|` | Connecte la sortie d'une commande à l'entrée de la suivante |
+| `;`, `&&`, `\|\|` | Enchaînent des commandes, sans condition ou selon le code de sortie |
+| `2>&1` | Fusionne `stderr` dans `stdout` |
+| `/dev/null` | Ignore une sortie |
+| `tee` | Affiche et sauvegarde à la fois |

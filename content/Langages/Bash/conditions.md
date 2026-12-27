@@ -115,7 +115,11 @@ case $jour in
 esac
 ```
 
-`|` sépare plusieurs motifs pour un même bloc, `*)` capture tout le reste (équivalent du `default` d'un `switch`), et `;;` marque la fin de chaque bloc.
+| Symbole | Rôle dans un `case` |
+|---|---|
+| `\|` | Sépare plusieurs motifs pour un même bloc |
+| `*)` | Capture tout le reste (équivalent du `default` d'un `switch`) |
+| `;;` | Marque la fin de chaque bloc |
 
 ---
 

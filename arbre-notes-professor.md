@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 3/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 4/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : B1.
+Prochaine feuille prête : B2.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -20,7 +20,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] A3 builder : `Docker/concepts-de-base.md`, `commandes-essentielles.md`, `docker-compose.md`, `bonnes-pratiques-et-securite.md` (§16, §18, §19) (sonnet/medium, 4 min)
 
 ## B. Bash et Zsh
-- [ ] B1 builder : `redirections-et-pipes.md`, `conditions.md` (§16, §28)
+- [x] B1 builder : `redirections-et-pipes.md`, `conditions.md` (§16, §28) (sonnet/medium, 3 min)
 - [ ] B2 builder : `commandes-de-base.md` (§12, §20, §33)
 - [ ] B3 builder : `expansion-et-jokers.md` et Zsh `expansion-et-jokers-avances.md` (§12, §15, §33)
 - [ ] B4 builder : `traitement-de-texte.md` (§12, §40, défaut `\|` du §0)
@@ -94,3 +94,4 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 ## Faits pour la suite
 - A1 : sonnet/medium juste du premier coup (399 lignes). `docker` marche sans sudo ; l'agent ne supprime que ce qu'il a créé. Liens au format `c=<catégorie>&s=…` à reporter dans les traductions. `generate-struct.js` valide les liens sans changer `struct.json` quand aucun chapitre n'est ajouté.
 - A2 : juste du premier coup. Signalé, hors des notes et non vérifié : Docker contournerait `ufw` pour un port publié (à vérifier avant tout ajout au chapitre pare-feu).
+- B1 : pour le correctif des défauts de contenu (M1), `redirections-et-pipes.md`, section du tampon de 4 Ko : deux tableaux fondus qui avalent la citation « Piège » (un paragraphe sans `|` entre les blocs corrige). `js/parser.js` saute les lignes vides : ne jamais poser deux blocs à `|` l'un après l'autre.
