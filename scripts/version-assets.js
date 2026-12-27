@@ -47,6 +47,7 @@ function replaceSome(text, pattern, replace, where) {
 /**
  * @brief Versions index.html. Module entries become inline imports, which follow the import
  * map like every other import: a browser without import maps still loads each module once.
+ * The preload scanner does not read inline imports, so each entry is also preloaded.
  * A preloaded module takes the very address the map gives it.
  *
  * @param {string} html
@@ -60,11 +61,20 @@ function versionPage(html, query, modules) {
     let page = replaceSome(html, STYLESHEET, append, "index.html");
     page = replaceSome(page, CLASSIC_SCRIPT, append, "index.html");
     page = replaceSome(page, MODULE_PRELOAD, append, "index.html");
+    const entryLinks = [];
     page = replaceSome(
         page,
         MODULE_SCRIPT,
-        (_, url) => `<script type="module">import "./${url}";</script>`,
+        (_, url) => {
+            entryLinks.push(`<link rel="modulepreload" href="${url}${query}">`);
+            return `<script type="module">import "./${url}";</script>`;
+        },
         "index.html",
+    );
+    // Ahead of the other preloads, so still after the stylesheets.
+    page = page.replace(
+        '<link rel="modulepreload"',
+        first => `${entryLinks.join("\n    ")}\n    ${first}`,
     );
     const left = page.match(LOCAL_ASSET);
     if (left) throw new Error(`index.html: address left without version: ${left[0]}`);

@@ -59,6 +59,20 @@ describe("versionSite", () => {
         assert.ok(html.indexOf("importmap") < html.indexOf("modulepreload"));
     });
 
+    test("every module entry is preloaded, once, at the address of the import map", () => {
+        const site = stagedSite();
+        versionSite(site, "abc123");
+        const html = read(site, "index.html");
+
+        const links = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)]
+            .map(([, url]) => url);
+        const entries = [...read(ROOT, "index.html").matchAll(/type="module" src="([^"]+)"/g)];
+        assert.ok(entries.length > 0, "no module entry");
+        for (const [, url] of entries)
+            assert.equal(links.filter(link => link === `${url}?v=abc123`).length, 1, url);
+        assert.equal(new Set(links).size, links.length, "a module preloaded twice");
+    });
+
     test("every structure/ file fetched by the code takes the version", () => {
         const site = stagedSite();
         versionSite(site, "abc123");
