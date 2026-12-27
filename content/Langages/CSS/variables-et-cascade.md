@@ -113,6 +113,21 @@ Le sélecteur le plus spécifique gagne, indépendamment de l'ordre d'écriture 
 
 À spécificité strictement égale, la règle déclarée **en dernier** dans le fichier (ou le dernier fichier chargé) l'emporte.
 
+C'est l'ordre **dans la feuille de style** qui compte, jamais l'ordre des classes dans l'attribut `class` de la balise. Une classe qui n'a aucune règle n'applique rien : l'élément garde le style venu de ses autres classes.
+
+```html
+<p class="message erreur">A</p>    <!-- rouge -->
+<p class="erreur message">B</p>    <!-- rouge aussi : l'ordre ici ne compte pas -->
+<p class="message alerte">C</p>    <!-- noir : aucune règle ne vise "alerte" -->
+```
+
+```css
+.message { color: black; }   /* couleur de base */
+.erreur { color: red; }      /* même spécificité, écrite après : elle gagne */
+```
+
+Une couleur qui ne change pas vient souvent de là : la règle porte un autre nom que la classe posée sur l'élément.
+
 ## L'héritage : certaines propriétés se transmettent, d'autres non
 
 ```css
@@ -125,13 +140,26 @@ body {
 
 Les propriétés liées au **texte** (`color`, `font-family`, `font-size`, `line-height`...) sont généralement héritées par défaut ; les propriétés liées à la **boîte** (`border`, `margin`, `padding`, `background`...) ne le sont jamais : c'est un mécanisme distinct de la cascade, bien qu'il interagisse avec elle (une règle héritée a la spécificité la plus faible possible, facilement surchargée par n'importe quelle règle directement appliquée à l'élément).
 
----
+## Les pièges
 
-## 📋 Récapitulatif
+| Piège | Pourquoi c'est un problème | À faire |
+|---|---|---|
+| Abuser de `!important` | Il court-circuite toute la cascade et rend le style difficile à surcharger | Le réserver aux cas exceptionnels |
+| Oublier `.trim()` après `getPropertyValue()` | La chaîne renvoyée garde ses espaces d'origine | Appeler `.trim()` |
+| Compter sur l'ordre des classes dans l'attribut `class` | Seul l'ordre des règles dans la feuille compte | Écrire la règle prioritaire après |
+| Écrire une règle dont le nom diffère de la classe posée | Aucune erreur, aucun effet | Comparer les deux noms |
+
+## Bonnes pratiques
+
+| Bonne pratique | Pourquoi |
+|---|---|
+| Réserver `!important` à des cas exceptionnels (surcharger un style tiers non contrôlé) | La cascade reste prévisible |
+| Définir les couleurs et espacements récurrents comme variables sur `:root` | Une seule valeur à changer |
+| Lire ces variables en JavaScript plutôt que de dupliquer les couleurs en dur | Un rendu Canvas/SVG reste synchronisé avec la feuille de style |
+
+## Ce qu'il faut retenir
 
 | | |
 |---|---|
-| **À retenir** | Les variables CSS (`--nom`, lues via `var()`) évitent de répéter une valeur. Face à un conflit entre règles, la cascade tranche dans l'ordre : `!important` > spécificité > ordre d'écriture. L'héritage (texte oui, boîte non) est un mécanisme distinct qui interagit avec la cascade. |
+| **À retenir** | Les variables CSS (`--nom`, lues via `var()`) évitent de répéter une valeur. Face à un conflit entre règles, la cascade tranche dans l'ordre : `!important` > spécificité > ordre d'écriture dans la feuille de style (la dernière gagne). L'héritage (texte oui, boîte non) est un mécanisme distinct qui interagit avec la cascade. |
 | **Outils utilisables** | `:root` pour des variables globales, `var(--nom, valeur-de-secours)`, `color-mix(in srgb, ...)` pour dériver une variante de couleur, `element.style.setProperty()` pour les modifier en [JavaScript](/?c=langages-de-programmation&s=javascript&p=javascript), `getComputedStyle().getPropertyValue()` pour les lire. |
-| **Pièges à éviter** | Abuser de `!important` : il court-circuite toute la cascade et rend le style difficile à surcharger ensuite. Oublier `.trim()` après `getPropertyValue()` : la chaîne renvoyée garde ses espaces d'origine. |
-| **Bonnes pratiques** | Réserver `!important` à des cas exceptionnels (surcharger un style tiers non contrôlé) ; définir les couleurs/espacements récurrents comme variables sur `:root` plutôt que de les répéter ; lire ces variables en JS plutôt que de dupliquer les couleurs en dur, pour qu'un rendu Canvas/SVG reste synchronisé avec la feuille de style. |

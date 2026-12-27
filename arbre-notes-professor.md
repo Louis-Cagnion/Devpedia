@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 20/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 21/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : E5.
+Prochaine feuille prête : F1.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -43,7 +43,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] E2 builder : nouveaux chapitres OCaml listes et modules (§43, §48) (sonnet/medium, 3 min)
 - [x] E3 builder : nouveau chapitre OCaml Lwt et événements (§47, §50, §51, §52) (sonnet/medium, 3 min)
 - [x] E4 builder : nouveaux chapitres OCaml documentation, exceptions, client `js_of_ocaml` (§48, §49, §51) (sonnet/medium, 4 min)
-- [ ] E5 builder : CSS (`positionnement`, cascade, mesures) et JavaScript DOM (§50, §51, §52)
+- [x] E5 builder : CSS (`positionnement`, cascade, mesures) et JavaScript DOM (§50, §51, §52) (sonnet/medium, 3 min)
 
 ## F. Administration, QEMU, SSH
 - [ ] F1 builder : `partitionnement-et-lvm.md` avec `fstab` et montages (§12, §27, §28, §31)
@@ -86,7 +86,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [ ] L1 à L8 builder : les huit blocs du §45, un par feuille (le trajet du disque au signal, §17, dans L1)
 
 ## M. Défauts de contenu (§0, §16)
-- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model` ; `$HOME` sans guillemets dans `environnement-propre-d-un-shell.md:182` (4 langues) ; affirmation fausse sur `find_namespace_packages` dans `modules-et-environnements.md`, section `pyproject.toml`
+- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model` ; `$HOME` sans guillemets dans `environnement-propre-d-un-shell.md:182` (4 langues) ; affirmation fausse sur `find_namespace_packages` dans `modules-et-environnements.md`, section `pyproject.toml` ; bloc `absolute` sans ancêtre positionné de `positionnement.md` (référence à la taille de la fenêtre, pas la page entière)
 
 ## Ensuite
 - Traductions EN, ES, BR (haiku, une feuille par langue et par chapitre), relecteur entre les langues, `structure/struct*.json`, scènes d'illustration des nouveaux chapitres, audio.

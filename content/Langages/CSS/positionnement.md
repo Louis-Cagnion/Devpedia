@@ -45,6 +45,92 @@ Un élément `absolute` est retiré du flux normal (les autres éléments se com
 
 > **Note (piège classique) :** un `.badge { position: absolute; }` sans **aucun** ancêtre positionné se positionne par rapport à toute la page, pas juste son conteneur visuel apparent : c'est pour ça que `.conteneur { position: relative; }` accompagne presque systématiquement un enfant en `absolute`, même sans aucun décalage (`top`/`left`) sur le conteneur lui-même.
 
+### La taille et la place d'un élément `absolute`
+
+```css
+.cadre {
+    position: relative;   /* point de référence */
+    width: 400px;         /* largeur du cadre */
+    height: 200px;        /* hauteur du cadre */
+}
+.zone {
+    position: absolute;   /* placée par rapport à .cadre, son parent */
+    top: 10%;             /* 10 % de la hauteur du cadre : 20 px */
+    left: 25%;            /* 25 % de la largeur du cadre : 100 px */
+    width: 50%;           /* 200 px */
+    height: 50%;          /* 100 px */
+}
+```
+
+Les pourcentages mesurent une fraction du parent positionné, pas de la page. L'unité `vh` (un centième de la hauteur de la fenêtre, voir [les unités CSS](/?c=langages&s=css&p=unites-et-fonctions-de-taille)) ignore le parent.
+
+| Écriture sur un élément `absolute` | Référence ou résultat |
+|---|---|
+| `height: 50%` | La moitié de la hauteur du parent positionné : 100 px ici |
+| `height: 50vh` | La moitié de la hauteur de la fenêtre : 300 px dans une fenêtre de 600 px de haut, quel que soit le parent |
+| `width: auto` (valeur par défaut), élément vide | Largeur 0 : l'élément est invisible, même avec une couleur de fond |
+| `width: auto`, élément avec du texte | La largeur de son texte |
+| `width: auto` avec `left: 0` et `right: 0` | L'élément s'étire sur toute la largeur du parent |
+
+Une hauteur automatique suit la même logique : un élément vide sans `height`, ni `top` et `bottom` posés ensemble, mesure 0 de haut.
+
+### Couvrir un conteneur d'une couche semi-transparente
+
+```css
+.conteneur {
+    position: relative;                  /* référence des deux enfants */
+    height: 200px;                       /* hauteur à couvrir */
+}
+.voile {
+    position: absolute;                  /* sort du flux */
+    top: 0;                              /* part du haut */
+    left: 0;                             /* et de la gauche */
+    width: 100%;                         /* toute la largeur */
+    height: 100%;                        /* toute la hauteur */
+    background: rgba(0, 0, 0, 0.5);      /* noir à moitié transparent */
+}
+.banniere {
+    position: absolute;                  /* positionnée elle aussi */
+    top: 50px;                           /* placée dans le conteneur */
+    left: 50px;
+    background: white;                   /* fond opaque */
+}
+```
+
+`rgba()` donne une couleur par ses quantités de rouge, de vert et de bleu, puis son opacité, de 0 (invisible) à 1 (opaque).
+
+```javascript
+const conteneur = document.querySelector(".conteneur");  // l'élément à couvrir
+const voile = document.createElement("div");             // la couche sombre
+const banniere = document.createElement("div");          // le message
+voile.className = "voile";                               // applique la règle .voile
+banniere.className = "banniere";                         // applique la règle .banniere
+banniere.textContent = "Fin";                            // texte du message
+conteneur.appendChild(voile);                            // ajouté en premier : dessous
+conteneur.appendChild(banniere);                         // ajouté ensuite : devant
+```
+
+Sans `z-index`, entre deux éléments positionnés frères, celui qui vient après dans la page passe devant. La bannière, ajoutée après le voile avec [`appendChild`](/?c=langages&s=javascript&p=dom-et-evenements), reste donc lisible.
+
+### Deux effets pour détacher un texte
+
+| Propriété | Effet |
+|---|---|
+| [`filter: brightness(0.5)`](https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/brightness) | Assombrit l'élément **et tout son contenu** (0 : noir ; 1 : inchangé) |
+| [`-webkit-text-stroke: 2px black`](https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-text-stroke) | Trace un contour autour des lettres : épaisseur, puis couleur |
+
+Le préfixe `-webkit-` vient du moteur d'affichage qui a introduit la propriété : il fait partie de son nom. Le contour est centré sur le bord des lettres : la moitié de son épaisseur recouvre l'intérieur, et un contour trop épais mange la lettre.
+
+```css
+.titre {
+    -webkit-text-stroke: 2px black;   /* contour noir de 2 px */
+    color: white;                     /* remplissage des lettres */
+}
+.fond-attenue {
+    filter: brightness(0.5);          /* le bloc et ses enfants, deux fois plus sombres */
+}
+```
+
 ## `fixed` : positionné par rapport à la fenêtre, immobile au scroll
 
 ```css
@@ -120,13 +206,28 @@ La note sur `z-index` ci-dessus mentionne qu'un ancêtre avec `transform` (ou `f
 >
 > **Bonne pratique :** si un menu/panneau `fixed` doit rester positionné par rapport à la fenêtre malgré un ancêtre animé, le réparenter directement sous `<body>` (en JavaScript, ou en le déclarant à cet endroit dans le HTML) plutôt que de le laisser sous l'ancêtre concerné.
 
----
+## Les pièges
 
-## 📋 Récapitulatif
+| Piège | Pourquoi c'est un problème | À faire |
+|---|---|---|
+| Un `absolute` sans ancêtre `relative` | Il se positionne par rapport à toute la page, pas au conteneur visuel attendu | Poser `position: relative` sur le conteneur |
+| `z-index` sur un élément `static` | Il est ignoré | Positionner l'élément |
+| Un ancêtre en `transform`/`filter` | Il casse le positionnement `fixed` habituel d'un descendant | Placer le descendant sous `<body>` |
+| Un élément `absolute` vide en `width: auto` | Sa taille est nulle : rien ne s'affiche | Donner `width` et `height` |
+| Croire qu'un pourcentage mesure la page | Il mesure une fraction du parent positionné | `vh` pour suivre la fenêtre |
+| `filter: brightness` sur un conteneur pour n'assombrir que son fond | Le contenu s'assombrit aussi | Ajouter une couche `rgba` sous le contenu |
+
+## Bonnes pratiques
+
+| Bonne pratique | Pourquoi |
+|---|---|
+| Toujours poser `position: relative` sur le conteneur d'un enfant en `absolute`, même sans décalage propre à ce conteneur | La référence est explicite |
+| Réparenter sous `<body>` un panneau `fixed` malgré un ancêtre animé | Il reste relatif à la fenêtre |
+| Ajouter le voile avant la bannière qu'il ne doit pas couvrir | L'ordre dans la page suffit, sans `z-index` |
+
+## Ce qu'il faut retenir
 
 | | |
 |---|---|
-| **À retenir** | `position` change comment un élément est placé : `static` (défaut, flux normal), `relative` (décalé, place réservée), `absolute` (retiré du flux, relatif à un ancêtre positionné), `fixed` (relatif à la fenêtre), `sticky` (hybride relative/fixed). `z-index` gère la superposition, mais seulement entre éléments positionnés. |
-| **Outils utilisables** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` pour un élément `sticky`/`fixed` semi-transparent. |
-| **Pièges à éviter** | Un `absolute` sans ancêtre `relative` se positionne par rapport à toute la page, pas au conteneur visuel attendu ; `z-index` est ignoré sur un élément `static` ; un ancêtre en `transform`/`filter` casse le positionnement `fixed` habituel d'un descendant. |
-| **Bonnes pratiques** | Toujours poser `position: relative` sur le conteneur d'un enfant en `absolute`, même sans décalage propre à ce conteneur. Réparenter sous `<body>` un panneau `fixed` qui doit rester relatif à la fenêtre malgré un ancêtre animé. |
+| **À retenir** | `position` change comment un élément est placé : `static` (défaut, flux normal), `relative` (décalé, place réservée), `absolute` (retiré du flux, relatif à un ancêtre positionné), `fixed` (relatif à la fenêtre), `sticky` (hybride relative/fixed). `z-index` gère la superposition, mais seulement entre éléments positionnés. Les pourcentages d'un `absolute` suivent son parent positionné, `vh` suit la fenêtre. |
+| **Outils utilisables** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` pour un élément `sticky`/`fixed` semi-transparent, `rgba()`, `filter: brightness()`, `-webkit-text-stroke`. |
