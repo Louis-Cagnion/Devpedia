@@ -1,4 +1,4 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 25/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 26/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
 Prochaine feuille prête : I2.
@@ -71,7 +71,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 ## I. Données, mathématiques, algorithmes
 - [x] I1 builder : nouveau chapitre binaire et hexadécimal (§37) (sonnet/medium, 1 min)
 - [ ] I2 builder : `encodage-des-textes.md`, `aleatoire-et-generateurs.md`, tirages successifs (§48, §51, §53)
-- [!] I3 builder : contact de cercles et rectangle (§48, §50) : rubrique à choisir avec Louis
+- [x] I3 builder : contact de cercles et rectangle (§48, §50) : `Fondamentaux/Algorithmes`, choix de Louis (sonnet/medium, 2 min)
 
 ## J. Tests
 - [ ] J1 builder : lire une grosse suite de tests (§24, §25)

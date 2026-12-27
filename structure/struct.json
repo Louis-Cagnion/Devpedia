@@ -114,6 +114,10 @@
             {
               "id": "tri-puis-balayage",
               "label": "Tri puis balayage (sweep and prune) : ne comparer que les voisins plausibles"
+            },
+            {
+              "id": "contact-entre-cercles-et-rectangles",
+              "label": "Contact entre deux cercles, puis entre un disque et un rectangle"
             }
           ]
         },
