@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 8/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 9/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : C1.
+Prochaine feuille prête : C2.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -27,7 +27,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] B5 builder : `gestion-des-processus.md`, `variables.md`, `variables-denvironnement.md`, saisie d'une longue commande (§16, §26, §28, §46) (sonnet/medium, 4 min)
 
 ## C. Langage C
-- [ ] C1 builder : `bibliotheques.md` (§35, §46, §53)
+- [x] C1 builder : `bibliotheques.md` (§35, §46, §53) (sonnet/medium, 3 min)
 - [ ] C2 builder : nouveau chapitre API contre ABI et lecture d'un binaire (§39)
 - [ ] C3 builder : `compilation.md`, `makefiles.md` (§15, §18, §28, §46, §53)
 - [ ] C4 builder : `variables.md`, `memoire.md`, `pointeurs.md`, `lecture-formatee-scanf.md`, `operateurs-binaires.md` (§35, §39, §56)
