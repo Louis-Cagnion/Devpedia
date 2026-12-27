@@ -98,3 +98,13 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - B2 : chaque brief donne à l'agent son sous-dossier du scratchpad.
 - B4 : en anglais, espagnol et portugais, le même tableau des codes de retour avale la phrase `&&` / `||` (un paragraphe entre les deux).
 - C3 : reste du §28 non écrit, cause liée à GCC 15 (non reproductible ici).
+
+## Non vérifié par les rédacteurs, à contrôler avant la fusion
+- Aucun chapitre n'a été affiché dans le site (tableaux avec `\|`, schémas, ancres) ; aucun lien externe n'a été ouvert (pas de réseau côté agents).
+- Docker : `CACHED` sous BuildKit, préfixe `sha256:` de GitHub, `ADD`, `ARG` avant `FROM` ; port publié joint depuis une autre machine ; vue d'une machine virtuelle depuis l'hôte.
+- Bash et C : `sudo A || B` rejoué avec `env` ; `config.log` sans `configure` réel ; `make -j` sur un même `.o` ; `tty`, `kill -1`, `SIGTTIN` d'après les pages `man` ; `fscanf` en erreur de lecture.
+- Python : environnements virtuels sous Windows (repris du todo), `urlretrieve` dite héritée.
+- OCaml : événements de souris et `Html.Manip` dans un navigateur ; phrase sur `odoc`.
+- Système : montages, `fstab` et GRUB non rejoués (`man` et mémoire) ; sorties 32 bits et Fedora écrites de mémoire.
+- Sécurité : collisions SHA-1 de mémoire, avertissement `gpg` non reproduit.
+- Traductions : reporter aussi les corrections faites dans l'existant (Zsh, `sscanf`, argparse, tableaux fondus) ; les identifiants d'exemple se traduisent de façon identique dans les blocs et la prose.
