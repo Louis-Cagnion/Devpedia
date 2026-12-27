@@ -235,13 +235,13 @@ Total : 9 images, dont 2 pour la V1. Fondamentaux et Langages gardent `bibliothe
 **Charte commune**, à placer en tête de chaque consigne des lots 2 à 4 (déjà incluse dans les deux consignes de la V1), avec la première image validée jointe en référence :
 
 ```text
-Style : gravure sur bois ancienne, traits dorés sur fond noir pur. Hachures fines et parallèles, contours nets, aucun aplat lisse, aucun dégradé numérique, aucun effet 3D ni néon. Deux couleurs seulement : doré #f0b866 et ivoire #f3ead7 pour les pages de livres, sur noir #000000 uni. Lumière chaude venant de la droite. Objets réels et reconnaissables, sans personnage. Aucun texte, lettre, chiffre, logo, signature ni filigrane : les pages et les écrans portent des traits horizontaux qui évoquent des lignes, jamais des caractères. Pas de cadre ni de bordure. Les bords se perdent dans le noir.
+Style : gravure sur bois ancienne sur fond noir pur. Hachures fines et parallèles, contours nets, aucun aplat lisse, aucun dégradé numérique, aucun effet 3D ni néon. Traits bleu-vert pétrole (#12353c à #6f8f8a) pour le décor, les couvertures et les schémas, lierre vert sauge ; doré #f0b866 réservé à la lumière (un tiers des traits au plus, la moitié en vignette) ; ivoire #f3ead7 pour les pages de livres ; fond noir #000000 uni. Lumière chaude venant de la droite. Objets réels et reconnaissables, sans personnage. Aucun texte, lettre, chiffre, logo, signature ni filigrane : les pages et les écrans portent des traits horizontaux qui évoquent des lignes, jamais des caractères. Pas de cadre ni de bordure. Les bords se perdent dans le noir.
 ```
 
 **`bibliotheque` (V1)** :
 
 ```text
-Illustration en paysage, format 1536 x 1024. Style : gravure sur bois ancienne, traits dorés sur fond noir pur. Hachures fines et parallèles, contours nets, aucun aplat lisse, aucun dégradé numérique, aucun effet 3D ni néon. Deux couleurs seulement : doré #f0b866 et ivoire #f3ead7 pour les pages de livres, sur noir #000000 uni.
+Illustration en paysage, format 1536 x 1024. Style : gravure sur bois ancienne sur fond noir pur. Hachures fines et parallèles, contours nets, aucun aplat lisse, aucun dégradé numérique, aucun effet 3D ni néon. Traits bleu-vert pétrole (#12353c à #6f8f8a) pour les rayonnages, les arches, les dos des livres et le schéma, lierre vert sauge ; doré #f0b866 réservé à la lumière (un tiers des traits au plus) ; ivoire #f3ead7 pour les pages ; fond noir #000000 uni.
 Scène : intérieur d'une grande bibliothèque voûtée la nuit. À gauche et au fond, des rayonnages pleins de livres, en perspective. À droite, un bureau de bois porte un livre ouvert, une pile de trois livres reliés et une lampe d'atelier articulée qui éclaire les pages. Derrière le bureau, sous une arche, un schéma très discret de rectangles vides reliés par des lignes, comme un organigramme sans texte. Quelques feuilles de lierre en haut à gauche.
 Composition : le bureau, le livre ouvert et la lampe tiennent dans la moitié basse et droite, pour qu'un recadrage en bandeau large les garde entiers. Le quart gauche s'assombrit jusqu'au noir. Rien d'important à moins de 5 % des bords.
 Interdits : aucun texte, lettre, chiffre, symbole de code, logo, signature ni filigrane ; les pages portent de simples traits horizontaux. Aucun personnage, aucun cadre.
@@ -250,7 +250,7 @@ Interdits : aucun texte, lettre, chiffre, symbole de code, logo, signature ni fi
 **`poste-et-livres` (V1)** :
 
 ```text
-Illustration en paysage, format 1536 x 1024, même main et mêmes couleurs que l'image jointe. Style : gravure sur bois ancienne, traits dorés sur fond noir pur, hachures fines, contours nets, aucun aplat lisse, aucun dégradé, aucun effet 3D ni néon. Doré #f0b866 et ivoire #f3ead7 sur noir #000000 uni.
+Illustration en paysage, format 1536 x 1024, même main et mêmes couleurs que l'image jointe. Style : gravure sur bois ancienne sur fond noir pur, hachures fines, contours nets, aucun aplat lisse, aucun dégradé, aucun effet 3D ni néon. Traits bleu-vert pétrole (#12353c à #6f8f8a) pour le livre, le pot et le schéma ; doré #f0b866 réservé à la lumière (la moitié des traits au plus) ; ivoire #f3ead7 pour les traits de l'écran ; fond noir #000000 uni.
 Scène : vignette isolée au centre. Un ancien écran d'ordinateur vu de trois quarts, posé sur un gros livre relié fermé ; à sa gauche, un pot de crayons ; derrière, deux ou trois rectangles vides reliés par des lignes fines. L'écran montre des traits horizontaux de longueurs inégales qui évoquent des lignes de code.
 Composition : l'objet occupe 80 % de la largeur, l'ombre hachurée au sol se perd dans le noir, aucun décor autour.
 Interdits : aucun texte, lettre, chiffre, symbole, logo, signature ni filigrane. Aucun personnage, aucun cadre.

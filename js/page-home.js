@@ -9,6 +9,7 @@ import { createIcon } from "./icons.js";
 import { GRAPH_URL, buildNavUrl } from "./nav-url.js";
 import { appendWordmark, createNavLink, resetTitle } from "./page-parts.js";
 import { createReaderControl } from "./reader-control.js";
+import { prependIllustration } from "./page-art.js";
 import { scrollBehavior } from "./motion.js";
 import {
     countChapters,
@@ -117,6 +118,7 @@ function createIndexSection(onCategory) {
  */
 export function decorateHomePage(pageDiv, actions) {
     appendWordmark(resetTitle(pageDiv, "homeTitle"));
+    prependIllustration(pageDiv, "library", {className: "homeArt", eager: true});
     inlineReader ??= createReaderControl();
     if (inlineReader) {
         const slot = createTag("div", {class: "homeReader"});

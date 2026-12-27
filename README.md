@@ -108,6 +108,7 @@ Besides Markdown rendering, the site includes a few hand-built pieces worth know
 - `js/search.js`: search over every category, subject and chapter title, accent-insensitive, reached with Ctrl+K (Command+K on a Mac)
 - `js/code-copy.js`: line numbers and a copy button on code blocks
 - `js/reader.js` and `js/reader-control.js`: read-aloud of a page, from pre-generated audio (`scripts/generate-audio.mjs`) or the browser's speech synthesis. The page is cut into words only once the serif has arrived (3 seconds at most), so that a late font does not move each of them
+- `js/page-art.js` and `assets/illustrations/`: the engravings of the home, category and subject pages, made from a generated PNG by `scripts/prepare-illustration.py` (needs Pillow)
 - `js/icons.js` and `assets/icons/sprite.svg`: the icons of the interface, taken from Lucide, plus a few logos drawn for this site
 - `js/lang.js`: language switcher, keeps you on the equivalent page after reloading in a new language
 - `index.html` preloads (`modulepreload`) every module its entry scripts import, so that a slow phone asks for all of them at once; `tests/module-preload.test.js` names the list to keep when an import is added or removed
@@ -120,7 +121,7 @@ Besides Markdown rendering, the site includes a few hand-built pieces worth know
 
 [DESIGN.md](DESIGN.md) describes the visual system: a dark petrol ground, ivory serif text, a turquoise accent for what can be acted on and gilded lines for structure.
 
-`css/` is one file per concern: `init.css` (browser resets), `base.css` (fonts and `:root` colour tokens), `ornaments.css` (texture, frame, rules), `layout.css` (page grid), `navbar.css`, `sidebar.css`, `content.css`, `code.css`, `index-list.css`, `home.css`, `section.css`, `reader.css`, `charts.css`, `graph.css`, `graph-page.css` and `responsive.css` (the bars and drawer below 1100px). The fonts (Source Serif 4 and JetBrains Mono) are hosted in `assets/fonts/` with their licences.
+`css/` is one file per concern: `init.css` (browser resets), `base.css` (fonts and `:root` colour tokens), `ornaments.css` (texture, frame, rules), `layout.css` (page grid), `navbar.css`, `sidebar.css`, `content.css`, `code.css`, `index-list.css`, `home.css`, `section.css`, `page-art.css` (illustrations), `reader.css`, `charts.css`, `graph.css`, `graph-page.css` and `responsive.css` (the bars and drawer below 1100px). The fonts (Source Serif 4 and JetBrains Mono) are hosted in `assets/fonts/` with their licences.
 
 The serif is a subset of Source Serif 4, built by `scripts/subset-fonts.py`. When a text brings a character the subset lacks, `tests/fonts.test.js` fails and names it: put the two original `SourceSerif4Variable-*-4.005.woff2` files in a folder (from the git history of `assets/fonts/`, or from [Adobe's release](https://github.com/adobe-fonts/source-serif/releases) 4.005R), raise `REVISION` in the script, run it in a virtual environment holding `fonttools` and `brotli` with that folder as argument, then carry the new file names to `css/base.css`.
 

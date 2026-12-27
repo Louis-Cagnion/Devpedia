@@ -159,6 +159,7 @@ The page is flat: depth comes from the darker or lighter ground and from lines. 
 - **Table**: gilded lines between rows; a header with no column name is not shown.
 - **Scrollbar**: a plain turquoise thumb on the deep ground.
 - **Chapter row**: number outlined in the identity colour, title, chevron, a gilded line below.
+- **Illustrations**: engravings in gold and petrol green on pure black, blended by `screen`; gold keeps to the light (lamp, edges, open pages), petrol draws the background, covers and diagrams. Home: the library; categories: its desk; subjects: the computer on a book, absent from a phone like the category band.
 - **Code block**: deep ground, copy button over the first line, or above the code when it would hide some of it, line numbers that are never copied.
 - **Charts and graph**: deep ground; the graph takes its colours from the tokens and the identity table.
 

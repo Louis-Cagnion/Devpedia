@@ -1,0 +1,68 @@
+/* Engravings drawn on pure black (js/page-art.js): screen keeps the page's ground behind
+   the lines. A category page keeps the desk of the library only. */
+.pageArt {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: screen;
+    /* Text may run under the faded edge: it stays selectable and clickable. */
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 25%);
+    mask-image: linear-gradient(to right, transparent, #000 25%);
+}
+
+/* Bands above the title. A phone keeps the home one only, and downloads no other. */
+.homeArt, .categoryArt {
+    max-height: 16rem;
+    object-fit: cover;
+    object-position: right bottom;
+}
+
+.categoryArt {
+    aspect-ratio: 32 / 9;
+}
+
+.categoryArt, .subjectArt {
+    display: none;
+}
+
+@media (min-width: 600px) {
+    .categoryArt {
+        display: block;
+    }
+
+    .subjectArt {
+        display: block;
+        max-width: 20rem;
+        margin-inline: auto;
+    }
+}
+
+@media (min-width: 800px) {
+    .pageBody:has(> .pageArt) {
+        display: flow-root;
+    }
+
+    .pageArt {
+        float: inline-end;
+        margin-inline-start: 1.5rem;
+    }
+
+    .homeArt, .categoryArt {
+        width: 52%;
+        max-width: 44rem;
+        max-height: none;
+        /* The text runs on into the faded edge; the image does not move. */
+        margin-inline-start: -6%;
+    }
+
+    .categoryArt {
+        aspect-ratio: 2.2;
+    }
+
+    .subjectArt {
+        width: 30%;
+        max-width: 20rem;
+        margin-inline-end: 0;
+    }
+}

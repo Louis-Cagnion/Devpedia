@@ -2,6 +2,11 @@
 
 Suivi de progression du projet (pas destiné au public) : le pourquoi, les pièges, les décisions non évidentes. Le todo (`todo.md`) garde les points restants ; `git log` garde le détail mécanique de ce qui a été fait. Ce qui a été traité et commité n'apparaît pas ici comme une reformulation du commit : seul ce que Git seul ne montre pas mérite une entrée.
 
+## Illustrations du lot 1 (2026-12-27)
+
+- Une consigne en deux couleurs (doré et ivoire) donne des images toutes dorées, loin des maquettes : le vert pétrole et le partage des couleurs sont maintenant dans les consignes du plan. Joindre un extrait recadré de la maquette comme référence de couleurs les rend fidèles au premier essai.
+- Génération par `codex exec -i <références> < consigne.txt`, forfait gratuit : quatre images dans la journée sans refus.
+
 ## Graphe interactif des connaissances (2026-12-25)
 
 - Bibliothèque choisie sur prototype (490 chapitres, processeur ralenti 4 fois, 390 px) : D3 sur canvas 18 Ko, 164 ms, 58 images par seconde ; Sigma.js 116 Ko, 455 ms, 51 ; Cytoscape.js 144 Ko, 1 004 ms, 6 au zoom (peut-être à cause du prototype). Seuils : 100 Ko, 1 s, 30.
