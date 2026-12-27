@@ -1,0 +1,94 @@
+# Arbre : notes de sessions du todo vers les chapitres (feuilles validées 0/57)
+
+Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
+Prochaine feuille prête : A1.
+Moniteur : claude-sonnet-5-6, effort high.
+Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
+
+Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un relecteur entre les langues, puis l'audio ; fusion avec l'accord de Louis. Un agent à la fois. Les numéros `§` sont les sections de `todo.md`, à relire en entier par la feuille (une puce qui vise un fichier peut être dans n'importe quelle section).
+
+## Restrictions et secours (contenu rédigé)
+- Aucun fait, chiffre ni comportement sans source : la note datée du todo, une commande rejouée, ou la documentation officielle ; sinon la phrase est marquée « non vérifié » au rapport et absente du chapitre.
+- Aucune donnée personnelle ni nom de projet (login, adresses, noms de partitions propres au poste) : exemples neutres.
+- Aucun doublon avec un chapitre existant : lien vers lui.
+- Aucun tiret cadratin, accents complets, chaque terme défini sur place ou lié.
+- Secours : aucune dépendance externe à l'affichage.
+
+## A. Docker
+- [ ] A1 builder : `Docker/dockerfile.md` (§16, §18, §19, §48, §49)
+- [ ] A2 builder : `Docker/volumes-et-reseaux.md` (§16, §18)
+- [ ] A3 builder : `Docker/concepts-de-base.md`, `commandes-essentielles.md`, `docker-compose.md`, `bonnes-pratiques-et-securite.md` (§16, §18, §19)
+
+## B. Bash et Zsh
+- [ ] B1 builder : `redirections-et-pipes.md`, `conditions.md` (§16, §28)
+- [ ] B2 builder : `commandes-de-base.md` (§12, §20, §33)
+- [ ] B3 builder : `expansion-et-jokers.md` et Zsh `expansion-et-jokers-avances.md` (§12, §15, §33)
+- [ ] B4 builder : `traitement-de-texte.md` (§12, §40, défaut `\|` du §0)
+- [ ] B5 builder : `gestion-des-processus.md`, `variables.md`, `variables-denvironnement.md`, saisie d'une longue commande (§16, §26, §28, §46)
+
+## C. Langage C
+- [ ] C1 builder : `bibliotheques.md` (§35, §46, §53)
+- [ ] C2 builder : nouveau chapitre API contre ABI et lecture d'un binaire (§39)
+- [ ] C3 builder : `compilation.md`, `makefiles.md` (§15, §18, §28, §46, §53)
+- [ ] C4 builder : `variables.md`, `memoire.md`, `pointeurs.md`, `lecture-formatee-scanf.md`, `operateurs-binaires.md` (§35, §39, §56)
+- [ ] C5 builder : signaux et processus (§57)
+
+## D. Python
+- [ ] D1 builder : `fonctions.md`, `manipuler-des-fichiers-et-dossiers.md`, `gestion-des-erreurs.md`, `variables.md` (§28, §38, §55)
+- [ ] D2 builder : `modules-et-environnements.md` (§38, §44, §54)
+- [ ] D3 builder : `cli-avec-argparse.md`, `sous-processus-et-flux-standard.md` (§42)
+
+## E. OCaml, CSS, JavaScript
+- [ ] E1 builder : OCaml chapitres existants (`inference-de-types`, `programmation-fonctionnelle-vs-imperative`, `filtrage-par-motif-et-types-algebriques`, lancer un fichier, priorité de `;`, avertissements) (§43, §48, §50, §51, §52)
+- [ ] E2 builder : nouveaux chapitres OCaml listes et modules (§43, §48)
+- [ ] E3 builder : nouveau chapitre OCaml Lwt et événements (§47, §50, §51, §52)
+- [ ] E4 builder : nouveaux chapitres OCaml documentation, exceptions, client `js_of_ocaml` (§48, §49, §51)
+- [ ] E5 builder : CSS (`positionnement`, cascade, mesures) et JavaScript DOM (§50, §51, §52)
+
+## F. Administration, QEMU, SSH
+- [ ] F1 builder : `partitionnement-et-lvm.md` avec `fstab` et montages (§12, §27, §28, §31)
+- [ ] F2 builder : utilisateurs, droits, liens ; vérifier l'hôte avant de construire (§12, §15)
+- [ ] F3 builder : `durcissement-ssh-sudo-mots-de-passe.md` (§30, §32)
+- [ ] F4 builder : `tunnel-ssh-et-redirection-de-port.md`, clé d'hôte changée, `scp`, VS Code et `sshfs` (§27, §30, §34)
+- [ ] F5 builder : `qemu-kvm-et-disques-qcow2.md` (§29)
+
+## G. Systèmes d'exploitation
+- [ ] G1 builder : `systemes-d-exploitation.md` noyau, distribution, 32 et 64 bits (§12, §28)
+- [ ] G2 builder : nouveau chapitre FHS (§27)
+- [ ] G3 builder : nouveau chapitre périphériques, `udev` et `debugfs` (§26, §31)
+- [ ] G4 builder : nouveau chapitre System V et gestion centrale (§26, §27)
+- [ ] G5 builder : nouveau chapitre amorçage, `fstab`, noyau, GRUB et secours (§26, §30, §36)
+- [ ] G6 builder : nouveau chapitre modules du noyau (§34, §41)
+- [ ] G7 builder : nouveau chapitre installer depuis les sources, `configure` (§15, §22, §28)
+- [ ] G8 builder : nouveau chapitre compilation croisée (§12, §15, §21)
+- [ ] G9 builder : nouveau chapitre chaîne d'outils, paquets, fichiers `.la` (§20, §22, §23)
+- [ ] G10 builder : `composants-dun-ordinateur-et-demarrage.md`, terminaux `tty`, série et USB (§36)
+
+## H. Sécurité
+- [ ] H1 builder : nouveau chapitre intégrité d'un fichier (§12, §28)
+- [ ] H2 builder : certificats, `desactiver-la-verification-tls.md`, cURL et Git (§28, §32)
+
+## I. Données, mathématiques, algorithmes
+- [ ] I1 builder : nouveau chapitre binaire et hexadécimal (§37)
+- [ ] I2 builder : `encodage-des-textes.md`, `aleatoire-et-generateurs.md`, tirages successifs (§48, §51, §53)
+- [!] I3 builder : contact de cercles et rectangle (§48, §50) : rubrique à choisir avec Louis
+
+## J. Tests
+- [ ] J1 builder : lire une grosse suite de tests (§24, §25)
+- [ ] J2 builder : nouveau chapitre `unittest` et `mocks` (§55)
+
+## K. Outils, Git, qualité, web
+- [ ] K1 builder : `gitignore.md`, factorisation, `sanitizers-et-tests-d-allocation.md` (§51, §52, §54, §56)
+- [ ] K2 builder : `serveurs-web.md`, serveur local, `/etc/hosts`, `api-et-http.md`, mesure d'une construction (§15, §16, §18, §19, §39, §49)
+
+## L. Cours Réseau (§45, §17)
+- [ ] L0 analyst : inventaire et plan des chapitres du cours
+- [ ] L1 à L8 builder : les huit blocs du §45, un par feuille (le trajet du disque au signal, §17, dans L1)
+
+## M. Défauts de contenu (§0, §16)
+- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model`
+
+## Ensuite
+- Traductions EN, ES, BR (haiku, une feuille par langue et par chapitre), relecteur entre les langues, `structure/struct*.json`, scènes d'illustration des nouveaux chapitres, audio.
+
+## Faits pour la suite
