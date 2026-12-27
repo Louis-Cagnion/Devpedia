@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : le contenu, sur une branche partie de `main`.
+> Prochaine tâche : commiter les images du passage de 22 h 30 (journal dans le scratchpad, sinon `git status`), relancer la série, puis reprendre les chapitres français sur la branche `contenu/notes-professor` (dossier `.claude/worktrees/contenu`, avancement dans `arbre-notes-professor.md` de cette branche).
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
