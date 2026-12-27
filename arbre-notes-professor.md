@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 24/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 25/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : I1.
+Prochaine feuille prête : I2.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -69,7 +69,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [ ] H2 builder : certificats, `desactiver-la-verification-tls.md`, cURL et Git (§28, §32)
 
 ## I. Données, mathématiques, algorithmes
-- [ ] I1 builder : nouveau chapitre binaire et hexadécimal (§37)
+- [x] I1 builder : nouveau chapitre binaire et hexadécimal (§37) (sonnet/medium, 1 min)
 - [ ] I2 builder : `encodage-des-textes.md`, `aleatoire-et-generateurs.md`, tirages successifs (§48, §51, §53)
 - [!] I3 builder : contact de cercles et rectangle (§48, §50) : rubrique à choisir avec Louis
 

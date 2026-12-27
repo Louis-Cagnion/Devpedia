@@ -1381,6 +1381,10 @@
             {
               "id": "flottants-loin-de-l-origine",
               "label": "Les flottants loin de l'origine : précision perdue et origine locale"
+            },
+            {
+              "id": "binaire-et-hexadecimal",
+              "label": "Binaire et hexadécimal"
             }
           ]
         },

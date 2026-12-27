@@ -558,5 +558,6 @@
   "langages/ocaml/documentation-du-code": "Un bloc de commentaire posé juste contre un bloc de code, relié par une flèche dorée à une page web aux lignes mises en forme.",
   "langages/ocaml/exceptions": "Trois boîtes empilées, avec une flèche dorée partant de celle du bas, traversant celle du milieu et arrêtée par un filet dans celle du haut.",
   "langages/ocaml/client-javascript-avec-js-of-ocaml": "Un document source passe dans un rouage, devient un document plus volumineux puis s'affiche dans une fenêtre de navigateur, où une forme porte une étiquette dorée.",
-  "securite/cybersecurite/verifier-l-integrite-d-un-fichier": "Un serveur compromis envoie un fichier altéré et une fausse empreinte qui concordent, tandis qu'en dessous une seconde source indépendante fournit la vraie empreinte dorée qui ne concorde plus."
+  "securite/cybersecurite/verifier-l-integrite-d-un-fichier": "Un serveur compromis envoie un fichier altéré et une fausse empreinte qui concordent, tandis qu'en dessous une seconde source indépendante fournit la vraie empreinte dorée qui ne concorde plus.",
+  "donnees/representation-des-donnees/binaire-et-hexadecimal": "Huit cases allumées ou éteintes, réunies par deux accolades en deux groupes de quatre, chaque groupe pointant par une flèche vers une seule case plus grande, dorée."
 }
