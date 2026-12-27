@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 1/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 2/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : A2.
+Prochaine feuille prête : A3.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -16,7 +16,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 
 ## A. Docker
 - [x] A1 builder : `Docker/dockerfile.md` (§16, §18, §19, §48, §49) (sonnet/medium, 5 min)
-- [ ] A2 builder : `Docker/volumes-et-reseaux.md` (§16, §18)
+- [x] A2 builder : `Docker/volumes-et-reseaux.md` (§16, §18) (sonnet/medium, 4 min)
 - [ ] A3 builder : `Docker/concepts-de-base.md`, `commandes-essentielles.md`, `docker-compose.md`, `bonnes-pratiques-et-securite.md` (§16, §18, §19)
 
 ## B. Bash et Zsh
@@ -93,3 +93,4 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 
 ## Faits pour la suite
 - A1 : sonnet/medium juste du premier coup (399 lignes). `docker` marche sans sudo ; l'agent ne supprime que ce qu'il a créé. Liens au format `c=<catégorie>&s=…` à reporter dans les traductions. `generate-struct.js` valide les liens sans changer `struct.json` quand aucun chapitre n'est ajouté.
+- A2 : juste du premier coup. Signalé, hors des notes et non vérifié : Docker contournerait `ufw` pour un port publié (à vérifier avant tout ajout au chapitre pare-feu).
