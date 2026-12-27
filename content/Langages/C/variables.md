@@ -206,30 +206,161 @@ Elles sont souvent utilisées pour représenter des entités complexes.
 >
 > **Bonne pratique :** comparer une structure champ par champ explicitement (`a.id == b.id && strcmp(a.name, b.name) == 0`), jamais par égalité globale ni par `memcmp` sur la structure entière.
 
-## Résumé
+## Les unions (`union`)
 
-Les principaux types de données en C sont :
+Une `union` s'écrit comme une `struct`, mais ses champs (ses **membres**) ne sont pas rangés les uns à la suite des autres : ils partagent **le même emplacement mémoire**. Comme un casier unique où l'on range soit un livre, soit une paire de chaussures, jamais les deux.
+
+```text
+struct { int entier; float reel; }        union { int entier; float reel; }
+
+| entier (4 octets) | reel (4 octets) |   | entier OU reel (4 octets) |
+```
+
+Le schéma montre la différence : deux emplacements pour la structure, un seul pour l'union.
+
+```c
+#include <stdio.h>                       // pour printf
+
+union Valeur {
+    int entier;                          // 4 octets
+    float reel;                          // 4 octets
+    char texte[8];                       // 8 octets : le plus gros membre
+};
+
+int main(void)
+{
+    union Valeur u;                      // une seule zone pour les trois membres
+
+    printf("%zu\n", sizeof u);           // 8 : la taille du plus gros (%zu affiche un sizeof)
+    u.reel = 1.0f;                       // écrit 4 octets avec le codage d'un float
+    printf("%08X\n", (unsigned)u.entier); // 3F800000 : mêmes octets lus comme un int
+    u.entier = 0x41424344;               // 0x : nombre écrit en hexadécimal (base 16)
+    u.texte[0] = 'z';                    // recouvre le premier octet de entier
+    printf("%08X\n", (unsigned)u.entier); // 4142437A : 44 est devenu 7A ('z')
+    return 0;                            // succès
+}
+```
+
+`%08X` affiche un entier en [hexadécimal](/?c=langages&s=c&p=operateurs-binaires#l-hexadecimal-un-chiffre-pour-4-bits) sur 8 chiffres. Le `'z'` a remplacé le dernier chiffre affiché parce que la machine d'essai range l'[octet de poids faible en premier](/?c=donnees&s=representation-des-donnees&p=organisation-en-memoire#l-ordre-des-octets-endianness).
+
+| Action sur une union | Effet |
+|---|---|
+| `sizeof` de l'union | Au moins la taille du plus gros membre |
+| Écrire un membre | Recouvre des octets des autres membres |
+| Lire un autre membre que le dernier écrit | **Réinterprète** les mêmes octets avec un autre type : aucune conversion |
+
+Une union ne retient pas quel membre a été écrit. Il faut donc un champ à côté d'elle, souvent un **`enum`** (une liste de noms représentant des entiers), qui dit lequel est valide.
+
+```c
+#include <stdio.h>                       // pour printf
+
+enum Genre { ENTIER, REEL };             // deux noms : ENTIER vaut 0, REEL vaut 1
+
+struct Nombre {
+    enum Genre genre;                    // dit quel membre de v est valide
+    union {
+        int entier;                      // valide si genre vaut ENTIER
+        float reel;                      // valide si genre vaut REEL
+    } v;
+};
+
+static void afficher(struct Nombre n)    // static : fonction privée à ce fichier
+{
+    if (n.genre == ENTIER)               // on consulte l'étiquette avant de lire
+        printf("entier %d\n", n.v.entier);
+    else
+        printf("reel %.1f\n", n.v.reel); // %.1f : un chiffre après la virgule
+}
+
+int main(void)
+{
+    struct Nombre a = { .genre = ENTIER, .v.entier = 42 };  // champs désignés par leur nom
+    struct Nombre b = { .genre = REEL, .v.reel = 2.5f };
+
+    afficher(a);                         // entier 42
+    afficher(b);                         // reel 2.5
+    return 0;                            // succès
+}
+```
+
+## La portée d'un bloc et le masquage
+
+Un **bloc** est le code placé entre deux accolades `{ }`. La **portée** d'une variable est la partie du code où son nom existe : de sa déclaration à l'accolade fermante de son bloc. Hors de là, le compilateur répond que le nom n'est pas déclaré (`undeclared`).
+
+Un bloc intérieur peut déclarer une variable du même nom qu'une variable extérieure. La nouvelle **masque** l'ancienne jusqu'à la fin du bloc : c'est une seconde variable, pas une modification de la première.
+
+```c
+#include <stdio.h>                       // pour printf
+
+int main(void)
+{
+    int total = 10;                      // variable extérieure
+
+    if (total > 0) {                     // début d'un bloc intérieur
+        int total = 99;                  // nouvelle variable : masque la première
+        printf("%d\n", total);           // 99
+    }                                    // la seconde variable disparaît ici
+    printf("%d\n", total);               // 10 : la première n'a jamais changé
+    return 0;                            // succès
+}
+```
+
+`-Wall -Wextra` (les options qui demandent des [avertissements au compilateur](/?c=langages&s=c&p=compilation)) ne signalent pas ce masquage. L'option `-Wshadow` le fait :
+
+```bash
+gcc -Wall -Wextra -Wshadow portee.c
+# warning: declaration of ‘total’ shadows a previous local
+```
+
+## Les pièges
+
+| Piège | Conséquence | À faire |
+|---|---|---|
+| Confondre `'A'` et `"A"` | Un caractère d'un côté, une chaîne de 2 octets de l'autre | Guillemets simples pour un caractère |
+| Attendre d'un `bool` la valeur assignée | `bool b = 5;` contient `1` | S'en tenir à `true`/`false` |
+| Comparer deux flottants avec `==` | Résultat faux sans message | Comparer leur écart |
+| `sizeof` sur un tableau reçu par une fonction | Taille d'un pointeur, pas de la chaîne | `strlen()` |
+| Comparer deux `struct` avec `==` ou `memcmp` | Erreur de compilation, ou octets de remplissage différents | Champ par champ |
+| Tester `strcmp()` comme un booléen | Logique inversée | Écrire `== 0` |
+| Confondre `strchr()` et `strrchr()` | Première occurrence au lieu de la dernière | Choisir selon le sens cherché |
+| `atof()`/`atoi()` sur une entrée invalide | `0` silencieux | `strtod()`/`strtol()` |
+| Lire un membre d'`union` qui n'est pas celui écrit | Les octets sont réinterprétés | Tenir un champ étiquette |
+| Redéclarer un nom dans un bloc intérieur | La variable extérieure ne change pas | Compiler avec `-Wshadow` |
+
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
+|---|---|
+| Choisir le type le plus étroit qui couvre les valeurs attendues | Plutôt qu'un `int`/`double` systématique |
+| Comparer les flottants par écart, les chaînes avec `strcmp`, les structures champ par champ | L'égalité directe trompe ou ne compile pas |
+| Préférer `strtol()`/`strtod()` pour une entrée à valider | Ils signalent l'échec, pas `atoi()`/`atof()` |
+| Accompagner une `union` d'un `enum` | On sait quel membre lire |
+| Ajouter `-Wshadow` à la compilation | Le masquage devient visible |
+
+## Ce qu'il faut retenir
+
+Chaque variable C a un type fixe qui détermine sa taille en mémoire, les valeurs possibles et les opérations autorisées.
 
 | Type | Description |
 |--------|-------------|
-| `bool` | Valeur logique |
+| `bool` | Valeur logique (C99, `stdbool.h`) |
 | `char` | Caractère |
 | `int` | Entier |
 | `float` | Nombre décimal |
 | `double` | Nombre décimal haute précision |
 | `char[]` | Chaîne de caractères |
 | `struct` | Ensemble de données personnalisées |
+| `union` | Plusieurs membres sur le même emplacement |
 | `pointer` | Adresse mémoire |
 
-La maîtrise de ces types est indispensable avant d'aborder des concepts plus avancés comme les listes chaînées, les arbres binaires, les threads ou la gestion des processus (voir les chapitres dédiés à chacun de ces sujets).
+Les outils à connaître sont regroupés ici.
 
----
-
-## 📋 Récapitulatif
-
-| | |
+| Besoin | Outil |
 |---|---|
-| **À retenir** | Chaque variable C a un type fixe qui détermine sa taille en mémoire, les valeurs possibles et les opérations autorisées : `int`, `char`, `bool` (C99), `float`/`double`, tableau de `char` (chaîne), `struct`, pointeur. |
-| **Outils utilisables** | `stdbool.h` pour un vrai type booléen ; `sizeof` pour la taille d'un type à la compilation ; `strlen()` pour la longueur réelle d'une chaîne à l'exécution ; `strcmp()`/`strchr()`/`strrchr()`/`strstr()` pour comparer/chercher dans une chaîne ; `atof()`/`atoi()` pour la convertir en nombre. |
-| **Pièges à éviter** | Confondre `'A'` et `"A"`. Assigner à un `bool` une valeur qu'il ne restitue pas telle quelle. Comparer deux flottants avec `==`. Confondre `sizeof` sur un tableau et sur le pointeur qui lui succède une fois passé à une fonction. Comparer deux `struct` avec `==` ou `memcmp` (octets de remplissage). Tester `strcmp()` comme un booléen sans le `== 0`. Confondre `strchr()` (première occurrence) et `strrchr()` (dernière). `atof()`/`atoi()` qui renvoient silencieusement `0` sur une entrée invalide. |
-| **Bonnes pratiques** | Choisir le type le plus étroit qui couvre réellement les valeurs attendues, plutôt qu'un `int`/`double` par défaut systématique. Comparer les flottants par écart, les chaînes avec `strcmp`, les structures champ par champ. Préférer `strtol()`/`strtod()` à `atoi()`/`atof()` dès qu'une entrée doit être validée. |
+| Vrai type booléen | `stdbool.h` |
+| Taille d'un type, à la compilation | `sizeof` |
+| Longueur d'une chaîne, à l'exécution | `strlen()` |
+| Comparer ou chercher dans une chaîne | `strcmp()`, `strchr()`, `strrchr()`, `strstr()` |
+| Convertir une chaîne en nombre | `atof()`, `atoi()` |
+
+La maîtrise de ces types est indispensable avant d'aborder des concepts plus avancés comme les listes chaînées, les arbres binaires, les threads ou la gestion des processus (voir les chapitres dédiés à chacun de ces sujets).

@@ -81,6 +81,8 @@ printf("%d\n", **ptrPtr); // 25 -> déréférence deux fois : ptrPtr -> ptr -> a
 En C, les arguments sont passés **par valeur** (une copie) par défaut : une fonction ne peut donc pas modifier la variable d'origine de l'appelant, sauf en lui passant directement l'adresse de cette variable :
 
 ```c
+#include <stdio.h>                 // pour printf
+
 void incrementer(int *nombre)
 {
     (*nombre)++; // modifie la valeur à l'adresse pointée, donc la variable d'origine
@@ -127,6 +129,90 @@ if (ptr != NULL) {
 
 > **Note :** un pointeur qui pointait vers une zone mémoire libérée (`free()`, voir [La gestion de la mémoire](/?c=langages-de-programmation&s=c&p=memoire)) est appelé **dangling pointer**. Le déréférencer est un bug classique (*use-after-free*) : la mémoire peut sembler encore contenir la bonne valeur par coïncidence, jusqu'à ce qu'elle soit réutilisée ailleurs.
 
+### Après `free` : une variable `static` garde l'ancienne adresse
+
+[`free()`](/?c=langages&s=c&p=memoire#liberer-la-memoire-free) rend le bloc au système de mémoire, mais **ne modifie pas le pointeur** : il contient toujours la même adresse, et le test `if (!ptr)` la juge valide.
+
+Le cas est traître avec une variable locale [`static`](/?c=langages&s=c&p=headers#static-sur-une-variable-locale-duree-de-vie-statique), qui garde sa valeur d'un appel à l'autre. Ici la fonction n'alloue qu'au premier appel.
+
+```c
+#include <stdio.h>                       // pour printf
+#include <stdlib.h>                      // pour malloc et free
+#include <string.h>                      // pour strcpy
+
+// Renvoie toujours le même tampon, alloué au premier appel
+static char *tampon_partage(void)
+{
+    static char *ptr;                    // vaut NULL au premier appel
+
+    if (!ptr) {                          // vrai seulement si ptr vaut NULL
+        ptr = malloc(16);                // réserve 16 octets
+        if (!ptr)
+            return NULL;                 // échec de malloc
+        strcpy(ptr, "bonjour");          // remplit le tampon
+    }
+    return ptr;                          // la même adresse à chaque appel suivant
+}
+
+int main(void)
+{
+    char *a = tampon_partage();          // premier appel : allocation
+
+    if (!a)
+        return 1;
+    printf("%s\n", a);                   // bonjour
+    free(a);                             // bloc libéré, mais ptr garde son adresse
+    char *b = tampon_partage();          // !ptr est faux : ancienne adresse renvoyée
+    printf("%s\n", b);                   // lecture après libération
+    return 0;
+}
+```
+
+La dernière lecture est un *use-after-free* : sans outil, elle a affiché des caractères illisibles sur la machine d'essai, sans message d'erreur. Compilé avec `-fsanitize=address` (voir [les sanitizers](/?c=qualite-performance-et-outils&s=qualite-et-architecture-du-code&p=sanitizers-et-tests-d-allocation)), le programme s'arrête sur `heap-use-after-free`.
+
+La correction : la libération passe par une fonction qui remet elle-même la variable à `NULL`. La variable sort pour cela de la fonction.
+
+```c
+#include <stdio.h>                       // pour printf
+#include <stdlib.h>                      // pour malloc et free
+#include <string.h>                      // pour strcpy
+
+static char *g_tampon;                   // privée à ce fichier, NULL au départ
+
+static char *tampon_partage(void)
+{
+    if (!g_tampon) {                     // pas de bloc en cours
+        g_tampon = malloc(16);
+        if (!g_tampon)
+            return NULL;                 // échec de malloc
+        strcpy(g_tampon, "bonjour");
+    }
+    return g_tampon;
+}
+
+static void tampon_liberer(void)
+{
+    free(g_tampon);                      // rend le bloc
+    g_tampon = NULL;                     // le prochain appel réallouera
+}
+
+int main(void)
+{
+    char *a = tampon_partage();
+
+    if (!a)
+        return 1;
+    printf("%s\n", a);                   // bonjour
+    tampon_liberer();                    // a ne doit plus servir
+    char *b = tampon_partage();          // nouveau bloc
+    if (!b)
+        return 1;
+    printf("%s\n", b);                   // bonjour
+    tampon_liberer();                    // dernier bloc libéré
+    return 0;
+}
+```
+
 ## Comparer des pointeurs : l'adresse ou la valeur ?
 
 Avec un pointeur, il y a deux choses distinctes à comparer, et confondre les deux est une source d'erreurs :
@@ -154,7 +240,7 @@ Deux usages de `const` bien distincts, souvent confondus :
 
 ```c
 const int *p1;       // p1 peut changer d'adresse, mais pas modifier la valeur pointée
-int *const p2 = &x;  // p2 ne peut plus changer d'adresse, mais peut modifier la valeur pointée
+int *const p2 = &x;  // p2 : adresse figée, valeur pointée modifiable
 ```
 
 | Écriture | Ce qui est protégé |
@@ -163,7 +249,26 @@ int *const p2 = &x;  // p2 ne peut plus changer d'adresse, mais peut modifier la
 | `int *const p` | Le **pointeur lui-même** ne peut plus être réassigné après initialisation |
 | `const int *const p` | Ni l'un, ni l'autre |
 
-## Résumé
+## Les pièges
+
+| Piège | Conséquence | À faire |
+|---|---|---|
+| Déréférencer un pointeur non initialisé ou `NULL` | Comportement indéfini, souvent un plantage | Initialiser à `NULL` et tester |
+| Confondre `p1 == p2` et `*p1 == *p2` | On compare des adresses au lieu des valeurs | Choisir ce qu'on veut comparer |
+| Utiliser un pointeur après son `free()` (*dangling pointer*) | Lecture ou écriture dans un bloc rendu | Le remettre à `NULL` |
+| Libérer l'adresse gardée par une variable `static` | L'appel suivant la croit valide | Libérer et remettre à `NULL` au même endroit |
+
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
+|---|---|
+| Initialiser à `NULL` tout pointeur inutilisé et le tester avant déréférencement | Une adresse aléatoire ne se détecte pas |
+| Ne passer l'adresse d'une variable à une fonction que si elle doit la modifier | La variable reste protégée sinon |
+| Protéger avec `const` ce qui ne doit pas changer | Le compilateur refuse la modification |
+
+## Ce qu'il faut retenir
+
+Un pointeur stocke l'adresse mémoire d'une variable. `&` récupère une adresse, `*` déréférence (accède à la valeur pointée). Indexer un tableau (`tab[i]`) est strictement équivalent à `*(tab + i)`.
 
 | Notation | Signification |
 |---|---|
@@ -173,15 +278,4 @@ int *const p2 = &x;  // p2 ne peut plus changer d'adresse, mais peut modifier la
 | `ptr + 1` | Adresse suivante, décalée de `sizeof(type)` octets |
 | `NULL` | Pointeur qui ne pointe vers rien de valide |
 
-Voir aussi [La gestion de la mémoire](/?c=langages-de-programmation&s=c&p=memoire) (`malloc`/`free`), qui s'appuie directement sur ces notions.
-
----
-
-## 📋 Récapitulatif
-
-| | |
-|---|---|
-| **À retenir** | Un pointeur stocke l'adresse mémoire d'une variable. `&` récupère une adresse, `*` déréférence (accède à la valeur pointée). Indexer un tableau (`tab[i]`) est strictement équivalent à `*(tab + i)`. |
-| **Outils utilisables** | Pointeurs de pointeur, pointeurs de fonction, `const` pour protéger la valeur pointée et/ou le pointeur lui-même. |
-| **Pièges à éviter** | Déréférencer un pointeur non initialisé ou `NULL` ; confondre comparaison d'adresses (`p1 == p2`) et de valeurs pointées (`*p1 == *p2`) ; utiliser un pointeur après son `free()` (dangling pointer). |
-| **Bonnes pratiques** | Initialiser tout pointeur inutilisé à `NULL` et le tester avant déréférencement ; passer l'adresse d'une variable à une fonction uniquement quand elle doit réellement la modifier. |
+Les pointeurs de pointeur, les pointeurs de fonction et `const` (sur la valeur pointée, sur le pointeur, ou les deux) complètent ces outils. Voir aussi [La gestion de la mémoire](/?c=langages&s=c&p=memoire) (`malloc`/`free`), qui s'appuie directement sur ces notions.

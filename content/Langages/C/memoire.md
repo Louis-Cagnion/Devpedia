@@ -28,6 +28,72 @@ void exemple(void)
 }
 ```
 
+## Les zones d'un processus
+
+Un [processus](/?c=langages&s=c&p=processus) est un programme en cours d'exécution. Sa mémoire ne se limite pas à la pile et au tas : elle est découpée en **zones**, chacune avec des **droits** (ce que le processeur accepte d'y faire : lire, écrire, exécuter les octets comme des instructions).
+
+| Zone | Ce qu'on y range | Durée de vie | Droits |
+|---|---|---|---|
+| Code (`.text`) | Les instructions compilées des fonctions | Tout le programme | Lire, exécuter |
+| Lecture seule (`.rodata`) | Les textes littéraux (`"chat"`), les globales `const` | Tout le programme | Lire |
+| `data` | Les globales et `static` avec une valeur de départ non nulle | Tout le programme | Lire, écrire |
+| `bss` | Les globales et `static` sans valeur, ou valant 0 : mises à zéro au lancement | Tout le programme | Lire, écrire |
+| Tas | Les blocs de `malloc` | De `malloc` à `free` | Lire, écrire |
+| Pile | Les variables locales et les paramètres | Jusqu'à la fin du bloc ou de la fonction | Lire, écrire |
+
+Une variable **globale** est déclarée hors de toute fonction. Une locale [`static`](/?c=langages&s=c&p=headers#static-sur-une-variable-locale-duree-de-vie-statique) garde sa valeur d'un appel à l'autre. Le programme suivant place un élément dans chaque zone.
+
+```c
+#include <stdio.h>                         // pour printf
+#include <stdlib.h>                        // pour malloc et free
+
+int compteur = 5;                          // globale avec valeur : data
+int total;                                 // globale sans valeur : bss
+const int maximum = 7;                     // globale constante : lecture seule
+
+int main(void)                             // les instructions de main : code
+{
+    static int appels;                     // static sans valeur : bss
+    static int depart = 9;                 // static avec valeur : data
+    int locale = 3;                        // pile
+    const char *texte = "chat";            // le pointeur : pile ; "chat" : lecture seule
+    char copie[] = "chat";                 // pile : les 5 octets y sont recopiés
+    int *bloc = malloc(sizeof *bloc);      // le pointeur : pile ; l'int visé : tas
+
+    if (!bloc)                             // malloc a échoué
+        return 1;
+    *bloc = compteur + total + maximum + appels + depart + locale;
+    printf("%s %s %d\n", texte, copie, *bloc);  // chat chat 24
+    free(bloc);                            // fin de vie du bloc du tas
+    return 0;                              // succès
+}
+```
+
+Ce que le fichier compilé contient déjà, et ce qui n'est fabriqué qu'à l'exécution, est détaillé dans [quand une valeur existe](/?c=langages&s=c&p=api-abi-et-lecture-d-un-binaire#quand-une-valeur-existe).
+
+### Modifier un texte littéral plante
+
+`char copie[] = "chat"` crée un tableau à vous, sur la pile. `char *s = "chat"` ne copie rien : `s` désigne le texte rangé en zone de lecture seule.
+
+```c
+#include <stdio.h>                         // pour printf et fflush
+
+int main(void)
+{
+    char *litteral = "chat";               // adresse du texte en lecture seule
+    char copie[] = "chat";                 // copie modifiable sur la pile
+
+    copie[0] = 'r';                        // autorisé
+    printf("%s\n", copie);                 // rhat
+    fflush(stdout);                        // affiche tout de suite, avant le plantage
+    litteral[0] = 'r';                     // écriture interdite : le programme est arrêté
+    printf("%s\n", litteral);              // jamais atteint
+    return 0;                              // jamais atteint
+}
+```
+
+`gcc -Wall -Wextra` ne dit rien, et l'exécution s'arrête avec une erreur `Segmentation fault` (accès à la mémoire refusé). Déclarer `const char *litteral` transforme ce plantage en erreur de compilation.
+
 ## Les tableaux à taille variable (VLA)
 
 Un VLA (*Variable-Length Array*, tableau à taille variable, [C99](https://en.wikipedia.org/wiki/C99)) est un tableau déclaré comme une variable locale classique (`int tab[n];`), mais dont la taille `n` est une expression connue seulement à l'exécution, pas une constante fixée à la compilation. Contrairement à `malloc()` vu plus bas, il reste sur la stack : pas de `free()` à faire, sa mémoire est libérée automatiquement à la fin du bloc qui le contient.
@@ -147,7 +213,7 @@ char *lire_tout(FILE *f)
                 return NULL;
             }
             char *nouveau = realloc(tampon, capacite * 2);
-            if (!nouveau) {                  // échec : l'ancien bloc reste valide, on le libère
+            if (!nouveau) {                  // échec : l'ancien bloc reste à libérer
                 free(tampon);
                 return NULL;
             }
@@ -331,8 +397,8 @@ Pour exécuter ce chemin d'échec, on fait échouer la k-ième allocation avec `
 void	*__real_malloc(size_t size);
 void	*__real_calloc(size_t n, size_t size);
 
-static long	g_calls;                            /* appels à malloc ou calloc depuis le début */
-static long	g_fail_at = -1;                     /* numéro de l'appel à faire échouer (-1 : aucun) */
+static long	g_calls;                            /* appels à malloc/calloc depuis le début */
+static long	g_fail_at = -1;                     /* appel à faire échouer (-1 : aucun) */
 
 void	set_fail_at(long k)
 {
@@ -356,9 +422,12 @@ void	*__wrap_calloc(size_t n, size_t size)
 ```
 
 ```bash
-gcc -g -fsanitize=address -Wl,--wrap=malloc -Wl,--wrap=calloc split.c wrap.c -o split_asan        # version fautive
-gcc -g -Wl,--wrap=malloc -Wl,--wrap=calloc split.c wrap.c -o split_plain
-gcc -g -fsanitize=address -Wl,--wrap=malloc -Wl,--wrap=calloc -DFIXED split.c wrap.c -o fixed_asan # version corrigée
+W="-Wl,--wrap=malloc -Wl,--wrap=calloc"   # variable : les deux options de redirection
+# version fautive, avec puis sans ASan
+gcc -g -fsanitize=address $W split.c wrap.c -o split_asan
+gcc -g $W split.c wrap.c -o split_plain
+# version corrigée
+gcc -g -fsanitize=address $W -DFIXED split.c wrap.c -o fixed_asan
 valgrind -q ./split_plain
 ```
 
@@ -543,13 +612,40 @@ int main(void)
 
 Le dernier usage, lire les bits d'un `float` comme un entier (*type punning*), a une version tentante mais **interdite** : `*(uint32_t *)&f`. Accéder à un objet par un pointeur d'un autre type viole la règle d'**aliasing strict** du C (comportement indéfini, que l'optimiseur peut exploiter). `memcpy()` est la façon sûre, et le compilateur la remplace par un simple déplacement de 4 octets.
 
----
+## Les pièges
 
-## 📋 Récapitulatif
+| Piège | Conséquence | À faire |
+|---|---|---|
+| Fuite mémoire (jamais de `free`) | La mémoire occupée ne fait que monter | Un `free` par allocation |
+| *Use-after-free*, double `free` | Comportement indéfini | Mettre le pointeur à `NULL` après `free` |
+| Débordement de tampon | Mémoire voisine écrasée, faille de sécurité | Fonctions bornées |
+| VLA trop grand | Débordement de pile, sans aucun échec détectable (contrairement à `malloc`) | `malloc` pour une grande taille |
+| Confondre `T (*)[n]` (VLA en paramètre) et `T **` | Erreur de compilation | Garder le même type des deux côtés |
+| Agrandir un tampon d'un élément à la fois | Temps quadratique | Doubler la capacité |
+| `strlen()` dans la condition d'une boucle | Temps quadratique | La calculer avant |
+| Lire des octets de `realloc()` jamais écrits | Valeurs résiduelles | `memset` la zone neuve |
+| Nettoyer un tableau de chaînes interrompu aux cases non initialisées | `free` d'une adresse au hasard | `calloc` |
+| Écrire dans un texte littéral (`s[0] = 'x'`) | `Segmentation fault` | `const char *`, ou un tableau |
 
-| | |
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
 |---|---|
-| **À retenir** | Le C laisse au développeur la responsabilité complète de la mémoire dynamique (heap) : `malloc`/`calloc`/`realloc` pour allouer, `free` pour libérer ; la stack (variables locales, VLA compris) est gérée automatiquement. |
-| **Outils utilisables** | `malloc`/`calloc`/`realloc`/`free`, `sizeof`, VLA (`int tab[n]`) pour un tableau de taille dynamique sans `free()`, Valgrind pour détecter fuites et accès invalides ; `memcpy`/`memset` pour copier ou remplir des octets ; une arène pour de très nombreux petits objets. |
-| **Pièges à éviter** | Fuite mémoire (jamais de `free`), use-after-free, double free, débordement de tampon, débordement de pile sur un VLA trop grand (aucune détection possible, contrairement à `malloc`), confusion entre `T (*)[n]` (VLA en paramètre) et `T **`, agrandir un tampon d'un élément à la fois (quadratique), `strlen()` dans la condition d'une boucle, lecture d'octets de `realloc()` jamais écrits, nettoyage d'un tableau de chaînes interrompu dont les cases n'ont pas été initialisées. |
-| **Bonnes pratiques** | Toujours vérifier qu'un `malloc`/`realloc` n'a pas renvoyé `NULL` ; mettre un pointeur à `NULL` juste après son `free()` ; préférer `fgets`/`strncpy`/`snprintf` aux fonctions non bornées (`gets`/`strcpy`/`sprintf`) ; `strlcpy`/`strlcat` pour détecter une troncature via leur valeur de retour ; allouer un tableau de pointeurs avec `calloc`. |
+| Toujours vérifier que `malloc`/`realloc` n'a pas renvoyé `NULL` | Ils peuvent échouer |
+| Mettre un pointeur à `NULL` juste après son `free()` | Empêche une réutilisation accidentelle |
+| Préférer `fgets`/`strncpy`/`snprintf` à `gets`/`strcpy`/`sprintf` | Les premières sont bornées |
+| Utiliser `strlcpy`/`strlcat` | Leur valeur de retour révèle une troncature |
+| Allouer un tableau de pointeurs avec `calloc` | Interrompu, il reste libérable |
+
+## Ce qu'il faut retenir
+
+| Sujet | À savoir |
+|---|---|
+| Responsabilité | Le développeur gère seul la mémoire dynamique (tas) |
+| Allouer et libérer | `malloc`/`calloc`/`realloc`, puis `free` ; `sizeof` pour la taille |
+| Pile | Variables locales, VLA compris : gérée automatiquement |
+| VLA (`int tab[n]`) | Taille choisie à l'exécution, sans `free()` |
+| Zones | Code, lecture seule, `data`, `bss`, tas, pile, chacune avec ses droits |
+| Copier et remplir | `memcpy` et `memset`, sur des octets |
+| Nombreux petits objets | Une arène |
+| Détecter les erreurs | Valgrind, `-fsanitize=address` |
