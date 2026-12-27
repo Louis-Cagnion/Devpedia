@@ -693,6 +693,10 @@
             {
               "id": "modules",
               "label": "Les modules"
+            },
+            {
+              "id": "lwt-et-evenements",
+              "label": "Les tâches Lwt et les événements du navigateur"
             }
           ]
         },
