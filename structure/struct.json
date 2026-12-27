@@ -1882,6 +1882,10 @@
             {
               "id": "donnees-personnelles-dans-les-journaux",
               "label": "Données personnelles dans les journaux et les copies (31/10/2026)"
+            },
+            {
+              "id": "verifier-l-integrite-d-un-fichier",
+              "label": "Vérifier l'intégrité d'un fichier téléchargé"
             }
           ]
         },
