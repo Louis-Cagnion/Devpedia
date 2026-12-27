@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 10/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 11/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : C3.
+Prochaine feuille prête : C4.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -29,7 +29,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 ## C. Langage C
 - [x] C1 builder : `bibliotheques.md` (§35, §46, §53) (sonnet/medium, 3 min)
 - [x] C2 builder : nouveau chapitre API contre ABI et lecture d'un binaire (§39) (sonnet/medium, 4 min)
-- [ ] C3 builder : `compilation.md`, `makefiles.md` (§15, §18, §28, §46, §53)
+- [x] C3 builder : `compilation.md`, `makefiles.md` (§15, §18, §28, §46, §53) (sonnet/medium, 4 min)
 - [ ] C4 builder : `variables.md`, `memoire.md`, `pointeurs.md`, `lecture-formatee-scanf.md`, `operateurs-binaires.md` (§35, §39, §56)
 - [ ] C5 builder : signaux et processus (§57)
 
@@ -97,3 +97,4 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - B1 : pour le correctif des défauts de contenu (M1), `redirections-et-pipes.md`, section du tampon de 4 Ko : deux tableaux fondus qui avalent la citation « Piège » (un paragraphe sans `|` entre les blocs corrige). `js/parser.js` saute les lignes vides : ne jamais poser deux blocs à `|` l'un après l'autre.
 - B2 : chaque brief donne à l'agent son sous-dossier du scratchpad.
 - B4 : en anglais, espagnol et portugais, le même tableau des codes de retour avale la phrase `&&` / `||` (un paragraphe entre les deux).
+- C3 : reste du §28 non écrit, cause liée à GCC 15 (non reproductible ici).

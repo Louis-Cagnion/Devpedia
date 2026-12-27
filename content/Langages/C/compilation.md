@@ -54,6 +54,127 @@ gcc -c fichier2.c -o fichier2.o
 gcc fichier1.o fichier2.o -o programme
 ```
 
+### Plusieurs sources en une commande `-c`
+
+`gcc -c` accepte plusieurs `.c` à la fois et écrit un `.o` par source dans le dossier courant. L'option `-o`, qui ne nomme qu'un seul fichier de sortie, est alors refusée.
+
+```bash
+gcc -c fichier1.c fichier2.c            # écrit fichier1.o et fichier2.o
+gcc -c fichier1.c fichier2.c -o x.o     # refusé : un seul nom pour deux fichiers objets
+```
+
+```text
+gcc: fatal error: cannot specify '-o' with '-c', '-S' or '-E' with multiple files
+```
+
+Pour ranger les `.o` dans un dossier, on écrit une commande par source avec `-o`, ou on compile tout d'un coup puis on déplace les `.o`. Dans les deux cas le dossier doit exister avant : `gcc` ne le crée pas.
+
+```bash
+mkdir -p obj                            # crée le dossier (sans erreur s'il existe déjà)
+gcc -c fichier1.c -o obj/fichier1.o     # une commande par source
+gcc -c fichier2.c -o obj/fichier2.o
+```
+
+## Choisir le compilateur et la norme : `cc`, `CC`, `-std`
+
+`gcc` et [Clang](https://clang.llvm.org) (commande `clang`) sont deux compilateurs différents : ils partagent l'essentiel de leurs options, mais ne jugent pas toujours un code de la même façon. `cc` n'est pas un troisième compilateur : c'est un nom générique, un **lien** (un raccourci vers un autre fichier) qui désigne l'un des deux selon le système.
+
+```bash
+# command -v cc : le chemin de cc ; readlink -f : suit les liens jusqu'au vrai fichier
+# $(...) : remplace la parenthèse par la sortie de la commande qu'elle contient
+readlink -f "$(command -v cc)"
+```
+
+```text
+/usr/bin/x86_64-linux-gnu-gcc-12
+```
+
+Ici (une machine Ubuntu), `cc` est donc `gcc`.
+
+### La variable `CC`
+
+Par convention, les outils de construction lisent le nom du compilateur dans la variable `CC`. [`make`](/?c=langages&s=c&p=makefiles) lui donne la valeur `cc` par défaut. Un script [`configure`](/?c=langages&s=bash&p=commandes-de-base#comprendre-un-echec-de-configure-config-log) la lit aussi ; sans elle, il essaie un compilateur de son choix, qui peut manquer sur une machine où peu d'outils sont installés.
+
+```bash
+CC=gcc ./configure             # CC vaut gcc pour cette seule commande
+CC='gcc -std=c99' ./configure  # les apostrophes gardent l'option avec le nom
+make CC=clang                  # remplace le CC du Makefile, pour ce lancement
+```
+
+Un nom de compilateur absent de la machine donne un message qui le cite, comme `make: c99: No such file or directory` : on choisit alors avec `CC` un compilateur installé.
+
+### La norme du langage : `-std`
+
+Le langage C est défini par des **normes** successives (C90, C99, C11, C17, C23) : chacune fixe ce qu'un programme a le droit d'écrire. L'option `-std=` choisit celle que le compilateur applique. Sans elle, il suit sa norme par défaut, qui dépend de sa version : un code accepté sur une machine peut être refusé sur une autre.
+
+```c
+/* boucle.c : i est déclarée dans le for, ce que C99 autorise et C90 non */
+#include <stdio.h>
+
+int main(void)
+{
+    for (int i = 0; i < 3; i++)        /* affiche 0, 1 et 2 */
+        printf("%d\n", i);
+    return 0;
+}
+```
+
+```bash
+gcc -std=c99 -c boucle.c      # accepté
+gcc -std=c90 -c boucle.c      # erreur : déclaration interdite avant C99
+clang -std=c90 -c boucle.c    # simple avertissement : le fichier objet est produit
+```
+
+| Écriture | Ce qui est appliqué |
+|---|---|
+| `-std=c99` | La norme C99 |
+| `-std=gnu99` | C99 plus les **extensions GNU** (des ajouts propres à GCC, hors norme) |
+| Aucune option | La norme par défaut du compilateur, avec les extensions GNU |
+
+La norme par défaut se lit dans la macro `__STDC_VERSION__`, que le compilateur définit lui-même.
+
+```bash
+# -dM -E : liste les macros définies ; "-" : lit l'entrée standard, ici vide grâce à echo
+echo | gcc -dM -E -x c - | grep STDC_VERSION
+```
+
+```text
+#define __STDC_VERSION__ 201710L
+```
+
+`201710L` désigne C17 (`199901L` désigne C99). La norme choisie peut aussi **refuser** un code accepté sans option, et inversement, parce que la liste des mots réservés (ceux qu'on ne peut pas donner comme nom) change avec elle.
+
+| Ligne de code | Acceptée par | Refusée par |
+|---|---|---|
+| `int true = 1;` | `clang` sans option | `clang -std=c2x` (C23, sous le nom qu'il porte dans cette version) : `true` y est réservé |
+| `int asm = 1;` | `gcc -std=c99` | `gcc` sans option : `asm` est un mot réservé des extensions GNU |
+
+> **Piège :** `-std=c99` retire aussi les fonctions qui ne font pas partie de la norme C. `strdup` (copie d'un texte) n'est alors plus déclarée par `<string.h>` : `gcc` avertit `implicit declaration of function 'strdup'`. `-std=gnu99` la garde.
+
+## Au lancement : le chargeur dynamique
+
+Un programme lié à des [bibliothèques dynamiques](/?c=langages&s=c&p=bibliotheques) a besoin, à chaque lancement, du **chargeur dynamique** (`ld.so`), qui les place en mémoire : voir [la cinquième étape](/?c=langages&s=c&p=api-abi-et-lecture-d-un-binaire#la-cinquieme-etape-le-chargement). C'est un programme ordinaire : le [noyau](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage) (le programme central du système) le lance d'après le chemin écrit dans l'exécutable, et on peut aussi l'appeler à la main.
+
+```bash
+# -l : affiche le plan de l'exécutable ; grep garde la ligne du chargeur
+readelf -l programme | grep -i interpr
+/lib64/ld-linux-x86-64.so.2 ./programme   # lance programme en appelant le chargeur soi-même
+```
+
+```text
+      [Réquisition de l'interpréteur de programme: /lib64/ld-linux-x86-64.so.2]
+```
+
+Trois mécanismes aux noms ou aux rôles proches sont à distinguer.
+
+| Mécanisme | Quand | Ce qu'il trouve ou charge |
+|---|---|---|
+| Chargeur dynamique (`ld.so`) | À chaque lancement d'un programme | Les bibliothèques réclamées |
+| [Chargeur de démarrage](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage#du-bouton-au-noyau) (GRUB) | Une fois, à l'allumage de la machine, lancé par le BIOS ou l'UEFI | Le noyau |
+| Variable [`PATH`](/?c=langages&s=bash&p=variables-denvironnement#path-comment-le-shell-trouve-une-commande) | Quand on tape une commande | Le programme à lancer, **jamais** ses bibliothèques |
+
+Ajouter à `PATH` le dossier d'un `.so` ne change donc rien : pour les bibliothèques, la variable est `LD_LIBRARY_PATH`.
+
 ## Les niveaux d'optimisation (`-O0` à `-O3`, `-Os`)
 
 Une fois le programme compilable, `gcc`/[Clang](https://clang.llvm.org) peuvent réécrire le code machine produit à l'étape 2 pour le rendre plus rapide, sans changer son comportement observable. Ce réglage se fait avec l'option `-O` :
@@ -350,13 +471,45 @@ Savoir à quelle étape une erreur survient aide à la diagnostiquer :
 | `fatal error: xxx.h: No such file or directory` | Préprocesseur | Fichier d'en-tête introuvable (voir [Les fichiers d'en-tête](/?c=langages-de-programmation&s=c&p=headers)) |
 | `undefined reference to 'ma_fonction'` | Édition de liens | Fonction déclarée mais jamais définie/liée (fichier `.o` ou bibliothèque manquante) |
 
----
+## Les pièges
 
-## 📋 Récapitulatif
+| Piège | Conséquence | À faire |
+|---|---|---|
+| Confondre une erreur de compilation avec une erreur d'édition de liens (`undefined reference`) | On cherche une faute de syntaxe alors qu'une fonction n'est jamais liée | Lire le message : il indique l'étape concernée |
+| Tester seulement à `-O0` | Un avertissement masqué par des fonctions non inlinées apparaît à `-O2`, et bloque la compilation avec `-Werror` | Compiler au niveau d'optimisation de la production |
+| Oublier `-flto` sur un seul fichier | L'optimisation disparaît pour lui, sans erreur | Passer `-flto` à chaque compilation et à l'édition de liens |
+| Changer de nom de sortie entre les deux compilations de la PGO | Programme compilé sans PGO, avec un simple avertissement | Garder le même nom de sortie |
+| Retirer le canari d'un programme qui lit des données extérieures | Un débordement n'est plus arrêté par cette protection | Le garder |
+| Laisser des constantes surchargeables par `-D` sans vérifier leur cohérence | Un `clamp` dont le minimum dépasse le maximum renvoie toujours le maximum | `_Static_assert` |
+| Couper `-Wpedantic` pour tout un fichier | De vrais problèmes sont masqués | `push` et `pop` autour des seules lignes concernées |
+| Tester avec `_Static_assert` une valeur connue seulement à l'exécution | La condition n'est pas une constante | Un `if` avec un message d'erreur |
+| Compter sur la norme par défaut du compilateur | Le même code passe ici et échoue ailleurs | Écrire `-std=` |
+| Mettre le dossier d'un `.so` dans `PATH` | La bibliothèque reste introuvable | `LD_LIBRARY_PATH`, `-rpath` ou installation système |
 
-| | |
+## Bonnes pratiques
+
+| Pratique | Pourquoi |
 |---|---|
-| **À retenir** | Un programme C passe par 4 étapes avant l'exécution : préprocesseur → compilation (assembleur) → assemblage (code machine, `.o`) → édition de liens (exécutable final). Le niveau d'optimisation (`-O0` à `-O3`, `-Os`) se règle à l'étape de compilation. Le compilateur ne voit qu'une unité de compilation à la fois : sans `static inline` ni `-flto`, une fonction d'un autre `.c` n'est jamais inlinée. La PGO optimise d'après une exécution d'essai ; le canari de pile arrête un programme dont un tampon local a débordé. `_Static_assert(condition, "message")` vérifie une condition constante à la compilation, sans coût à l'exécution. |
-| **Outils utilisables** | `gcc -E`/`-S`/`-c` pour observer chaque étape séparément ; `-O0` à `-O3`/`-Os` pour régler le niveau d'optimisation ; `-march=native` pour le processeur de la machine ; `-pthread` pour un programme à threads ; `static inline` et `-flto` pour l'inlining entre fichiers ; `-fprofile-generate`/`-fprofile-use` pour la PGO ; `objdump -d` pour vérifier le code produit. `_Static_assert` (C11) ; `-DNOM=valeur` pour régler une constante ; `#pragma GCC diagnostic push`/`ignored`/`pop` pour couper un avertissement sur quelques lignes. |
-| **Pièges à éviter** | Confondre une erreur de compilation (syntaxe) avec une erreur d'édition de liens (`undefined reference`, fonction jamais liée) : le message indique l'étape concernée. Un avertissement invisible à `-O0` (masqué par deux fonctions non inlinées) peut apparaître, voire bloquer la compilation avec `-Werror`, dès `-O2`. Oublier `-flto` sur un seul fichier, ou changer de nom de sortie entre les deux étapes de la PGO : l'optimisation disparaît sans erreur. Retirer le canari d'un programme qui lit des données extérieures. Laisser des constantes surchargeables par `-D` sans vérifier leur cohérence (un `clamp` dont le minimum dépasse le maximum renvoie toujours le maximum), couper `-Wpedantic` pour tout un fichier, tester avec `_Static_assert` une valeur connue seulement à l'exécution. |
-| **Bonnes pratiques** | Compiler chaque fichier `.c` en `.o` séparément sur un projet à plusieurs fichiers, pour ne relier que ce qui a changé plutôt que tout recompiler. Tester la compilation au niveau d'optimisation réellement utilisé en production, pas seulement `-O0`. Garder dans une même unité (ou en `static inline`) les fonctions appelées très souvent, et mesurer avant et après tout découpage ou changement d'option. Vérifier à la compilation, avec un message qui nomme la constante fautive, la cohérence des constantes entre elles et les hypothèses sur la machine ; limiter un `#pragma GCC diagnostic ignored` par `push` et `pop`. |
+| Compiler chaque `.c` en `.o` séparément sur un projet à plusieurs fichiers | Seul ce qui a changé est recompilé avant de relier |
+| Écrire `-std=` dans les commandes de compilation | La norme appliquée ne dépend plus de la machine |
+| Tester au niveau d'optimisation réellement utilisé en production | Certains avertissements n'apparaissent qu'à ce niveau |
+| Garder dans une même unité (ou en `static inline`) les fonctions appelées très souvent | L'inlining reste possible |
+| Mesurer avant et après tout découpage ou changement d'option | Le gain ou la perte ne se devine pas |
+| Vérifier à la compilation les constantes et les hypothèses sur la machine, avec un message qui nomme la constante fautive | L'erreur apparaît avant le premier lancement |
+| Limiter un `#pragma GCC diagnostic ignored` par `push` et `pop` | Le reste du fichier reste contrôlé |
+
+## Ce qu'il faut retenir
+
+| Notion | À savoir |
+|---|---|
+| Quatre étapes | Préprocesseur, compilation (assembleur), assemblage (code machine, `.o`), édition de liens (exécutable) ; `gcc -E`, `-S` et `-c` les montrent une à une |
+| Compilateur et norme | `cc` désigne `gcc` ou `clang` ; la variable `CC` le choisit ; `-std=` fixe la norme du C |
+| Chargement | `ld.so`, lancé avec le programme, charge les bibliothèques ; `PATH` ne le concerne pas |
+| Optimisation | `-O0` à `-O3` et `-Os`, à l'étape de compilation ; `-march=native` vise le processeur de la machine qui compile |
+| Threads | `-pthread`, à la compilation et à l'édition de liens |
+| Unité de compilation | Une seule vue à la fois : sans `static inline` ni `-flto`, une fonction d'un autre `.c` n'est jamais inlinée |
+| PGO | `-fprofile-generate`, exécution d'essai, puis `-fprofile-use` |
+| Canari de pile | Arrête un programme dont un tampon local a débordé |
+| `_Static_assert(condition, "message")` | Vérifie une condition constante à la compilation (C11), sans coût à l'exécution ; `-DNOM=valeur` règle la constante |
+| Avertissements locaux | `#pragma GCC diagnostic push`, `ignored`, `pop` |
+| Vérifier le code produit | `objdump -d` |
