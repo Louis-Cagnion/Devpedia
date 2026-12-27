@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 13/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 14/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : D1.
+Prochaine feuille prête : D2.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -34,7 +34,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] C5 builder : signaux et processus (§57) (sonnet/medium, 3 min)
 
 ## D. Python
-- [ ] D1 builder : `fonctions.md`, `manipuler-des-fichiers-et-dossiers.md`, `gestion-des-erreurs.md`, `variables.md` (§28, §38, §55)
+- [x] D1 builder : `fonctions.md`, `manipuler-des-fichiers-et-dossiers.md`, `gestion-des-erreurs.md`, `variables.md` (§28, §38, §55) (sonnet/medium, 3 min)
 - [ ] D2 builder : `modules-et-environnements.md` (§38, §44, §54)
 - [ ] D3 builder : `cli-avec-argparse.md`, `sous-processus-et-flux-standard.md` (§42)
 

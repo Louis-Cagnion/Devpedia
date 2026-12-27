@@ -24,7 +24,7 @@ age = "vingt-cinq"    # parfaitement valide : age devient un str, sans rien déc
 
 ```python
 type(age)             # <class 'int'>
-isinstance(age, int)  # True -> préféré à type() == int pour les vérifications conditionnelles
+isinstance(age, int)  # True -> préféré à type() == int dans une condition
 ```
 
 ## Les opérateurs
@@ -112,6 +112,20 @@ print(f"Reçu : {texte}")
 
 `!r` appelle `repr(x)` avant l'insertion (équivalent à `f"{repr(x)}"`) : utile dans un message d'erreur pour distinguer `""` (chaîne vide) de `" "` (espace), ou plus généralement pour voir la valeur exacte reçue plutôt que son affichage "propre". `!s` (`str(x)`, le comportement par défaut) et `!a` (`ascii(x)`, échappe les caractères non-ASCII) existent aussi, plus rarement utiles.
 
+### Écrire une accolade : `{{` et `}}`
+
+Dans une f-string, les accolades `{ }` entourent une expression à calculer. Pour afficher une accolade, on la **double**. Une chaîne ordinaire (sans `f`) garde au contraire les deux accolades telles quelles.
+
+```python
+age = 25
+
+print(f"{{age}} vaut {age}")   # {age} vaut 25 -> "{{" et "}}" donnent une seule accolade
+print(f"{{{age}}}")            # {25} -> une accolade écrite, puis la valeur, puis une autre
+print("{{age}}")               # {{age}} -> pas de f : rien n'est transformé
+```
+
+Une accolade seule dans une f-string (`f"}"`) est refusée avant même l'exécution, avec une `SyntaxError` (erreur d'écriture). La méthode `.format()`, citée plus haut, lit elle aussi `{{` comme une seule accolade.
+
 ## Immutabilité des chaînes de caractères
 
 Comme en [PHP](/?c=langages-de-programmation&s=php&p=php), une chaîne Python est **immuable** : toute "modification" crée en réalité une nouvelle chaîne, elle ne modifie jamais l'originale en mémoire.
@@ -131,7 +145,7 @@ mots = ["Python", "est", "lisible"]
 
 " ".join(mots)   # "Python est lisible"
 ", ".join(mots)  # "Python, est, lisible"
-"".join(mots)    # "Pythonestlisible" -> séparateur vide : aucun caractère entre les éléments
+"".join(mots)    # "Pythonestlisible" -> séparateur vide : rien entre les éléments
 ```
 
 > **Piège :** l'ordre est inversé par rapport à l'intuition venue d'autres langages : c'est le SÉPARATEUR qui appelle `.join()`, jamais la liste (`", ".join(mots)`, pas `mots.join(", ")`). `.join()` exige aussi que tous les éléments soient déjà des chaînes ; assembler une liste de nombres lève une `TypeError` sans conversion préalable (`", ".join(str(n) for n in nombres)`).
@@ -143,7 +157,7 @@ texte = "ligne1\nligne2\r\nligne3"
 
 # ["ligne1", "ligne2", "ligne3"]     -> reconnaît \n ET \r\n, aucun \n dans le résultat
 texte.splitlines()
-texte.split("\n")   # ["ligne1", "ligne2", "ligne3\r"]   -> "\r" traîne, resté collé à "ligne3"
+texte.split("\n")   # ["ligne1", "ligne2", "ligne3\r"]   -> "\r" reste collé à "ligne3"
 ```
 
 `.splitlines()` reconnaît aussi bien `\n` (fins de ligne Unix) que `\r\n` (Windows) comme séparateur, sans jamais laisser de caractère de saut de ligne dans le résultat : plus fiable que `.split("\n")` sur un texte dont l'origine (donc la convention de fin de ligne) n'est pas garantie, par exemple un fichier téléchargé ou généré sur une autre machine.
@@ -160,13 +174,28 @@ texte.split("\n")   # ["ligne1", "ligne2", "ligne3\r"]   -> "\r" traîne, resté
 
 Voir aussi les chapitres sur les listes/tuples et les dictionnaires/ensembles pour les structures de données composites.
 
----
+## Les pièges
 
-## 📋 Récapitulatif
+| Piège | Conséquence |
+|---|---|
+| Confondre `==` et `is` | Deux objets au contenu identique ne sont pas forcément le même objet en mémoire |
+| Appeler `texte.upper()` sans réassigner | `texte` ne change pas : une chaîne est immuable |
+| `mots.join(", ")` au lieu de `", ".join(mots)` | C'est le séparateur qui appelle `.join()` |
+| `.split("\n")` sur un texte aux fins de ligne Windows | Un `\r` reste collé aux lignes |
+| Une accolade non doublée pour l'afficher dans une f-string | Elle est lue comme le début ou la fin d'une expression |
+
+## Bonnes pratiques
+
+| Bonne pratique | Pourquoi |
+|---|---|
+| `is None` plutôt que `== None` | `==` peut être redéfini par une classe |
+| Les f-strings plutôt que la concaténation pour insérer une variable | Plus lisible |
+| `{valeur!r}` dans un message d'erreur | On voit la valeur exacte reçue |
+| `.splitlines()` pour découper un texte en lignes | Fonctionne avec `\n` et `\r\n` |
+
+## Ce qu'il faut retenir
 
 | | |
 |---|---|
-| **À retenir** | Python est dynamiquement typé : une variable prend le type de sa valeur, sans déclaration préalable, et peut en changer. `==` compare la valeur, `is` compare l'identité (le même objet en mémoire). |
+| **À retenir** | Python est dynamiquement typé : une variable prend le type de sa valeur, sans déclaration préalable, et peut en changer. `==` compare la valeur, `is` compare l'identité (le même objet en mémoire). Dans une f-string, `{{` et `}}` affichent une accolade. |
 | **Outils utilisables** | `type()`/`isinstance()`, f-strings pour l'interpolation, `is None` pour tester une absence de valeur. |
-| **Pièges à éviter** | Confondre `==` et `is` : deux objets au contenu identique ne sont pas forcément le même objet en mémoire. |
-| **Bonnes pratiques** | Utiliser `is None` plutôt que `== None` ; préférer les f-strings à la concaténation pour insérer une variable dans du texte. |
