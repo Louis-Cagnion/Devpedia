@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 22/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 23/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : G1.
+Prochaine feuille prête : H1.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -53,7 +53,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [ ] F5 builder : `qemu-kvm-et-disques-qcow2.md` (§29)
 
 ## G. Systèmes d'exploitation
-- [ ] G1 builder : `systemes-d-exploitation.md` noyau, distribution, 32 et 64 bits (§12, §28)
+- [x] G1 builder : `systemes-d-exploitation.md` noyau, distribution, 32 et 64 bits (§12, §28) (sonnet/medium, 2 min)
 - [ ] G2 builder : nouveau chapitre FHS (§27)
 - [ ] G3 builder : nouveau chapitre périphériques, `udev` et `debugfs` (§26, §31)
 - [ ] G4 builder : nouveau chapitre System V et gestion centrale (§26, §27)
