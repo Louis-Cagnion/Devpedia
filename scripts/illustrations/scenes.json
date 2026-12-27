@@ -551,5 +551,7 @@
   "gestion-de-projet-et-organisation/gestion-de-projet/okr": "Un objectif en cible dorée relié à trois jauges de résultats clés partiellement remplies.",
   "gestion-de-projet-et-organisation/gestion-de-projet/nps-et-satisfaction-client": "Une réglette de onze crans avec trois zones de visages en formes, et une balance entre les deux extrêmes.",
   "gestion-de-projet-et-organisation/gestion-de-projet/decoupage-en-graphe-de-dependances": "Un graphe orienté de tâches sans boucle, plusieurs branches parallèles convergeant, le chemin le plus long doré.",
-  "langages/c/api-abi-et-lecture-d-un-binaire": "Un bloc source et un bloc binaire reliés à une même bibliothèque, dont deux cases ont échangé leur place, de sorte que la flèche dorée partie du binaire inchangé aboutit à la mauvaise case."
+  "langages/c/api-abi-et-lecture-d-un-binaire": "Un bloc source et un bloc binaire reliés à une même bibliothèque, dont deux cases ont échangé leur place, de sorte que la flèche dorée partie du binaire inchangé aboutit à la mauvaise case.",
+  "langages/ocaml/listes": "Trois cases à deux compartiments alignées, chacune tenant une pastille et une flèche vers la suivante, la dernière flèche menant à une case vide, et une quatrième case dorée ajoutée devant.",
+  "langages/ocaml/modules": "Deux boîtes fermées contenant des formes de mêmes silhouettes mais de matières différentes, et une troisième ouverte dont une forme dorée vient recouvrir la forme identique posée à l'extérieur."
 }
