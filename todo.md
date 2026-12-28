@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : le contenu, sur une branche partie de `main`.
+> Prochaine tâche : relancer la série d'illustrations (`python3 scripts/generate-illustrations.py`), commiter ses images, puis reprendre les chapitres français sur la branche `contenu/notes-professor` (dossier `.claude/worktrees/contenu`, avancement dans `arbre-notes-professor.md` de cette branche).
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contenu, sur une branche partie de `main` : tout le français d'abord, puis anglais, puis espagnol, puis portugais brésilien, un agent relecteur entre les langues (contenu et règles d'ajout de chapitres), puis l'audio. Fusion avec son accord. Une fois toutes les traductions finies : contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
@@ -394,3 +394,10 @@ Même procédure que le point 2. Recherche dans `content/` faite le 23/12/2026 :
 
 - Chapitre C sur les signaux et les processus (à repérer dans `content/`, après relecture) : `alarm` et `SIGALRM`, `sigaction` qui remplace la mort par défaut par une fonction, appel bloquant interrompu (`-1` et `EINTR`), lecture de l'état d'un enfant (`WIFEXITED`, `WEXITSTATUS`, `WIFSIGNALED`, `WTERMSIG`, sens du `W`), code `128 + signal`.
 - Même chapitre : groupes de processus (`PGID` hérité, `setpgid`, `kill` avec un nombre négatif), pourquoi un petit-enfant survit à un signal envoyé à l'enfant seul.
+
+## 58. Notions de la séance Al-Kashi en C (session `/professor` du 27/12/2026)
+
+- `content/Langages/C/` (chapitre sur les fonctions, à repérer) : pas de valeur par défaut d'argument en C (permise en C++), contournements (seconde fonction qui appelle la première, macro à arguments variables).
+- `content/Langages/C/headers.md` : en-tête privé d'une bibliothèque, rangé avec les sources et non inclus par l'en-tête public ; `#include "…"` cherche d'abord dans le dossier du fichier ; limite face à `static` (le symbole reste dans l'archive).
+- Même dossier (chapitre sur les chaînes, à repérer) : deux littéraux voisins collés à la compilation, `+` ne concatène pas des chaînes.
+- Page sur les angles (`content/Fondamentaux/`, à repérer ; `matrices-et-camera.md` n'en donne qu'une phrase) : radian comme longueur d'arc sur un cercle de rayon 1, demi-tour et quart de tour, `M_PI` et `M_PI_2`, `cos` attend des radians.
