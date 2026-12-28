@@ -77,7 +77,7 @@ default via 192.168.1.1 dev eth0 proto dhcp src 192.168.1.10 metric 600
 | `dev eth0` | La carte de sortie |
 | `scope link` | La destination est directement sur le réseau local |
 | `src 192.168.1.10` | L'adresse source utilisée |
-| `proto dhcp` | Route reçue par DHCP (le service qui configure la machine à son arrivée) |
+| `proto dhcp` | Route reçue par [DHCP](/?c=reseau&s=services-reseau&p=dhcp) (le service qui configure la machine à son arrivée) |
 | `proto kernel` | Route ajoutée par le noyau quand la carte a reçu son adresse |
 | `proto ra` | Route reçue d'une annonce de routeur [IPv6](/?c=reseau&s=ip-et-trajet-des-paquets&p=ipv6) |
 | `metric 600` | Coût ; le plus bas est préféré |

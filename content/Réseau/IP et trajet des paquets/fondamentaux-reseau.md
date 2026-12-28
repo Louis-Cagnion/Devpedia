@@ -130,7 +130,7 @@ Le paquet suit l'entrée dont le sous-réseau de destination correspond le plus 
 
 | Service | Ce qu'il automatise |
 |---|---|
-| **DHCP** (*Dynamic Host Configuration Protocol*, [RFC 2131](https://www.rfc-editor.org/rfc/rfc2131)) | Attribue une adresse IP, un masque et une passerelle à chaque machine qui rejoint le réseau |
+| **[DHCP](/?c=reseau&s=services-reseau&p=dhcp)** (*Dynamic Host Configuration Protocol*, [RFC 2131](https://www.rfc-editor.org/rfc/rfc2131)) | Attribue une adresse IP, un masque et une passerelle à chaque machine qui rejoint le réseau |
 | **[NAT](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat)** (*Network Address Translation*, traduction d'adresses) | Fait partager une adresse publique à plusieurs machines à adresse privée ; c'est le travail de la box |
 
 ## Les pièges

@@ -44,7 +44,7 @@ Ce découpage permet deux choses à la fois : télécharger plusieurs morceaux e
 
 ## Trouver des pairs : tracker et DHT
 
-Un pair qui rejoint un swarm doit d'abord savoir quels autres pairs le composent :
+Un pair qui rejoint un swarm doit d'abord savoir quels autres pairs le composent. C'est une forme de [découverte](/?c=reseau&s=services-reseau&p=decouverte-de-services), à l'échelle d'Internet :
 
 | Mécanisme | Principe |
 |---|---|
@@ -52,6 +52,8 @@ Un pair qui rejoint un swarm doit d'abord savoir quels autres pairs le composent
 | **DHT** (*Distributed Hash Table*) | Une table de correspondance répartie entre les pairs eux-mêmes, qui permet de retrouver les pairs d'un swarm sans dépendre d'un tracker central |
 
 Un **magnet link** est une simple référence (un identifiant unique de la ressource) qui permet de rejoindre un swarm directement via le DHT, sans avoir à télécharger au préalable un fichier décrivant la ressource.
+
+Deux pairs situés chacun derrière une box peinent à se joindre directement : voir la [traduction d'adresses (NAT)](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat).
 
 ## L'incitation à redonner : choke/unchoke
 

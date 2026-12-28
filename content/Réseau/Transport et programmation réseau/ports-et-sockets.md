@@ -19,7 +19,7 @@ L'adresse IP est celle d'un immeuble, le port celui d'un appartement. **TCP** (t
                                   +--> port 53  : programme des noms (DNS)
 ```
 
-Le [DNS](/?c=reseau&s=bases-et-reseau-local&p=couches-osi-et-tcp-ip) traduit un nom comme `www.exemple.test` en adresse IP.
+Le [DNS](/?c=reseau&s=services-reseau&p=dns-resolution) traduit un nom comme `www.exemple.test` en adresse IP.
 
 ## Les plages
 

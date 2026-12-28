@@ -37,7 +37,7 @@ La RFC 1122 précise que sa couche application réunit les fonctions des couches
 | Sigle | Sens |
 |---|---|
 | **HTTP** | *HyperText Transfer Protocol*, le protocole des pages web ([API et HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http)) |
-| **DNS** | *Domain Name System*, traduit un nom comme `www.exemple.test` en adresse IP |
+| **[DNS](/?c=reseau&s=services-reseau&p=dns-resolution)** | *Domain Name System*, traduit un nom comme `www.exemple.test` en adresse IP |
 | **TLS** | *Transport Layer Security*, chiffre les échanges |
 | **TCP** | *Transmission Control Protocol*, transport fiable : il numérote et renvoie ce qui se perd ([sockets](/?c=reseau&s=transport-et-programmation-reseau&p=sockets-et-io-non-bloquante)) |
 | **UDP** | *User Datagram Protocol*, transport sans garantie d'arrivée |

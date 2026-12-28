@@ -63,7 +63,7 @@ Une carte réseau porte donc souvent plusieurs adresses à la fois : au moins un
 | Méthode | Comment | Référence |
 |---|---|---|
 | **SLAAC** (*Stateless Address Autoconfiguration*, autoconfiguration sans état) | Un routeur annonce le préfixe du réseau ; la machine ajoute elle-même l'identifiant d'interface | [RFC 4862](https://www.rfc-editor.org/rfc/rfc4862) |
-| **DHCPv6** | Un serveur attribue l'adresse ou d'autres réglages | [RFC 9915](https://www.rfc-editor.org/rfc/rfc9915) |
+| **[DHCPv6](/?c=reseau&s=services-reseau&p=dhcp)** | Un serveur attribue l'adresse ou d'autres réglages | [RFC 9915](https://www.rfc-editor.org/rfc/rfc9915) |
 | **Manuelle** | L'administrateur la saisit | |
 
 ```text

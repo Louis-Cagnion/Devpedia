@@ -1926,6 +1926,30 @@
           "folder": "Services réseau",
           "chapters": [
             {
+              "id": "dhcp",
+              "label": "DHCP"
+            },
+            {
+              "id": "dns-resolution",
+              "label": "DNS : résoudre un nom"
+            },
+            {
+              "id": "dns-enregistrements-et-cache",
+              "label": "DNS : enregistrements et cache"
+            },
+            {
+              "id": "ntp",
+              "label": "Synchroniser l'heure avec NTP"
+            },
+            {
+              "id": "diffusion-et-multidiffusion",
+              "label": "Diffusion et multidiffusion"
+            },
+            {
+              "id": "decouverte-de-services",
+              "label": "La découverte de services"
+            },
+            {
               "id": "protocoles-pair-a-pair",
               "label": "Les protocoles pair-à-pair (P2P)"
             }
