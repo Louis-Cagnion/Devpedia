@@ -4,7 +4,7 @@ order: 2
 
 # SSH Tunnels and Port Forwarding
 
-Some services are deliberately reachable only from the machine they run on: a database, an administration interface, a browser's debugging port. An **SSH tunnel** lets you reach them from another computer without exposing them to the network, by carrying the connection inside an already encrypted [SSH](/?c=shells&s=bash&p=bash) connection (*Secure Shell*, the standard protocol for securely connecting to a remote machine).
+Some services are deliberately reachable only from the machine they run on: a database, an administration interface, a browser's debugging port. An **SSH tunnel** lets you reach them from another computer without exposing them to the network, by carrying the connection inside an already encrypted [SSH](/?c=reseau&s=acces-distant-et-transferts&p=ssh) connection (*Secure Shell*, the standard protocol for securely connecting to a remote machine).
 
 ## Port, `localhost`: two notions to know
 
@@ -40,7 +40,7 @@ ssh -N -L 9222:localhost:9222 user@server.example.com
 |---|---|
 | `-L 9222:localhost:9222` | Listen on port 9222 of **my** machine, and forward to `localhost:9222` **as seen from the server** |
 | `-N` | Run no command on the server: the session only serves the tunnel |
-| `user@server.example.com` | Account and machine to connect to over SSH (usual authentication, by key or password) |
+| `user@server.example.com` | Account and machine to connect to over SSH (usual authentication, [by key or password](/?c=reseau&s=acces-distant-et-transferts&p=ssh#the-user-s-keys)) |
 
 As long as this command runs, a local program that connects to `localhost:9222` is actually talking to the server's service. The `ssh` client ships with Windows 10 and 11, Linux and macOS ([ssh manual](https://man.openbsd.org/ssh)).
 
@@ -55,6 +55,27 @@ As long as this command runs, a local program that connects to `localhost:9222` 
 | `-L` (*local*) | A port on **my** machine leads to a port on the server side | Reaching a database or an administration interface on the server |
 | `-R` (*remote*) | A port on the **server** leads to a port on my machine | Letting a server reach a service running at my place, behind a router |
 | `-D` (*dynamic*) | A local port becomes a SOCKS proxy, which forwards to any destination | Sending all of a browser's traffic through the server |
+
+## Reaching a QEMU virtual machine
+
+With the `-nic user` option (a virtual network card on a network internal to QEMU), a [virtual machine](/?c=infrastructure-devops&s=administration-systeme&p=qemu-kvm-et-disques-qcow2) is not reachable from outside. The `hostfwd` rule redirects a port of the **host** (the real machine) to a port of the VM, without an SSH tunnel:
+
+```text
+# to add to the qemu-system-x86_64 command
+# TCP (the protocol of SSH), port 2222 of the host (127.0.0.1 only) to port 22 of the VM
+-nic user,hostfwd=tcp:127.0.0.1:2222-:22
+```
+
+The connection is then made from the host with `ssh -p 2222 alice@127.0.0.1` (`-p`: the port, `alice`: the VM's account). The address placed before `2222` decides who can connect:
+
+| Rule | Listening observed on the host (`ss -ltn`) | Who can connect |
+|---|---|---|
+| `hostfwd=tcp::2222-:22` (empty address) | `0.0.0.0:2222` | Any machine on the network that reaches the host |
+| `hostfwd=tcp:127.0.0.1:2222-:22` | `127.0.0.1:2222` | The host only |
+
+> **Pitfall:** copying the short form `tcp::2222-:22` exposes the VM's SSH server to the whole network.
+>
+> **Best practice:** write `127.0.0.1`, then check with `ss -ltn | grep 2222` (`ss -ltn` lists listening ports, `grep` keeps the lines containing `2222`).
 
 ## Pitfalls and limits
 
@@ -83,4 +104,4 @@ On the server side, the administrator can forbid or limit forwarding with `Allow
 | **Key takeaways** | A service that only listens on `127.0.0.1` is reachable only from its own machine. `ssh -L local_port:target:target_port user@server` opens a port on your machine and links it, over SSH, to a target seen from the server; `-R` does the opposite, `-D` creates a SOCKS proxy. Only the server's port 22 stays open. |
 | **Tools you can use** | `ssh -N -L …` (tunnel without a session), `-o ServerAliveInterval=30` (cut detection), `autossh` (automatic restart), `curl`, `netstat -ano` / `ss -ltn` (check a tunnel and the ports in use). |
 | **Pitfalls to avoid** | Thinking the middle `localhost` means your own machine. Listening on `0.0.0.0` and exposing an unauthenticated service to a whole network. Forgetting that a tunnel drops silently. A local port already in use. |
-| **Best practices** | Keep the default local listening (`127.0.0.1`). Test the tunnel with a real request. Monitor the connection (`ServerAliveInterval`). Restrict forwarding on the server side (`AllowTcpForwarding`, `PermitOpen`). |
+| **Best practices** | Keep the default local listening (`127.0.0.1`). Test the tunnel with a real request. Monitor the connection (`ServerAliveInterval`). Restrict forwarding on the server side (`AllowTcpForwarding`, `PermitOpen`). With QEMU, write `127.0.0.1` in `hostfwd`. |

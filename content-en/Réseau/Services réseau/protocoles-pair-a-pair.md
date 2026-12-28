@@ -30,7 +30,7 @@ The set of peers currently exchanging the same resource forms a **swarm**. Two r
 
 ## Splitting into pieces
 
-The resource (often a file) is never exchanged as a single block: it's split into fixed-size **pieces**, each accompanied by a hash (see the general principle of hashing in [Passwords and Secure Hashing](/?c=authentification&s=fondamentaux&p=mots-de-passe-et-hachage)) that lets its integrity be checked as soon as it's received.
+The resource (often a file) is never exchanged as a single block: it's split into fixed-size **pieces**, each accompanied by a hash (see the general principle of hashing in [Passwords and Secure Hashing](/?c=securite&s=fondamentaux&p=mots-de-passe-et-hachage)) that lets its integrity be checked as soon as it's received.
 
 ```text
 Complete file:  [ piece 1 | piece 2 | piece 3 | piece 4 | ... ]
@@ -44,7 +44,7 @@ This split does two things at once: it lets several pieces be downloaded in para
 
 ## Finding peers: tracker and DHT
 
-A peer joining a swarm first needs to know which other peers make it up:
+A peer joining a swarm first needs to know which other peers make it up. It is a form of [discovery](/?c=reseau&s=services-reseau&p=decouverte-de-services), on the scale of the Internet:
 
 | Mechanism | Principle |
 |---|---|
@@ -52,6 +52,8 @@ A peer joining a swarm first needs to know which other peers make it up:
 | **DHT** (*Distributed Hash Table*) | A lookup table distributed across the peers themselves, which finds a swarm's peers without depending on a central tracker |
 
 A **magnet link** is a simple reference (a unique identifier for the resource) that lets you join a swarm directly through the DHT, without having to first download a file describing the resource.
+
+Two peers each located behind a home router struggle to reach each other directly: see [network address translation (NAT)](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat).
 
 ## The incentive to give back: choke/unchoke
 
@@ -61,13 +63,26 @@ Nothing forces a peer to send back what it downloads. To keep everyone from just
 
 The P2P principle also serves large-scale distribution needs: rolling out a large update (e.g. a video game) to millions of players at once without overloading a single server, with each player who has already downloaded part of the update redistributing it to others. It's a decentralized alternative to a [CDN](/?c=infrastructure-devops&s=conception-a-grande-echelle&p=cdn-et-diffusion-adaptative), which instead spreads the load across dedicated servers rather than across the users themselves.
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Why | Best practice |
+|---|---|---|
+| Taking the tracker for a host | It puts peers in contact without serving the resource | Distinguish directory and data source |
+| Redistributing a piece without checking it | Corrupted data spreads through the swarm | Check the hash on receipt |
+| Receiving without ever sending back | Most peers end up *choking* this peer | Leave sending enabled |
 
-| | |
+## Best practices
+
+- Check the hash of every piece received before redistributing it.
+- Choose a tracker for a swarm that is simple to administer.
+- Choose a DHT to depend on no central server.
+
+## Key Takeaways
+
+| To remember | Detail |
 |---|---|
-| **Key takeaways** | A peer-to-peer network makes every participant both a client and a server. The swarm brings together the peers exchanging a resource split into pieces verified by hash; a tracker or a DHT is used to find those peers. |
-| **Tools you can use** | A tracker for a swarm that's simple to administer; a DHT to avoid depending on any central server. |
-| **Pitfalls to avoid** | Confusing the tracker's role (which only puts peers in contact) with that of a regular host (which serves the resource itself). |
-| **Best practices** | Check the hash of every piece received before redistributing it, to never propagate corrupted data. |
+| Peer | Every participant is both a client and a server |
+| Swarm | The set of peers exchanging the same resource |
+| Pieces | The resource is split, each piece is verified by its hash |
+| Finding peers | A tracker (central server) or a DHT (distributed table) |
+| Incentive | Each peer sends first to those who send it back the most |

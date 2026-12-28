@@ -6,6 +6,45 @@ order: 7
 
 Python signals an error by raising an **exception**, which interrupts the program's normal execution unless it is caught by a block `try` / `except`, a mechanism similar to modern [PHP](/?c=langages-de-programmation&s=php&p=php) exceptions (`throw` / `catch`).
 
+## Reading a call trace
+
+When an exception is not caught, Python stops and displays a **traceback**: the list of function calls that led to the error.
+
+```python
+def average(grades):
+    # divides the sum of the grades by their number
+    return sum(grades) / len(grades)
+
+def show(grades):
+    print(average(grades))   # calls average()
+
+show([])                     # empty list: len() is 0
+```
+
+Displayed output (the path depends on your machine):
+
+```text
+Traceback (most recent call last):          <- "most recent call last"
+  File "/home/alice/averages.py", line 8, in <module>     <- 1st call, outside any function
+    show([])                     # empty list: len() is 0
+    ^^^^^^^^
+  File "/home/alice/averages.py", line 6, in show         <- then inside show()
+    print(average(grades))   # calls average()
+          ^^^^^^^^^^^^^^^                                 <- the part at fault
+  File "/home/alice/averages.py", line 3, in average      <- most recent call
+    return sum(grades) / len(grades)                      <- the line that failed
+           ~~~~~~~~~~~~^~~~~~~~~~~~~
+ZeroDivisionError: division by zero                       <- exception type and message
+```
+
+The `<-` arrows are annotations added here, Python does not display them.
+
+| To read, in this order | What you find there |
+|---|---|
+| The last line | The type of the exception and its message |
+| The `File` block just above | The file, the number and the text of the line that failed |
+| The previous blocks, going up | Who called this function, then who called the caller |
+
 ## `try` / `except`
 
 ```python
@@ -39,7 +78,7 @@ try:
 except FileNotFoundError:
     print("File not found")
 else:
-    print("File opened successfully")    # executed ONLY if no exception has occurred
+    print("File opened successfully")    # executed ONLY if no exception
     file.close()
 finally:
     # executed IN ALL CASES, whether there is an exception or not
@@ -85,9 +124,9 @@ class InsufficientBalanceError(Exception):
 
 def withdraw(balance, amount):
     if amount > balance:
-        raise InsufficientBalanceError(
-            f"Balance of {balance}€ insufficient to withdraw {amount}€"
-        )
+        message = f"Balance of {balance}€ insufficient to withdraw {amount}€"
+        raise InsufficientBalanceError(message)
+
     return balance - amount
 
 try:
@@ -130,6 +169,38 @@ The caller can catch only `ConfigurationError` (without knowing about `FileNotFo
 
 > **Pitfall:** `raise ... from None` removes the original exception from the traceback, including in logs. Reserve it for cases where the technical detail truly adds nothing for the caller; when in doubt, keep `from error` rather than cutting the trace.
 
+## Checking an assumption with `assert`
+
+`assert condition, message` does nothing if the condition is true, and raises `AssertionError` with the message if it is false. It is used to check what the program assumes to be always true (an **internal assumption**) and to write [tests](/?c=tests&p=tests-unitaires).
+
+```python
+def average(grades):
+    # assumption: the calling code never provides an empty list
+    assert len(grades) > 0, "empty list of grades"
+    return sum(grades) / len(grades)
+
+average([])   # AssertionError: empty list of grades
+```
+
+**Never to check external input** (typed input, file, network): Python run with the `-O` option ("optimize"), or with the [environment variable](/?c=langages&s=python&p=modules-et-environnements) `PYTHONOPTIMIZE=1` (a setting passed to the program by the system), **removes** all `assert`s. The constant `__debug__` is then `False`, as opposed to `True` ordinarily.
+
+```bash
+python3 program.py                     # the asserts are executed
+python3 -O program.py                  # the asserts are removed
+# same effect as -O, for this command only
+PYTHONOPTIMIZE=1 python3 program.py
+```
+
+For input, write a test that always stays active:
+
+```python
+def read_age(text):
+    age = int(text)           # ValueError if the text is not a number
+    if age < 0:               # check kept even with -O
+        raise ValueError("age cannot be negative")
+    return age                # the age is valid
+```
+
 ## `with` Context Manager
 
 `with` ensures that a resource is properly released, **even if an exception occurs**; a file opened with `with` always closes automatically when the block ends:
@@ -142,13 +213,28 @@ with open("data.txt") as file:
 
 > **Note:** This relies on the special methods `__enter__` and `__exit__` (see [Object-Oriented Programming](/?c=langages-de-programmation&s=python&p=poo)): any custom class can define these two methods to be used with `with` (e.g., to manage opening and closing a network or database connection).
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Consequence |
+|---|---|
+| Catching `Exception` (or a bare `except:`) too broadly | Programming errors are hidden instead of crashing the program so they can be fixed |
+| Opening in `"w"` instead of `"a"` | The existing content is lost |
+| `raise ... from None` | The original exception disappears from the traceback |
+| Checking external input with `assert` | The check disappears with `-O` or `PYTHONOPTIMIZE=1` |
+
+## Best practices
+
+| Best practice | Why |
+|---|---|
+| Catch the most precise exception type possible | Other errors stay visible |
+| Use `with` for any resource to close or release | It is, even after an error |
+| Chain with `raise ... from error` to turn a technical error into a business error (meaningful for the program's domain) | The original cause is kept |
+| Read the traceback starting with the last line | It names the error |
+| `assert` for internal assumptions and tests, `if ... raise ValueError(...)` for input | Input checking always stays active |
+
+## Key Takeaways
 
 | | |
 |---|---|
-| **To remember** | `try`/`except`/`else`/`finally` structures error handling. `with` guarantees a resource is released even if an exception occurs, via `__enter__`/`__exit__`. |
-| **Usable tools** | Custom exceptions (inherit from `Exception`), `with`, `raise`. |
-| **Pitfalls to avoid** | Catching `Exception` (or a bare `except:`) too broadly: hides programming errors that should instead crash the program so they can be fixed. |
-| **Best practices** | Catch the most precise exception type possible; use `with` for any resource that must be closed/released; chain with `raise ... from error` to turn a technical error into a business error without losing the original cause. |
+| **To remember** | `try`/`except`/`else`/`finally` structures error handling. `with` guarantees a resource is released even if an exception occurs, via `__enter__`/`__exit__`. A traceback goes from the oldest call to the most recent and ends with the type and message of the exception. `assert` can be removed by `-O`. |
+| **Usable tools** | Custom exceptions (inherit from `Exception`), `with`, `raise`, `assert`. |

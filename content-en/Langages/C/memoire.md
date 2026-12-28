@@ -27,6 +27,72 @@ void exemple(void)
 }
 ```
 
+## The regions of a process
+
+A [process](/?c=langages&s=c&p=processus) is a running program. Its memory is not limited to the stack and the heap: it is split into **regions**, each with **permissions** (what the processor agrees to do there: read, write, execute the bytes as instructions).
+
+| Region | What is stored there | Lifetime | Permissions |
+|---|---|---|---|
+| Code (`.text`) | The compiled instructions of the functions | The whole program | Read, execute |
+| Read-only (`.rodata`) | Text literals (`"lion"`), `const` globals | The whole program | Read |
+| `data` | Globals and `static` variables with a non-zero initial value | The whole program | Read, write |
+| `bss` | Globals and `static` variables with no value, or equal to 0: set to zero at launch | The whole program | Read, write |
+| Heap | The blocks from `malloc` | From `malloc` to `free` | Read, write |
+| Stack | Local variables and parameters | Until the end of the block or function | Read, write |
+
+A **global** variable is declared outside any function. A [`static`](/?c=langages&s=c&p=headers#static-on-a-local-variable-static-storage-duration) local keeps its value from one call to the next. The following program puts one item in each region.
+
+```c
+#include <stdio.h>                         // for printf
+#include <stdlib.h>                        // for malloc and free
+
+int counter = 5;                           // global with a value: data
+int total;                                 // global with no value: bss
+const int maximum = 7;                     // constant global: read-only
+
+int main(void)                             // the instructions of main: code
+{
+    static int calls;                      // static with no value: bss
+    static int start = 9;                  // static with a value: data
+    int local = 3;                         // stack
+    const char *text = "lion";             // the pointer: stack; "lion": read-only
+    char copy[] = "lion";                  // stack: the 5 bytes are copied there
+    int *block = malloc(sizeof *block);    // the pointer: stack; the int it targets: heap
+
+    if (!block)                            // malloc failed
+        return 1;
+    *block = counter + total + maximum + calls + start + local;
+    printf("%s %s %d\n", text, copy, *block);  // lion lion 24
+    free(block);                           // end of life of the heap block
+    return 0;                              // success
+}
+```
+
+What the compiled file already contains, and what is only built at run time, is detailed in [when a value exists](/?c=langages&s=c&p=api-abi-et-lecture-d-un-binaire#when-a-value-exists).
+
+### Modifying a text literal crashes
+
+`char copy[] = "lion"` creates an array of your own, on the stack. `char *s = "lion"` copies nothing: `s` points to the text stored in the read-only region.
+
+```c
+#include <stdio.h>                         // for printf and fflush
+
+int main(void)
+{
+    char *literal = "lion";                // address of the read-only text
+    char copy[] = "lion";                  // modifiable copy on the stack
+
+    copy[0] = 'z';                         // allowed
+    printf("%s\n", copy);                  // zion
+    fflush(stdout);                        // display right away, before the crash
+    literal[0] = 'z';                      // forbidden write: the program is stopped
+    printf("%s\n", literal);               // never reached
+    return 0;                              // never reached
+}
+```
+
+`gcc -Wall -Wextra` says nothing, and execution stops with a `Segmentation fault` error (memory access denied). Declaring `const char *literal` turns this crash into a compile error.
+
 ## Variable-Length Arrays (VLA)
 
 A VLA (Variable-Length Array, [C99](https://en.wikipedia.org/wiki/C99)) is an array declared like an ordinary local variable (`int tab[n];`), but whose size `n` is an expression only known at runtime, not a compile-time constant. Unlike `malloc()` (see below), it stays on the stack: no `free()` needed, its memory is released automatically at the end of the block that contains it.
@@ -146,7 +212,7 @@ char *read_all(FILE *f)
                 return NULL;
             }
             char *bigger = realloc(buffer, capacity * 2);
-            if (!bigger) {                   // failure: the old block is still valid, free it
+            if (!bigger) {                   // failure: the old block is still to be freed
                 free(buffer);
                 return NULL;
             }
@@ -330,8 +396,8 @@ To run this failure path, we make the k-th allocation fail with `--wrap` (see [S
 void	*__real_malloc(size_t size);
 void	*__real_calloc(size_t n, size_t size);
 
-static long	g_calls;                            /* calls to malloc or calloc since the start */
-static long	g_fail_at = -1;                     /* number of the call to make fail (-1: none) */
+static long	g_calls;                            /* calls to malloc/calloc since the start */
+static long	g_fail_at = -1;                     /* call to make fail (-1: none) */
 
 void	set_fail_at(long k)
 {
@@ -355,9 +421,12 @@ void	*__wrap_calloc(size_t n, size_t size)
 ```
 
 ```bash
-gcc -g -fsanitize=address -Wl,--wrap=malloc -Wl,--wrap=calloc split.c wrap.c -o split_asan        # faulty version
-gcc -g -Wl,--wrap=malloc -Wl,--wrap=calloc split.c wrap.c -o split_plain
-gcc -g -fsanitize=address -Wl,--wrap=malloc -Wl,--wrap=calloc -DFIXED split.c wrap.c -o fixed_asan # fixed version
+W="-Wl,--wrap=malloc -Wl,--wrap=calloc"   # variable: the two redirection options
+# faulty version, with and without ASan
+gcc -g -fsanitize=address $W split.c wrap.c -o split_asan
+gcc -g $W split.c wrap.c -o split_plain
+# fixed version
+gcc -g -fsanitize=address $W -DFIXED split.c wrap.c -o fixed_asan
 valgrind -q ./split_plain
 ```
 
@@ -542,13 +611,40 @@ int main(void)
 
 The last use, reading the bits of a `float` as an integer (*type punning*), has a tempting but **forbidden** version: `*(uint32_t *)&f`. Accessing an object through a pointer of another type breaks C's **strict aliasing** rule (undefined behavior, which the optimizer can exploit). `memcpy()` is the safe way, and the compiler replaces it with a simple 4-byte move.
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Consequence | What to do |
+|---|---|---|
+| Memory leak (never calling `free`) | The memory used only keeps growing | One `free` per allocation |
+| *Use-after-free*, double `free` | Undefined behavior | Set the pointer to `NULL` after `free` |
+| Buffer overflow | Neighboring memory overwritten, security flaw | Bounded functions |
+| VLA too large | Stack overflow, with no detectable failure (unlike `malloc`) | `malloc` for a large size |
+| Confusing `T (*)[n]` (VLA as a parameter) and `T **` | Compile error | Keep the same type on both sides |
+| Growing a buffer one element at a time | Quadratic time | Double the capacity |
+| `strlen()` in a loop condition | Quadratic time | Compute it beforehand |
+| Reading `realloc()` bytes never written | Leftover values | `memset` the new area |
+| Cleaning up an interrupted array of strings with uninitialized slots | `free` of a random address | `calloc` |
+| Writing into a text literal (`s[0] = 'x'`) | `Segmentation fault` | `const char *`, or an array |
 
-| | |
+## Best practices
+
+| Practice | Why |
 |---|---|
-| **Key takeaways** | C leaves the developer with full responsibility for dynamic memory (the heap): `malloc`/`calloc`/`realloc` to allocate, `free` to release; the stack (local variables, VLAs included) is managed automatically. |
-| **Tools you can use** | `malloc`/`calloc`/`realloc`/`free`, `sizeof`, VLAs (`int tab[n]`) for a dynamically-sized array with no `free()`, Valgrind to detect leaks and invalid accesses; `memcpy`/`memset` to copy or fill bytes; an arena for very many small objects. |
-| **Pitfalls to avoid** | Memory leak (never calling `free`), use-after-free, double free, buffer overflow, stack overflow on an oversized VLA (no detection possible, unlike `malloc`), mixing up `T (*)[n]` (VLA parameter) with `T **`, growing a buffer one element at a time (quadratic), `strlen()` in a loop condition, reading `realloc()` bytes never written, cleaning up an interrupted string array whose cells were not initialized. |
-| **Best practices** | Always check that a `malloc`/`realloc` didn't return `NULL`; set a pointer to `NULL` right after its `free()`; prefer `fgets`/`strncpy`/`snprintf` over unbounded functions (`gets`/`strcpy`/`sprintf`); `strlcpy`/`strlcat` to detect truncation via their return value; allocate an array of pointers with `calloc`. |
+| Always check that `malloc`/`realloc` did not return `NULL` | They can fail |
+| Set a pointer to `NULL` right after its `free()` | Prevents accidental reuse |
+| Prefer `fgets`/`strncpy`/`snprintf` to `gets`/`strcpy`/`sprintf` | The former are bounded |
+| Use `strlcpy`/`strlcat` | Their return value reveals a truncation |
+| Allocate an array of pointers with `calloc` | If interrupted, it can still be freed |
+
+## Key Takeaways
+
+| Topic | What to know |
+|---|---|
+| Responsibility | The developer alone manages dynamic memory (heap) |
+| Allocate and free | `malloc`/`calloc`/`realloc`, then `free`; `sizeof` for the size |
+| Stack | Local variables, VLAs included: managed automatically |
+| VLA (`int tab[n]`) | Size chosen at run time, without `free()` |
+| Regions | Code, read-only, `data`, `bss`, heap, stack, each with its permissions |
+| Copy and fill | `memcpy` and `memset`, on bytes |
+| Many small objects | An arena |
+| Detect errors | Valgrind, `-fsanitize=address` |

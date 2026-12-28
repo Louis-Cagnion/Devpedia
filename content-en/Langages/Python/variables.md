@@ -24,7 +24,7 @@ age = "twenty-five"    # Perfectly valid: `age` becomes a `str` without declarin
 
 ```python
 type(age)             # <class 'int'>
-isinstance(age, int)  # True -> preferred over type() == int for conditional checks
+isinstance(age, int)  # True -> preferred over type() == int in a condition
 ```
 
 ## Operators
@@ -112,6 +112,20 @@ print(f"Received: {text}")
 
 `!r` calls `repr(x)` before insertion (equivalent to `f"{repr(x)}"`): useful in an error message to distinguish `""` (empty string) from `" "` (space), or more generally to see the exact value received rather than its "clean" display. `!s` (`str(x)`, the default behavior) and `!a` (`ascii(x)`, escapes non-ASCII characters) also exist, more rarely useful.
 
+### Writing a brace: `{{` and `}}`
+
+In an f-string, braces `{ }` surround an expression to compute. To display a brace, you **double** it. An ordinary string (without `f`) on the contrary keeps both braces as they are.
+
+```python
+age = 25
+
+print(f"{{age}} is {age}")     # {age} is 25 -> "{{" and "}}" give a single brace
+print(f"{{{age}}}")            # {25} -> a written brace, then the value, then another
+print("{{age}}")               # {{age}} -> no f: nothing is transformed
+```
+
+A lone brace in an f-string (`f"}"`) is rejected before execution, with a `SyntaxError` (writing error). The `.format()` method, mentioned above, also reads `{{` as a single brace.
+
 ## Immutability of Strings
 
 Just like in PHP, a Python string is **immutable**: any "modification" actually creates a new string; it never modifies the original one in memory.
@@ -131,7 +145,7 @@ words = ["Python", "is", "readable"]
 
 " ".join(words)   # "Python is readable"
 ", ".join(words)  # "Python, is, readable"
-"".join(words)    # "Pythonisreadable" -> empty separator: no character between elements
+"".join(words)    # "Pythonisreadable" -> empty separator: nothing between elements
 ```
 
 > **Pitfall:** the order is reversed compared to the intuition from other languages: it's the SEPARATOR that calls `.join()`, never the list (`", ".join(words)`, not `words.join(", ")`). `.join()` also requires that every element already be a string; joining a list of numbers raises a `TypeError` without a prior conversion (`", ".join(str(n) for n in numbers)`).
@@ -143,7 +157,7 @@ text = "line1\nline2\r\nline3"
 
 # ["line1", "line2", "line3"]     -> recognizes both \n AND \r\n, no \n left in the result
 text.splitlines()
-text.split("\n")   # ["line1", "line2", "line3\r"]    -> "\r" lingers, stuck to "line3"
+text.split("\n")   # ["line1", "line2", "line3\r"]    -> "\r" stays stuck to "line3"
 ```
 
 `.splitlines()` recognizes both `\n` (Unix line endings) and `\r\n` (Windows) as a separator, never leaving a line-break character in the result: more reliable than `.split("\n")` on text whose origin (and therefore line-ending convention) isn't guaranteed, for example a file downloaded or generated on another machine.
@@ -160,13 +174,28 @@ text.split("\n")   # ["line1", "line2", "line3\r"]    -> "\r" lingers, stuck to 
 
 See also the chapters on lists/tuples and dictionaries/sets for composite data structures.
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Consequence |
+|---|---|
+| Confusing `==` and `is` | Two objects with identical content are not necessarily the same object in memory |
+| Calling `text.upper()` without reassigning | `text` does not change: a string is immutable |
+| `words.join(", ")` instead of `", ".join(words)` | It is the separator that calls `.join()` |
+| `.split("\n")` on text with Windows line endings | A `\r` stays stuck to the lines |
+| A brace not doubled to display it in an f-string | It is read as the start or end of an expression |
+
+## Best practices
+
+| Best practice | Why |
+|---|---|
+| `is None` rather than `== None` | `==` can be overridden by a class |
+| F-strings rather than concatenation to insert a variable | More readable |
+| `{value!r}` in an error message | You see the exact value received |
+| `.splitlines()` to split a text into lines | Works with `\n` and `\r\n` |
+
+## Key Takeaways
 
 | | |
 |---|---|
-| **Key takeaways** | Python is dynamically typed: a variable takes on the type of its value, with no prior declaration, and can change type. `==` compares value, `is` compares identity (the same object in memory). |
+| **Key takeaways** | Python is dynamically typed: a variable takes on the type of its value, with no prior declaration, and can change type. `==` compares value, `is` compares identity (the same object in memory). In an f-string, `{{` and `}}` display a brace. |
 | **Tools you can use** | `type()`/`isinstance()`, f-strings for interpolation, `is None` to test for a missing value. |
-| **Pitfalls to avoid** | Confusing `==` and `is`: two objects with identical content aren't necessarily the same object in memory. |
-| **Best practices** | Use `is None` rather than `== None`; prefer f-strings over concatenation to insert a variable into text. |

@@ -6,6 +6,29 @@ order: 19
 
 Bitwise operators work directly on the binary representation of integers, bit by bit. In C, they're used every day without a second thought: flags passed to system calls, file permissions, and even simple computation optimizations all rely on them.
 
+## Hexadecimal: one digit for 4 bits
+
+A **bit** is 0 or 1. **Hexadecimal** is base-16 notation: its digits are `0` to `9`, then `A` to `F` for the values 10 to 15. Four bits have exactly 16 combinations, so **one hexadecimal digit replaces 4 bits**. In C, the prefix `0x` announces this notation.
+
+| Hex | Bits | Decimal | Hex | Bits | Decimal |
+|---|---|---|---|---|---|
+| `0` | `0000` | 0 | `8` | `1000` | 8 |
+| `1` | `0001` | 1 | `9` | `1001` | 9 |
+| `2` | `0010` | 2 | `A` | `1010` | 10 |
+| `3` | `0011` | 3 | `B` | `1011` | 11 |
+| `4` | `0100` | 4 | `C` | `1100` | 12 |
+| `5` | `0101` | 5 | `D` | `1101` | 13 |
+| `6` | `0110` | 6 | `E` | `1110` | 14 |
+| `7` | `0111` | 7 | `F` | `1111` | 15 |
+
+You only need to translate digit by digit.
+
+```c
+0xF     // 1111        = 15
+0x3C    // 0011 1100   = 60
+0x10    // 0001 0000   = 16
+```
+
 ## The six operators
 
 | Operator | Name | Effect on each bit |
@@ -24,10 +47,41 @@ unsigned char b = 10;   // 0000 1010
 a & b    // 0000 1000 = 8   -> bits present in both
 a | b    // 0000 1110 = 14  -> bits present in either
 a ^ b    // 0000 0110 = 6   -> bits present in only one of the two
-~a       // 1111 0011 = 243 (on an unsigned char)
+~a       // -13 as an int; stored in an unsigned char: 1111 0011 = 243
 ```
 
 > Don't confuse `&` with `&&`, or `|` with `||`. The doubled versions are the **logical** operators: they work on true/false values and return 0 or 1. `1 & 2` equals `0` (no shared bit), whereas `1 && 2` equals `1` (both values are true). This mix-up is a source of silent bugs.
+
+## `&`, `^` and `~` on an `unsigned char`
+
+An [`unsigned char`](/?c=langages&s=c&p=variables#characters-char) is an unsigned integer (no negative values) of one byte, that is 8 bits: from `0x00` to `0xFF`. Before any computation, C converts it to `int` (32 bits on the test machine): this is **integer promotion**.
+
+```c
+#include <stdio.h>                              // for printf
+
+int main(void)
+{
+    unsigned char a = 0x3C;                     // 0011 1100
+    unsigned char b = 0x0F;                     // 0000 1111
+
+    printf("%02X\n", a & b);                    // 0C: keeps only the 4 right-hand bits
+    printf("%02X\n", a ^ b);                    // 33: inverts these 4 bits
+    printf("%d\n", ~a);                         // -61: the 32 bits of the int are inverted
+    printf("%d\n", (unsigned char)~a);          // 195 (0xC3): only 8 bits are kept
+    printf("%zu %zu\n", sizeof a, sizeof ~a);   // 1 4: ~a is an int
+    return 0;                                   // success
+}
+```
+
+`%02X` displays in hexadecimal on 2 digits, and `(unsigned char)` is an **explicit conversion** (*cast*) that brings the value back to one byte. Consequence of promotion: `~a == 0xC3` is **false**, which `-Wextra` reports with a warning.
+
+| Expression (`a = 0x3C`) | Effect of the `0x0F` mask or of the operator | Result |
+|---|---|---|
+| `a & 0x0F` | Keeps the 4 right-hand bits | `0x0C` |
+| `a ^ 0x0F` | Inverts the 4 right-hand bits | `0x33` |
+| `(unsigned char)~a` | Inverts the 8 bits | `0xC3` |
+
+For an unsigned integer `n`, `n & 0xF` gives the same result as `n % 16` (the remainder of the division by 16): `0x3C & 0xF` and `0x3C % 16` are both 12. For a negative number, this is no longer true: `-3 & 0xF` is 13 and `-3 % 16` is -3.
 
 ## Shifts
 
@@ -41,11 +95,11 @@ x << 3   // 0010 1000 = 40   (5 * 8)
 x >> 1   // 0000 0010 = 2    (5 / 2, rounded down)
 ```
 
-Bits that fall outside the type's width are **lost**: this isn't an error, there's no warning at all:
+Bits that fall outside the width of the variable receiving the result are **lost**; with `-Wall -Wextra`, this is not reported:
 
 ```c
 unsigned char y = 200;  // 1100 1000
-y << 1                  // 1001 0000 = 144, not 400: a bit fell off
+y = y << 1;             // 1001 0000 = 144, not 400: a bit fell off
 ```
 
 **Two pitfalls to know:**
@@ -147,7 +201,27 @@ So write whatever expresses your intent: `n % 2 == 0` if you're talking about pa
 
 > Watch out anyway: `n % 2` and `n & 1` are **not** equivalent for a negative `n` in C (`-3 % 2` equals `-1`). One more reason to reserve bitwise operations for unsigned types.
 
-## Summary
+## Pitfalls
+
+| Pitfall | Consequence | What to do |
+|---|---|---|
+| Confusing `&` with `&&`, or `\|` with `\|\|` | Wrong result with no message | Bitwise or logical: choose |
+| Comparing `~a` to a byte (`~a == 0xC3`) | Always false: `~a` is an `int` | `(unsigned char)~a` |
+| Shifting by a number of bits greater than or equal to the type's width | Undefined behavior | Check the shift amount |
+| Using `>>` on a negative signed value | Implementation-defined | Unsigned types |
+| `__builtin_ctz(0)` or `__builtin_clz(0)` | Undefined result | Test that the mask is not zero |
+
+## Best practices
+
+| Practice | Why |
+|---|---|
+| Reserve bitwise operations for unsigned types | No sign bit to watch |
+| Write masks in hexadecimal | The bits read digit by digit |
+| Write `n % 2` or `n * 2` when talking about arithmetic | More readable, and the compiler optimizes |
+
+## Key Takeaways
+
+Bitwise operators (`&`, `\|`, `^`, `~`, `<<`, `>>`) work bit by bit; they are used for flags, permissions and masks. One hexadecimal digit is worth 4 bits.
 
 | Goal | Syntax |
 |---|---|
@@ -157,9 +231,5 @@ So write whatever expresses your intent: `n % 2 == 0` if you're talking about pa
 | Test a bit | `if (x & MASK)` |
 | Create a mask for bit *n* | `1u << n` |
 
-| | |
-|---|---|
-| **Key takeaways** | Bitwise operators (`&`, `\|`, `^`, `~`, `<<`, `>>`) work bit by bit, used for flags, permissions, and masks. Don't confuse them with `&&`/`\|\|` (logical). |
-| **Tools you can use** | Masks (`\|=` sets, `&= ~` clears, `^=` toggles, `&` tests a bit); `__builtin_popcount`, `__builtin_ctz` and the `m &= m - 1` loop to walk through the 1 bits. |
-| **Pitfalls to avoid** | Shifting by a number of bits ≥ the type's width (undefined behavior); using `>>` on a negative signed value (implementation-defined). |
-| **Best practices** | Reserve bitwise operations for unsigned types; write `n % 2`/`n * 2` rather than `n & 1`/`n << 1` for readability; a modern compiler already optimizes the equivalence. |
+| Walk through the 1 bits | `__builtin_ctz`, then `m &= m - 1` |
+| Count the 1 bits | `__builtin_popcount` |

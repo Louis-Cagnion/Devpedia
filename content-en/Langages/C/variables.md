@@ -206,26 +206,162 @@ They're often used to represent complex entities.
 >
 > **Best practice:** compare a structure field by field explicitly (`a.id == b.id && strcmp(a.name, b.name) == 0`), never by overall equality or by `memcmp` on the whole structure.
 
-## Summary
+## Unions (`union`)
 
-The main data types in C are:
+A `union` is written like a `struct`, but its fields (its **members**) are not stored one after another: they share **the same memory location**. Like a single locker where you store either a book or a pair of shoes, never both.
+
+```text
+struct { int integer; float real; }       union { int integer; float real; }
+
+| integer (4 bytes) | real (4 bytes) |  | integer OR real (4 bytes) |
+```
+
+The diagram shows the difference: two locations for the structure, only one for the union.
+
+```c
+#include <stdio.h>                       // for printf
+
+union Value {
+    int integer;                         // 4 bytes
+    float real;                          // 4 bytes
+    char text[8];                        // 8 bytes: the biggest member
+};
+
+int main(void)
+{
+    union Value u;                       // a single area for the three members
+
+    printf("%zu\n", sizeof u);           // 8: the size of the biggest (%zu displays a sizeof)
+    u.real = 1.0f;                       // writes 4 bytes with the encoding of a float
+    printf("%08X\n", (unsigned)u.integer); // 3F800000: same bytes read as an int
+    u.integer = 0x41424344;              // 0x: number written in hexadecimal (base 16)
+    u.text[0] = 'z';                     // overwrites the first byte of integer
+    printf("%08X\n", (unsigned)u.integer); // 4142437A: 44 became 7A ('z')
+    return 0;                            // success
+}
+```
+
+`%08X` displays an integer in [hexadecimal](/?c=langages&s=c&p=operateurs-binaires#hexadecimal-one-digit-for-4-bits) on 8 digits. The `'z'` replaced the last digit displayed because the test machine stores the [least significant byte first](/?c=donnees&s=representation-des-donnees&p=organisation-en-memoire#byte-order-endianness).
+
+| Action on a union | Effect |
+|---|---|
+| `sizeof` of the union | At least the size of the biggest member |
+| Writing a member | Overwrites bytes of the other members |
+| Reading a member other than the last one written | **Reinterprets** the same bytes with another type: no conversion |
+
+A union does not remember which member was written. So you need a field next to it, often an **`enum`** (a list of names representing integers), which says which one is valid.
+
+```c
+#include <stdio.h>                       // for printf
+
+enum Kind { INTEGER, REAL };             // two names: INTEGER is 0, REAL is 1
+
+struct Number {
+    enum Kind kind;                      // says which member of v is valid
+    union {
+        int integer;                     // valid if kind is INTEGER
+        float real;                      // valid if kind is REAL
+    } v;
+};
+
+static void display(struct Number n)     // static: function private to this file
+{
+    if (n.kind == INTEGER)               // check the label before reading
+        printf("integer %d\n", n.v.integer);
+    else
+        printf("real %.1f\n", n.v.real); // %.1f: one digit after the decimal point
+}
+
+int main(void)
+{
+    struct Number a = { .kind = INTEGER, .v.integer = 42 };  // fields designated by name
+    struct Number b = { .kind = REAL, .v.real = 2.5f };
+
+    display(a);                          // integer 42
+    display(b);                          // real 2.5
+    return 0;                            // success
+}
+```
+
+## Block scope and shadowing
+
+A **block** is the code placed between two braces `{ }`. The **scope** of a variable is the part of the code where its name exists: from its declaration to the closing brace of its block. Outside it, the compiler answers that the name is not declared (`undeclared`).
+
+An inner block can declare a variable with the same name as an outer variable. The new one **shadows** the old one until the end of the block: it is a second variable, not a modification of the first.
+
+```c
+#include <stdio.h>                       // for printf
+
+int main(void)
+{
+    int total = 10;                      // outer variable
+
+    if (total > 0) {                     // start of an inner block
+        int total = 99;                  // new variable: shadows the first one
+        printf("%d\n", total);           // 99
+    }                                    // the second variable disappears here
+    printf("%d\n", total);               // 10: the first one never changed
+    return 0;                            // success
+}
+```
+
+`-Wall -Wextra` (the options that ask the [compiler for warnings](/?c=langages&s=c&p=compilation)) do not report this shadowing. The `-Wshadow` option does:
+
+```bash
+gcc -Wall -Wextra -Wshadow scope.c
+# warning: declaration of ‘total’ shadows a previous local
+```
+
+## Pitfalls
+
+| Pitfall | Consequence | What to do |
+|---|---|---|
+| Confusing `'A'` and `"A"` | A character on one side, a 2-byte string on the other | Single quotes for a character |
+| Expecting a `bool` to hold the assigned value | `bool b = 5;` contains `1` | Stick to `true`/`false` |
+| Comparing two floats with `==` | Wrong result with no message | Compare their difference |
+| `sizeof` on an array received by a function | Size of a pointer, not of the string | `strlen()` |
+| Comparing two `struct` with `==` or `memcmp` | Compile error, or different padding bytes | Field by field |
+| Testing `strcmp()` like a boolean | Inverted logic | Write `== 0` |
+| Confusing `strchr()` and `strrchr()` | First occurrence instead of the last | Choose according to the direction searched |
+| `atof()`/`atoi()` on invalid input | Silent `0` | `strtod()`/`strtol()` |
+| Reading a `union` member other than the one written | The bytes are reinterpreted | Keep a label field |
+| Redeclaring a name in an inner block | The outer variable does not change | Compile with `-Wshadow` |
+
+## Best practices
+
+| Practice | Why |
+|---|---|
+| Choose the narrowest type that covers the expected values | Rather than a systematic `int`/`double` |
+| Compare floats by difference, strings with `strcmp`, structures field by field | Direct equality misleads or does not compile |
+| Prefer `strtol()`/`strtod()` for input to validate | They report failure, `atoi()`/`atof()` do not |
+| Accompany a `union` with an `enum` | You know which member to read |
+| Add `-Wshadow` to the compilation | Shadowing becomes visible |
+
+## Key Takeaways
+
+Each C variable has a fixed type that determines its size in memory, the possible values and the allowed operations.
 
 | Type | Description |
 |--------|-------------|
-| `bool` | Logical value |
+| `bool` | Logical value (C99, `stdbool.h`) |
 | `char` | Character |
 | `int` | Integer |
 | `float` | Decimal number |
 | `double` | High-precision decimal number |
 | `char[]` | String |
 | `struct` | Custom set of data |
+| `union` | Several members on the same location |
 | `pointer` | Memory address |
+
+The tools to know are grouped here.
+
+| Need | Tool |
+|---|---|
+| A real boolean type | `stdbool.h` |
+| Size of a type, at compile time | `sizeof` |
+| Length of a string, at runtime | `strlen()` |
+| Compare or search within a string | `strcmp()`, `strchr()`, `strrchr()`, `strstr()` |
+| Convert a string to a number | `atof()`, `atoi()` |
 
 Mastering these types is essential before moving on to more advanced concepts such as linked lists, binary trees, threads, or process management (see the chapters dedicated to each of these topics).
 
-| | |
-|---|---|
-| **Key Points** | Every C variable has a fixed type that determines its size in memory, its possible values, and the operations allowed on it: `int`, `char`, `bool` (C99), `float`/`double`, array of `char` (string), `struct`, pointer. |
-| **Available Tools** | `stdbool.h` for a real boolean type; `sizeof` for a type's size at compile time; `strlen()` for a string's actual length at runtime; `strcmp()`/`strchr()`/`strrchr()`/`strstr()` to compare/search within a string; `atof()`/`atoi()` to convert it to a number. |
-| **Pitfalls to Avoid** | Confusing `'A'` with `"A"`. Assigning a `bool` a value it won't return unchanged. Comparing two floats with `==`. Confusing `sizeof` on an array with `sizeof` on the pointer it decays into once passed to a function. Comparing two `struct`s with `==` or `memcmp` (padding bytes). Testing `strcmp()` as a boolean without the `== 0`. Confusing `strchr()` (first occurrence) with `strrchr()` (last). `atof()`/`atoi()` silently returning `0` on invalid input. |
-| **Best Practices** | Choose the narrowest type that genuinely covers the expected values, rather than defaulting to `int`/`double` every time. Compare floats by difference, strings with `strcmp`, structures field by field. Prefer `strtol()`/`strtod()` over `atoi()`/`atof()` as soon as input needs validation. |

@@ -6,6 +6,8 @@ order: 5
 
 Once [network addressing](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau) makes sense, the next question is how a **program** actually exchanges data with another one, potentially on a remote machine. That's the job of a **socket**: a network communication endpoint, handled by the program like an ordinary [file descriptor](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) (you can read from it and write to it), except the other end is a network rather than a file on disk.
 
+[Ports](/?c=reseau&s=transport-et-programmation-reseau&p=ports-et-sockets) and the [opening of a TCP connection](/?c=reseau&s=transport-et-programmation-reseau&p=connexion-tcp) are covered before this chapter, as well as [complete programs in UDP and TCP](/?c=reseau&s=transport-et-programmation-reseau&p=echanger-en-udp-et-tcp).
+
 ## The lifecycle of a server socket
 
 Creating a network server always follows the same sequence of system calls:

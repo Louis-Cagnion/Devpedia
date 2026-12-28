@@ -24,6 +24,30 @@ folder.is_dir()   # True/False
 
 > **Equivalence:** a `Path` object also exposes `.open()` as a METHOD, strictly equivalent to the native `open()` function (same arguments: mode, `encoding`...): `folder.open("a", encoding="utf-8")` avoids going back through `open(str(folder), "a", encoding="utf-8")` once you already have a `Path` at hand.
 
+## Opening a file: modes and `with`
+
+`open(path, mode)` opens a file. The **mode** says what you are going to do with it, with the same letters as [`fopen` in C](/?c=langages&s=c&p=lecture-de-fichiers); the [table of modes](/?c=langages&s=python&p=gestion-des-erreurs#the-modes-of-open) details them.
+
+| Mode | Effect on a 3-line file |
+|---|---|
+| `"r"` (default) | reads it, it keeps its 3 lines |
+| `"w"` | empties it as soon as it is opened (or creates it if it does not exist) |
+| `"a"` | writes after the 3rd line |
+
+```python
+# prepares a 3-line file ("\n" marks an end of line)
+Path("notes.txt").write_text("a\nb\nc\n", encoding="utf-8")
+
+# opens in "w" then closes right away, writing nothing
+with open("notes.txt", "w", encoding="utf-8") as f:
+    pass                      # "pass": do nothing
+
+# splitlines() cuts the text into lines, len() counts them
+len(Path("notes.txt").read_text(encoding="utf-8").splitlines())  # 0
+```
+
+`with` [closes the file](/?c=langages&s=python&p=gestion-des-erreurs#with-context-manager) when leaving the block, even after an error. The name `f` designates the **open file**, not its content: the text is obtained with `f.read()`.
+
 ## Creating a folder: `.mkdir()`
 
 ```python
@@ -138,6 +162,24 @@ with open("contacts.csv", newline="", encoding="utf-8") as f:
 
 > **Note:** `newline=""` in `open()` is recommended by the `csv` module's documentation: without it, line breaks in the middle of a quoted value can be misinterpreted depending on the operating system.
 
+### Why not `split(",")`?
+
+`line.split(",")` cuts at **every** comma. The `csv` module understands quotes: a comma placed between them is part of the value.
+
+```python
+import csv
+
+line = '"Smith, John",12'       # two values, the first one contains a comma
+line.split(",")                 # ['"Smith', ' John"', '12'] -> 3 pieces, wrong
+next(csv.reader([line]))        # ['Smith, John', '12'] -> next() reads the 1st row
+
+# an empty value between two commas is kept by both methods
+"a,,b".split(",")               # ['a', '', 'b']
+next(csv.reader(["a,,b"]))      # ['a', '', 'b']
+```
+
+All the values read by `csv` with its default settings are **strings** (text): `'12'` is not the number `12`. Convert before computing, with `int("12")` or `float("9.5")`.
+
 ## Reading and writing JSON
 
 A CSV structures data in a table (rows/columns); the standard module [`json`](https://docs.python.org/3/library/json.html) structures tree-shaped data (nested dicts and lists) as text, readable by any language, not just Python.
@@ -199,13 +241,53 @@ def read_new_lines(path):
 
 > **Note:** this is the underlying mechanism behind `tail -f` in [Bash](/?c=shells&s=bash&p=redirections-et-pipes) or `Get-Content -Wait` in [PowerShell](/?c=shells&s=powershell&p=powershell): these commands follow a growing file themselves by only rereading its added content, never from the start.
 
----
+## Downloading a file without `curl` or `wget`
 
-## 📋 Summary
+[`curl`](https://curl.se) and [`wget`](https://www.gnu.org/software/wget/) are two programs that download a file from the [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal). A **minimal** machine (installed with the strict necessary) may have neither; if Python is there, its [`urllib.request`](https://docs.python.org/3/library/urllib.request.html) module is enough. In the terminal, `python3 -c "<program>"` executes the text between quotes like a small program.
+
+```bash
+# urlretrieve(address, name) downloads the address and saves it under this name
+# the ";" separates two Python statements written on the same line
+python3 -c "import urllib.request as r; r.urlretrieve('https://example.com/', 'page.html')"
+```
+
+| Element | Role |
+|---|---|
+| `'https://example.com/'` | the [address](/?c=infrastructure-devops&s=infrastructure&p=api-et-http) (URL) of the file to download, to replace with yours |
+| `'page.html'` | the name of the file created in the current folder (the one the terminal is in); a file with the same name is replaced without warning |
+| `as r` | gives the module a shorter name |
+
+If the server (the machine that provides the file) answers that the page does not exist (code 404), the command fails with `HTTPError` and creates no file. Python's documentation classifies `urlretrieve` among the functions inherited from an old version, which could be removed one day.
+
+## Pitfalls
+
+| Pitfall | Consequence |
+|---|---|
+| Opening in `"w"` a file to be completed | Its content is erased as soon as it is opened |
+| Splitting a CSV with `split(",")` | A quoted value containing a comma is cut in two |
+| Computing with a value read by `csv` without converting it | It is a string: `"12" + "1"` gives `"121"` |
+| `.with_name()` taken for `/` | The last segment of the path is replaced instead of adding one |
+| `.mkdir()` without `exist_ok=True` | Error if the folder already exists |
+| `.write_text()`/`.read_text()` on a large file to process line by line | The whole content is loaded into memory |
+| `shutil.rmtree(ignore_errors=True)` | A failure stays silent |
+| Forgetting `newline=""` with `csv` | Quoted multi-line values may be misread |
+| Forgetting `ensure_ascii=False` | Unreadable accents in the JSON text (`json.loads()` still reads it back) |
+| Rereading an entire log file on every pass | Time wasted as it grows |
+
+## Best practices
+
+| Best practice | Why |
+|---|---|
+| Open a file with `with` | It is closed even after an error |
+| `folder.mkdir(parents=True, exist_ok=True)` (or `file_path.parent.mkdir(...)`) before writing | Replaces an `if not folder.exists(): ...` |
+| Check `folder.exists()` after `rmtree(ignore_errors=True)` | Do not assume success |
+| `DictReader`/`DictWriter` rather than index access when the CSV has headers | Readable and insensitive to column order |
+| JSON Lines for a state file that grows, classic JSON for a fixed object | You add without rewriting everything |
+| Remember the position (`.tell()`) and go back to it (`.seek()`) | Only the added content is reread |
+
+## Key Takeaways
 
 | | |
 |---|---|
-| **Key takeaways** | `pathlib.Path` represents a path as a manipulable object (`/` to build, `.stem`/`.suffix`/`.with_name()` to break it down, `.open()` equivalent to `open()`, `.mkdir()` to create a folder). `shutil.rmtree()` removes a non-empty folder, which `Path.rmdir()` refuses. `csv.DictReader` reads a CSV into dicts named by header, `csv.reader` into positional lists. `json.dumps`/`loads` convert a Python object and JSON text both ways; the JSON Lines format (one line = one object) lets you add entries without rewriting the whole file. `.seek()`/`.tell()` let you reread only what a growing file received since the last read. |
-| **Tools you can use** | `Path()`, `.exists()`/`.is_file()`/`.is_dir()`/`.open()`/`.mkdir()`/`.unlink()`, `.write_text()`/`.read_text()`, `.with_name()`/`.with_suffix()`, `shutil.rmtree()`/`.copy()`/`.move()`, `csv.reader`/`DictReader`/`writer`/`DictWriter`, `json.dumps`/`loads`/`dump`/`load`, `.seek()`/`.tell()`. |
-| **Pitfalls to avoid** | `.with_name()` replaces the last segment of the path where `/` adds a new one. `.mkdir()` without `exist_ok=True` crashes if the folder already exists. `.write_text()`/`.read_text()` on a large file that should be processed line by line. `shutil.rmtree(ignore_errors=True)` makes a failure silent. Forgetting `newline=""` with `csv` can break multi-line quoted values. Forgetting `ensure_ascii=False` makes accented characters unreadable in the produced JSON (without breaking `json.loads()`). Rereading an entire log file on every pass instead of remembering the position already read. |
-| **Best practices** | Use `folder.mkdir(parents=True, exist_ok=True)` (or `file_path.parent.mkdir(...)`) instead of an `if not folder.exists(): ...` before writing a file. Check `folder.exists()` after a `rmtree(ignore_errors=True)` rather than assuming success. Prefer `DictReader`/`DictWriter` over index access as soon as a CSV has headers. Use JSON Lines for a state file that grows over execution, a classic JSON file for a fixed object. Remember the position (`.tell()`) after each read of a growing file, to move the cursor back there (`.seek()`) on the next pass. |
+| **Key takeaways** | `pathlib.Path` represents a path as a manipulable object (`/` to build, `.stem`/`.suffix`/`.with_name()` to break it down, `.open()` equivalent to `open()`, `.mkdir()` to create a folder). `open()` reads (`"r"`), erases or creates (`"w"`), appends (`"a"`). `shutil.rmtree()` removes a non-empty folder, which `Path.rmdir()` refuses. `csv.DictReader` reads a CSV into dicts named by header, `csv.reader` into positional lists; the values are strings. `json.dumps`/`loads` convert a Python object and JSON text both ways; the JSON Lines format (one line = one object) lets you add entries without rewriting the whole file. `.seek()`/`.tell()` let you reread only what a growing file received since the last read. |
+| **Tools you can use** | `Path()`, `open()`, `with`, `.exists()`/`.is_file()`/`.is_dir()`/`.open()`/`.mkdir()`/`.unlink()`, `.write_text()`/`.read_text()`, `.with_name()`/`.with_suffix()`, `shutil.rmtree()`/`.copy()`/`.move()`, `csv.reader`/`DictReader`/`writer`/`DictWriter`, `json.dumps`/`loads`/`dump`/`load`, `.seek()`/`.tell()`, `urllib.request.urlretrieve()`. |

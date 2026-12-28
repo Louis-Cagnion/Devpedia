@@ -207,22 +207,101 @@ element instanceof HTMLImageElement;   // true if it's an <img>
 
 ## Dimensions and position
 
-**`getBoundingClientRect`** returns the element's size and position relative to the window.
-```javascript
-const rect = element.getBoundingClientRect();
-rect.width;   // width
-rect.height;  // height
-rect.top;     // distance from the top of the window
-rect.left;    // distance from the left of the window
+An element is a **box** made of the content, the `padding` (inner margin), the border, then the `margin` (outer margin): see [the box model](/?c=langages&s=css&p=box-model). All the measurements below are in pixels.
+
+| Property | Returns |
+|---|---|
+| `clientWidth` / `clientHeight` | Inner size: content + padding, without the border or the element's scrollbar |
+| `offsetWidth` / `offsetHeight` | Outer size: content + padding + border + the element's scrollbar |
+| `clientLeft` / `clientTop` | Thickness of the left / top border |
+| `offsetLeft` / `offsetTop` | Distance from the element's outer edge to the nearest [positioned](/?c=langages&s=css&p=positionnement) ancestor; without such an ancestor, to the corner of the page |
+| `getBoundingClientRect()` | An object `{ width, height, top, left, right, ... }`: size and position relative to the window |
+
+The following example measures a 50-pixel block surrounded by a 1-pixel border, alone at the start of a page.
+
+```html
+<div id="box"></div>  <!-- an empty block -->
 ```
 
-**`offsetWidth`** and **`offsetHeight`** return the element's size (content + padding + border).
-```javascript
-element.offsetWidth;
-element.offsetHeight;
+```css
+#box {
+    width: 50px;          /* content width */
+    height: 20px;         /* content height */
+    border: 1px solid;    /* 1-pixel border on all four sides */
+}
 ```
 
----
+```javascript
+const box = document.querySelector("#box");     // the element to measure
+
+box.clientWidth;                   // 50: without the border
+box.offsetWidth;                   // 52: 50 + 1 on the left + 1 on the right
+box.clientLeft;                    // 1: thickness of the left border
+box.offsetLeft;                    // 8: the default margin of <body>
+box.getBoundingClientRect().left;  // 8: distance to the left edge of the window
+```
+
+These measurements hold a few surprises.
+
+| Situation | Effect on the measurement |
+|---|---|
+| `padding: 5px` added to the block | `clientWidth` is 60 and `offsetWidth` 62 |
+| `box-sizing: border-box` (the border is included in `width`) | `clientWidth` is 48 and `offsetWidth` 50 |
+| Element with `display: none` (not displayed) | `clientWidth` and `offsetWidth` are 0 |
+| Inline element, such as a `<span>` | `clientWidth` is 0 |
+| `transform: scale(2)` (visual enlargement) | `offsetWidth` stays at 52, `getBoundingClientRect().width` is 104 |
+
+### The window width and the scrollbar
+
+| Expression | Width returned |
+|---|---|
+| `window.innerWidth` | The window, **vertical scrollbar included** when there is one |
+| `document.documentElement.clientWidth` | The space actually visible, without that bar (`documentElement` is the `<html>` element) |
+
+### Keeping an `absolute` element inside the window
+
+For an element with [`position: absolute`](/?c=langages&s=css&p=positionnement), `left` is counted from its positioned ancestor, not from the window. Capping `left` at the window width alone therefore lets it overflow by the value of that offset, and a horizontal scrollbar appears.
+
+```javascript
+// "area": ancestor with position: relative, no border; "pawn": absolute child
+const area = document.querySelector("#area");
+const pawn = document.querySelector("#pawn");
+
+const width = document.documentElement.clientWidth;    // visible space
+const offset = area.getBoundingClientRect().left;      // left edge of the area
+const maximum = width - offset - pawn.offsetWidth;     // largest left allowed
+
+// Math.min keeps the smallest value: the wanted position (here 5000) is capped
+pawn.style.left = `${Math.min(5000, maximum)}px`;
+```
+
+With an 800-pixel window, an area starting at 38 pixels and a 50-pixel pawn, capping at `800 - 50` places the right edge of the pawn at 838 pixels. Subtracting the offset too places it at 800.
+
+## Pitfalls
+
+| Pitfall | Why it is a problem | What to do |
+|---|---|---|
+| Assigning unescaped user data to `innerHTML`/`insertAdjacentHTML` | XSS flaw | `textContent`, or `createElement` + `textContent` |
+| Modifying a live `HTMLCollection` while iterating over it | Elements are skipped or revisited | `querySelectorAll` |
+| Taking `offsetWidth` for the inner width | The border is counted too | `clientWidth` |
+| Measuring an element with `display: none` | The measurement is 0 | Measure once the element is displayed |
+| Capping an `absolute` element at the window width | The offset of the positioned ancestor makes it overflow | Subtract that offset |
+| Taking `window.innerWidth` for the visible space | The scrollbar is included | `document.documentElement.clientWidth` |
+
+## Best practices
+
+| Best practice | Why |
+|---|---|
+| Prefer `textContent` to `innerHTML` whenever the content is plain text | The content is never interpreted |
+| Prefer `querySelectorAll` (frozen) to `getElementsByClassName`/`getElementsByTagName` (live) if the DOM is modified during iteration | The list does not change under the loop |
+| Choose the measurement according to the need: `clientWidth` inside, `offsetWidth` border included, `getBoundingClientRect` on screen | Each counts different parts of the box |
+
+## Key Takeaways
+
+| | |
+|---|---|
+| **Key takeaways** | An `HTMLElement` represents an [HTML](/?c=langages-de-balisage&s=html&p=html) tag that can be manipulated in JavaScript: create it (`createElement`), select it (`querySelector`), modify its content (`textContent`/`innerHTML`), its attributes, its classes or its style, and measure its box (`clientWidth` without the border, `offsetWidth` with it). |
+| **Tools you can use** | `querySelector`/`querySelectorAll`, `classList`, `setAttribute`/`getAttribute`, `clientWidth`/`offsetWidth`, `getBoundingClientRect`. |
 
 ## Resources
 
@@ -232,13 +311,3 @@ element.offsetHeight;
 - [MDN: Element.setAttribute](https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute)
 - [MDN: insertAdjacentHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML)
 
----
-
-## 📋 Summary
-
-| | |
-|---|---|
-| **Key takeaways** | An `HTMLElement` represents an HTML tag that can be manipulated in JavaScript: create it (`createElement`), select it (`querySelector`), modify its content (`textContent`/`innerHTML`), its attributes, its classes, or its style. |
-| **Tools you can use** | `querySelector`/`querySelectorAll`, `classList`, `setAttribute`/`getAttribute`, `getBoundingClientRect`. |
-| **Pitfalls to avoid** | Assigning unescaped user data to `innerHTML`/`insertAdjacentHTML` (XSS flaw); modifying a live `HTMLCollection` while iterating over it. |
-| **Best practices** | Prefer `textContent` over `innerHTML` whenever the content is plain text; prefer `querySelectorAll` (frozen) over `getElementsByClassName`/`getElementsByTagName` (live) if the DOM is modified during iteration. |

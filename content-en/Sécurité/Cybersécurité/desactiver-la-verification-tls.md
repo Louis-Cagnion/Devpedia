@@ -17,6 +17,7 @@ This chapter explains what verification checks, why we are tempted to turn it of
 | [The equivalent options](#the-same-bypass-in-every-tool) | How is the bypass written in each tool? |
 | [An example in a PHP framework](#an-example-in-a-php-framework-drupal-and-guzzle) | What does it look like in a real project? |
 | [The right fixes](#the-right-fixes) | What to do instead, and how do you detect the oversight? |
+| [A machine without certificate authorities](#a-machine-without-certificate-authorities) | What to do when the system has no trust store at all? |
 
 ## What TLS verification guarantees
 
@@ -73,7 +74,7 @@ The option is not written out of malice. It almost always appears when an error 
 | **Expired** certificate on a test or internal server | `certificate has expired` | Nobody renewed the certificate | Renewal depends on another team, and the delivery is tomorrow |
 | Call by an **IP address** or an alias | `no alternative certificate subject name matches...` | The certificate was issued for another name | The right name is not yet in the DNS (the directory that turns a name into an address) |
 | Corporate network with a **proxy** (an intermediary through which all calls pass) that inspects the traffic | `certificate verify failed` | The proxy re-issues its own certificates, which the tool does not know (see [the note on the corporate proxy](/?c=infrastructure-devops&s=infrastructure&p=environnement-local-php-sql-server#note-a-corporate-proxy-can-slow-composer-down-without-blocking-it)) | All calls fail at once |
-| Trust store too old (old system, minimal container) | `unable to get local issuer certificate` | The CA that signed the certificate is not in the list | The site works in the browser, not in the script |
+| Trust store too old or [missing](#a-machine-without-certificate-authorities) (old system, minimal container) | `unable to get local issuer certificate` | The CA that signed the certificate is not in the list | The site works in the browser, not in the script |
 
 In each of these cases, the option that turns off verification **removes the check** instead of **fixing the cause**. The error disappears, like a warning light you would unplug instead of repairing the engine. And once written, the option tends to stay: it gets copied into another file, passes review without a comment, and ships. The test that passes in development also passes in production, including when it should not.
 
@@ -218,7 +219,7 @@ server.socket = context.wrap_socket(server.socket, server_side=True)
 server.serve_forever()
 ```
 
-The multiple assignment on the line `port, certificate, key, name = ...` is the tuple unpacking seen in [lists and tuples](/?c=langages&s=python&p=listes-et-tuples#deballage-unpacking). The launch command takes four arguments: the port, the certificate, the key and the server name.
+The multiple assignment on the line `port, certificate, key, name = ...` is the tuple unpacking seen in [lists and tuples](/?c=langages&s=python&p=listes-et-tuples#unpacking). The launch command takes four arguments: the port, the certificate, the key and the server name.
 
 ```bash
 # starts server A in the background (&), limited to 120 seconds by timeout
@@ -576,6 +577,7 @@ Each tool has its own name for the same idea. The table also shows **how far** t
 | `curl` | `curl -k` or `curl --insecure` | One call | `curl --cacert file.pem` ([curl manual](https://curl.se/docs/manpage.html)) |
 | Python `requests` | `requests.get(url, verify=False)` | One call | `verify="file.pem"` ([requests documentation](https://requests.readthedocs.io/en/latest/user/advanced/#ssl-cert-verification)) |
 | Python (`ssl` module) | `context.check_hostname = False` then `context.verify_mode = ssl.CERT_NONE` | All the calls that use this context | `ssl.create_default_context(cafile="file.pem")` ([`ssl` module](https://docs.python.org/3/library/ssl.html)) |
+| Python (global setting) | `ssl._create_default_https_context = ssl._create_unverified_context` | The HTTPS calls of `urllib.request` made without a context, in the **whole program** ([details](#in-python-the-setting-that-disables-the-whole-program)) | `urlopen(address, context=ssl.create_default_context(cafile="file.pem"))` |
 | Node.js (variable) | `NODE_TLS_REJECT_UNAUTHORIZED=0` | **The whole process** | `NODE_EXTRA_CA_CERTS=file.pem` ([Node.js options](https://nodejs.org/api/cli.html#node_extra_ca_certsfile)) |
 | Node.js (code) | `https.get({ rejectUnauthorized: false })` | One call (or a shared agent) | The `ca: certificate contents` option of the same request, read for example with `fs.readFileSync("file.pem")` ([`https` module](https://nodejs.org/api/https.html)) |
 | PHP, cURL extension | `CURLOPT_SSL_VERIFYPEER` set to `false` and `CURLOPT_SSL_VERIFYHOST` set to `0` | One call | `CURLOPT_CAINFO` (the CA file, see [`curl_setopt`](https://www.php.net/curl_setopt)) |
@@ -736,7 +738,7 @@ The general rule: **fix the cause of the error, do not remove it**. Each case in
 | Expired certificate | **Renew** it, and above all **automate** the renewal: [Let's Encrypt](https://letsencrypt.org/docs/) issues free certificates from a recognized CA, renewable by a program thanks to the **ACME** protocol (a standardized exchange between the server and the CA) |
 | Name that does not match | Call the server **by the name of the certificate**, or have a certificate issued that contains the name actually used (the SAN) |
 | Corporate proxy that re-issues the certificates | Add the **CA of the proxy** (provided by the IT team) to the trust store of the tool, instead of turning everything off. With `NODE_EXTRA_CA_CERTS`, it is added; with `--cacert` or `verify=`, the file replaces the list (see [add or replace](#add-or-replace-what-each-trust-option-does)): the public CAs must then be copied into it too |
-| Trust store too old | Update the CA package of the system or of the container image |
+| Trust store too old | Update the CA package of the system or of the container image; if there is none, [install the store](#a-machine-without-certificate-authorities) |
 | Call to a partner that presents a known fixed certificate | **Pin** its fingerprint, in addition to the normal verification |
 
 ### Pinning: what it brings and what it costs
@@ -797,6 +799,68 @@ The six disabled patterns are found; the correct file (`verify=True`) is not. Th
 
 Finally, three runtime clues must not be ignored: Python's `InsecureRequestWarning`, the Node.js warning about `NODE_TLS_REJECT_UNAUTHORIZED`, and any program that accepts a certificate that a browser would refuse.
 
+## A machine without certificate authorities
+
+A minimal or hand-built system (a reduced container, a [Linux assembled package by package](/?c=infrastructure-devops&s=systemes-d-exploitation&p=chaine-d-outils-et-paquets)) may have no trust store at all. All `https` downloads then fail, even towards irreproachable sites: Python displays `CERTIFICATE_VERIFY_FAILED` with `unable to get local issuer certificate`. The server is not at fault: the client has no CA to attach its certificate to.
+
+On Debian and Ubuntu, the store already exists: the [`update-ca-certificates`](https://manpages.debian.org/stable/ca-certificates/update-ca-certificates.8.en.html) command builds it in `/etc/ssl/certs/`. On a hand-built system, you install it yourself.
+
+### Installing the trust store
+
+The example follows [BLFS](https://www.linuxfromscratch.org/blfs/view/stable/postlfs/make-ca.html) (*Beyond Linux From Scratch*), a book that has software installed from its [sources](/?c=infrastructure-devops&s=systemes-d-exploitation&p=installer-un-programme-depuis-les-sources). The list of CAs used is that of **Mozilla**, the foundation that develops the Firefox browser.
+
+| Order | Package | Role |
+|---|---|---|
+| 1 | `libtasn1` | Library that reads the **ASN.1** format, the notation in which certificates are written |
+| 2 | `p11-kit` | Manages the trust store (`trust` command); it relies on `libtasn1` and calls `make-ca` |
+| 3 | `make-ca` | Downloads Mozilla's list and builds the stores |
+| 4 | `libpsl`, then `curl` | The HTTPS client, and the [library it recommends](/?c=git&p=remotes#https-requires-a-git-built-with-curl) |
+
+```bash
+# run as administrator (root); -g (get): downloads Mozilla's list,
+# then builds the stores, including /etc/pki/tls/certs/ca-bundle.crt
+make-ca -g
+```
+
+These first archives are downloaded before HTTPS can be verified: check each one with a [fingerprint published by another source](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#where-does-the-reference-come-from) (BLFS gives an MD5 sum on each package's page).
+
+### Proving that HTTPS is verified
+
+```bash
+# -f: fail if the server answers with an error; -s: silent; -S: show errors
+# -o /dev/null: discard the received page
+curl -fsS -o /dev/null https://curl.se/
+echo $?   # 0: the connection succeeded, verification included
+# queries a remote repository without copying anything: shows the id of its last commit
+git ls-remote https://github.com/git/git HEAD
+```
+
+Neither command carries an option that turns verification off: their success proves that the store is found and used. `git ls-remote` requires a Git [built with cURL](/?c=git&p=remotes#https-requires-a-git-built-with-curl).
+
+### In Python, the setting that disables the whole program
+
+To download anyway on such a machine, you come across this line:
+
+```python
+# ssl: the TLS module; urllib.request: an HTTP client shipped with Python
+import ssl
+import urllib.request
+
+# DANGEROUS: from here on, HTTPS calls made without a context verify nothing anymore
+ssl._create_default_https_context = ssl._create_unverified_context
+# downloads the (fictitious) address and saves the file under the name archive.tar.gz
+urllib.request.urlretrieve("https://example.org/archive.tar.gz", "archive.tar.gz")
+```
+
+| Point | What you need to know |
+|---|---|
+| Effect | Replaces the function that prepares the default verification: a **context** (the set of TLS settings of a connection) that checks neither the chain nor the name. This replacement is described by [PEP 476](https://peps.python.org/pep-0476/) (a **PEP** is a proposal for the evolution of Python) |
+| The leading `_` | By [convention](https://peps.python.org/pep-0008/), it marks a name for internal use: Python does not guarantee that it stays in place |
+| Risk | You no longer know whether the server that answers is the right one |
+| Compensation | Compare the received file to a [checksum taken from another source](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#where-does-the-reference-come-from), then install the store and remove the line |
+
+The `grep` search of the previous section does not find this form: add the pattern `_create_unverified_context` to it.
+
 ## Pitfalls
 
 | Pitfall | Why it is a problem | What to do |
@@ -811,6 +875,7 @@ Finally, three runtime clues must not be ignored: Python's `InsecureRequestWarni
 | Believing that a self-signed certificate encrypts less well | The encryption is the same; only the proof of identity is missing | Give this certificate as trusted to the concerned client |
 | Server-to-server calls with no human to see an alert | No visible warning, and nobody gives up | Refuse in production any configuration with verification turned off |
 | Not renewing a token that went through an unverified connection | A token already read by a third party remains valid | Renew it after fixing the connection |
+| Turning verification off because the machine has no CA | Everything downloaded may have been replaced | Install the trust store; meanwhile, check each file with a fingerprint from another source |
 
 ## Best practices
 
@@ -830,6 +895,6 @@ Finally, three runtime clues must not be ignored: Python's `InsecureRequestWarni
 
 | | |
 |---|---|
-| **Key takeaways** | TLS provides confidentiality, integrity **and** proof of the server's identity; only the certificate verification (chain to a trusted CA, name, dates) provides the last one. `curl -k`, `verify=False`, `NODE_TLS_REJECT_UNAUTHORIZED=0` and `verify => FALSE` do not turn off the encryption, but that proof: a third party placed between the client and the server (corrupted DNS, Wi-Fi, proxy) presents its own certificate, and reads or changes everything, without the client seeing anything. The lab showed it: a second server with a different certificate read a token sent by the client with verification turned off, and was refused by the client that knew the right certificate. The right answer fixes the cause: give the trusted certificate (`--cacert`, `verify="file.pem"`, `NODE_EXTRA_CA_CERTS`), renew and automate (Let's Encrypt), fix the name, add the CA of the proxy, pin a key. |
+| **Key takeaways** | TLS provides confidentiality, integrity **and** proof of the server's identity; only the certificate verification (chain to a trusted CA, name, dates) provides the last one. `curl -k`, `verify=False`, `NODE_TLS_REJECT_UNAUTHORIZED=0` and `verify => FALSE` do not turn off the encryption, but that proof: a third party placed between the client and the server (corrupted DNS, Wi-Fi, proxy) presents its own certificate, and reads or changes everything, without the client seeing anything. The lab showed it: a second server with a different certificate read a token sent by the client with verification turned off, and was refused by the client that knew the right certificate. The right answer fixes the cause: give the trusted certificate (`--cacert`, `verify="file.pem"`, `NODE_EXTRA_CA_CERTS`), renew and automate (Let's Encrypt), fix the name, add the CA of the proxy, install the trust store of a system that has none, pin a key. |
 | **Pitfalls to avoid** | "It's only development"; an environment variable or a shared configuration that turns off the whole process or the whole site; silencing the warning; turning off only the name check; pinning without a backup fingerprint; not renewing a token that went through an unverified connection. |
 | **Best practices** | Verification active by default and read from the configuration; certificate or CA given to the client rather than turning everything off; automatic renewal of certificates; refusal to start in production if verification is turned off; search for bypass patterns in code review and by static analysis; language warnings kept visible. |

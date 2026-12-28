@@ -45,6 +45,92 @@ An `absolute` element is removed from the normal flow (the other elements behave
 
 > **Note (classic pitfall):** a `.badge { position: absolute; }` with **no** positioned ancestor is positioned relative to the initial containing block, not its apparent visual container: that's why `.conteneur { position: relative; }` almost systematically accompanies a child in `absolute`, even with no offset (`top`/`left`) on the container itself.
 
+### The size and position of an `absolute` element
+
+```css
+.frame {
+    position: relative;   /* reference point */
+    width: 400px;         /* width of the frame */
+    height: 200px;        /* height of the frame */
+}
+.area {
+    position: absolute;   /* placed relative to .frame, its parent */
+    top: 10%;             /* 10% of the frame's height: 20 px */
+    left: 25%;            /* 25% of the frame's width: 100 px */
+    width: 50%;           /* 200 px */
+    height: 50%;          /* 100 px */
+}
+```
+
+Percentages measure a fraction of the positioned parent, not of the page. The `vh` unit (one hundredth of the window's height, see [CSS units](/?c=langages&s=css&p=unites-et-fonctions-de-taille)) ignores the parent.
+
+| Written on an `absolute` element | Reference or result |
+|---|---|
+| `height: 50%` | Half the height of the positioned parent: 100 px here |
+| `height: 50vh` | Half the height of the window: 300 px in a window 600 px high, whatever the parent |
+| `width: auto` (default value), empty element | Width 0: the element is invisible, even with a background color |
+| `width: auto`, element with text | The width of its text |
+| `width: auto` with `left: 0` and `right: 0` | The element stretches across the whole width of the parent |
+
+An automatic height follows the same logic: an empty element with no `height`, nor `top` and `bottom` set together, is 0 high.
+
+### Covering a container with a semi-transparent layer
+
+```css
+.container {
+    position: relative;                  /* reference of the two children */
+    height: 200px;                       /* height to cover */
+}
+.veil {
+    position: absolute;                  /* leaves the flow */
+    top: 0;                              /* starts at the top */
+    left: 0;                             /* and at the left */
+    width: 100%;                         /* full width */
+    height: 100%;                        /* full height */
+    background: rgba(0, 0, 0, 0.5);      /* half-transparent black */
+}
+.banner {
+    position: absolute;                  /* positioned too */
+    top: 50px;                           /* placed in the container */
+    left: 50px;
+    background: white;                   /* opaque background */
+}
+```
+
+`rgba()` gives a color by its amounts of red, green and blue, then its opacity, from 0 (invisible) to 1 (opaque).
+
+```javascript
+const container = document.querySelector(".container");  // the element to cover
+const veil = document.createElement("div");              // the dark layer
+const banner = document.createElement("div");            // the message
+veil.className = "veil";                                 // applies the .veil rule
+banner.className = "banner";                             // applies the .banner rule
+banner.textContent = "End";                              // message text
+container.appendChild(veil);                             // added first: underneath
+container.appendChild(banner);                           // added next: in front
+```
+
+Without `z-index`, between two sibling positioned elements, the one that comes later in the page goes in front. The banner, added after the veil with [`appendChild`](/?c=langages&s=javascript&p=dom-et-evenements), therefore stays readable.
+
+### Two effects to make a text stand out
+
+| Property | Effect |
+|---|---|
+| [`filter: brightness(0.5)`](https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/brightness) | Darkens the element **and all its content** (0: black; 1: unchanged) |
+| [`-webkit-text-stroke: 2px black`](https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-text-stroke) | Draws an outline around the letters: thickness, then color |
+
+The `-webkit-` prefix comes from the rendering engine that introduced the property: it is part of its name. The outline is centered on the edge of the letters: half its thickness covers the inside, and an outline that is too thick eats the letter.
+
+```css
+.title {
+    -webkit-text-stroke: 2px black;   /* 2 px black outline */
+    color: white;                     /* fill of the letters */
+}
+.dimmed-background {
+    filter: brightness(0.5);          /* the block and its children, twice as dark */
+}
+```
+
 ## `fixed`: positioned relative to the window, still while scrolling
 
 ```css
@@ -120,13 +206,28 @@ The note on `z-index` above mentions that an ancestor with `transform` (or `filt
 >
 > **Best practice:** if a `fixed` menu/panel needs to stay positioned relative to the window despite an animated ancestor, reparent it directly under `<body>` (via JavaScript, or by placing it there in the HTML) rather than leaving it under that ancestor.
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Why it is a problem | What to do |
+|---|---|---|
+| An `absolute` with no `relative` ancestor | It is positioned relative to the initial containing block (the size of the window), not the expected visual container | Set `position: relative` on the container |
+| `z-index` on a `static` element | It is ignored | Position the element |
+| An ancestor with `transform`/`filter` | It breaks a descendant's usual `fixed` positioning | Place the descendant under `<body>` |
+| An empty `absolute` element with `width: auto` | Its size is zero: nothing shows | Give `width` and `height` |
+| Believing that a percentage measures the page | It measures a fraction of the positioned parent | `vh` to follow the window |
+| `filter: brightness` on a container to darken only its background | The content darkens too | Add an `rgba` layer under the content |
+
+## Best practices
+
+| Best practice | Why |
+|---|---|
+| Always set `position: relative` on the container of an `absolute` child, even with no offset of its own on that container | The reference is explicit |
+| Reparent under `<body>` a `fixed` panel despite an animated ancestor | It stays relative to the window |
+| Add the veil before the banner it must not cover | The order in the page is enough, without `z-index` |
+
+## Key Takeaways
 
 | | |
 |---|---|
-| **Key Points** | `position` changes how an element is placed: `static` (default, normal flow), `relative` (shifted, spot reserved), `absolute` (removed from flow, relative to a positioned ancestor), `fixed` (relative to the window), `sticky` (relative/fixed hybrid). `z-index` manages overlap, but only between positioned elements. |
-| **Available Tools** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` for a semi-transparent `sticky`/`fixed` element. |
-| **Pitfalls to Avoid** | An `absolute` with no `relative` ancestor is positioned relative to the initial containing block (the size of the window), not the expected visual container; `z-index` is ignored on a `static` element; an ancestor with `transform`/`filter` breaks a descendant's usual `fixed` positioning. |
-| **Best Practices** | Always set `position: relative` on the container of an `absolute` child, even with no offset of its own on that container. Reparent under `<body>` a `fixed` panel that needs to stay relative to the window despite an animated ancestor. |
+| **Key Points** | `position` changes how an element is placed: `static` (default, normal flow), `relative` (shifted, spot reserved), `absolute` (removed from flow, relative to a positioned ancestor), `fixed` (relative to the window), `sticky` (relative/fixed hybrid). `z-index` manages overlap, but only between positioned elements. The percentages of an `absolute` follow its positioned parent, `vh` follows the window. |
+| **Available Tools** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` for a semi-transparent `sticky`/`fixed` element, `rgba()`, `filter: brightness()`, `-webkit-text-stroke`. |

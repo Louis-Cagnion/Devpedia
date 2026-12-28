@@ -22,7 +22,7 @@ node_modules/       # ignores this entire folder, at the root or anywhere else
 | `*.ext` | Any file with this extension, at any level |
 | `folder/` | This folder and all its contents |
 | `/path` | Only in the root of the repository (not in a subfolder with the same name) |
-| `!motif` | Exception to a previous rule |
+| `!motif` | Exception to a previous rule (see also [the allowlist](#the-allowlist-ignore-everything-then-re-allow)) |
 
 ## What to Typically Ignore
 
@@ -42,6 +42,91 @@ git rm --cached fichier_deja_suivi.txt
 ## `.gitignore` scope
 
 A repository can contain multiple `.gitignore` files, each of which applies to the folder in which it is located and its subfolders, useful for rules specific to a subproject, in addition to the global rules at the root.
+
+## The allowlist: ignore everything, then re-allow
+
+The rules seen so far form a **denylist**: everything is tracked, except what is named. An **allowlist** does the opposite: the first rule, `*` (any name), ignores everything, then `!` rules re-allow the wanted files one by one. A new file (a secret, a screenshot, a draft) thus stays ignored as long as nobody has allowed it.
+
+Here is a small project and its `.gitignore` as an allowlist.
+
+```text
+.gitignore
+README.md
+notes.txt           personal draft
+pyproject.toml      description of a Python project
+requirements.txt    list of the needed Python packages
+src/main.c
+src/calc.c
+src/test.c          experiment not to publish
+```
+
+```text
+# ignore everything
+*
+# re-allow the .gitignore file itself
+!.gitignore
+!README.md
+!requirements.txt
+!pyproject.toml
+# re-allow the src folder, then the .c files it contains
+!src/
+!src/*.c
+# exclude experiments, wherever they are: this rule must stay the last one
+test.*
+```
+
+[`git status`](/?c=qualite-performance-et-outils&s=git&p=concepts-de-base) with `-uall` (list every untracked file, not only its folder) shows what Git retains:
+
+```bash
+git status --short -uall      # --short: one line per file; ?? means "untracked"
+```
+
+```text
+?? .gitignore
+?? README.md
+?? pyproject.toml
+?? requirements.txt
+?? src/calc.c
+?? src/main.c
+```
+
+`notes.txt` and `src/test.c` do not appear: they are ignored.
+
+### Three rules to know
+
+| Rule | What happens if it is forgotten |
+|---|---|
+| When several rules match a file, **the last one wins** | With `test.*` placed **before** `!src/*.c`, `src/test.c` is tracked again |
+| A file cannot be re-allowed if **its folder** is ignored | With `*` then `!src/main.c` without `!src/`, `src/main.c` stays ignored: `*` also ignores the `src` folder |
+| `*` also ignores the `.gitignore` file | Without `!.gitignore`, it is not tracked: other people who clone the repository do not receive the rules |
+
+> **Pitfall:** in an allowlist, `requirements.txt` and `pyproject.toml` (see [Python packages](/?c=langages&s=python&p=modules-et-environnements)) are ignored like the rest as long as no `!` rule re-allows them. The project is then sent without the list of its packages, with no error message.
+
+### Knowing which rule applies: `git check-ignore`
+
+`git check-ignore` answers the question "why is this file ignored?". The `-v` option (*verbose*) displays the rules file, the line number and the pattern.
+
+```bash
+git check-ignore -v notes.txt src/test.c src/main.c
+```
+
+```text
+.gitignore:2:*	notes.txt
+.gitignore:12:test.*	src/test.c
+.gitignore:10:!src/*.c	src/main.c
+```
+
+| Line displayed | Reading |
+|---|---|
+| `.gitignore:2:*` | `notes.txt` is ignored by the `*` rule, line 2 |
+| `.gitignore:12:test.*` | `src/test.c` is ignored by `test.*`, line 12 |
+| `.gitignore:10:!src/*.c` | The winning rule starts with `!`: `src/main.c` is **not** ignored |
+
+> **Pitfall:** with `-v`, a displayed line does not mean "ignored": you must look at whether the pattern starts with `!`. Without `-v`, the command only displays ignored files, and its [exit code](/?c=langages&s=c&p=exit-et-codes-de-retour) is 1 if none is.
+
+### `.gitignore` only concerns Git
+
+An ignored file stays on disk, and other tools still see it. A [Makefile](/?c=langages&s=c&p=makefiles) that compiles `$(wildcard src/*.c)` (all the `.c` files of `src`) also compiles `src/test.c`, even though Git ignores it. To exclude it from the build, you must tell the Makefile, or store the experiment outside `src`.
 
 ## Personal rules, outside the repository: `~/.gitignore_global`
 
@@ -69,13 +154,11 @@ git config --global core.excludesfile ~/.gitignore_global
 
 It's this difference (a tracked, shared file vs. a machine-local setting) that explains why a rule placed in `~/.gitignore_global` never shows up for other contributors, even after a `git push`: it was never committed, since it doesn't live in the repository.
 
----
-
-## 📋 Summary
+## Key Takeaways
 
 | | |
 |---|---|
-| **Key Points** | `.gitignore` excludes files from Git tracking: they are never prompted for commit, even with `git add .`. The rules apply on a per-folder basis, with `!motif` to create exceptions. |
-| **Tools Available** | Patterns`*.ext`, `folder/`, `/path`, `!motif`; `git rm --cached` to remove a file that is already being tracked from the tracking system. |
-| **Pitfalls to Avoid** | Adding a file to `.gitignore` has **no effect** if it is already tracked (already committed): you must first run `git rm --cached` before the rule takes effect. |
+| **Key Points** | `.gitignore` excludes files from Git tracking: they are never prompted for commit, even with `git add .`. The rules apply on a per-folder basis, with `!motif` to create exceptions; when several match, the last one wins. |
+| **Tools Available** | Patterns `*.ext`, `folder/`, `/path`, `!motif`; `git rm --cached` to remove a file that is already being tracked; `git check-ignore -v` to find the rule that applies. |
+| **Pitfalls to Avoid** | Adding a file to `.gitignore` has **no effect** if it is already tracked (already committed): you must first run `git rm --cached` before the rule takes effect. In an allowlist: forgetting `!.gitignore`, `!folder/` or a dependency file. Believing that an ignored file is also ignored by compilation. |
 | **Best Practices** | Exclude dependencies, secrets, and generated files when creating the repository, before the very first commit. |

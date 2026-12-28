@@ -77,6 +77,27 @@ Good balance:
 
 ---
 
+## What a fake response never checks
+
+A test double answers what the test dictated to it. Take a function that queries an **API** (a server that answers programs, see [API and HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http)): two errors escape it.
+
+| Invisible error | Example |
+|---|---|
+| An unknown parameter in the request | the code sends `siez=2` instead of `size=2` in the address; a server that only reads the parameters it knows ignores it, without reporting any error |
+| The actual shape of the response | the test makes up `{"books": [...]}` while the server sends `{"results": [...]}` |
+
+Three ways to answer the function, from the fastest to the most faithful:
+
+| Way | What it checks in addition | What escapes it |
+|---|---|---|
+| **Fake function** (see [replacing `urlopen` in Python](/?c=tests&p=unittest-en-python)) | the code's logic, without network | the actual sending of the request, the server's behavior |
+| **Local server** (a fake server written for the test, run on your own machine) | the request really leaves and the response is really read | the real server's behavior: the fake answers what it was taught |
+| **Real call** (to the real server) | the actual shape of the response | slow, depends on the network, can modify real data; an ignored parameter only shows if the result is checked |
+
+> **Best practice:** keep fast tests with a fake function, and check at least once with a real call that the parameters have an effect and that the response has the assumed shape.
+
+---
+
 ## 📋 Summary
 
 | | |

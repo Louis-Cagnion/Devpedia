@@ -41,8 +41,33 @@ const newCard = document.createElement("div");
 newCard.textContent = "New card";
 newCard.classList.add("card");
 
+// appendChild: adds the card at the end of the children of the "list" element
 document.querySelector("#list").appendChild(newCard);
 ```
+
+### `appendChild` moves an already placed element
+
+A node has only **one parent**. Giving `appendChild` an element already present in the page therefore does not duplicate it: it leaves its old place and joins the new one. `append` and `prepend` (see [HTMLElements](/?c=langages&s=javascript&p=html-elements)) do the same.
+
+```html
+<ul id="todo"><li id="task">Tidy up</li></ul>  <!-- the task starts from here -->
+<ul id="done"></ul>                            <!-- empty list at the start -->
+```
+
+```javascript
+const task = document.querySelector("#task");  // the element already in the page
+const done = document.querySelector("#done");  // its future parent
+
+done.appendChild(task);    // moves the task: "todo" is now empty
+task.parentElement.id;     // "done": a single parent, the new one
+```
+
+| Need | To write | Result |
+|---|---|---|
+| Move the element | `done.appendChild(task)` | The same element changes place and keeps its event listeners (see further below) |
+| Keep it and add a copy | `done.appendChild(task.cloneNode(true))` | Two elements; the copy does not have the listeners set by `addEventListener`, and reuses the same `id`, which must be changed |
+
+`cloneNode(true)` makes a copy of the element with all its content.
 
 ## Listen to events
 
@@ -66,7 +91,7 @@ button.addEventListener("click", (event) => {
 
 ```javascript
 document.querySelector("form").addEventListener("submit", (event) => {
-    event.preventDefault();   // prevents the default page reload of a form
+    event.preventDefault();   // prevents the form from reloading the page
     console.log("Form intercepted by JavaScript");
 });
 ```
@@ -168,6 +193,31 @@ async function copy(text) {
 
 > **Best practice:** always listen for `fullscreenchange` to resync the interface's state (button text, icon) with the actual fullscreen state, rather than assuming only the page's own button can change it.
 
+## What reloading a page erases
+
+The **state** of a page is the set of values it holds at a given moment: a game's score, the position of the characters, a half-filled form. A [variable](/?c=fondamentaux&s=bases-de-l-informatique&p=la-variable) lives in the **page's memory**: reloading the page (`F5`) destroys it, then the script starts again from its first line.
+
+```javascript
+let score = 0;                          // variable: in the page's memory
+score = 42;                             // the game progresses
+localStorage.setItem("score", score);   // copy written to the browser's storage
+location.reload();                      // reloads the page: the whole script restarts
+
+// After the reload, the first line has put score back to 0.
+// To get the game back, the first line must reread the copy:
+// let score = Number(localStorage.getItem("score"));   // 42, or 0 if nothing is written
+```
+
+`Number()` converts the text read into a number. Do not confuse this state with the browser **cache**, which is its stock of copies of downloaded files (a script, a stylesheet) to avoid requesting them again (see [the local server](/?c=fondamentaux&s=bases-de-l-informatique&p=serveur-local-de-developpement)).
+
+| Where the data is | What it contains | After a reload |
+|---|---|---|
+| Page memory | The variables, the elements modified by the script | Lost |
+| Browser cache | Copies of files, not the program's state | The copies remain |
+| Browser storage or server | What the code wrote there on purpose | Kept |
+
+To keep a state, you must therefore write it somewhere that survives: on a server, or in the browser storage described below.
+
 ## Persistent browser storage: `sessionStorage` and `localStorage`
 
 Two built-in browser mechanisms for keeping text data (a key/value pair) after a page reload, with no database or server involved:
@@ -209,13 +259,30 @@ A `Blob` (*Binary Large OBject*) represents raw data (text, binary) as a file, e
 
 > **Best practice:** always call `URL.revokeObjectURL()` once it's no longer needed: the browser never releases this temporary URL on its own.
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Why it is a problem | What to do |
+|---|---|---|
+| Assigning user data to `innerHTML` | XSS flaw | `textContent` |
+| Attaching a listener to each individual element | Elements added dynamically afterward have none | Delegate on a stable ancestor |
+| Believing that `appendChild` copies an already placed element | It moves it: the old place is emptied | `cloneNode(true)` to get a copy |
+| Assuming that only the page's button changes fullscreen | Escape or a shortcut also leave it | Listen for `fullscreenchange` |
+| Listening for `toggle` without the capture phase | It never bubbles | `true` as the 3rd argument |
+| Calling the state of a running program a "cache" | The cache keeps files, not variables: the state disappears on reload | Write the state to browser storage or to a server |
+| Storing a sensitive token in `sessionStorage`/`localStorage` | Readable by any script (XSS) | Do not put it there without weighing the risk |
+
+## Best practices
+
+| Best practice | Why |
+|---|---|
+| Use event delegation (a listener on a stable ancestor) | It covers elements added dynamically |
+| Prefer `replaceState` to `pushState` to sync the URL with a state already on screen | Navigation history is not cluttered |
+| Always wrap `clipboard.writeText()` in a `try`/`catch` | Permission may be denied |
+| Always call `URL.revokeObjectURL()` once a `Blob` download has started | The memory is freed |
+
+## Key Takeaways
 
 | | |
 |---|---|
-| **Key takeaways** | The DOM represents an HTML page as a manipulable tree. `querySelector`/`addEventListener` select and react to interactions; an event propagates from children to parents (*bubbling*), except a few exceptions (`toggle`, `focus`, `blur`, `scroll`) that require the capture phase. |
-| **Tools you can use** | `querySelector`/`querySelectorAll`, `addEventListener`, `classList`, `preventDefault()`, `history.pushState`/`replaceState`, `requestFullscreen()`/`navigator.clipboard.writeText()`, `sessionStorage`/`localStorage`, `Blob`/`URL.createObjectURL()`. |
-| **Pitfalls to avoid** | Assigning user-supplied data to `innerHTML` (XSS vulnerability); attaching a listener to each individual element instead of delegating, which breaks for elements added dynamically afterward; forgetting `fullscreenchange` and assuming only the page's own button changes fullscreen; listening for `toggle` without the capture phase (`true` as the 3rd argument), since it never bubbles; storing a sensitive token in `sessionStorage`/`localStorage`, readable by any script (XSS). |
-| **Best practices** | Use event delegation (a listener on a stable ancestor) instead of one listener per element, especially when elements are added dynamically. Prefer `replaceState` over `pushState` to sync the URL with a state already shown on screen, without cluttering navigation history. Always wrap `clipboard.writeText()` in a `try`/`catch`. Always call `URL.revokeObjectURL()` once a `Blob` download has started. |
+| **Key takeaways** | The DOM represents an [HTML](/?c=langages-de-balisage&s=html&p=html) page as a manipulable tree. `querySelector`/`addEventListener` select and react to interactions; an event propagates from children to parents (*bubbling*), except a few exceptions (`toggle`, `focus`, `blur`, `scroll`) that require the capture phase. An element has only one parent: `appendChild` moves one already placed. A page's variables are lost on reload. |
+| **Tools you can use** | `querySelector`/`querySelectorAll`, `addEventListener`, `classList`, `appendChild`, `cloneNode`, `preventDefault()`, `history.pushState`/`replaceState`, `requestFullscreen()`/`navigator.clipboard.writeText()`, `sessionStorage`/`localStorage`, `Blob`/`URL.createObjectURL()`. |

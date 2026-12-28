@@ -116,6 +116,102 @@ The factors depend on the program: this one does almost nothing but memory acces
 >
 > **Best practice:** sanitizers during development and in [continuous integration](/?c=infrastructure-devops&s=ci-cd&p=pipeline-cicd) (fast), valgrind before a release or for a program you cannot recompile.
 
+## Reading a valgrind report
+
+Without an option, `valgrind` runs **Memcheck**, its memory access checker. The following program contains three situations: a read after `free`, a block whose address is lost, and a block never freed but still pointed to by a variable.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static char	*g_kept;                            /* stays pointed to until the end */
+
+static void	close_name(char *name)
+{
+	free(name);                                     /* frees the block */
+}
+
+static void	show_name(char *name)
+{
+	printf("%c\n", name[0]);                        /* reads the block */
+}
+
+static void	lose_block(void)
+{
+	char	*lost = malloc(32);
+
+	if (lost)
+		lost[0] = 'x';                          /* no free: the address disappears */
+}
+
+int	main(void)
+{
+	char	*name = malloc(8);
+
+	g_kept = malloc(64);
+	if (!name || !g_kept)
+		return (1);
+	strcpy(name, "Alice");
+	close_name(name);
+	show_name(name);                                /* read after free */
+	lose_block();
+	return (0);
+}
+```
+
+```bash
+gcc -g -O0 report.c -o report              # -g: without it, no line numbers
+# --leak-check=full: detail each leak; --show-leak-kinds=all: all categories
+valgrind --leak-check=full --show-leak-kinds=all ./report
+```
+
+The first block of the report (measured with `valgrind` 3.22 and `gcc` 12.4, addresses and paths shortened):
+
+```text
+==105672== Invalid read of size 1
+==105672==    at 0x1091BC: show_name (report.c:14)
+==105672==    by 0x109272: main (report.c:34)
+==105672==  Address 0x4a8a040 is 0 bytes inside a block of size 8 free'd
+==105672==    at 0x484988F: free (in .../vgpreload_memcheck-amd64-linux.so)
+==105672==    by 0x1091A4: close_name (report.c:9)
+==105672==    by 0x109266: main (report.c:33)
+==105672==  Block was alloc'd at
+==105672==    at 0x4846828: malloc (in .../vgpreload_memcheck-amd64-linux.so)
+==105672==    by 0x10921B: main (report.c:27)
+```
+
+`==105672==` is the process number, repeated before each line of the report. Each group is a **call stack**: `at` designates the function where the thing happened, and each `by` the function that called the previous one. It reads **from bottom to top** to follow the story: `main`, line 34, calls `show_name`, which reads at line 14.
+
+| Part | Question it answers | Here |
+|---|---|---|
+| `Invalid read of size 1` | Which fault? | Read of a forbidden byte (`Invalid write` for a write) |
+| The first stack | Where does the fault happen? | `show_name`, line 14 |
+| `Address ... free'd` and its stack | Who freed the block? | `close_name`, line 9, called at line 33 |
+| `Block was alloc'd at` | Who had allocated it? | `main`, line 27 |
+
+The cause is often in the second stack: the line that crashes is correct, it is the free done earlier that is superfluous, or the address kept after it.
+
+At the end of the program, the summary classifies the blocks that were never freed:
+
+```text
+==105672== LEAK SUMMARY:
+==105672==    definitely lost: 32 bytes in 1 blocks
+==105672==    indirectly lost: 0 bytes in 0 blocks
+==105672==      possibly lost: 0 bytes in 0 blocks
+==105672==    still reachable: 64 bytes in 1 blocks
+==105672==         suppressed: 0 bytes in 0 blocks
+```
+
+| Category ([Memcheck manual](https://valgrind.org/docs/manual/mc-manual.html#mc-manual.leaks)) | Meaning | What to do |
+|---|---|---|
+| `definitely lost` | No pointer designates the block anymore: impossible to free it (here the 32 bytes of `lose_block`) | A real leak, to fix |
+| `indirectly lost` | Block designated only by a block itself lost (the elements of a list whose head is lost) | Fix the loss of the first block |
+| `possibly lost` | Only a pointer to the middle of the block was found | To be examined |
+| `still reachable` | A pointer still designates the block at the end (here the 64 bytes of `g_kept`) | Often intended; freeing it remains cleaner |
+
+> **Pitfall:** `valgrind` returns the exit code of the tested program: here 0, despite the forbidden read. An automated test adds `--error-exitcode=1`, which gave code 1 on this same program.
+
 ## Limiting the memory of a test under ASan
 
 A test that allocates a lot must have a memory ceiling, so that a mistake does not make the whole machine crawl (see [resource safeguards](/?c=infrastructure-devops&s=administration-systeme&p=garde-fous-de-ressources)). ASan calls for two precautions.
@@ -252,6 +348,79 @@ The wrapper only sees the calls to `malloc` **written in the code you link yours
 | `LD_PRELOAD=./libfail.so` (a library that replaces `malloc` for the whole process) | **Every** `malloc`, C library included, without recompiling | Also affects the tools launched with the variable |
 
 > **Pitfall (`LD_PRELOAD`):** the environment variable is inherited by every process launched afterwards. Measured with a library that makes the process's second allocation fail: `LD_PRELOAD=./libfail.so valgrind -q true` stops with `sh: 0: Out of space` and exit code 2, just like `LD_PRELOAD=./libfail.so sh -c 'echo ok'`: the shell and the tool you launch suffer the failure instead of the program under test. Put the variable only in front of the command of the program under test, never exported, and prefer `--wrap` when you can recompile.
+
+### Calling the function again after the first failure
+
+Handling the failure is not enough: the function must also **remain usable afterwards**. The danger comes from [`static`](/?c=langages&s=c&p=headers#static-on-a-local-variable-static-storage-duration) variables, which keep their value from one call to the next: an address freed but not reset to `NULL` passes for valid on the next call (see [after `free`](/?c=langages&s=c&p=pointeurs#after-free-a-static-variable-keeps-the-old-address)). So the harness makes two calls: the first with the failure, the second without.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void	set_fail_at(long k);
+
+/* Copies word (63 characters at most) through a buffer kept from one call to the next. */
+static char	*keep_word(const char *word)
+{
+	static char	*work;                          /* survives the end of the function */
+	char		*result;
+
+	if (strlen(word) >= 64)
+		return (NULL);
+	if (!work)
+		work = malloc(64);                      /* 1st allocation */
+	if (!work)
+		return (NULL);
+	strcpy(work, word);                             /* writes into the buffer */
+	result = malloc(strlen(work) + 1);              /* 2nd allocation */
+	if (!result)
+	{
+		free(work);
+#ifdef FIXED
+		work = NULL;                            /* forgets the freed address */
+#endif
+		return (NULL);
+	}
+	strcpy(result, work);
+	return (result);
+}
+
+int	main(int argc, char **argv)
+{
+	long	k = argc > 1 ? atoi(argv[1]) : 0;       /* allocation to make fail */
+	char	*first;
+	char	*second;
+
+	set_fail_at(k);
+	first = keep_word("hello");                     /* call with the failure */
+	set_fail_at(-1);
+	second = keep_word("world");                    /* next call, without failure */
+	printf("k=%ld: %s then %s\n", k, first ? "success" : "failure", second ? second : "NULL");
+	free(first);
+	free(second);
+	return (0);
+}
+```
+
+The `wrap.c` file is that of the previous section. The [shell `for` loop](/?c=langages&s=bash&p=boucles) launches one process per value of `k`:
+
+```bash
+gcc -g -fsanitize=address -Wl,--wrap=malloc retry.c wrap.c -o retry_bug
+gcc -g -fsanitize=address -Wl,--wrap=malloc -DFIXED retry.c wrap.c -o retry_ok
+for k in 1 2 3; do ./retry_ok "$k"; done        # same loop with retry_bug
+```
+
+| `k` | Without reset to `NULL` | With `-DFIXED` |
+|---|---|---|
+| 1: the buffer fails | `k=1: failure then world` | identical |
+| 2: the copy fails | `ERROR: AddressSanitizer: heap-use-after-free` on the second call | `k=2: failure then world` |
+| 3: no more failure | `k=3: success then world` | identical |
+
+| Harness mistake | Consequence | Remedy |
+|---|---|---|
+| A single call per test | The defect only appears on the next call: never seen | Call the function again after the failure |
+| All values of `k` in the same process | The `static` variable keeps the buffer of the `k=1` trial: at `k=2`, only one allocation happens, nothing fails, and the harness does not see the defect | One process per value of `k` |
 
 ## Validating the test tool on the old faulty code
 
@@ -597,6 +766,6 @@ The raw gap (80 levels out of 255) would fail a comparison test although the sce
 | | |
 |---|---|
 | **Key takeaways** | A memory bug in C often goes unnoticed: `-fsanitize=address,undefined` (ASan: out-of-bounds accesses and use after `free`; LeakSanitizer: leaks; UBSan: undefined behavior) makes them visible for a cost of about ×3 in duration and ×1.2 in memory, against ×14 and ×2.6 for valgrind. Making the k-th `malloc` fail (`-Wl,--wrap=malloc`) runs the failure paths that no normal test reaches. A test tool is validated by running it on known faulty code, and an alert is confirmed on the old code before blaming the new one. |
-| **Tools you can use** | `gcc`/`clang` with `-fsanitize=address,undefined -g -fno-omit-frame-pointer`; `UBSAN_OPTIONS=halt_on_error=1`; `valgrind --leak-check=full`; MSan (`clang -fsanitize=memory`) for uninitialized values; `ASAN_OPTIONS=hard_rss_limit_mb=N`; `systemd-run ... -p MemoryMax=...`; `-Wl,--wrap=malloc`; a harness with exhaustive sweep + fixed-seed fuzz + inputs kept in `regress/`. |
-| **Pitfalls to avoid** | `ulimit -v` with ASan (the program does not start); looking only at the exit code (UBSan carries on, code 0); believing a program "clean under ASan" has no uninitialized value (ASan does not see it); `stdout` lost when LeakSanitizer ends the process; an exported `LD_PRELOAD` that breaks the tools launched afterwards; a reference that shares the code's bug; comparing numbers rather than content; rebuilding the tool during a series; reading a value before the call that changes it; validating a test only on correct code. |
-| **Best practices** | Sanitizers in development and continuous integration, valgrind before release; inject the failure of each allocation (k = 1, 2, 3...) and check leak and message; run the test tool on known faulty old code before trusting it; keep every fuzz failure as a permanent test; confirm any unexpected alert on the old code; compare content and normalize what varies (brightness) before comparing two renderings. |
+| **Tools you can use** | `gcc`/`clang` with `-fsanitize=address,undefined -g -fno-omit-frame-pointer`; `UBSAN_OPTIONS=halt_on_error=1`; `valgrind --leak-check=full --error-exitcode=1`; MSan (`clang -fsanitize=memory`) for uninitialized values; `ASAN_OPTIONS=hard_rss_limit_mb=N`; `systemd-run ... -p MemoryMax=...`; `-Wl,--wrap=malloc`; a harness with exhaustive sweep + fixed-seed fuzz + inputs kept in `regress/`. |
+| **Pitfalls to avoid** | `ulimit -v` with ASan (the program does not start); looking only at the exit code (UBSan carries on, code 0); believing a program "clean under ASan" has no uninitialized value (ASan does not see it); `stdout` lost when LeakSanitizer ends the process; an exported `LD_PRELOAD` that breaks the tools launched afterwards; a reference that shares the code's bug; comparing numbers rather than content; rebuilding the tool during a series; reading a value before the call that changes it; validating a test only on correct code; a single call after an allocation failure; a `static` variable shared by all values of k. |
+| **Best practices** | Sanitizers in development and continuous integration, valgrind before release; inject the failure of each allocation (k = 1, 2, 3...) and check leak and message, then call the function again; read a valgrind report down to the stack that freed the block; run the test tool on known faulty old code before trusting it; keep every fuzz failure as a permanent test; confirm any unexpected alert on the old code; compare content and normalize what varies (brightness) before comparing two renderings. |

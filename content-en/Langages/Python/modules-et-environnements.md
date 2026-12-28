@@ -27,6 +27,96 @@ import calculations as c               # renames the imported module
 print(c.addition(2, 3))
 ```
 
+### `from ... import` still loads the whole module
+
+A **module** is a file of Python code (or a component supplied with Python, such as `math`, the mathematical functions) whose names can be imported. `from math import sqrt` executes the module in full; only the list of names added to the file changes. The `sys.modules` dictionary (from the `sys` module, which gives access to the settings of the running Python) lists the modules already loaded:
+
+```python
+import sys
+
+print("math" in sys.modules)   # False: math is not loaded yet
+from math import sqrt          # loads math, but only adds the name sqrt
+
+print("math" in sys.modules)   # True: the whole module is in memory
+print(math.floor(2.5))         # NameError: the name math does not exist in this file
+```
+
+### A name imported then redefined
+
+`from math import sqrt` and `def sqrt(...)` do the same thing: they attach a value to the file's name `sqrt`. The file runs from top to bottom and a name designates only one value at a time: the last statement executed wins.
+
+```python
+from math import sqrt
+
+
+def sqrt(x):                 # the name sqrt now designates this function
+    return "my function"
+
+
+print(sqrt(16))              # my function
+print(sqrt)                  # <function sqrt at 0x...>: the file's function
+```
+
+In the reverse order, the `math` function is the one that remains:
+
+```python
+def sqrt(x):
+    return "my function"
+
+
+from math import sqrt        # the import comes after: it replaces the function
+
+print(sqrt(16))              # 4.0: math's square root
+print(sqrt)                  # <built-in function sqrt>: math's function
+```
+
+`print(sqrt)` shows what the name designates: `built-in` signals a function built into the interpreter (the program that runs Python); `0x...` is its address in memory, which can change from one launch to another.
+
+Python emits neither error nor warning, unlike [compiled C](/?c=langages&s=c&p=compilation), where two definitions of `f` in the same file give `error: redefinition of 'f'`. So an imported function can be replaced without noticing.
+
+A **code checking tool** (a program that rereads the code without running it) spots it. With `pyflakes` (to install with `pip`, introduced further below), on the first example saved in `main.py`:
+
+```bash
+python -m pyflakes main.py   # main.py:4:1: redefinition of unused 'sqrt' from line 1
+```
+
+It reports nothing if the first `sqrt` was used before being replaced.
+
+### `from math import *`
+
+The star adds to the file all the public names of the module (by default, those that do not start with `_`), usable without a prefix. It can overwrite an existing name without the import line showing it:
+
+```python
+print(pow(2, 3))     # 8: the pow function supplied by Python
+from math import *   # adds sqrt, floor... and another pow
+
+print(sqrt(16))      # 4.0
+print(pow(2, 3))     # 8.0: it is now math.pow, which returns a floating-point number
+```
+
+## Where `import` looks for a module: `sys.path`
+
+`import` takes a **module name**, not a path: `import tools/calculations` is a `SyntaxError`. Python looks for that name in the folders of the `sys.path` list, in order (except a module already loaded or built into the interpreter, such as `sys`). With `python main.py`, the first of these folders is the one of `main.py`.
+
+### Loading a module by the path of its file
+
+The `importlib.util` module loads a file located outside `sys.path`, here `tools/calculations.py`, which contains the `addition` function:
+
+```python
+import importlib.util
+import sys
+
+# describes the module to load: the name to give it, then its file
+spec = importlib.util.spec_from_file_location("calculations", "tools/calculations.py")
+calculations = importlib.util.module_from_spec(spec)   # creates the module, still empty
+sys.modules["calculations"] = calculations             # registers it among loaded modules
+spec.loader.exec_module(calculations)                  # runs the file in this module
+
+print(calculations.addition(2, 3))                     # 5
+```
+
+The path `tools/calculations.py` is relative: it starts from the folder from which the command is launched.
+
 ## `if __name__ == "__main__":`
 
 Every Python file has a special variable `__name__`: its value is `"__main__"` only if the file is **executed directly**, and the name of the module if it is **imported** from another file.
@@ -52,6 +142,16 @@ pip uninstall requests        # uninstalls
 pip list                      # lists the installed libraries
 ```
 
+A **package** is a library as `pip` downloads and installs it. `pip` puts it in the `site-packages` folder of the Python it belongs to, which is not necessarily the one launched by the `python` command. To find out:
+
+```bash
+python3 -m pip --version   # pip X from /path/.../site-packages/pip (python 3.x)
+```
+
+Writing `python -m pip install requests` (or `python3 -m pip`) guarantees that the package goes into the Python named at the start of the command.
+
+> **Pitfall:** `pip` installs the typed name, as is: a typo can install a copycat package, with a name close to a known package (see [Package typosquatting](/?c=securite&s=cybersecurite&p=securite-des-dependances#package-typosquatting)).
+
 ## `requirements.txt`: Freeze a project's dependencies
 
 ```text
@@ -69,17 +169,73 @@ pip install -r requirements.txt  # reinstalls the exact same versions elsewhere
 Without isolation, `pip install` installs libraries **globally** on the machine: so two projects that require different versions of the same library will conflict. A **virtual environment** creates an isolated, project-specific Python installation:
 
 ```bash
-python -m venv .venv          # creates a virtual environment in the .venv folder
+python -m venv .venv             # creates a virtual environment in the .venv folder
 
-source .venv/bin/activate  # activates the environment (Linux/macOS)
-.venv\Scripts\activate     # activates the environment (Windows)
+source .venv/bin/activate        # activates the environment (Linux/macOS)
+# Windows, instead of the previous line: .venv\Scripts\activate
 
-pip install requests       # installs ONLY in this environment, not globally
+pip install requests             # installs ONLY in this environment
 
-deactivate                 # exits the virtual environment
+deactivate                       # exits the virtual environment
+```
+
+On Windows, in [PowerShell](/?c=langages&s=powershell&p=variables-denvironnement) (a program where you type commands), the activation script is written:
+
+```powershell
+.venv\Scripts\Activate.ps1   # activates the environment
 ```
 
 > **Note:** Once enabled, `pip install` and `python` point to the executables **in the virtual environment**, not those installed globally on the system: this is what ensures isolation. The `.venv/` folder must never be versioned with [Git](/?c=git&p=git) (see [The .gitignore file](/?c=git&p=gitignore)): it is fully regenerated from `requirements.txt`.
+
+### Why one environment per project
+
+Without a virtual environment, `pip install` puts the package in a `site-packages` of the machine (that of Python or that of the user), shared by all projects. That folder keeps only one version of a package: if project A requires version 1 and project B version 2, installing one replaces the other. `pip list` shows the difference:
+
+```bash
+python3 -m pip list          # outside an environment: the packages of the machine's Python
+source .venv/bin/activate    # activates a freshly created environment
+pip list                     # pip only
+deactivate                   # leaves the environment
+```
+
+> **Note:** some Linux distributions (versions of Linux, such as Ubuntu) refuse `pip install` outside a virtual environment, with the error `externally-managed-environment`: the machine's Python is reserved there for the system.
+
+### What the `.venv` folder contains
+
+| Content | Windows | Linux |
+|---|---|---|
+| The environment's programs (Python, `pip`, activation) | `Scripts`: `python.exe`, `pip.exe`, `Activate.ps1` | `bin`: `python`, `pip`, `activate` |
+| The installed packages (`pip` only at the start) | `Lib\site-packages` | `lib/pythonX.Y/site-packages` (`X.Y`: Python version) |
+| The configuration, including the `home` line | `pyvenv.cfg` | `pyvenv.cfg` |
+
+The `home` line of `pyvenv.cfg` indicates the folder of the machine's Python that was used to create the environment. On Linux, `bin/python` is a symbolic link (a file that points to another) leading to that Python.
+
+### What activation does
+
+[`PATH`](/?c=langages&s=bash&p=variables-denvironnement#path-how-the-shell-finds-a-command) is the list of folders where the shell (the program that reads typed commands) looks for a command. Activation places `bin` (or `Scripts`) **at the head** of `PATH`: the shell takes the first `python` found, hence that of the environment. `deactivate` removes that folder. To check it on Linux (`command -v` displays the path of the program that would be launched):
+
+```bash
+command -v python          # before: the machine's Python, e.g. /usr/bin/python
+source .venv/bin/activate  # activates the environment
+command -v python          # after: .../.venv/bin/python
+deactivate                 # leaves the environment
+command -v python          # the machine's one again
+```
+
+On Windows PowerShell, the same check is written:
+
+```powershell
+(Get-Command python).Source   # path of the python.exe that would be launched
+```
+
+### Why `.venv` cannot be copied
+
+A virtual environment contains paths specific to the machine and to its location:
+
+- **Windows**: the `home` line of `pyvenv.cfg` designates the machine's Python. A copied `.venv` whose path is missing does not start: tried with Python 3.14.10, `did not find executable at '…\python.exe'`, exit code (the number a program returns when it ends) 103.
+- **Linux**: the `activate` and `pip` scripts contain the full path of the original folder. Activating a copy made on the same machine therefore still launches the Python of the original.
+
+You version `requirements.txt` instead, then recreate the environment and run `pip install -r requirements.txt`. `pip freeze` does not list `pip` itself in it.
 
 ## `os.environ`: the process's environment variables
 
@@ -90,9 +246,9 @@ deactivate                 # exits the virtual environment
 ```python
 import os
 
-os.environ["CONFIG_PATH"]                     # raises a KeyError if the variable doesn't exist
-os.environ.get("CONFIG_PATH")                 # None if absent, no error
-os.environ.get("CONFIG_PATH", "/etc/config")  # default value if absent
+os.environ["CONFIG_PATH"]                      # raises a KeyError if the variable doesn't exist
+os.environ.get("CONFIG_PATH")                  # None if absent, no error
+os.environ.get("CONFIG_PATH", "/etc/config")   # default value if absent
 
 os.environ["NEW_VAR"] = "value"  # creates or modifies a variable
 os.environ.pop("NEW_VAR", None)  # removes it with no error if already absent (unlike del)
@@ -183,13 +339,31 @@ import my_package
 
 > **Pitfall:** a project that runs fine with a classic Python install can fail with `ModuleNotFoundError` once deployed on an embeddable Python, for lack of this manual `sys.path.insert(0, ...)` before importing any sibling package.
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Consequence | What to do |
+|---|---|---|
+| Installing libraries globally | Version conflicts between projects | One virtual environment per project |
+| Redefining an imported name, or importing an already defined name | The last statement executed wins, with no error | Choose another name; check with `pyflakes` |
+| `from module import *` | Existing names can be overwritten | Import the wanted names, or the module |
+| Typo in `pip install` | A copycat package can be installed | Copy the name from the documentation |
+| Copying a `.venv` folder | It depends on the original paths | Recreate it from `requirements.txt` |
+| Believing that a change to `os.environ` reaches the parent shell or the system | Only the current process and its future children see it | Define the variable outside Python if it must last |
+| `os.environ.get(key, default)` with an empty value | The empty string is returned: the default only applies if the key is absent | `os.environ.get(key) or default` |
+| Embedded Python: sibling package outside `._pth` | `ModuleNotFoundError` | `sys.path.insert(0, ...)` before the import |
+
+## Best practices
+
+| Best practice | Why |
+|---|---|
+| One virtual environment per project | Each project has its own versions |
+| Version `requirements.txt`, never `.venv/` | The environment is recreated from the file |
+| `python -m pip install` | The targeted Python is named in the command |
+| `pip install -e .` during active development of a library | Code changes take effect without reinstalling |
+
+## Key Takeaways
 
 | | |
 |---|---|
-| **Key takeaways** | `import` loads a module; `if __name__ == "__main__":` distinguishes direct execution from import. `pip` installs libraries, a virtual environment isolates a project's dependencies -- not to be confused with `os.environ`, which gives access to the system's environment variables. `pyproject.toml` describes the project itself, beyond just the versions frozen by `requirements.txt`. |
-| **Tools you can use** | `pip install`/`freeze`, `requirements.txt`, `python -m venv`, `os.environ` (reading/writing/deleting like a dict), `__init__.py` for a classic package, `pyproject.toml` and `pip install -e .` for modern packaging. |
-| **Pitfalls to avoid** | Installing libraries globally rather than in a virtual environment: version conflicts between projects. Using `find_packages` in a `setup.py` when some folders have no `__init__.py`: they are silently ignored during installation. Believing that modifying `os.environ` affects the parent shell or the system: it only affects the current process and its future children. Believing `os.environ.get(key, default)` falls back to `default` for an empty value: that's only true if the key is absent. |
-| **Best practices** | Always work in a virtual environment per project; version `requirements.txt`, never `.venv/`. Use `pip install -e .` during active development of a library. |
+| **Key takeaways** | `import` loads a module, looked up by its name in `sys.path`; `from ... import` also loads the whole module. A name designates only one value at a time: the last statement executed wins. `if __name__ == "__main__":` distinguishes direct execution from import. `pip` installs libraries, a virtual environment isolates a project's dependencies: not to be confused with `os.environ`, which gives access to the system's environment variables. Activating an environment places its programs at the head of `PATH`. `pyproject.toml` describes the project itself, beyond just the versions frozen by `requirements.txt`. |
+| **Tools you can use** | `pip install`/`freeze`/`list`, `requirements.txt`, `python -m venv`, `importlib.util`, `pyflakes`, `os.environ` (reading/writing/deleting like a dict), `__init__.py` for a classic package, `pyproject.toml` and `pip install -e .` for modern packaging. |
