@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 34/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 35/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : G5.
+Prochaine feuille prête : G6.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -57,7 +57,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] G2 builder : nouveau chapitre FHS (§27) (sonnet/medium, 3 min)
 - [x] G3 builder : nouveau chapitre périphériques, `udev` et `debugfs` (§26, §31) (sonnet/medium, 4 min)
 - [x] G4 builder : nouveau chapitre System V et gestion centrale (§26, §27) (sonnet/medium, 4 min)
-- [ ] G5 builder : nouveau chapitre amorçage, `fstab`, noyau, GRUB et secours (§26, §30, §36)
+- [x] G5 builder : nouveau chapitre amorçage, `fstab`, noyau, GRUB et secours (§26, §30, §36) (sonnet/medium, 4 min)
 - [ ] G6 builder : nouveau chapitre modules du noyau (§34, §41)
 - [ ] G7 builder : nouveau chapitre installer depuis les sources, `configure` (§15, §22, §28)
 - [ ] G8 builder : nouveau chapitre compilation croisée (§12, §15, §21)
