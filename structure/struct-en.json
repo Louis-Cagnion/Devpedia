@@ -114,6 +114,10 @@
             {
               "id": "tri-puis-balayage",
               "label": "Sort and sweep (sweep and prune): only compare plausible neighbors"
+            },
+            {
+              "id": "contact-entre-cercles-et-rectangles",
+              "label": "Contact between two circles, then between a disc and a rectangle"
             }
           ]
         },
@@ -1353,6 +1357,10 @@
             {
               "id": "flottants-loin-de-l-origine",
               "label": "Floats far from the origin: lost precision and local origin"
+            },
+            {
+              "id": "binaire-et-hexadecimal",
+              "label": "Binary and Hexadecimal"
             }
           ]
         },
@@ -1621,6 +1629,10 @@
             {
               "id": "qemu-kvm-et-disques-qcow2",
               "label": "QEMU, KVM and qcow2 Disks (31/10/2026)"
+            },
+            {
+              "id": "utilisateurs-droits-et-liens",
+              "label": "Users, permissions and links"
             }
           ]
         },
@@ -1702,6 +1714,38 @@
             {
               "id": "creer-un-systeme-d-exploitation",
               "label": "Building an Operating System, Step by Step"
+            },
+            {
+              "id": "hierarchie-des-fichiers-linux-fhs",
+              "label": "The Linux file hierarchy (FHS)"
+            },
+            {
+              "id": "peripheriques-udev-et-debugfs",
+              "label": "Devices on Linux: /dev, udev and debugfs"
+            },
+            {
+              "id": "demarrage-des-services-system-v-et-systemd",
+              "label": "System V and systemd: starting and managing services"
+            },
+            {
+              "id": "amorcer-un-systeme-linux",
+              "label": "Booting a Linux system: fstab, kernel, GRUB and a rescue entry"
+            },
+            {
+              "id": "modules-du-noyau-linux",
+              "label": "Linux kernel modules: loading, writing and compiling"
+            },
+            {
+              "id": "installer-un-programme-depuis-les-sources",
+              "label": "Installing a program from source"
+            },
+            {
+              "id": "compilation-croisee",
+              "label": "Compiling for another machine: cross-compilation"
+            },
+            {
+              "id": "chaine-d-outils-et-paquets",
+              "label": "The toolchain, packages and libtool files"
             }
           ]
         },
