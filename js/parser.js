@@ -87,7 +87,7 @@ function mdToHtmlFormatting(line) {
 }
 
 /**
- * @brief Strips markdown emphasis/code markers from `line`, returned as plain text.
+ * @brief Strips markdown emphasis, code and link markers from `line`, returned as plain text.
  *
  * @param {string} line
  *
@@ -96,7 +96,10 @@ function mdToHtmlFormatting(line) {
 function stripMdFormatting(line) {
     return withProtectedLiterals(
         line,
-        text => text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1"),
+        text => text
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+            .replace(/\*\*(.*?)\*\*/g, "$1")
+            .replace(/\*(.*?)\*/g, "$1"),
         code => code
     );
 }
@@ -253,16 +256,9 @@ function appendTable(headerLine, bodyLines, homeDiv, fileName) {
  *   in order
  */
 export function parseAppendText(homeDiv, fileName, text) {
-    /* Blank lines are noise between blocks, but significant inside a fenced code block
-       (they're part of the code): so fence state must gate the filter, not run after it. */
-    let inFence = false;
-    const lines = text.split("\n").filter(line => {
-        if (isCodeFence(line)) {
-            inFence = !inFence;
-            return true;
-        }
-        return inFence || line.trim() !== "";
-    });
+    /* A blank line ends a table. Elsewhere it is skipped, except in a fenced code block,
+       where it is part of the code. */
+    const lines = text.split("\n");
 
     const listRegex = /^(\* |- |\d+\) )/;
     let listDiv = null;
@@ -347,6 +343,10 @@ export function parseAppendText(homeDiv, fileName, text) {
         }
         if (inCodeBlock) {
             codeDiv.append(document.createTextNode(line + "\n"));
+            i++;
+            continue;
+        }
+        if (line.trim() === "") {
             i++;
             continue;
         }

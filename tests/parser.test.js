@@ -55,3 +55,36 @@ describe("backslashes and code spans", () => {
         assert.deepEqual(cells, ["<code>x | y</code>", "|"]);
     });
 });
+
+describe("block boundaries", () => {
+    before(() => {
+        globalThis.document = parseHTML("<html><body></body></html>").document;
+    });
+
+    test("a blank line ends a table, even before a line holding a pipe", () => {
+        const { page } = render("| a |", "|---|", "| 1 |", "", "> `x | y`", "", "Un `|`.");
+
+        assert.equal(page.querySelectorAll("tbody tr").length, 1);
+        assert.equal(page.querySelector("blockquote p").innerHTML, "<code>x | y</code>");
+        assert.equal(page.querySelectorAll("p").length, 2);
+    });
+
+    test("two tables separated by a blank line stay two tables", () => {
+        const { page } = render("| a |", "|---|", "| 1 |", "", "| b |", "|---|", "| 2 |");
+
+        assert.equal(page.querySelectorAll("table").length, 2);
+    });
+
+    test("quotes and list items separated by a blank line stay in one block", () => {
+        const { page } = render("> un", "", "> deux", "", "- a", "", "- b");
+
+        assert.equal(page.querySelectorAll("blockquote").length, 1);
+        assert.equal(page.querySelectorAll("ul").length, 1);
+    });
+
+    test("a link in a heading shows its label alone in the outline", () => {
+        const { outline } = render("# Titre", "## Voir [les sélecteurs](/?c=a&p=b)");
+
+        assert.equal(outline[0].text, "Voir les sélecteurs");
+    });
+});
