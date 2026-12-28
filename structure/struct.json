@@ -1959,7 +1959,44 @@
           "id": "web-et-api-reseau",
           "label": "Web et API réseau",
           "folder": "Web et API réseau",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "http-requetes-et-reponses",
+              "label": "HTTP : requêtes, réponses et en-têtes"
+            },
+            {
+              "id": "versions-de-http",
+              "label": "Les versions de HTTP"
+            },
+            {
+              "id": "https-tls-et-certificats",
+              "label": "HTTPS, TLS et certificats"
+            },
+            {
+              "id": "api-rest-json-et-openapi",
+              "label": "API REST, JSON et OpenAPI"
+            },
+            {
+              "id": "api-authentification-et-robustesse",
+              "label": "API : authentification, pagination et reprises"
+            },
+            {
+              "id": "graphql",
+              "label": "GraphQL"
+            },
+            {
+              "id": "grpc",
+              "label": "gRPC"
+            },
+            {
+              "id": "webhooks",
+              "label": "Les webhooks"
+            },
+            {
+              "id": "websocket-et-sse",
+              "label": "SSE et WebSocket"
+            }
+          ]
         },
         {
           "id": "acces-distant-et-transferts",
