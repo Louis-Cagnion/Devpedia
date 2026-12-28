@@ -2025,7 +2025,24 @@
           "id": "reseaux-en-production",
           "label": "Réseaux en production",
           "folder": "Réseaux en production",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "pare-feu-et-segmentation",
+              "label": "Pare-feu et segmentation"
+            },
+            {
+              "id": "vpn",
+              "label": "Les VPN"
+            },
+            {
+              "id": "proxys-repartition-de-charge-et-cdn",
+              "label": "Proxys, répartition de charge et CDN"
+            },
+            {
+              "id": "reseaux-docker-kubernetes-et-cloud",
+              "label": "Réseaux des conteneurs et du cloud"
+            }
+          ]
         },
         {
           "id": "diagnostic-et-performances",
