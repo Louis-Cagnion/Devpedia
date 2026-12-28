@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : faire juger les images et le contenu à Louis, puis fusionner la branche `contenu/notes-professor` avec son accord ; ensuite l'audio (point 16).
+> Prochaine tâche : relancer la série d'illustrations (`python3 scripts/generate-illustrations.py`) au retour du quota Codex et commiter ses images ; faire juger les images et le contenu à Louis sur le site ; ensuite l'audio (point 16), à planifier avec lui.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
