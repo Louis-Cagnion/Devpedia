@@ -331,11 +331,11 @@ describe("generate-graph on the repository content", () => {
         assert.equal(new Set(subjects).size, 57, "subjects with chapters");
         assert.equal(nodes.length, 557, "chapters");
         assert.equal(new Set(ids).size, 557, "distinct chapter ids");
-        assert.equal(edges.length, 2487, "linked pairs");
-        assert.equal(edges.filter(([, , sense]) => sense === 2).length, 243, "mutual pairs");
+        assert.equal(edges.length, 2498, "linked pairs");
+        assert.equal(edges.filter(([, , sense]) => sense === 2).length, 244, "mutual pairs");
         assert.equal(
             edges.filter(([i, j]) => nodes[i].c !== nodes[j].c).length,
-            1044,
+            1045,
             "pairs across categories",
         );
         assert.equal(degrees.filter(degree => degree === 0).length, 7, "isolated chapters");
