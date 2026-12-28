@@ -1815,7 +1815,36 @@
           "id": "bases-et-reseau-local",
           "label": "Bases et réseau local",
           "folder": "Bases et réseau local",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "client-serveur-lan-wan-et-topologies",
+              "label": "Client, serveur et formes de réseaux"
+            },
+            {
+              "id": "du-disque-au-signal",
+              "label": "Du disque au signal"
+            },
+            {
+              "id": "ethernet-trames-et-commutateurs",
+              "label": "Ethernet, trames et commutateurs"
+            },
+            {
+              "id": "wifi",
+              "label": "Le Wi-Fi"
+            },
+            {
+              "id": "arp-et-decouverte-des-voisins",
+              "label": "ARP et la découverte des voisins IPv6"
+            },
+            {
+              "id": "vlan",
+              "label": "Les VLAN"
+            },
+            {
+              "id": "couches-osi-et-tcp-ip",
+              "label": "Les couches OSI et TCP/IP sur un échange"
+            }
+          ]
         },
         {
           "id": "ip-et-trajet-des-paquets",
