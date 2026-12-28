@@ -116,6 +116,102 @@ Los factores dependen del programa: este casi solo hace accesos a memoria, justo
 >
 > **Buena práctica:** sanitizers durante el desarrollo y en la [integración continua](/?c=infrastructure-devops&s=ci-cd&p=pipeline-cicd) (rápidos), valgrind antes de una entrega o para un programa que no se puede recompilar.
 
+## Leer un informe de valgrind
+
+Sin opciones, `valgrind` lanza **Memcheck**, su verificador de accesos a memoria. El programa siguiente contiene tres situaciones: una lectura después de `free`, un bloque cuya dirección se pierde y un bloque nunca liberado pero todavía designado por una variable.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static char	*g_guardado;                        /* sigue designado hasta el final */
+
+static void	cerrar_nombre(char *nombre)
+{
+	free(nombre);                                   /* libera el bloque */
+}
+
+static void	mostrar_nombre(char *nombre)
+{
+	printf("%c\n", nombre[0]);                      /* lee el bloque */
+}
+
+static void	perder_bloque(void)
+{
+	char	*perdido = malloc(32);
+
+	if (perdido)
+		perdido[0] = 'x';                       /* ningún free: la dirección desaparece */
+}
+
+int	main(void)
+{
+	char	*nombre = malloc(8);
+
+	g_guardado = malloc(64);
+	if (!nombre || !g_guardado)
+		return (1);
+	strcpy(nombre, "Alice");
+	cerrar_nombre(nombre);
+	mostrar_nombre(nombre);                         /* lectura después de liberar */
+	perder_bloque();
+	return (0);
+}
+```
+
+```bash
+gcc -g -O0 informe.c -o informe            # -g: sin él, no hay número de línea
+# --leak-check=full: detalla cada fuga; --show-leak-kinds=all: todas las categorías
+valgrind --leak-check=full --show-leak-kinds=all ./informe
+```
+
+El primer bloque del informe (medido con `valgrind` 3.22 y `gcc` 12.4, direcciones y rutas abreviadas):
+
+```text
+==105672== Invalid read of size 1
+==105672==    at 0x1091BC: mostrar_nombre (informe.c:14)
+==105672==    by 0x109272: main (informe.c:34)
+==105672==  Address 0x4a8a040 is 0 bytes inside a block of size 8 free'd
+==105672==    at 0x484988F: free (in .../vgpreload_memcheck-amd64-linux.so)
+==105672==    by 0x1091A4: cerrar_nombre (informe.c:9)
+==105672==    by 0x109266: main (informe.c:33)
+==105672==  Block was alloc'd at
+==105672==    at 0x4846828: malloc (in .../vgpreload_memcheck-amd64-linux.so)
+==105672==    by 0x10921B: main (informe.c:27)
+```
+
+`==105672==` es el número del proceso, repetido delante de cada línea del informe. Cada grupo es una **pila de llamadas**: `at` designa la función donde ocurrió la cosa, y cada `by` la función que llamó a la anterior. Se lee **de abajo arriba** para seguir la historia: `main`, línea 34, llama a `mostrar_nombre`, que lee en la línea 14.
+
+| Parte | Pregunta a la que responde | Aquí |
+|---|---|---|
+| `Invalid read of size 1` | ¿Qué falta? | Lectura de un byte prohibido (`Invalid write` para una escritura) |
+| La primera pila | ¿Dónde ocurre la falta? | `mostrar_nombre`, línea 14 |
+| `Address ... free'd` y su pila | ¿Quién liberó el bloque? | `cerrar_nombre`, línea 9, llamada en la línea 33 |
+| `Block was alloc'd at` | ¿Quién lo había asignado? | `main`, línea 27 |
+
+La causa suele estar en la segunda pila: la línea que falla es correcta; lo que sobra es la liberación hecha antes, o la dirección conservada después de ella.
+
+Al final del programa, el resumen clasifica los bloques que nunca se liberaron:
+
+```text
+==105672== LEAK SUMMARY:
+==105672==    definitely lost: 32 bytes in 1 blocks
+==105672==    indirectly lost: 0 bytes in 0 blocks
+==105672==      possibly lost: 0 bytes in 0 blocks
+==105672==    still reachable: 64 bytes in 1 blocks
+==105672==         suppressed: 0 bytes in 0 blocks
+```
+
+| Categoría ([manual de Memcheck](https://valgrind.org/docs/manual/mc-manual.html#mc-manual.leaks)) | Significado | Qué hacer |
+|---|---|---|
+| `definitely lost` | Ningún puntero designa ya el bloque: imposible liberarlo (aquí los 32 bytes de `perder_bloque`) | Una fuga real, que hay que corregir |
+| `indirectly lost` | Bloque designado solo por un bloque que también está perdido (los elementos de una lista cuya cabeza se ha perdido) | Corregir la pérdida del primer bloque |
+| `possibly lost` | Solo se ha encontrado un puntero hacia la mitad del bloque | Examinar |
+| `still reachable` | Un puntero designa todavía el bloque al final (aquí los 64 bytes de `g_guardado`) | A menudo es intencionado; liberarlo sigue siendo más limpio |
+
+> **Trampa:** `valgrind` devuelve el código de retorno del programa probado: aquí 0, a pesar de la lectura prohibida. Una prueba automática añade `--error-exitcode=1`, que ha dado el código 1 con este mismo programa.
+
 ## Limitar la memoria de una prueba bajo ASan
 
 Una prueba que asigna mucha memoria debe tener un tope, para que un error no haga ir lenta a toda la máquina (véanse [las salvaguardas de recursos](/?c=infrastructure-devops&s=administration-systeme&p=garde-fous-de-ressources)). ASan exige dos precauciones.
@@ -252,6 +348,79 @@ El envoltorio solo ve las llamadas a `malloc` **escritas en el código que uno e
 | `LD_PRELOAD=./libfail.so` (una biblioteca que sustituye `malloc` en todo el proceso) | **Todos** los `malloc`, biblioteca C incluida, sin recompilar | Afecta también a las herramientas lanzadas con la variable |
 
 > **Trampa (`LD_PRELOAD`):** la variable de entorno la heredan todos los procesos lanzados después. Medido con una biblioteca que hace fallar la segunda asignación del proceso: `LD_PRELOAD=./libfail.so valgrind -q true` se detiene con `sh: 0: Out of space` y el código 2, igual que `LD_PRELOAD=./libfail.so sh -c 'echo ok'`: el shell y la herramienta lanzados sufren el fallo en lugar del programa probado. Poner la variable solo delante del comando del programa probado, nunca exportada, y preferir `--wrap` cuando se puede recompilar.
+
+### Volver a llamar a la función tras el primer fallo
+
+Gestionar el fallo no basta: la función debe además **seguir siendo utilizable después**. El peligro viene de las variables [`static`](/?c=langages&s=c&p=headers#static-en-una-variable-local-duracion-de-almacenamiento-estatica), que conservan su valor de una llamada a otra: una dirección liberada pero no puesta a `NULL` pasa por válida en la llamada siguiente (ver [después de `free`](/?c=langages&s=c&p=pointeurs#despues-de-free-una-variable-static-conserva-la-direccion-antigua)). Por eso el banco hace dos llamadas: la primera con el fallo, la segunda sin él.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void	set_fail_at(long k);
+
+/* Copia palabra (63 caracteres como máximo) por un búfer conservado entre llamadas. */
+static char	*guardar_palabra(const char *palabra)
+{
+	static char	*tampon;                        /* sobrevive al final de la función */
+	char		*resultado;
+
+	if (strlen(palabra) >= 64)
+		return (NULL);
+	if (!tampon)
+		tampon = malloc(64);                    /* 1.ª asignación */
+	if (!tampon)
+		return (NULL);
+	strcpy(tampon, palabra);                        /* escribe en el búfer */
+	resultado = malloc(strlen(tampon) + 1);         /* 2.ª asignación */
+	if (!resultado)
+	{
+		free(tampon);
+#ifdef FIXED
+		tampon = NULL;                          /* olvida la dirección liberada */
+#endif
+		return (NULL);
+	}
+	strcpy(resultado, tampon);
+	return (resultado);
+}
+
+int	main(int argc, char **argv)
+{
+	long	k = argc > 1 ? atoi(argv[1]) : 0;       /* asignación que se hará fallar */
+	char	*primera;
+	char	*segunda;
+
+	set_fail_at(k);
+	primera = guardar_palabra("hola");              /* llamada con el fallo */
+	set_fail_at(-1);
+	segunda = guardar_palabra("mundo");             /* llamada siguiente, sin fallo */
+	printf("k=%ld : %s y luego %s\n", k, primera ? "éxito" : "fallo", segunda ? segunda : "NULL");
+	free(primera);
+	free(segunda);
+	return (0);
+}
+```
+
+El archivo `wrap.c` es el de la sección anterior. El [bucle `for` del shell](/?c=langages&s=bash&p=boucles) lanza un proceso por cada valor de `k`:
+
+```bash
+gcc -g -fsanitize=address -Wl,--wrap=malloc reanudacion.c wrap.c -o reanudacion_bug
+gcc -g -fsanitize=address -Wl,--wrap=malloc -DFIXED reanudacion.c wrap.c -o reanudacion_ok
+for k in 1 2 3; do ./reanudacion_ok "$k"; done  # mismo bucle con reanudacion_bug
+```
+
+| `k` | Sin volver a poner `NULL` | Con `-DFIXED` |
+|---|---|---|
+| 1: falla el búfer | `k=1 : fallo y luego mundo` | idéntico |
+| 2: falla la copia | `ERROR: AddressSanitizer: heap-use-after-free` en la segunda llamada | `k=2 : fallo y luego mundo` |
+| 3: ya no hay fallo | `k=3 : éxito y luego mundo` | idéntico |
+
+| Error del banco | Consecuencia | Remedio |
+|---|---|---|
+| Una sola llamada por prueba | El defecto solo aparece en la llamada siguiente: nunca se ve | Volver a llamar a la función tras el fallo |
+| Todos los valores de `k` en el mismo proceso | La variable `static` conserva el búfer del intento `k=1`: con `k=2`, solo hay una asignación, nada falla y el banco no ve el defecto | Un proceso por cada valor de `k` |
 
 ## Validar la herramienta de prueba con el código antiguo defectuoso
 
@@ -597,6 +766,6 @@ La diferencia bruta (80 niveles sobre 255) haría fallar una prueba de comparaci
 | | |
 |---|---|
 | **Para recordar** | Un error de memoria en C suele pasar inadvertido: `-fsanitize=address,undefined` (ASan: accesos fuera de límites y uso tras `free`; LeakSanitizer: fugas; UBSan: comportamiento indefinido) los hace visibles con un coste de aproximadamente ×3 en duración y ×1,2 en memoria, frente a ×14 y ×2,6 de valgrind. Hacer fallar el `malloc` número k (`-Wl,--wrap=malloc`) ejecuta los caminos de fallo que ninguna prueba normal alcanza. Una herramienta de prueba se valida lanzándola sobre código defectuoso conocido, y una alerta se confirma con el código antiguo antes de acusar al nuevo. |
-| **Herramientas utilizables** | `gcc`/`clang` con `-fsanitize=address,undefined -g -fno-omit-frame-pointer`; `UBSAN_OPTIONS=halt_on_error=1`; `valgrind --leak-check=full`; MSan (`clang -fsanitize=memory`) para los valores no inicializados; `ASAN_OPTIONS=hard_rss_limit_mb=N`; `systemd-run ... -p MemoryMax=...`; `-Wl,--wrap=malloc`; un banco con barrido exhaustivo + fuzz de semilla fija + entradas conservadas en `regress/`. |
-| **Trampas a evitar** | `ulimit -v` con ASan (el programa no arranca); mirar solo el código de salida (UBSan continúa, código 0); creer que un programa «limpio bajo ASan» no tiene valores no inicializados (ASan no los ve); la salida de `stdout` perdida cuando LeakSanitizer termina el proceso; un `LD_PRELOAD` exportado que rompe las herramientas lanzadas después; una referencia que comparte el error del código; comparar números en lugar del contenido; recompilar la herramienta durante una serie; leer un valor antes de la llamada que lo modifica; validar una prueba solo con código correcto. |
-| **Buenas prácticas** | Sanitizers en desarrollo y en integración continua, valgrind antes de la entrega; inyectar el fallo de cada asignación (k = 1, 2, 3...) y comprobar fuga y mensaje; lanzar la herramienta de prueba sobre el código antiguo defectuoso antes de fiarse de ella; conservar cada fallo del fuzz como prueba permanente; confirmar toda alerta inesperada con el código antiguo; comparar el contenido y normalizar lo que varía (brillo) antes de comparar dos renderizados. |
+| **Herramientas utilizables** | `gcc`/`clang` con `-fsanitize=address,undefined -g -fno-omit-frame-pointer`; `UBSAN_OPTIONS=halt_on_error=1`; `valgrind --leak-check=full --error-exitcode=1`; MSan (`clang -fsanitize=memory`) para los valores no inicializados; `ASAN_OPTIONS=hard_rss_limit_mb=N`; `systemd-run ... -p MemoryMax=...`; `-Wl,--wrap=malloc`; un banco con barrido exhaustivo + fuzz de semilla fija + entradas conservadas en `regress/`. |
+| **Trampas a evitar** | `ulimit -v` con ASan (el programa no arranca); mirar solo el código de salida (UBSan continúa, código 0); creer que un programa «limpio bajo ASan» no tiene valores no inicializados (ASan no los ve); la salida de `stdout` perdida cuando LeakSanitizer termina el proceso; un `LD_PRELOAD` exportado que rompe las herramientas lanzadas después; una referencia que comparte el error del código; comparar números en lugar del contenido; recompilar la herramienta durante una serie; leer un valor antes de la llamada que lo modifica; validar una prueba solo con código correcto; una sola llamada tras un fallo de asignación; una variable `static` compartida por todos los valores de k. |
+| **Buenas prácticas** | Sanitizers en desarrollo y en integración continua, valgrind antes de la entrega; inyectar el fallo de cada asignación (k = 1, 2, 3...) y comprobar fuga y mensaje, y luego volver a llamar a la función; leer un informe de valgrind hasta la pila que liberó el bloque; lanzar la herramienta de prueba sobre el código antiguo defectuoso antes de fiarse de ella; conservar cada fallo del fuzz como prueba permanente; confirmar toda alerta inesperada con el código antiguo; comparar el contenido y normalizar lo que varía (brillo) antes de comparar dos renderizados. |

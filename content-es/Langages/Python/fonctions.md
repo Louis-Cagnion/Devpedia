@@ -64,6 +64,42 @@ def mostrar_info(**opciones):
 mostrar_info(nombre="Juan", edad=25)
 ```
 
+Un argumento **posicional** se reconoce por su lugar (`suma(1, 2)`), un argumento **con nombre** por su nombre (`edad=25`). El nombre `args` o `kwargs` es solo una costumbre: solo cuentan los asteriscos.
+
+| Escritura en la definición | Lo que recibe la función | Si no sobra nada |
+|---|---|---|
+| `*args` | una [tupla](/?c=langages&s=python&p=listes-et-tuples#las-tuplas-listas-inmutables) (secuencia no modificable) de los argumentos posicionales en exceso | `()`, una tupla vacía |
+| `**kwargs` | un [diccionario](/?c=langages&s=python&p=dictionnaires-et-ensembles) (pares de nombre y valor) de los argumentos con nombre en exceso | `{}`, un diccionario vacío |
+
+En la llamada, `*` hace el camino inverso con una lista: cada elemento pasa a ser un argumento posicional.
+
+```python
+def volumen(largo, ancho, alto):
+    # multiplica las tres dimensiones recibidas
+    return largo * ancho * alto
+
+dimensiones = [2, 3, 4]   # una lista de tres números
+volumen(*dimensiones)     # 24 -> equivale a volumen(2, 3, 4)
+```
+
+### Cuándo evitarlos
+
+Si la función espera argumentos conocidos de antemano, escriba sus nombres: Python señala entonces un olvido.
+
+```python
+# se olvida la edad en cada una de las dos llamadas
+def ficha(**datos):
+    return datos                    # devuelve el diccionario recibido, sea cual sea
+
+ficha(nombre="Juan")                # {'nombre': 'Juan'} -> el olvido pasa desapercibido
+
+def ficha_estricta(nombre, edad):
+    return {"nombre": nombre, "edad": edad}  # las dos informaciones son obligatorias
+
+# TypeError: missing 1 required positional argument: 'edad' (falta un argumento obligatorio)
+ficha_estricta(nombre="Juan")
+```
+
 ### Desempaquetar un dict existente en una llamada
 
 `**` también funciona al revés: repartir las claves/valores de un dict ORDINARIO (no necesariamente llamado `kwargs`, ni recogido vía `**kwargs`) como argumentos con nombre de una llamada:
@@ -103,6 +139,46 @@ numeros = [5, 2, 8, 1]
 numeros_ordenados = sorted(numeros, key=lambda x: -x)  # orden descendente
 ```
 
+## El ámbito: dónde existe un nombre
+
+El **ámbito** (*scope*) de un nombre (de una variable) es la parte del programa en la que ese nombre designa esa variable. Un nombre asignado (con `=`, `+=`...) en una función es **local**: solo existe durante la llamada, en esa función. Un nombre asignado fuera de toda función es **global**.
+
+```python
+x = 1             # x global, creado fuera de toda función
+
+def probar():
+    x = 99        # crea OTRO x, local a probar()
+
+probar()          # ejecuta la función
+print(x)          # 1 -> el x de fuera no ha cambiado
+
+def modificar():
+    global x      # en esta función, x designa el x global
+    x = 99        # modifica por tanto el x de fuera
+
+modificar()       # ejecuta la función
+print(x)          # 99
+```
+
+Python decide que un nombre es local leyendo **toda** la función antes de ejecutarla. Leerlo antes de asignarlo en la misma función lanza por tanto una [excepción](/?c=langages&s=python&p=gestion-des-erreurs) (un error que interrumpe el programa), `UnboundLocalError` ("variable local sin valor"), incluso si existe fuera un nombre idéntico.
+
+```python
+total = 10             # total global
+
+def sumar():
+    # UnboundLocalError: "+=" asigna total, así que total es local y aún no tiene valor
+    total += 1
+
+sumar()                # el error se produce durante esta llamada
+```
+
+| En la función | El nombre designa |
+|---|---|
+| solo leído, nunca asignado | el nombre encontrado fuera (función englobante, luego global) |
+| asignado en algún punto | un nombre local, en toda la función |
+| declarado `global x` | el nombre global |
+| declarado `nonlocal x` | el nombre de una función englobante (ver más abajo) |
+
 ## Closures y `nonlocal`
 
 Una función anidada puede leer las variables de la función que la engloba; para **modificarlas**, `nonlocal` es necesario:
@@ -124,15 +200,28 @@ contar()  # 1
 contar()  # 2 -> "total" sí se conservó entre las llamadas
 ```
 
-Ver también [Los decoradores](/?c=langages-de-programmation&s=python&p=decorateurs), que se apoya directamente en este mecanismo de closure.
+Una **closure** es esa función anidada que conserva el acceso a las variables de la función englobante, incluso después de que esta haya terminado. Ver también [Los decoradores](/?c=langages-de-programmation&s=python&p=decorateurs), que se apoya directamente en este mecanismo.
 
----
+## Las trampas
 
-## 📋 Resumen
+| Trampa | Consecuencia | Qué hacer |
+|---|---|---|
+| Un objeto mutable (modificable en el sitio: lista, diccionario) como valor por defecto | Se comparte entre todas las llamadas, no se recrea cada vez | `None` por defecto, objeto creado dentro de la función |
+| Asignar un nombre global en una función sin `global` | Se crea un nombre local, el global no cambia | Devolver el valor con `return` |
+| Leer un nombre antes de asignarlo en la misma función | `UnboundLocalError` | Pasarlo como parámetro, o declararlo `global` o `nonlocal` |
+| `**kwargs` en lugar de argumentos conocidos | Un olvido pasa desapercibido | Nombrar los parámetros |
+
+## Buenas prácticas
+
+| Buena práctica | Por qué |
+|---|---|
+| `None` como valor por defecto de un parámetro mutable, y crear el objeto dentro de la función | Cada llamada tiene su propio objeto |
+| Recibir valores como parámetros y devolverlos con `return`, en lugar de `global` | En la llamada se ve lo que entra y lo que sale |
+| Reservar `*args` y `**kwargs` para los casos en que el número de argumentos es realmente variable | Python señala un argumento olvidado |
+
+## Lo que hay que recordar
 
 | | |
 |---|---|
-| **Para recordar** | Una función Python es un objeto de primera clase (almacenable, pasable como argumento). `*args`/`**kwargs` gestionan un número variable de argumentos; una closure conserva el acceso a las variables de su función englobante. |
-| **Herramientas utilizables** | Parámetros por defecto, argumentos solo por palabra clave (`*`), lambdas, `nonlocal`. |
-| **Trampas a evitar** | Usar un objeto mutable (lista, dict) como valor por defecto: se comparte entre todas las llamadas, no se recrea cada vez. |
-| **Buenas prácticas** | Usar `None` como valor por defecto para un parámetro mutable, luego crear el objeto real dentro de la función. |
+| **Para recordar** | Una función Python es un objeto de primera clase (almacenable, pasable como argumento). `*args`/`**kwargs` gestionan un número variable de argumentos (tupla y diccionario); `*lista` y `**diccionario` los desempaquetan en la llamada. Un nombre asignado en una función es local en ella, salvo `global` o `nonlocal`. Una closure conserva el acceso a las variables de su función englobante. |
+| **Herramientas utilizables** | Parámetros por defecto, argumentos solo por palabra clave (`*`), lambdas, `global`, `nonlocal`. |

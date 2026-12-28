@@ -6,6 +6,45 @@ order: 7
 
 Python señala un error lanzando una **excepción**, que interrumpe la ejecución normal del programa salvo que sea interceptada por un bloque `try`/`except`, un mecanismo similar a las excepciones [PHP](/?c=langages-de-programmation&s=php&p=php) modernas (`throw`/`catch`).
 
+## Leer una traza de llamadas
+
+Cuando una excepción no se intercepta, Python se detiene y muestra una **traza de llamadas** (*traceback*): la lista de las llamadas a funciones que llevaron al error.
+
+```python
+def media(notas):
+    # divide la suma de las notas entre su número
+    return sum(notas) / len(notas)
+
+def mostrar(notas):
+    print(media(notas))      # llama a media()
+
+mostrar([])                  # lista vacía: len() vale 0
+```
+
+Salida obtenida (la ruta depende de su máquina):
+
+```text
+Traceback (most recent call last):          <- "la llamada más reciente al final"
+  File "/home/alice/medias.py", line 8, in <module>       <- 1.ª llamada, fuera de toda función
+    mostrar([])                  # lista vacía: len() vale 0
+    ^^^^^^^^^^^
+  File "/home/alice/medias.py", line 6, in mostrar        <- luego en mostrar()
+    print(media(notas))      # llama a media()
+          ^^^^^^^^^^^^                                    <- la parte en cuestión
+  File "/home/alice/medias.py", line 3, in media          <- llamada más reciente
+    return sum(notas) / len(notas)                        <- la línea que falló
+           ~~~~~~~~~~~^~~~~~~~~~~~
+ZeroDivisionError: division by zero                       <- tipo y mensaje de la excepción
+```
+
+Las flechas `<-` son anotaciones añadidas aquí, Python no las muestra.
+
+| Qué leer, en este orden | Qué se encuentra |
+|---|---|
+| La última línea | El tipo de la excepción y su mensaje |
+| El bloque `File` justo encima | El archivo, el número y el texto de la línea que falló |
+| Los bloques anteriores, subiendo | Quién llamó a esa función, y luego quién llamó al que llamó |
+
 ## `try` / `except`
 
 ```python
@@ -83,8 +122,8 @@ class SaldoInsuficienteError(Exception):
     pass
 
 def retirar(saldo, monto):
-    if monto > saldo:
-        raise SaldoInsuficienteError(f"Saldo de {saldo}€ insuficiente para retirar {monto}€")
+    if monto > saldo:        mensaje = f"Saldo de {saldo}€ insuficiente para retirar {monto}€"
+        raise SaldoInsuficienteError(mensaje)
     return saldo - monto
 
 try:
@@ -127,6 +166,38 @@ Quien llama puede interceptar solo `ConfigurationError` (sin conocer `FileNotFou
 
 > **Trampa:** `raise ... from None` hace desaparecer la excepción original de la traza, incluso en los logs. Reservarlo para los casos donde el detalle técnico realmente no aporta nada a quien llama; en caso de duda, mantener `from error` en vez de cortar la traza.
 
+## Verificar una hipótesis con `assert`
+
+`assert condición, mensaje` no hace nada si la condición es verdadera, y lanza `AssertionError` con el mensaje si es falsa. Sirve para verificar lo que el programa supone siempre verdadero (una **hipótesis interna**) y para escribir [tests](/?c=tests&p=tests-unitaires).
+
+```python
+def media(notas):
+    # hipótesis: el código que llama nunca proporciona una lista vacía
+    assert len(notas) > 0, "lista de notas vacía"
+    return sum(notas) / len(notas)
+
+media([])   # AssertionError: lista de notas vacía
+```
+
+**Nunca para controlar una entrada externa** (tecleo, archivo, red): Python lanzado con la opción `-O` ("optimizar"), o con la [variable de entorno](/?c=langages&s=python&p=modules-et-environnements) `PYTHONOPTIMIZE=1` (un ajuste que el sistema transmite al programa), **suprime** todos los `assert`. La constante `__debug__` vale entonces `False`, frente a `True` de ordinario.
+
+```bash
+python3 programa.py                    # los assert se ejecutan
+python3 -O programa.py                 # los assert se suprimen
+# mismo efecto que -O, solo para este comando
+PYTHONOPTIMIZE=1 python3 programa.py
+```
+
+Para una entrada, se escribe una comprobación que permanece siempre activa:
+
+```python
+def leer_edad(texto):
+    edad = int(texto)         # ValueError si el texto no es un número
+    if edad < 0:              # control conservado incluso con -O
+        raise ValueError("la edad no puede ser negativa")
+    return edad               # la edad es válida
+```
+
 ## El gestor de contexto `with`
 
 `with` garantiza que un recurso se libere correctamente, **incluso en caso de excepción**: un archivo abierto con `with` siempre se cierra automáticamente al salir del bloque:
@@ -138,14 +209,28 @@ with open("datos.txt") as archivo:
 ```
 
 > **Nota:** esto se apoya en los métodos especiales `__enter__`/`__exit__` (ver [La programación orientada a objetos](/?c=langages-de-programmation&s=python&p=poo)); cualquier clase personalizada puede definir estos dos métodos para volverse utilizable con `with` (ej. gestionar la apertura/cierre de una conexión de red o de base de datos).
+## Las trampas
 
----
+| Trampa | Consecuencia |
+|---|---|
+| Interceptar `Exception` (o un `except:` desnudo) demasiado ampliamente | Los errores de programación se enmascaran en lugar de hacer fallar el programa para corregirlos |
+| Abrir en `"w"` en lugar de `"a"` | Se pierde el contenido existente |
+| `raise ... from None` | La excepción original desaparece de la traza |
+| Controlar una entrada externa con `assert` | El control desaparece con `-O` o `PYTHONOPTIMIZE=1` |
 
-## 📋 Resumen
+## Buenas prácticas
+
+| Buena práctica | Por qué |
+|---|---|
+| Interceptar el tipo de excepción más preciso posible | Los demás errores siguen siendo visibles |
+| Usar `with` para todo recurso que deba cerrarse o liberarse | Se hace incluso tras un error |
+| Encadenar con `raise ... from error` para convertir un error técnico en error de negocio (significativo para el dominio del programa) | Se conserva la causa original |
+| Leer la traza empezando por la última línea | Nombra el error |
+| `assert` para las hipótesis internas y los tests, `if ... raise ValueError(...)` para las entradas | El control de las entradas permanece siempre activo |
+
+## Lo que hay que recordar
 
 | | |
 |---|---|
-| **Para recordar** | `try`/`except`/`else`/`finally` estructura la gestión de errores. `with` garantiza que un recurso se libere incluso en caso de excepción, vía `__enter__`/`__exit__`. |
-| **Herramientas utilizables** | Excepciones personalizadas (heredan de `Exception`), `with`, `raise`. |
-| **Trampas a evitar** | Interceptar `Exception` (o un `except:` desnudo) demasiado ampliamente: enmascara errores de programación que deberían más bien hacer fallar el programa para ser corregidos. |
-| **Buenas prácticas** | Interceptar el tipo de excepción más preciso posible; usar `with` para todo recurso que deba cerrarse/liberarse; encadenar con `raise ... from error` para convertir un error técnico en error de negocio sin perder la causa original. |
+| **Para recordar** | `try`/`except`/`else`/`finally` estructura la gestión de errores. `with` garantiza que un recurso se libere incluso en caso de excepción, vía `__enter__`/`__exit__`. Una traza de llamadas va de la llamada más antigua a la más reciente y termina con el tipo y el mensaje de la excepción. `assert` puede ser suprimido por `-O`. |
+| **Herramientas utilizables** | Excepciones personalizadas (heredan de `Exception`), `with`, `raise`, `assert`. |

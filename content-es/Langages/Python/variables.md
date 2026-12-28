@@ -113,6 +113,20 @@ print(f"Recibido: {texto}")
 
 `!r` llama a `repr(x)` antes de la inserción (equivalente a `f"{repr(x)}"`): útil en un mensaje de error para distinguir `""` (cadena vacía) de `" "` (espacio), o más en general para ver el valor exacto recibido en lugar de su presentación "limpia". `!s` (`str(x)`, el comportamiento por defecto) y `!a` (`ascii(x)`, escapa los caracteres no-ASCII) también existen, más raramente útiles.
 
+### Escribir una llave: `{{` y `}}`
+
+En una f-string, las llaves `{ }` rodean una expresión a calcular. Para mostrar una llave, se la **duplica**. Una cadena ordinaria (sin `f`) conserva, en cambio, las dos llaves tal cual.
+
+```python
+edad = 25
+
+print(f"{{edad}} vale {edad}")  # {edad} vale 25 -> "{{" y "}}" dan una sola llave
+print(f"{{{edad}}}")            # {25} -> una llave escrita, luego el valor, luego otra
+print("{{edad}}")               # {{edad}} -> sin f: no se transforma nada
+```
+
+Una llave sola en una f-string (`f"}"`) se rechaza antes incluso de la ejecución, con un `SyntaxError` (error de escritura). El método `.format()`, citado más arriba, también lee `{{` como una sola llave.
+
 ## Inmutabilidad de las cadenas de caracteres
 
 Como en PHP, una cadena Python es **inmutable**: cualquier "modificación" crea en realidad una nueva cadena, nunca modifica la original en memoria.
@@ -161,14 +175,28 @@ texto.split("\n")   # ["línea1", "línea2", "línea3\r"]   -> "\r" queda pegado
 | `None` | `None` | `null` |
 
 Ver también los capítulos sobre listas/tuplas y diccionarios/conjuntos para las estructuras de datos compuestas.
+## Las trampas
 
----
+| Trampa | Consecuencia |
+|---|---|
+| Confundir `==` e `is` | Dos objetos con contenido idéntico no son necesariamente el mismo objeto en memoria |
+| Llamar a `texto.upper()` sin reasignar | `texto` no cambia: una cadena es inmutable |
+| `palabras.join(", ")` en lugar de `", ".join(palabras)` | Es el separador quien llama a `.join()` |
+| `.split("\n")` en un texto con fines de línea de Windows | Un `\r` queda pegado a las líneas |
+| Una llave sin duplicar para mostrarla en una f-string | Se lee como el comienzo o el final de una expresión |
 
-## 📋 Resumen
+## Buenas prácticas
+
+| Buena práctica | Por qué |
+|---|---|
+| `is None` en lugar de `== None` | `==` puede ser redefinido por una clase |
+| Las f-strings en lugar de la concatenación para insertar una variable | Más legible |
+| `{valor!r}` en un mensaje de error | Se ve el valor exacto recibido |
+| `.splitlines()` para dividir un texto en líneas | Funciona con `\n` y `\r\n` |
+
+## Lo que hay que recordar
 
 | | |
 |---|---|
-| **Para recordar** | Python es de tipado dinámico: una variable adopta el tipo de su valor, sin declaración previa, y puede cambiar de tipo. `==` compara el valor, `is` compara la identidad (el mismo objeto en memoria). |
+| **Para recordar** | Python es de tipado dinámico: una variable adopta el tipo de su valor, sin declaración previa, y puede cambiar de tipo. `==` compara el valor, `is` compara la identidad (el mismo objeto en memoria). En una f-string, `{{` y `}}` muestran una llave. |
 | **Herramientas utilizables** | `type()`/`isinstance()`, f-strings para la interpolación, `is None` para probar una ausencia de valor. |
-| **Trampas a evitar** | Confundir `==` e `is`: dos objetos con contenido idéntico no son necesariamente el mismo objeto en memoria. |
-| **Buenas prácticas** | Usar `is None` en lugar de `== None`; preferir las f-strings a la concatenación para insertar una variable en texto. |
