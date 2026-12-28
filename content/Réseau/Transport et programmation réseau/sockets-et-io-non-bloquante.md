@@ -6,6 +6,8 @@ order: 5
 
 Une fois [l'adressage réseau](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau) compris, il reste à savoir comment un **programme** échange concrètement des données avec un autre, potentiellement sur une machine distante. C'est le rôle d'une **socket** : un point de terminaison de communication réseau, manipulé par le programme comme un [descripteur de fichier](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) classique (on peut y lire et écrire), mais dont l'autre bout est un réseau plutôt qu'un fichier sur disque.
 
+Les [ports](/?c=reseau&s=transport-et-programmation-reseau&p=ports-et-sockets) et l'[ouverture d'une connexion TCP](/?c=reseau&s=transport-et-programmation-reseau&p=connexion-tcp) sont posés avant ce chapitre, ainsi que des [programmes complets en UDP et TCP](/?c=reseau&s=transport-et-programmation-reseau&p=echanger-en-udp-et-tcp).
+
 ## Le cycle de vie d'une socket serveur
 
 Créer un serveur réseau suit toujours la même séquence d'appels système :

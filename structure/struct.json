@@ -1895,8 +1895,28 @@
           "folder": "Transport et programmation réseau",
           "chapters": [
             {
+              "id": "ports-et-sockets",
+              "label": "Ports et sockets"
+            },
+            {
+              "id": "connexion-tcp",
+              "label": "Ouvrir et fermer une connexion TCP"
+            },
+            {
+              "id": "fiabilite-et-debit-tcp",
+              "label": "Accusés, retransmissions et débit de TCP"
+            },
+            {
+              "id": "echanger-en-udp-et-tcp",
+              "label": "Faire parler deux programmes"
+            },
+            {
               "id": "sockets-et-io-non-bloquante",
               "label": "Sockets et E/S non bloquante"
+            },
+            {
+              "id": "quic",
+              "label": "QUIC"
             }
           ]
         },
