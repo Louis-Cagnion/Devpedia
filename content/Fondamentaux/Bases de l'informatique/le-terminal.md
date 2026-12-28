@@ -80,6 +80,43 @@ Le nom exact des commandes change d'un shell à l'autre (`ls` sous [Bash](/?c=sh
 >
 > **Bonne pratique :** en cas de doute sur l'effet exact d'une option rencontrée dans une commande copiée en ligne, la chercher (`--help`, documentation) avant de l'exécuter, jamais après.
 
+## Sous Linux : `tty`, console et `pts`
+
+**`tty`** vient de *teletype*, le téléscripteur : une machine à écrire reliée à distance, qui imprimait les réponses. Le mot est resté. Pour Linux, un **terminal** est un endroit où le système écrit du texte et lit les touches, avec ou sans fenêtre.
+
+Chaque terminal a son fichier dans le dossier `/dev`, qui regroupe les [périphériques vus comme des fichiers](/?c=infrastructure-devops&s=systemes-d-exploitation&p=peripheriques-udev-et-debugfs) (écrire dans le fichier, c'est envoyer au périphérique).
+
+| Fichier | Quel terminal |
+|---|---|
+| `/dev/tty0` | la **console virtuelle** affichée en ce moment : un écran entièrement textuel, géré par le [noyau](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage) (le programme central du système), avec l'écran et le clavier de la machine |
+| `/dev/tty1`, `/dev/tty2`… | la première, la deuxième console virtuelle, etc. |
+| `/dev/ttyS0` | le premier [port série](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage#le-port-serie-et-sa-trame) (S pour *serial*) : une prise qui envoie les bits un par un |
+| `/dev/pts/0`, `/dev/pts/1`… | un **pseudo-terminal** : celui d'une fenêtre de terminal ou d'une connexion à distance |
+| `/dev/tty` | « mon terminal » : chaque programme y désigne celui auquel il est rattaché |
+
+Un pseudo-terminal est une paire de bouts reliés. La fenêtre tient l'un, le shell reçoit l'autre (`/dev/pts/N`) et s'y comporte comme devant un vrai terminal ([`pts(4)`](https://man7.org/linux/man-pages/man4/pts.4.html)).
+
+```text
+fenêtre de terminal  ◄──►  bout « maître »  │  /dev/pts/0  ◄──►  shell
+                           (côté fenêtre)   │  (côté programme)
+```
+
+La commande [`tty`](https://man7.org/linux/man-pages/man1/tty.1.html) affiche le fichier du terminal d'où l'on tape :
+
+```bash
+tty                          # affiche par exemple /dev/pts/0
+echo bonjour > /dev/pts/0    # « > » envoie « bonjour » dans ce fichier : il s'affiche
+tty < /dev/null              # entrée prise dans un fichier vide : affiche « pas un tty »
+```
+
+Dans la dernière ligne, `< /dev/null` remplace le clavier par `/dev/null`, un fichier toujours vide. En anglais, le message est `not a tty` : la commande n'est pas reliée à un terminal, comme un programme lancé automatiquement, sans personne devant.
+
+Le noyau peut aussi écrire ses messages sur un terminal choisi : le réglage `console=ttyS0`, passé à son démarrage, les envoie sur le port série ([la ligne de commande du noyau](/?c=infrastructure-devops&s=systemes-d-exploitation&p=amorcer-un-systeme-linux#la-ligne-de-commande-du-noyau)).
+
+> **Piège :** confondre `/dev/tty` et `/dev/tty0`. Le premier est le terminal du programme qui l'ouvre, le second la console affichée à l'écran de la machine.
+>
+> **Bonne pratique :** avant d'écrire dans un `/dev/pts/N`, lancer `tty` dans la fenêtre visée pour connaître son numéro.
+
 ## Colorer une sortie dans le terminal (codes d'échappement ANSI)
 
 Un programme peut afficher du texte en couleur (rouge pour signaler une erreur, vert pour un succès...). Ce n'est pas une fonctionnalité du shell : le programme envoie une **séquence d'échappement ANSI**, une suite de caractères spéciale que le terminal reconnaît et interprète comme un ordre de mise en forme, plutôt que comme du texte à afficher tel quel.
@@ -114,7 +151,7 @@ C'est le terminal qui interprète ces séquences, jamais le shell ni le langage 
 
 | | |
 |---|---|
-| **À retenir** | Le **terminal** affiche et transmet le texte tapé ; le **shell** l'interprète et l'exécute réellement. Une **commande** se compose d'un nom, d'options (`-x`) et d'arguments. Rien ne s'exécute avant `Entrée`. |
+| **À retenir** | Le **terminal** affiche et transmet le texte tapé ; le **shell** l'interprète et l'exécute réellement. Une **commande** se compose d'un nom, d'options (`-x`) et d'arguments. Rien ne s'exécute avant `Entrée`. Sous Linux, chaque terminal est un fichier de `/dev` (`tty`, `ttyS0`, `pts/N`), que la commande `tty` indique. |
 | **Outils utilisables** | Le terminal déjà installé sur votre système (voir tableau ci-dessus) : aucune installation supplémentaire n'est nécessaire pour commencer. |
 | **Pièges à éviter** | Confondre terminal et shell : changer l'apparence du terminal ne change jamais les commandes disponibles, qui dépendent uniquement du shell. Taper une commande copiée sans savoir ce qu'elle fait, surtout si elle modifie ou supprime des fichiers. |
 | **Bonnes pratiques** | Lire le résultat affiché après chaque commande avant d'en taper une autre. En cas de doute sur l'effet d'une commande trouvée en ligne, chercher ce qu'elle fait avant de l'exécuter, plutôt qu'après. |
