@@ -8,7 +8,7 @@ Um site clássico segue um modelo **cliente-servidor**: um servidor central hosp
 
 ```text
 Cliente-servidor :      Cliente A -->\
-                         Cliente B --> Servidor (unica fonte) --> cada cliente
+                         Cliente B --> Servidor (única fonte) --> cada cliente
                          Cliente C -->/
 
 Ponto a ponto :          Par A <---> Par B
@@ -33,18 +33,18 @@ O conjunto de pares que trocam atualmente um mesmo recurso forma um **swarm** (l
 O recurso (frequentemente um arquivo) nunca é trocado como um bloco único: ele é dividido em **pedaços** (*pieces*) de tamanho fixo, cada um acompanhado de um hash (veja a noção de hash em [Senhas e hashing seguro](/?c=authentification&s=fondamentaux&p=mots-de-passe-et-hachage) para o princípio geral) que permite verificar sua integridade assim que é recebido.
 
 ```text
-Arquivo completo :  [ pedaco 1 | pedaco 2 | pedaco 3 | pedaco 4 | ... ]
+Arquivo completo :  [ pedaço 1 | pedaço 2 | pedaço 3 | pedaço 4 | ... ]
 
-Um par pode baixar o pedaco 3 do par A,
-o pedaco 1 do par B, em paralelo,
-e depois reenviar imediatamente o pedaco 3 a um par C que ainda nao o tem.
+Um par pode baixar o pedaço 3 do par A,
+o pedaço 1 do par B, em paralelo,
+e depois reenviar imediatamente o pedaço 3 a um par C que ainda não o tem.
 ```
 
 Essa divisão permite duas coisas ao mesmo tempo: baixar vários pedaços em paralelo a partir de pares diferentes (mais rápido que uma única fonte), e detectar imediatamente um pedaço corrompido ou modificado graças ao seu hash, sem esperar o fim do download completo.
 
 ## Encontrar pares: tracker e DHT
 
-Um par que entra em um swarm precisa primeiro saber quais outros pares o compõem:
+Um par que entra em um swarm precisa primeiro saber quais outros pares o compõem. É uma forma de [descoberta](/?c=reseau&s=services-reseau&p=decouverte-de-services), na escala da Internet:
 
 | Mecanismo | Princípio |
 |---|---|
@@ -52,6 +52,8 @@ Um par que entra em um swarm precisa primeiro saber quais outros pares o compõe
 | **DHT** (*Distributed Hash Table*) | Uma tabela de correspondência distribuída entre os próprios pares, que permite encontrar os pares de um swarm sem depender de um tracker central |
 
 Um **magnet link** é uma simples referência (um identificador único do recurso) que permite entrar em um swarm diretamente via o DHT, sem precisar baixar antes um arquivo que descreva o recurso.
+
+Dois pares situados cada um atrás de um roteador doméstico têm dificuldade em se conectar diretamente: veja a [tradução de endereços (NAT)](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat).
 
 ## O incentivo a retribuir: choke/unchoke
 
@@ -63,11 +65,26 @@ O princípio P2P também atende a necessidades de distribuição em larga escala
 
 ---
 
-## 📋 Recapitulando
+## As armadilhas
 
-| | |
+| Armadilha | Por quê | Boa prática |
+|---|---|---|
+| Tomar o tracker por um hospedeiro | Ele coloca os pares em contato sem servir o recurso | Distinguir diretório e fonte dos dados |
+| Redistribuir um pedaço sem verificá-lo | Um dado corrompido se propaga no swarm | Verificar o hash já na recepção |
+| Receber sem nunca reenviar | A maioria dos pares acaba fazendo *choke* desse par | Deixar o envio ativo |
+
+## Boas práticas
+
+- Verificar o hash de cada pedaço recebido antes de redistribuí-lo.
+- Escolher um tracker para um swarm simples de administrar.
+- Escolher um DHT para não depender de nenhum servidor central.
+
+## O que reter
+
+| A reter | Detalhe |
 |---|---|
-| **Para lembrar** | Uma rede ponto a ponto faz de cada participante ao mesmo tempo um cliente e um servidor. O swarm reúne os pares que trocam um recurso dividido em pedaços verificados por hash; um tracker ou um DHT permite encontrar esses pares. |
-| **Ferramentas utilizáveis** | Um tracker para um swarm simples de administrar; um DHT para não depender de nenhum servidor central. |
-| **Armadilhas a evitar** | Confundir o papel do tracker (que apenas coloca em contato) com o de um hospedeiro clássico (que serve ele mesmo o recurso). |
-| **Boas práticas** | Verificar o hash de cada pedaço recebido antes de redistribuí-lo, para nunca propagar um dado corrompido. |
+| Par | Cada participante é ao mesmo tempo cliente e servidor |
+| Swarm | Conjunto dos pares que trocam um mesmo recurso |
+| Pedaços | O recurso é dividido, cada pedaço se verifica pelo seu hash |
+| Encontrar pares | Um tracker (servidor central) ou um DHT (tabela distribuída) |
+| Incentivo | Cada par envia com prioridade a quem mais lhe retribui |

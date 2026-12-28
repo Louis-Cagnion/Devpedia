@@ -6,6 +6,8 @@ order: 5
 
 Uma vez compreendido [o endereçamento de rede](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau), falta entender como um **programa** troca dados concretamente com outro, possivelmente em uma máquina remota. Esse é o papel de uma **socket**: um ponto de extremidade de comunicação de rede, manipulado pelo programa como um [descritor de arquivo](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs) clássico (é possível ler e escrever nele), mas cuja outra ponta é uma rede em vez de um arquivo em disco.
 
+As [portas](/?c=reseau&s=transport-et-programmation-reseau&p=ports-et-sockets) e a [abertura de uma conexão TCP](/?c=reseau&s=transport-et-programmation-reseau&p=connexion-tcp) são apresentadas antes deste capítulo, assim como [programas completos em UDP e TCP](/?c=reseau&s=transport-et-programmation-reseau&p=echanger-en-udp-et-tcp).
+
 ## O ciclo de vida de uma socket servidora
 
 Criar um servidor de rede sempre segue a mesma sequência de chamadas de sistema:

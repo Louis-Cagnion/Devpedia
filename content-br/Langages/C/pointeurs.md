@@ -81,6 +81,8 @@ printf("%d\n", **ptrPtr); // 25 -> desreferência duas vezes: ptrPtr -> ptr -> i
 Em C, os argumentos são passados **por valor** (uma cópia) por padrão: uma função então não pode modificar a variável original do chamador, exceto passando diretamente o endereço dessa variável:
 
 ```c
+#include <stdio.h>                 // para printf
+
 void incrementar(int *numero)
 {
     (*numero)++; // modifica o valor no endereço apontado, portanto a variável original
@@ -127,6 +129,90 @@ if (ptr != NULL) {
 
 > **Nota:** um ponteiro que apontava para uma zona de memória liberada (`free()`, veja [O gerenciamento de memória](/?c=langages-de-programmation&s=c&p=memoire)) é chamado de **dangling pointer**. Desreferenciá-lo é um bug clássico (*use-after-free*): a memória pode parecer ainda conter o valor correto por coincidência, até ser reutilizada em outro lugar.
 
+### Depois do `free`: uma variável `static` mantém o endereço antigo
+
+[`free()`](/?c=langages&s=c&p=memoire#liberar-a-memoria-free) devolve o bloco ao sistema de memória, mas **não modifica o ponteiro**: ele continua contendo o mesmo endereço, e o teste `if (!ptr)` o considera válido.
+
+O caso é traiçoeiro com uma variável local [`static`](/?c=langages&s=c&p=headers#static-em-uma-variavel-local-duracao-de-armazenamento-estatica), que mantém seu valor de uma chamada para a outra. Aqui a função só aloca na primeira chamada.
+
+```c
+#include <stdio.h>                       // para printf
+#include <stdlib.h>                      // para malloc e free
+#include <string.h>                      // para strcpy
+
+// Retorna sempre o mesmo buffer, alocado na primeira chamada
+static char *buffer_compartilhado(void)
+{
+    static char *ptr;                    // vale NULL na primeira chamada
+
+    if (!ptr) {                          // verdadeiro só se ptr vale NULL
+        ptr = malloc(16);                // reserva 16 bytes
+        if (!ptr)
+            return NULL;                 // falha de malloc
+        strcpy(ptr, "bom dia");          // preenche o buffer
+    }
+    return ptr;                          // o mesmo endereço em cada chamada seguinte
+}
+
+int main(void)
+{
+    char *a = buffer_compartilhado();    // primeira chamada: alocação
+
+    if (!a)
+        return 1;
+    printf("%s\n", a);                   // bom dia
+    free(a);                             // bloco liberado, mas ptr mantém seu endereço
+    char *b = buffer_compartilhado();    // !ptr é falso: endereço antigo retornado
+    printf("%s\n", b);                   // leitura após a liberação
+    return 0;
+}
+```
+
+A última leitura é um *use-after-free*: sem ferramenta, ela exibiu caracteres ilegíveis na máquina de teste, sem mensagem de erro. Compilado com `-fsanitize=address` (veja [os sanitizers](/?c=qualite-performance-et-outils&s=qualite-et-architecture-du-code&p=sanitizers-et-tests-d-allocation)), o programa para em `heap-use-after-free`.
+
+A correção: a liberação passa por uma função que ela mesma recoloca a variável em `NULL`. Para isso, a variável sai da função.
+
+```c
+#include <stdio.h>                       // para printf
+#include <stdlib.h>                      // para malloc e free
+#include <string.h>                      // para strcpy
+
+static char *g_buffer;                   // privada a este arquivo, NULL no início
+
+static char *buffer_compartilhado(void)
+{
+    if (!g_buffer) {                     // nenhum bloco em uso
+        g_buffer = malloc(16);
+        if (!g_buffer)
+            return NULL;                 // falha de malloc
+        strcpy(g_buffer, "bom dia");
+    }
+    return g_buffer;
+}
+
+static void buffer_liberar(void)
+{
+    free(g_buffer);                      // devolve o bloco
+    g_buffer = NULL;                     // a próxima chamada realocará
+}
+
+int main(void)
+{
+    char *a = buffer_compartilhado();
+
+    if (!a)
+        return 1;
+    printf("%s\n", a);                   // bom dia
+    buffer_liberar();                    // a não deve mais ser usado
+    char *b = buffer_compartilhado();    // novo bloco
+    if (!b)
+        return 1;
+    printf("%s\n", b);                   // bom dia
+    buffer_liberar();                    // último bloco liberado
+    return 0;
+}
+```
+
 ## Comparar ponteiros: o endereço ou o valor?
 
 Com um ponteiro, há duas coisas distintas a comparar, e confundir as duas é uma fonte de erros:
@@ -154,7 +240,7 @@ Dois usos de `const` bem distintos, frequentemente confundidos:
 
 ```c
 const int *p1;       // p1 pode mudar de endereço, mas não modificar o valor apontado
-int *const p2 = &x;  // p2 não pode mais mudar de endereço, mas pode modificar o valor apontado
+int *const p2 = &x;  // p2: endereço fixo, valor apontado modificável
 ```
 
 | Escrita | O que é protegido |
@@ -163,7 +249,26 @@ int *const p2 = &x;  // p2 não pode mais mudar de endereço, mas pode modificar
 | `int *const p` | O **próprio ponteiro** não pode mais ser reatribuído após a inicialização |
 | `const int *const p` | Nem um, nem outro |
 
-## Resumo
+## As armadilhas
+
+| Armadilha | Consequência | O que fazer |
+|---|---|---|
+| Desreferenciar um ponteiro não inicializado ou `NULL` | Comportamento indefinido, muitas vezes uma falha | Inicializar com `NULL` e testar |
+| Confundir `p1 == p2` e `*p1 == *p2` | Comparam-se endereços em vez dos valores | Escolher o que se quer comparar |
+| Usar um ponteiro depois de seu `free()` (*dangling pointer*) | Leitura ou escrita em um bloco devolvido | Recolocá-lo em `NULL` |
+| Liberar o endereço guardado por uma variável `static` | A chamada seguinte o considera válido | Liberar e recolocar em `NULL` no mesmo lugar |
+
+## Boas práticas
+
+| Prática | Por quê |
+|---|---|
+| Inicializar com `NULL` todo ponteiro não usado e testá-lo antes de desreferenciar | Um endereço aleatório não se detecta |
+| Só passar o endereço de uma variável a uma função se ela precisar modificá-la | Do contrário, a variável fica protegida |
+| Proteger com `const` o que não deve mudar | O compilador recusa a modificação |
+
+## O que reter
+
+Um ponteiro armazena o endereço de memória de uma variável. `&` obtém um endereço, `*` desreferencia (acessa o valor apontado). Indexar um array (`tab[i]`) é estritamente equivalente a `*(tab + i)`.
 
 | Notação | Significado |
 |---|---|
@@ -173,11 +278,4 @@ int *const p2 = &x;  // p2 não pode mais mudar de endereço, mas pode modificar
 | `ptr + 1` | Endereço seguinte, deslocado de `sizeof(tipo)` bytes |
 | `NULL` | Ponteiro que não aponta para nada válido |
 
-Veja também [O gerenciamento de memória](/?c=langages-de-programmation&s=c&p=memoire) (`malloc`/`free`), que se apoia diretamente nessas noções.
-
-| | |
-|---|---|
-| **Para lembrar** | Um ponteiro armazena o endereço de memória de uma variável. `&` obtém um endereço, `*` desreferencia (acessa o valor apontado). Indexar um array (`array[i]`) é estritamente equivalente a `*(array + i)`. |
-| **Ferramentas utilizáveis** | Ponteiros de ponteiro, ponteiros de função, `const` para proteger o valor apontado e/ou o próprio ponteiro. |
-| **Armadilhas a evitar** | Desreferenciar um ponteiro não inicializado ou `NULL`; confundir comparação de endereços (`p1 == p2`) e de valores apontados (`*p1 == *p2`); usar um ponteiro depois de seu `free()` (dangling pointer). |
-| **Boas práticas** | Inicializar todo ponteiro não usado com `NULL` e testá-lo antes de desreferenciar; passar o endereço de uma variável a uma função apenas quando ela realmente precisa modificá-la. |
+Os ponteiros de ponteiro, os ponteiros de função e `const` (no valor apontado, no ponteiro, ou em ambos) completam essas ferramentas. Veja também [O gerenciamento de memória](/?c=langages&s=c&p=memoire) (`malloc`/`free`), que se apoia diretamente nessas noções.

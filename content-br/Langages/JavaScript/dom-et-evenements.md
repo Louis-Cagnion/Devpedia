@@ -40,8 +40,33 @@ const novoCard = document.createElement("div");
 novoCard.textContent = "Novo card";
 novoCard.classList.add("card");
 
+// appendChild: adiciona o card no fim dos filhos do elemento "lista"
 document.querySelector("#lista").appendChild(novoCard);
 ```
+
+### `appendChild` move um elemento já colocado
+
+Um nó tem **um único pai**. Passar a `appendChild` um elemento já presente na página portanto não o duplica: ele sai do lugar antigo e vai para o novo. `append` e `prepend` (veja [os HTMLElements](/?c=langages&s=javascript&p=html-elements)) fazem o mesmo.
+
+```html
+<ul id="a-fazer"><li id="tarefa">Arrumar</li></ul>  <!-- a tarefa sai daqui -->
+<ul id="feito"></ul>                                <!-- lista vazia no início -->
+```
+
+```javascript
+const tarefa = document.querySelector("#tarefa");  // o elemento já na página
+const feito = document.querySelector("#feito");    // seu futuro pai
+
+feito.appendChild(tarefa);   // move a tarefa: "a-fazer" agora está vazia
+tarefa.parentElement.id;     // "feito": um único pai, o novo
+```
+
+| Necessidade | O que escrever | Resultado |
+|---|---|---|
+| Mover o elemento | `feito.appendChild(tarefa)` | O mesmo elemento muda de lugar e mantém seus listeners de eventos (veja mais abaixo) |
+| Mantê-lo e adicionar uma cópia | `feito.appendChild(tarefa.cloneNode(true))` | Dois elementos; a cópia não tem os listeners colocados por `addEventListener`, e repete o mesmo `id`, a ser mudado |
+
+`cloneNode(true)` fabrica uma cópia do elemento com todo o seu conteúdo.
 
 ## Escutar eventos
 
@@ -65,7 +90,7 @@ botao.addEventListener("click", (evento) => {
 
 ```javascript
 document.querySelector("form").addEventListener("submit", (evento) => {
-    evento.preventDefault();   // impede o recarregamento de página padrão de um formulário
+    evento.preventDefault();   // impede o recarregamento de página do formulário
     console.log("Formulário interceptado pelo JavaScript");
 });
 ```
@@ -167,6 +192,31 @@ async function copiar(texto) {
 
 > **Boa prática:** sempre escutar `fullscreenchange` para ressincronizar o estado da interface (texto do botão, ícone) com o estado real da tela cheia, em vez de supor que só o botão da própria página pode alterá-lo.
 
+## O que o recarregamento de uma página apaga
+
+O **estado** de uma página é o conjunto de valores que ela guarda em um dado instante: a pontuação de um jogo, a posição dos personagens, um formulário preenchido pela metade. Uma [variável](/?c=fondamentaux&s=bases-de-l-informatique&p=la-variable) vive na **memória da página**: recarregar a página (`F5`) a destrói, e o script recomeça da primeira linha.
+
+```javascript
+let pontos = 0;                           // variável: na memória da página
+pontos = 42;                              // a partida avança
+localStorage.setItem("pontos", pontos);   // cópia escrita no armazenamento do navegador
+location.reload();                        // recarrega a página: todo o script recomeça
+
+// Depois do recarregamento, a primeira linha devolveu pontos a 0.
+// Para recuperar a partida, a primeira linha precisa reler a cópia:
+// let pontos = Number(localStorage.getItem("pontos"));   // 42, ou 0 se nada foi escrito
+```
+
+`Number()` converte o texto lido em número. Não confunda esse estado com o **cache** do navegador, que é sua reserva de cópias dos arquivos baixados (um script, uma folha de estilo) para não precisar pedi-los de novo (veja [o servidor local](/?c=fondamentaux&s=bases-de-l-informatique&p=serveur-local-de-developpement)).
+
+| Onde está o dado | O que ele contém | Depois de um recarregamento |
+|---|---|---|
+| Memória da página | As variáveis, os elementos modificados pelo script | Perdido |
+| Cache do navegador | Cópias de arquivos, não o estado do programa | As cópias permanecem |
+| Armazenamento do navegador ou servidor | O que o código escreveu ali de propósito | Conservado |
+
+Para manter um estado, é preciso portanto escrevê-lo em algum lugar que sobreviva: em um servidor, ou no armazenamento do navegador descrito abaixo.
+
 ## Armazenamento persistente no navegador: `sessionStorage` e `localStorage`
 
 Dois mecanismos integrados no navegador para conservar um dado de texto (chave/valor) após recarregar a página, sem base de dados nem servidor:
@@ -208,13 +258,30 @@ Um `Blob` (*Binary Large OBject*) representa dados brutos (texto, binário) como
 
 > **Boa prática:** sempre chamar `URL.revokeObjectURL()` uma vez terminado o seu uso: o navegador nunca libera essa URL temporária por conta própria.
 
----
+## As armadilhas
 
-## 📋 Recapitulando
+| Armadilha | Por que é um problema | O que fazer |
+|---|---|---|
+| Atribuir um dado do usuário a `innerHTML` | Falha XSS | `textContent` |
+| Prender um listener a cada elemento individualmente | Os elementos adicionados dinamicamente depois não têm nenhum | Delegar a um ancestral estável |
+| Achar que `appendChild` copia um elemento já colocado | Ele o move: o lugar antigo fica vazio | `cloneNode(true)` para obter uma cópia |
+| Supor que só o botão da página muda a tela cheia | Esc ou um atalho também saem dela | Escutar `fullscreenchange` |
+| Escutar `toggle` sem a fase de captura | Ele nunca faz bubbling | `true` como 3º argumento |
+| Chamar de "cache" o estado de um programa em execução | O cache guarda arquivos, não as variáveis: o estado desaparece no recarregamento | Escrever o estado no armazenamento do navegador ou em um servidor |
+| Guardar um token sensível em `sessionStorage`/`localStorage` | Legível por qualquer script (XSS) | Não colocá-lo ali sem medir o risco |
+
+## Boas práticas
+
+| Boa prática | Por quê |
+|---|---|
+| Usar a delegação de eventos (listener em um ancestral estável) | Cobre os elementos adicionados dinamicamente |
+| Preferir `replaceState` a `pushState` para sincronizar a URL com um estado já exibido | O histórico de navegação não fica poluído |
+| Sempre envolver `clipboard.writeText()` em um `try`/`catch` | A permissão pode ser recusada |
+| Sempre chamar `URL.revokeObjectURL()` depois de iniciar um download de `Blob` | A memória é liberada |
+
+## O que reter
 
 | | |
 |---|---|
-| **Para lembrar** | O DOM representa uma página HTML na forma de árvore manipulável. `querySelector`/`addEventListener` selecionam e reagem às interações; um evento se propaga dos filhos para os pais (*bubbling*), salvo algumas exceções (`toggle`, `focus`, `blur`, `scroll`) que exigem a fase de captura. |
-| **Ferramentas utilizáveis** | `querySelector`/`querySelectorAll`, `addEventListener`, `classList`, `preventDefault()`, `history.pushState`/`replaceState`, `requestFullscreen()`/`navigator.clipboard.writeText()`, `sessionStorage`/`localStorage`, `Blob`/`URL.createObjectURL()`. |
-| **Armadilhas a evitar** | Atribuir um dado do usuário a `innerHTML` (falha XSS); anexar um listener a cada elemento individual em vez de delegar, o que quebra para elementos adicionados dinamicamente depois; esquecer `fullscreenchange` e supor que só o botão da própria página muda a tela cheia; escutar `toggle` sem a fase de captura (`true` como 3º argumento), já que nunca borbulha; armazenar um token sensível em `sessionStorage`/`localStorage`, legível por qualquer script (XSS). |
-| **Boas práticas** | Usar a delegação de eventos (listener em um ancestral estável) em vez de um listener por elemento, especialmente se elementos forem adicionados dinamicamente. Preferir `replaceState` a `pushState` para sincronizar a URL com um estado já exibido na tela, sem poluir o histórico de navegação. Sempre envolver `clipboard.writeText()` em um `try`/`catch`. Sempre chamar `URL.revokeObjectURL()` uma vez iniciado um download `Blob`. |
+| **Para lembrar** | O DOM representa uma página [HTML](/?c=langages-de-balisage&s=html&p=html) na forma de árvore manipulável. `querySelector`/`addEventListener` selecionam e reagem às interações; um evento se propaga dos filhos para os pais (*bubbling*), salvo algumas exceções (`toggle`, `focus`, `blur`, `scroll`) que exigem a fase de captura. Um elemento tem um único pai: `appendChild` move aquele que já está colocado. As variáveis de uma página se perdem no recarregamento. |
+| **Ferramentas utilizáveis** | `querySelector`/`querySelectorAll`, `addEventListener`, `classList`, `appendChild`, `cloneNode`, `preventDefault()`, `history.pushState`/`replaceState`, `requestFullscreen()`/`navigator.clipboard.writeText()`, `sessionStorage`/`localStorage`, `Blob`/`URL.createObjectURL()`. |

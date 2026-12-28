@@ -114,6 +114,21 @@ O seletor mais específico vence, independentemente da ordem de escrita no arqui
 
 Com especificidade estritamente igual, a regra declarada **por último** no arquivo (ou no último arquivo carregado) prevalece.
 
+É a ordem **na folha de estilo** que conta, nunca a ordem das classes no atributo `class` da tag. Uma classe sem nenhuma regra não aplica nada: o elemento mantém o estilo vindo de suas outras classes.
+
+```html
+<p class="mensagem erro">A</p>    <!-- vermelho -->
+<p class="erro mensagem">B</p>    <!-- vermelho também: a ordem aqui não conta -->
+<p class="mensagem alerta">C</p>  <!-- preto: nenhuma regra visa "alerta" -->
+```
+
+```css
+.mensagem { color: black; }   /* cor de base */
+.erro { color: red; }         /* mesma especificidade, escrita depois: vence */
+```
+
+Uma cor que não muda muitas vezes vem daí: a regra tem um nome diferente da classe colocada no elemento.
+
 ## A herança: algumas propriedades se transmitem, outras não
 
 ```css
@@ -126,13 +141,26 @@ body {
 
 As propriedades ligadas ao **texto** (`color`, `font-family`, `font-size`, `line-height`...) geralmente são herdadas por padrão; as propriedades ligadas à **caixa** (`border`, `margin`, `padding`, `background`...) nunca são: é um mecanismo distinto da cascata, embora interaja com ela (uma regra herdada tem a especificidade mais baixa possível, facilmente sobrescrita por qualquer regra diretamente aplicada ao elemento).
 
----
+## As armadilhas
 
-## 📋 Recapitulando
+| Armadilha | Por que é um problema | O que fazer |
+|---|---|---|
+| Abusar de `!important` | Ele atropela toda a cascata e torna o estilo difícil de sobrescrever | Reservá-lo a casos excepcionais |
+| Esquecer `.trim()` depois de `getPropertyValue()` | A string retornada mantém os espaços originais | Chamar `.trim()` |
+| Contar com a ordem das classes no atributo `class` | Só a ordem das regras na folha conta | Escrever a regra prioritária depois |
+| Escrever uma regra cujo nome difere da classe colocada | Nenhum erro, nenhum efeito | Comparar os dois nomes |
+
+## Boas práticas
+
+| Boa prática | Por quê |
+|---|---|
+| Reservar `!important` a casos excepcionais (sobrescrever um estilo de terceiros não controlado) | A cascata continua previsível |
+| Definir as cores e os espaçamentos recorrentes como variáveis em `:root` | Um único valor a mudar |
+| Ler essas variáveis em JavaScript em vez de duplicar as cores no código | Uma renderização Canvas/SVG fica sincronizada com a folha de estilo |
+
+## O que reter
 
 | | |
 |---|---|
-| **Para lembrar** | As variáveis CSS (`--nome`, lidas via `var()`) evitam repetir um valor. Diante de um conflito entre regras, a cascata decide nesta ordem: `!important` > especificidade > ordem de escrita. A herança (texto sim, caixa não) é um mecanismo distinto que interage com a cascata. |
-| **Ferramentas utilizáveis** | `:root` para variáveis globais, `var(--nome, valor-de-reserva)`, `color-mix(in srgb, ...)` para derivar uma variante de cor, `elemento.style.setProperty()` para modificá-las em JavaScript, `getComputedStyle().getPropertyValue()` para lê-las. |
-| **Armadilhas a evitar** | Abusar de `!important`: ele ignora toda a cascata e torna o estilo difícil de sobrescrever depois. Esquecer `.trim()` após `getPropertyValue()`: a string retornada mantém seus espaços originais. |
-| **Boas práticas** | Reservar `!important` para casos excepcionais (sobrescrever um estilo de terceiros não controlado); definir cores/espaçamentos recorrentes como variáveis em `:root` em vez de repeti-los; ler essas variáveis a partir do JS em vez de duplicar as cores direto no código, para que uma renderização Canvas/SVG continue sincronizada com a folha de estilo. |
+| **Para lembrar** | As variáveis CSS (`--nome`, lidas via `var()`) evitam repetir um valor. Diante de um conflito entre regras, a cascata decide nesta ordem: `!important` > especificidade > ordem de escrita na folha de estilo (a última vence). A herança (texto sim, caixa não) é um mecanismo distinto que interage com a cascata. |
+| **Ferramentas utilizáveis** | `:root` para variáveis globais, `var(--nome, valor-de-reserva)`, `color-mix(in srgb, ...)` para derivar uma variante de cor, `elemento.style.setProperty()` para modificá-las em [JavaScript](/?c=langages-de-programmation&s=javascript&p=javascript), `getComputedStyle().getPropertyValue()` para lê-las. |

@@ -17,6 +17,7 @@ Este capítulo explica o que a verificação controla, por que somos tentados a 
 | [As opções equivalentes](#o-mesmo-desligamento-em-cada-ferramenta) | Como a desativação se escreve em cada ferramenta? |
 | [Um exemplo em um framework PHP](#um-exemplo-em-um-framework-php-drupal-e-guzzle) | Como ela se parece em um projeto real? |
 | [As boas soluções](#as-boas-solucoes) | O que fazer no lugar, e como detectar o esquecimento? |
+| [Uma máquina sem autoridades de certificação](#uma-maquina-sem-autoridades-de-certificacao) | O que fazer quando o sistema não tem nenhum repositório de confiança? |
 
 ## O que a verificação TLS garante
 
@@ -73,7 +74,7 @@ A opção não é escrita por má intenção. Ela quase sempre aparece no moment
 | Certificado **expirado** em um servidor de teste ou interno | `certificate has expired` | Ninguém renovou o certificado | A renovação depende de outro serviço, e a entrega é amanhã |
 | Chamada por um **endereço IP** ou um apelido | `no alternative certificate subject name matches...` | O certificado foi emitido para outro nome | O nome certo ainda não está no DNS (o diretório que traduz um nome em endereço) |
 | Rede corporativa com um **proxy** (um intermediário por onde passam todas as chamadas) que inspeciona o tráfego | `certificate verify failed` | O proxy reemite os próprios certificados, que a ferramenta não conhece (veja [a nota sobre o proxy TLS](/?c=infrastructure-devops&s=infrastructure&p=environnement-local-php-sql-server#nota-um-proxy-corporativo-pode-deixar-o-composer-lento-sem-bloquea-lo)) | Todas as chamadas falham de uma vez |
-| Repositório de confiança antigo (sistema antigo, contêiner mínimo) | `unable to get local issuer certificate` | A CA que assinou o certificado não está na lista | O site funciona no navegador, não no script |
+| Repositório de confiança antigo ou [ausente](#uma-maquina-sem-autoridades-de-certificacao) (sistema antigo, contêiner mínimo) | `unable to get local issuer certificate` | A CA que assinou o certificado não está na lista | O site funciona no navegador, não no script |
 
 Em cada um desses casos, a opção que desliga a verificação **suprime o controle** em vez de **corrigir a causa**. O erro desaparece, como uma luz de alerta que se desligaria em vez de consertar o motor. E a opção, uma vez escrita, tem a má tendência de ficar: ela é copiada para outro arquivo, aprovada na revisão sem comentário e enviada à produção. O teste que passa no desenvolvimento passa também em produção, inclusive quando não deveria.
 
@@ -577,6 +578,7 @@ Cada ferramenta tem o seu nome para a mesma ideia. A tabela indica também **at�
 | `curl` | `curl -k` ou `curl --insecure` | Uma chamada | `curl --cacert arquivo.pem` ([manual do curl](https://curl.se/docs/manpage.html)) |
 | Python `requests` | `requests.get(url, verify=False)` | Uma chamada | `verify="arquivo.pem"` ([documentação do requests](https://requests.readthedocs.io/en/latest/user/advanced/#ssl-cert-verification)) |
 | Python (módulo `ssl`) | `contexto.check_hostname = False` depois `contexto.verify_mode = ssl.CERT_NONE` | Todas as chamadas que usam esse contexto | `ssl.create_default_context(cafile="arquivo.pem")` ([módulo `ssl`](https://docs.python.org/3/library/ssl.html)) |
+| Python (ajuste global) | `ssl._create_default_https_context = ssl._create_unverified_context` | As chamadas HTTPS de `urllib.request` feitas sem contexto, em **todo o programa** ([detalhe](#em-python-o-ajuste-que-desliga-o-programa-inteiro)) | `urlopen(endereco, context=ssl.create_default_context(cafile="arquivo.pem"))` |
 | Node.js (variável) | `NODE_TLS_REJECT_UNAUTHORIZED=0` | **Todo o processo** | `NODE_EXTRA_CA_CERTS=arquivo.pem` ([opções do Node.js](https://nodejs.org/api/cli.html#node_extra_ca_certsfile)) |
 | Node.js (código) | `https.get({ rejectUnauthorized: false })` | Uma chamada (ou um agente compartilhado) | A opção `ca: conteúdo do certificado` da mesma requisição, lido por exemplo com `fs.readFileSync("arquivo.pem")` ([módulo `https`](https://nodejs.org/api/https.html)) |
 | PHP, extensão cURL | `CURLOPT_SSL_VERIFYPEER` como `false` e `CURLOPT_SSL_VERIFYHOST` como `0` | Uma chamada | `CURLOPT_CAINFO` (o arquivo de CA, veja [`curl_setopt`](https://www.php.net/curl_setopt)) |
@@ -737,7 +739,7 @@ A regra geral: **corrigir a causa do erro, não suprimi-lo**. Cada caso da tabel
 | Certificado expirado | **Renovar**, e sobretudo **automatizar** a renovação: a [Let's Encrypt](https://letsencrypt.org/docs/) emite gratuitamente certificados de uma CA reconhecida, renováveis por um programa graças ao protocolo **ACME** (uma troca padronizada entre o servidor e a CA) |
 | Nome que não corresponde | Chamar o servidor **pelo nome do certificado**, ou obter um certificado que contenha o nome realmente usado (o SAN) |
 | Proxy corporativo que reemite os certificados | Acrescentar a **CA do proxy** (fornecida pela equipe de TI) ao repositório de confiança da ferramenta, em vez de desligar tudo. Com `NODE_EXTRA_CA_CERTS`, ela se acrescenta; com `--cacert` ou `verify=`, o arquivo substitui a lista (veja [acrescentar ou substituir](#acrescentar-ou-substituir-o-que-faz-cada-opcao-de-confianca)): é preciso então copiar nele também as CAs públicas |
-| Repositório de confiança antigo | Atualizar o pacote de CAs do sistema ou da imagem do contêiner |
+| Repositório de confiança antigo | Atualizar o pacote de CAs do sistema ou da imagem do contêiner; se não houver nenhum, [instalar o repositório](#uma-maquina-sem-autoridades-de-certificacao) |
 | Chamada a um parceiro que apresenta um certificado fixo conhecido | **Fixar** a impressão digital dele, além da verificação normal |
 
 ### Fixar: o que isso traz e o que custa
@@ -798,6 +800,68 @@ Os seis padrões desligados são encontrados; o arquivo correto (`verify=True`) 
 
 Por fim, três indícios de execução que não devem ser ignorados: o `InsecureRequestWarning` do Python, o aviso do Node.js sobre `NODE_TLS_REJECT_UNAUTHORIZED`, e qualquer programa que aceite um certificado que um navegador recusaria.
 
+## Uma máquina sem autoridades de certificação
+
+Um sistema mínimo ou construído à mão (um contêiner reduzido, um [Linux montado pacote por pacote](/?c=infrastructure-devops&s=systemes-d-exploitation&p=chaine-d-outils-et-paquets)) pode não ter nenhum repositório de confiança. Todos os downloads em `https` falham então, mesmo para sites irrepreensíveis: o Python exibe `CERTIFICATE_VERIFY_FAILED` com `unable to get local issuer certificate`. O servidor não tem culpa: o cliente não tem nenhuma CA à qual ligar o certificado dele.
+
+No Debian e no Ubuntu, o repositório já existe: o comando [`update-ca-certificates`](https://manpages.debian.org/stable/ca-certificates/update-ca-certificates.8.en.html) o fabrica em `/etc/ssl/certs/`. Em um sistema construído à mão, instala-se por conta própria.
+
+### Instalar o repositório de confiança
+
+O exemplo segue o [BLFS](https://www.linuxfromscratch.org/blfs/view/stable/postlfs/make-ca.html) (*Beyond Linux From Scratch*), um livro que manda instalar programas a partir das [fontes](/?c=infrastructure-devops&s=systemes-d-exploitation&p=installer-un-programme-depuis-les-sources). A lista de CAs usada é a da **Mozilla**, a fundação que desenvolve o navegador Firefox.
+
+| Ordem | Pacote | Papel |
+|---|---|---|
+| 1 | `libtasn1` | Biblioteca que lê o formato **ASN.1**, a notação em que os certificados são escritos |
+| 2 | `p11-kit` | Gerencia o repositório de confiança (comando `trust`); apoia-se em `libtasn1` e chama o `make-ca` |
+| 3 | `make-ca` | Baixa a lista da Mozilla e fabrica os repositórios |
+| 4 | `libpsl`, depois `curl` | O cliente HTTPS, e a [biblioteca que ele recomenda](/?c=git&p=remotes#https-exige-um-git-construido-com-curl) |
+
+```bash
+# a executar como administrador (root); -g (get): baixa a lista da Mozilla,
+# depois fabrica os repositórios, entre eles /etc/pki/tls/certs/ca-bundle.crt
+make-ca -g
+```
+
+Esses primeiros arquivos são baixados antes que o HTTPS possa ser verificado: confere-se cada um com uma [impressão digital publicada por outra fonte](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#de-onde-vem-a-referencia) (o BLFS dá uma soma MD5 na página de cada pacote).
+
+### Provar que o HTTPS é verificado
+
+```bash
+# -f: falha se o servidor responder com um erro; -s: silencioso; -S: mostra os erros
+# -o /dev/null: descarta a página recebida
+curl -fsS -o /dev/null https://curl.se/
+echo $?   # 0: a conexão funcionou, verificação incluída
+# consulta um repositório remoto sem copiar nada: exibe o identificador do último commit
+git ls-remote https://github.com/git/git HEAD
+```
+
+Nenhum dos dois comandos leva uma opção que desliga a verificação: o sucesso deles prova que o repositório foi encontrado e usado. `git ls-remote` exige um Git [construído com cURL](/?c=git&p=remotes#https-exige-um-git-construido-com-curl).
+
+### Em Python, o ajuste que desliga o programa inteiro
+
+Para baixar mesmo assim em uma máquina dessas, encontra-se esta linha:
+
+```python
+# ssl: o módulo TLS; urllib.request: um cliente HTTP que vem com o Python
+import ssl
+import urllib.request
+
+# PERIGOSO: daqui em diante, as chamadas HTTPS feitas sem contexto não verificam mais nada
+ssl._create_default_https_context = ssl._create_unverified_context
+# baixa o endereço (fictício) e salva o arquivo com o nome archive.tar.gz
+urllib.request.urlretrieve("https://example.org/archive.tar.gz", "archive.tar.gz")
+```
+
+| Ponto | O que é preciso saber |
+|---|---|
+| Efeito | Substitui a função que prepara a verificação padrão: um **contexto** (o conjunto dos ajustes TLS de uma conexão) que não confere nem a cadeia nem o nome. Essa substituição é descrita pela [PEP 476](https://peps.python.org/pep-0476/) (uma **PEP** é uma proposta de evolução do Python) |
+| O `_` inicial | Por [convenção](https://peps.python.org/pep-0008/), marca um nome de uso interno: o Python não garante que ele permaneça |
+| Risco | Não se sabe mais se o servidor que responde é o certo |
+| Compensação | Comparar o arquivo recebido com uma [soma de verificação obtida em outra fonte](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#de-onde-vem-a-referencia), depois instalar o repositório e retirar a linha |
+
+A busca com `grep` da seção anterior não encontra essa escrita: acrescente o padrão `_create_unverified_context`.
+
 ## As armadilhas
 
 | Armadilha | Por que é um problema | O que fazer |
@@ -812,6 +876,7 @@ Por fim, três indícios de execução que não devem ser ignorados: o `Insecure
 | Achar que um certificado autoassinado criptografa pior | A criptografia é a mesma; só falta a prova de identidade | Dar esse certificado em confiança ao cliente em questão |
 | Chamadas de servidor para servidor sem humano para ver um alerta | Nenhum aviso visível, ninguém desiste | Recusar em produção qualquer configuração com verificação desligada |
 | Não renovar o token que passou por uma conexão não verificada | Um token já lido por um terceiro continua válido | Renová-lo depois de corrigir a conexão |
+| Desligar a verificação porque a máquina não tem nenhuma CA | Tudo o que é baixado pode ter sido substituído | Instalar o repositório de confiança; enquanto isso, conferir cada arquivo com uma impressão digital de outra fonte |
 
 ## Boas práticas
 
@@ -831,6 +896,6 @@ Por fim, três indícios de execução que não devem ser ignorados: o `Insecure
 
 | | |
 |---|---|
-| **Para lembrar** | O TLS traz a confidencialidade, a integridade **e** a prova da identidade do servidor; só a verificação do certificado (cadeia até uma CA de confiança, nome, datas) traz a última. `curl -k`, `verify=False`, `NODE_TLS_REJECT_UNAUTHORIZED=0` e `verify => FALSE` não desligam a criptografia, mas essa prova: um terceiro colocado entre o cliente e o servidor (DNS corrompido, Wi-Fi, proxy) apresenta o próprio certificado, e lê ou altera tudo, sem que o cliente perceba nada. O laboratório mostrou isso: um segundo servidor, com um certificado diferente, leu um token enviado pelo cliente com verificação desligada, e foi recusado pelo cliente que conhecia o certificado correto. A boa resposta corrige a causa: dar o certificado de confiança (`--cacert`, `verify="arquivo.pem"`, `NODE_EXTRA_CA_CERTS`), renovar e automatizar (Let's Encrypt), corrigir o nome, acrescentar a CA do proxy, fixar uma chave. |
+| **Para lembrar** | O TLS traz a confidencialidade, a integridade **e** a prova da identidade do servidor; só a verificação do certificado (cadeia até uma CA de confiança, nome, datas) traz a última. `curl -k`, `verify=False`, `NODE_TLS_REJECT_UNAUTHORIZED=0` e `verify => FALSE` não desligam a criptografia, mas essa prova: um terceiro colocado entre o cliente e o servidor (DNS corrompido, Wi-Fi, proxy) apresenta o próprio certificado, e lê ou altera tudo, sem que o cliente perceba nada. O laboratório mostrou isso: um segundo servidor, com um certificado diferente, leu um token enviado pelo cliente com verificação desligada, e foi recusado pelo cliente que conhecia o certificado correto. A boa resposta corrige a causa: dar o certificado de confiança (`--cacert`, `verify="arquivo.pem"`, `NODE_EXTRA_CA_CERTS`), renovar e automatizar (Let's Encrypt), corrigir o nome, acrescentar a CA do proxy, instalar o repositório de confiança de um sistema que não tem nenhum, fixar uma chave. |
 | **Armadilhas a evitar** | « É só desenvolvimento »; uma variável de ambiente ou uma configuração comum que desliga todo o processo ou todo o site; silenciar o aviso; desligar só o controle do nome; fixar sem impressão digital de reserva; não renovar um token que passou por uma conexão não verificada. |
 | **Boas práticas** | Verificação ativa por padrão e lida na configuração; certificado ou CA dados ao cliente em vez de desligar tudo; renovação automática dos certificados; recusa de iniciar em produção se a verificação estiver desligada; busca dos padrões de desligamento na revisão de código e por análise estática; avisos da linguagem mantidos visíveis. |

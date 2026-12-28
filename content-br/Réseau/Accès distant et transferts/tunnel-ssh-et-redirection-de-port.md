@@ -40,7 +40,7 @@ ssh -N -L 9222:localhost:9222 usuario@servidor.exemplo.com.br
 |---|---|
 | `-L 9222:localhost:9222` | Escutar na porta 9222 da **minha** máquina e redirecionar para `localhost:9222` **visto do servidor** |
 | `-N` | Não executar nenhum comando no servidor: a sessão serve apenas ao túnel |
-| `usuario@servidor.exemplo.com.br` | Conta e máquina às quais se conecta por SSH (autenticação habitual, por chave ou senha) |
+| `usuario@servidor.exemplo.com.br` | Conta e máquina às quais se conecta por SSH (autenticação habitual, [por chave ou senha](/?c=reseau&s=acces-distant-et-transferts&p=ssh#as-chaves-do-usuario)) |
 
 Enquanto esse comando roda, um programa local que se conecta a `localhost:9222` está, na verdade, falando com o serviço do servidor. O cliente `ssh` já vem com o Windows 10 e 11, o Linux e o macOS ([manual do ssh](https://man.openbsd.org/ssh)).
 
@@ -55,6 +55,27 @@ Enquanto esse comando roda, um programa local que se conecta a `localhost:9222` 
 | `-L` (*local*) | Uma porta da **minha** máquina leva a uma porta do lado do servidor | Alcançar um banco de dados ou uma interface de administração do servidor |
 | `-R` (*remote*) | Uma porta do **servidor** leva a uma porta da minha máquina | Deixar um servidor alcançar um serviço que roda na minha casa, atrás de um roteador |
 | `-D` (*dynamic*) | Uma porta local vira um proxy SOCKS, que redireciona para qualquer destino | Fazer todo o tráfego de um navegador passar pelo servidor |
+
+## Alcançar uma máquina virtual QEMU
+
+Com a opção `-nic user` (uma placa de rede virtual em uma rede interna do QEMU), uma [máquina virtual](/?c=infrastructure-devops&s=administration-systeme&p=qemu-kvm-et-disques-qcow2) não é alcançável de fora. A regra `hostfwd` redireciona uma porta do **host** (a máquina real) para uma porta da VM, sem túnel SSH:
+
+```text
+# a acrescentar ao comando qemu-system-x86_64
+# TCP (o protocolo do SSH), porta 2222 do host (só 127.0.0.1) para a porta 22 da VM
+-nic user,hostfwd=tcp:127.0.0.1:2222-:22
+```
+
+A conexão é feita então a partir do host com `ssh -p 2222 alice@127.0.0.1` (`-p`: a porta, `alice`: a conta da VM). O endereço colocado antes de `2222` decide quem pode se conectar:
+
+| Regra | Escuta constatada no host (`ss -ltn`) | Quem pode se conectar |
+|---|---|---|
+| `hostfwd=tcp::2222-:22` (endereço vazio) | `0.0.0.0:2222` | Qualquer máquina da rede que alcance o host |
+| `hostfwd=tcp:127.0.0.1:2222-:22` | `127.0.0.1:2222` | Apenas o host |
+
+> **Armadilha:** copiar a forma curta `tcp::2222-:22` expõe o servidor SSH da VM a toda a rede.
+>
+> **Boa prática:** escrever `127.0.0.1`, depois conferir com `ss -ltn | grep 2222` (`ss -ltn` lista as portas em escuta, `grep` mantém as linhas que contêm `2222`).
 
 ## Armadilhas e limites
 
@@ -83,4 +104,4 @@ Do lado do servidor, o administrador pode proibir ou limitar os redirecionamento
 | **O que lembrar** | Um serviço que só escuta em `127.0.0.1` só é acessível a partir da própria máquina. `ssh -L porta_local:destino:porta_destino usuario@servidor` abre uma porta na sua máquina e a liga, por SSH, a um destino visto do servidor; `-R` faz o inverso, `-D` cria um proxy SOCKS. Apenas a porta 22 do servidor permanece aberta. |
 | **Ferramentas utilizáveis** | `ssh -N -L …` (túnel sem sessão), `-o ServerAliveInterval=30` (detecção de cortes), `autossh` (relançamento automático), `curl`, `netstat -ano` / `ss -ltn` (verificar um túnel e as portas ocupadas). |
 | **Armadilhas a evitar** | Achar que o `localhost` do meio designa a própria máquina. Escutar em `0.0.0.0` e expor um serviço sem autenticação a uma rede inteira. Esquecer que um túnel cai em silêncio. Uma porta local já ocupada. |
-| **Boas práticas** | Manter a escuta local padrão (`127.0.0.1`). Testar o túnel com uma requisição real. Vigiar a conexão (`ServerAliveInterval`). Restringir os redirecionamentos no servidor (`AllowTcpForwarding`, `PermitOpen`). |
+| **Boas práticas** | Manter a escuta local padrão (`127.0.0.1`). Testar o túnel com uma requisição real. Vigiar a conexão (`ServerAliveInterval`). Restringir os redirecionamentos no servidor (`AllowTcpForwarding`, `PermitOpen`). Com o QEMU, escrever `127.0.0.1` em `hostfwd`. |

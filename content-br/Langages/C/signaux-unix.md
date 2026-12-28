@@ -13,6 +13,7 @@ Um **sinal** é uma notificação assíncrona enviada a um processo: diferente d
 | `SIGINT` | Ctrl-C no teclado | Termina o processo |
 | `SIGTERM` | Pedido de parada limpa (`kill <pid>`) | Termina o processo |
 | `SIGKILL` | `kill -9 <pid>` | Termina o processo, **não pode ser interceptado** |
+| `SIGALRM` | Alarme programado por `alarm()` que venceu | Termina o processo |
 | `SIGCHLD` | Um processo filho termina | Ignorado por padrão |
 | `SIGUSR1` / `SIGUSR2` | Enviado manualmente por outro processo (`kill -SIGUSR1 <pid>`) | Termina o processo (mas previsto para ser redefinido) |
 
@@ -116,13 +117,81 @@ Um handler é executado interrompendo o código normal do programa, potencialmen
 
 `volatile sig_atomic_t` combina duas garantias necessárias aqui: `sig_atomic_t` assegura que a variável é lida e escrita em uma única operação indivisível (nunca meio modificada); `volatile` impede que o compilador otimize sua leitura supondo, erroneamente, que ela só pode mudar dentro do fluxo normal do programa.
 
----
+## Acordar a si mesmo: `alarm()` e `SIGALRM`
 
-## 📋 Recapitulando
+`alarm(n)` pede ao kernel (o núcleo do sistema operacional) que envie `SIGALRM` ao processo chamador em `n` segundos, sem bloquear o programa ([`alarm`](https://man7.org/linux/man-pages/man2/alarm.2.html)). Sem handler, esse sinal **mata** o processo; `sigaction()` substitui essa morte pela chamada de uma função.
+
+| Regra de `alarm()` | Consequência |
+|---|---|
+| Um único alarme pendente por processo | Uma nova chamada substitui o anterior e retorna os segundos que lhe restavam |
+| `alarm(0)` | Cancela o alarme pendente |
+| `fork()` | O filho não herda o alarme |
+| `execve()` | O alarme continua programado |
+
+O programa a seguir espera com `pause()`, uma chamada **bloqueante** (só devolve o controle quando chega um evento, aqui um sinal):
+
+```c
+#include <errno.h>
+#include <signal.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+static volatile sig_atomic_t g_tocou = 0;        // vira 1 quando o alarme tocou
+
+static void ao_alarme(int sig)
+{
+    (void)sig;                                   // número do sinal não usado
+    g_tocou = 1;                                 // única ação: anotar a chegada
+}
+
+int main(int argc, char **argv)
+{
+    struct sigaction sa;                         // comportamento desejado para o sinal
+    int              retorno;                    // o que pause() retornará
+
+    (void)argv;                                  // só a presença de um argumento importa
+    memset(&sa, 0, sizeof sa);                   // zera todos os campos
+    sa.sa_handler = ao_alarme;                   // função que substitui a morte
+    sigemptyset(&sa.sa_mask);                    // não bloqueia nenhum outro sinal
+    if (argc == 1)                               // com um argumento: não se instala nada
+        sigaction(SIGALRM, &sa, NULL);           // instala a função para SIGALRM
+    alarm(1);                                    // SIGALRM em 1 segundo
+    retorno = pause();                           // chamada bloqueante: espera um sinal
+    printf("pause() retorna %d, EINTR: %s, alarme: %d\n",
+           retorno,                              // -1 após um handler
+           errno == EINTR ? "sim" : "não",       // causa da falha
+           (int)g_tocou);                        // 1 se a função rodou
+    return 0;
+}
+```
+
+| Execução | Resultado observado |
+|---|---|
+| `./despertar` | `pause() retorna -1, EINTR: sim, alarme: 1` |
+| `./despertar padrao` | O processo morre antes do `printf`; o shell dá o código 142 (128 + 14, o número de `SIGALRM`) |
+
+Uma chamada bloqueante interrompida por um handler retorna `-1` e coloca `EINTR` (*interrupted*, "interrompido") em [`errno`](/?c=langages&s=c&p=appels-systeme-et-descripteurs#sinalizar-um-erro-errno), a variável que indica a causa de uma falha. É isso que permite limitar uma espera. A flag `SA_RESTART` de `sa_flags` faz, ao contrário, o kernel reiniciar certas chamadas: veja [chamada de sistema interrompida (EINTR)](/?c=langages&s=c&p=appel-systeme-interrompu-eintr). Aplicação a um processo filho longo demais: [limitar a duração de um filho](/?c=langages&s=c&p=processus#limitar-a-duracao-de-um-filho-com-alarm).
+
+## As armadilhas
+
+| Armadilha | Por quê | Solução |
+|---|---|---|
+| Chamar uma função não async-signal-safe (como `printf()`) em um handler | O estado interno que ela modificava pode ser corrompido | Levantar uma variável `sig_atomic_t` e agir fora do handler |
+| Achar que se pode interceptar `SIGKILL` ou `SIGSTOP` | O kernel proíbe | Fazer a limpeza no `SIGTERM` |
+| Programar um segundo alarme sem saber | Ele substitui o primeiro | Um alarme de cada vez |
+
+## Boas práticas
+
+| Boa prática | Por quê |
+|---|---|
+| Manter um handler mínimo (modificar uma única variável `sig_atomic_t`) | Única escrita segura diante de uma interrupção |
+| Tratar o sinal no loop principal, nunca no handler | Lá todas as funções podem ser usadas |
+| Preferir `sigaction()` a `signal()` | O reinício das chamadas interrompidas é escolhido explicitamente |
+
+## O que reter
 
 | | |
 |---|---|
-| **Para lembrar** | Um sinal interrompe um processo a qualquer momento para executar um handler, diferente de uma chamada de função clássica. `SIGUSR1`/`SIGUSR2` não têm sentido padrão e podem servir de canal de comunicação entre processos. |
-| **Ferramentas utilizáveis** | `signal()` para interceptar um sinal, `sigaction()` para um handler enriquecido (acesso ao PID do emissor via `siginfo_t`), `kill()` para enviar um, `volatile sig_atomic_t` para comunicar entre um handler e o resto do programa. |
-| **Armadilhas a evitar** | Chamar uma função não async-signal-safe (como `printf()`) dentro de um handler. |
-| **Boas práticas** | Manter um handler mínimo (modificar uma única variável `sig_atomic_t`) e tratar o sinal no loop principal do programa, nunca dentro do handler. |
+| **Para lembrar** | Um sinal interrompe um processo a qualquer momento para executar um handler, diferente de uma chamada de função clássica. `SIGUSR1`/`SIGUSR2` não têm sentido predefinido e podem servir de canal de comunicação entre processos. `alarm()` programa um `SIGALRM`, que mata o processo sem handler; com handler, a chamada bloqueante volta com `-1` e `EINTR` (sem `SA_RESTART`). |
+| **Ferramentas utilizáveis** | `signal()` para interceptar um sinal, `sigaction()` para um handler enriquecido (acesso ao PID do emissor via `siginfo_t`), `kill()` para enviar um, `alarm()` para se acordar, `volatile sig_atomic_t` para comunicar entre um handler e o resto do programa. |

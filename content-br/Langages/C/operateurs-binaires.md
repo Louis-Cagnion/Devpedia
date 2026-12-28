@@ -6,6 +6,29 @@ order: 19
 
 Os operadores binários (ou "bit a bit") trabalham diretamente sobre a representação binária dos inteiros, bit a bit. Em C, eles são usados todo dia sem que se pense nisso: as flags passadas às chamadas de sistema, as permissões de arquivo, ou até a otimização de cálculos simples se apoiam neles.
 
+## O hexadecimal: um dígito para 4 bits
+
+Um **bit** vale 0 ou 1. O **hexadecimal** é a escrita em base 16: seus dígitos são `0` a `9`, depois `A` a `F` para os valores de 10 a 15. Quatro bits têm exatamente 16 combinações, portanto **um dígito hexadecimal substitui 4 bits**. Em C, o prefixo `0x` anuncia essa escrita.
+
+| Hexa | Bits | Decimal | Hexa | Bits | Decimal |
+|---|---|---|---|---|---|
+| `0` | `0000` | 0 | `8` | `1000` | 8 |
+| `1` | `0001` | 1 | `9` | `1001` | 9 |
+| `2` | `0010` | 2 | `A` | `1010` | 10 |
+| `3` | `0011` | 3 | `B` | `1011` | 11 |
+| `4` | `0100` | 4 | `C` | `1100` | 12 |
+| `5` | `0101` | 5 | `D` | `1101` | 13 |
+| `6` | `0110` | 6 | `E` | `1110` | 14 |
+| `7` | `0111` | 7 | `F` | `1111` | 15 |
+
+Basta traduzir dígito por dígito.
+
+```c
+0xF     // 1111        = 15
+0x3C    // 0011 1100   = 60
+0x10    // 0001 0000   = 16
+```
+
 ## Os seis operadores
 
 | Operador | Nome | Efeito em cada bit |
@@ -24,10 +47,41 @@ unsigned char b = 10;  // 0000 1010
 a & b  // 0000 1000 = 8   -> bits presentes nos dois
 a | b  // 0000 1110 = 14  -> bits presentes em um ou outro
 a ^ b  // 0000 0110 = 6   -> bits presentes em apenas um dos dois
-~a     // 1111 0011 = 243 (em unsigned char)
+~a     // -13 em int; guardado em um unsigned char: 1111 0011 = 243
 ```
 
 > Não confundir `&` com `&&`, nem `|` com `||`. As versões duplas são os operadores **lógicos**: trabalham com valores verdadeiro/falso e retornam 0 ou 1. `1 & 2` vale `0` (nenhum bit em comum), enquanto `1 && 2` vale `1` (os dois valores são verdadeiros). Essa confusão é uma fonte de bugs silenciosos.
+
+## `&`, `^` e `~` em um `unsigned char`
+
+Um [`unsigned char`](/?c=langages&s=c&p=variables#os-caracteres-char) é um inteiro sem sinal (sem valores negativos) de um byte, ou seja, 8 bits: de `0x00` a `0xFF`. Antes de qualquer cálculo, o C o converte em `int` (32 bits na máquina de teste): é a **promoção inteira**.
+
+```c
+#include <stdio.h>                              // para printf
+
+int main(void)
+{
+    unsigned char a = 0x3C;                     // 0011 1100
+    unsigned char b = 0x0F;                     // 0000 1111
+
+    printf("%02X\n", a & b);                    // 0C: mantém só os 4 bits da direita
+    printf("%02X\n", a ^ b);                    // 33: inverte esses 4 bits
+    printf("%d\n", ~a);                         // -61: os 32 bits do int são invertidos
+    printf("%d\n", (unsigned char)~a);          // 195 (0xC3): só se mantêm 8 bits
+    printf("%zu %zu\n", sizeof a, sizeof ~a);   // 1 4: ~a é um int
+    return 0;                                   // sucesso
+}
+```
+
+`%02X` exibe em hexadecimal com 2 dígitos, e `(unsigned char)` é uma **conversão explícita** (*cast*) que traz o valor de volta a um byte. Consequência da promoção: `~a == 0xC3` é **falso**, o que `-Wextra` sinaliza com um aviso.
+
+| Expressão (`a = 0x3C`) | Efeito da máscara `0x0F` ou do operador | Resultado |
+|---|---|---|
+| `a & 0x0F` | Mantém os 4 bits da direita | `0x0C` |
+| `a ^ 0x0F` | Inverte os 4 bits da direita | `0x33` |
+| `(unsigned char)~a` | Inverte os 8 bits | `0xC3` |
+
+Para um inteiro sem sinal `n`, `n & 0xF` dá o mesmo resultado que `n % 16` (o resto da divisão por 16): `0x3C & 0xF` e `0x3C % 16` valem 12. Para um negativo, isso deixa de ser verdade: `-3 & 0xF` vale 13 e `-3 % 16` vale -3.
 
 ## Os deslocamentos
 
@@ -41,11 +95,11 @@ x << 3  // 0010 1000 = 40   (5 * 8)
 x >> 1  // 0000 0010 = 2    (5 / 2, arredondado para baixo)
 ```
 
-Os bits que saem da largura do tipo são **perdidos**; não é um erro, não há nenhum aviso:
+Os bits que saem da largura da variável que recebe o resultado são **perdidos**; com `-Wall -Wextra`, isso não é sinalizado:
 
 ```c
 unsigned char y = 200;  // 1100 1000
-y << 1                  // 1001 0000 = 144, e não 400: um bit caiu
+y = y << 1;             // 1001 0000 = 144, e não 400: um bit caiu
 ```
 
 **Duas armadilhas a conhecer:**
@@ -147,7 +201,27 @@ Escreva então o que expressa sua intenção: `n % 2 == 0` se você fala de pari
 
 > Atenção mesmo assim: `n % 2` e `n & 1` **não** são equivalentes para um `n` negativo em C (`-3 % 2` vale `-1`). É mais uma razão para reservar as operações binárias aos tipos sem sinal.
 
-## Resumo
+## As armadilhas
+
+| Armadilha | Consequência | O que fazer |
+|---|---|---|
+| Confundir `&` com `&&`, ou `\|` com `\|\|` | Resultado errado sem mensagem | Bit a bit ou lógico: escolher |
+| Comparar `~a` a um byte (`~a == 0xC3`) | Sempre falso: `~a` é um `int` | `(unsigned char)~a` |
+| Deslocar por um número de bits maior ou igual à largura do tipo | Comportamento indefinido | Verificar a quantidade deslocada |
+| Usar `>>` em um número com sinal negativo | Depende da implementação | Tipos sem sinal |
+| `__builtin_ctz(0)` ou `__builtin_clz(0)` | Resultado indefinido | Testar se a máscara não é nula |
+
+## Boas práticas
+
+| Prática | Por quê |
+|---|---|
+| Reservar as operações binárias aos tipos sem sinal | Nenhum bit de sinal para vigiar |
+| Escrever as máscaras em hexadecimal | Os bits se leem dígito por dígito |
+| Escrever `n % 2` ou `n * 2` quando se trata de aritmética | Mais legível, e o compilador otimiza |
+
+## O que reter
+
+Os operadores binários (`&`, `\|`, `^`, `~`, `<<`, `>>`) trabalham bit a bit; servem para flags, permissões e máscaras. Um dígito hexadecimal vale 4 bits.
 
 | Objetivo | Escrita |
 |---|---|
@@ -156,10 +230,5 @@ Escreva então o que expressa sua intenção: `n % 2 == 0` se você fala de pari
 | Alternar um bit | `x ^= MASCARA` |
 | Testar um bit | `if (x & MASCARA)` |
 | Criar uma máscara para o bit *n* | `1u << n` |
-
-| | |
-|---|---|
-| **Para lembrar** | Os operadores binários (`&`, `\|`, `^`, `~`, `<<`, `>>`) trabalham bit a bit, usados para flags, permissões e máscaras. Não confundir com `&&`/`\|\|` (lógicos). |
-| **Ferramentas utilizáveis** | Máscaras (`\|=` ativa, `&= ~` desativa, `^=` alterna, `&` testa um bit); `__builtin_popcount`, `__builtin_ctz` e o laço `m &= m - 1` para percorrer os bits 1. |
-| **Armadilhas a evitar** | Deslocar por um número de bits ≥ a largura do tipo (comportamento indefinido); usar `>>` em um assinado negativo (depende da implementação). |
-| **Boas práticas** | Reservar as operações binárias aos tipos sem sinal; escrever `n % 2`/`n * 2` em vez de `n & 1`/`n << 1` pela legibilidade: um compilador moderno já otimiza a equivalência. |
+| Percorrer os bits 1 | `__builtin_ctz`, depois `m &= m - 1` |
+| Contar os bits 1 | `__builtin_popcount` |

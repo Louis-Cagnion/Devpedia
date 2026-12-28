@@ -165,18 +165,101 @@ element instanceof HTMLImageElement;    // true se for um <img>
 
 ## Dimensões e posição
 
+Um elemento é uma **caixa** feita do conteúdo, do `padding` (margem interna), da borda e depois da `margin` (margem externa): veja [o modelo de caixa](/?c=langages&s=css&p=box-model). Todas as medidas abaixo são em pixels.
+
 | Propriedade | Retorna |
 |---|---|
-| `getBoundingClientRect()` | Um objeto `{ width, height, top, left, ... }`: tamanho e posição em relação à janela |
-| `offsetWidth` / `offsetHeight` | Tamanho do elemento (conteúdo + padding + borda) |
+| `clientWidth` / `clientHeight` | Tamanho interno: conteúdo + padding, sem a borda nem a barra de rolagem do elemento |
+| `offsetWidth` / `offsetHeight` | Tamanho externo: conteúdo + padding + borda + barra de rolagem do elemento |
+| `clientLeft` / `clientTop` | Espessura da borda esquerda / superior |
+| `offsetLeft` / `offsetTop` | Distância da borda externa do elemento até o ancestral [posicionado](/?c=langages&s=css&p=positionnement) mais próximo; sem tal ancestral, até o canto da página |
+| `getBoundingClientRect()` | Um objeto `{ width, height, top, left, right, ... }`: tamanho e posição em relação à janela |
+
+O exemplo a seguir mede um bloco de 50 pixels cercado por uma borda de 1 pixel, sozinho no início de uma página.
+
+```html
+<div id="caixa"></div>  <!-- um bloco vazio -->
+```
+
+```css
+#caixa {
+    width: 50px;          /* largura do conteúdo */
+    height: 20px;         /* altura do conteúdo */
+    border: 1px solid;    /* borda de 1 pixel nos quatro lados */
+}
+```
 
 ```javascript
-const rect = element.getBoundingClientRect();
-rect.width;    // largura
-rect.top;       // distância a partir do topo da janela
+const caixa = document.querySelector("#caixa");  // o elemento a medir
 
-element.offsetWidth;
+caixa.clientWidth;                   // 50: sem a borda
+caixa.offsetWidth;                   // 52: 50 + 1 à esquerda + 1 à direita
+caixa.clientLeft;                    // 1: espessura da borda esquerda
+caixa.offsetLeft;                    // 8: a margem padrão do <body>
+caixa.getBoundingClientRect().left;  // 8: distância até a borda esquerda da janela
 ```
+
+Essas medidas reservam algumas surpresas.
+
+| Situação | Efeito na medida |
+|---|---|
+| `padding: 5px` adicionado ao bloco | `clientWidth` vale 60 e `offsetWidth` 62 |
+| `box-sizing: border-box` (a borda está incluída em `width`) | `clientWidth` vale 48 e `offsetWidth` 50 |
+| Elemento em `display: none` (não exibido) | `clientWidth` e `offsetWidth` valem 0 |
+| Elemento em linha, como um `<span>` | `clientWidth` vale 0 |
+| `transform: scale(2)` (ampliação visual) | `offsetWidth` continua 52, `getBoundingClientRect().width` vale 104 |
+
+### A largura da janela e a barra de rolagem
+
+| Expressão | Largura retornada |
+|---|---|
+| `window.innerWidth` | A janela, **barra de rolagem vertical incluída** quando ela existe |
+| `document.documentElement.clientWidth` | O espaço realmente visível, sem essa barra (`documentElement` designa o elemento `<html>`) |
+
+### Manter um elemento `absolute` dentro da janela
+
+Para um elemento em [`position: absolute`](/?c=langages&s=css&p=positionnement), `left` é contado a partir do ancestral posicionado, não da janela. Limitar `left` apenas à largura da janela o deixa portanto ultrapassar pelo valor desse deslocamento, e aparece uma barra de rolagem horizontal.
+
+```javascript
+// "area": ancestral em position: relative, sem borda; "peao": filho em absolute
+const area = document.querySelector("#area");
+const peao = document.querySelector("#peao");
+
+const largura = document.documentElement.clientWidth;   // espaço visível
+const deslocamento = area.getBoundingClientRect().left; // borda esquerda da área
+const maximo = largura - deslocamento - peao.offsetWidth;  // maior left permitido
+
+// Math.min mantém o menor valor: a posição desejada (aqui 5000) é limitada
+peao.style.left = `${Math.min(5000, maximo)}px`;
+```
+
+Com uma janela de 800 pixels, uma área começando em 38 pixels e um peão de 50 pixels, limitar a `800 - 50` coloca a borda direita do peão em 838 pixels. Subtrair também o deslocamento a coloca em 800.
+
+## As armadilhas
+
+| Armadilha | Por que é um problema | O que fazer |
+|---|---|---|
+| Atribuir um dado do usuário não escapado a `innerHTML`/`insertAdjacentHTML` | Falha XSS | `textContent`, ou `createElement` + `textContent` |
+| Modificar uma `HTMLCollection` live enquanto se percorre | Elementos são pulados ou repetidos | `querySelectorAll` |
+| Tomar `offsetWidth` como a largura interna | A borda é contada a mais | `clientWidth` |
+| Medir um elemento em `display: none` | A medida vale 0 | Medir depois que o elemento é exibido |
+| Limitar um elemento `absolute` à largura da janela | O deslocamento do ancestral posicionado o faz ultrapassar | Subtrair esse deslocamento |
+| Tomar `window.innerWidth` como o espaço visível | A barra de rolagem está incluída | `document.documentElement.clientWidth` |
+
+## Boas práticas
+
+| Boa prática | Por quê |
+|---|---|
+| Preferir `textContent` a `innerHTML` assim que o conteúdo for texto puro | O conteúdo nunca é interpretado |
+| Preferir `querySelectorAll` (fixo) a `getElementsByClassName`/`getElementsByTagName` (live) se o DOM for modificado durante o percurso | A lista não muda sob o laço |
+| Escolher a medida conforme a necessidade: `clientWidth` por dentro, `offsetWidth` com a borda, `getBoundingClientRect` na tela | Cada uma conta partes diferentes da caixa |
+
+## O que reter
+
+| | |
+|---|---|
+| **Para lembrar** | Um `HTMLElement` representa uma tag [HTML](/?c=langages-de-balisage&s=html&p=html) manipulável em JavaScript: criá-lo (`createElement`), selecioná-lo (`querySelector`), modificar seu conteúdo (`textContent`/`innerHTML`), seus atributos, suas classes ou seu estilo, e medir sua caixa (`clientWidth` sem a borda, `offsetWidth` com). |
+| **Ferramentas úteis** | `querySelector`/`querySelectorAll`, `classList`, `setAttribute`/`getAttribute`, `clientWidth`/`offsetWidth`, `getBoundingClientRect`. |
 
 ## Recursos
 
@@ -185,14 +268,3 @@ element.offsetWidth;
 - [MDN: Element.classList](https://developer.mozilla.org/pt-BR/docs/Web/API/Element/classList)
 - [MDN: Element.setAttribute](https://developer.mozilla.org/pt-BR/docs/Web/API/Element/setAttribute)
 - [MDN: insertAdjacentHTML](https://developer.mozilla.org/pt-BR/docs/Web/API/Element/insertAdjacentHTML)
-
----
-
-## 📋 Recapitulando
-
-| | |
-|---|---|
-| **O que reter** | Um `HTMLElement` representa uma tag HTML manipulável em JavaScript: criá-lo (`createElement`), selecioná-lo (`querySelector`), modificar seu conteúdo (`textContent`/`innerHTML`), seus atributos, suas classes ou seu estilo. |
-| **Ferramentas úteis** | `querySelector`/`querySelectorAll`, `classList`, `setAttribute`/`getAttribute`, `getBoundingClientRect`. |
-| **Armadilhas a evitar** | Atribuir um dado do usuário não escapado a `innerHTML`/`insertAdjacentHTML` (falha XSS); modificar uma `HTMLCollection` viva enquanto se a percorre. |
-| **Boas práticas** | Preferir `textContent` a `innerHTML` sempre que o conteúdo for texto puro; preferir `querySelectorAll` (congelada) a `getElementsByClassName`/`getElementsByTagName` (viva) se o DOM for modificado durante o percurso. |

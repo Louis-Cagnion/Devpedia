@@ -27,6 +27,96 @@ import calculos as c             # renomeia o módulo importado
 print(c.adicao(2, 3))
 ```
 
+### `from ... import` carrega mesmo assim o módulo inteiro
+
+Um **módulo** é um arquivo de código Python (ou um componente fornecido com o Python, como `math`, as funções matemáticas) do qual se podem importar nomes. `from math import sqrt` executa o módulo por inteiro; só muda a lista de nomes acrescentados ao arquivo. O dicionário `sys.modules` (do módulo `sys`, que dá acesso aos ajustes do Python em execução) lista os módulos já carregados:
+
+```python
+import sys
+
+print("math" in sys.modules)   # False: math ainda não foi carregado
+from math import sqrt          # carrega math, mas só acrescenta o nome sqrt
+
+print("math" in sys.modules)   # True: o módulo inteiro está na memória
+print(math.floor(2.5))         # NameError: o nome math não existe neste arquivo
+```
+
+### Um nome importado e depois redefinido
+
+`from math import sqrt` e `def sqrt(...)` fazem a mesma coisa: ligam um valor ao nome `sqrt` do arquivo. O arquivo é executado de cima para baixo e um nome designa um único valor por vez: a última instrução executada vence.
+
+```python
+from math import sqrt
+
+
+def sqrt(x):                 # o nome sqrt agora designa esta função
+    return "minha função"
+
+
+print(sqrt(16))              # minha função
+print(sqrt)                  # <function sqrt at 0x...>: a função do arquivo
+```
+
+Na ordem inversa, é a função de `math` que fica:
+
+```python
+def sqrt(x):
+    return "minha função"
+
+
+from math import sqrt        # o import vem depois: substitui a função
+
+print(sqrt(16))              # 4.0: a raiz quadrada de math
+print(sqrt)                  # <built-in function sqrt>: a função de math
+```
+
+`print(sqrt)` mostra o que o nome designa: `built-in` indica uma função embutida no interpretador (o programa que executa o Python); `0x...` é seu endereço na memória, que pode mudar de uma execução para outra.
+
+O Python não emite erro nem aviso, ao contrário do [C compilado](/?c=langages&s=c&p=compilation), em que duas definições de `f` no mesmo arquivo dão `error: redefinition of 'f'`. Pode-se então substituir uma função importada sem perceber.
+
+Uma **ferramenta de verificação de código** (um programa que relê o código sem executá-lo) detecta isso. Com `pyflakes` (a instalar com `pip`, apresentado mais abaixo), no primeiro exemplo salvo em `main.py`:
+
+```bash
+python -m pyflakes main.py   # main.py:4:1: redefinition of unused 'sqrt' from line 1
+```
+
+Ele não sinaliza nada se o primeiro `sqrt` foi usado antes de ser substituído.
+
+### `from math import *`
+
+O asterisco acrescenta ao arquivo todos os nomes públicos do módulo (por padrão, os que não começam com `_`), utilizáveis sem prefixo. Ele pode sobrescrever um nome existente sem que a linha do import mostre isso:
+
+```python
+print(pow(2, 3))     # 8: a função pow fornecida pelo Python
+from math import *   # acrescenta sqrt, floor... e outro pow
+
+print(sqrt(16))      # 4.0
+print(pow(2, 3))     # 8.0: agora é math.pow, que retorna um número com vírgula
+```
+
+## Onde o `import` procura um módulo: `sys.path`
+
+`import` recebe um **nome de módulo**, não um caminho: `import ferramentas/calculos` é um `SyntaxError`. O Python procura esse nome nas pastas da lista `sys.path`, em ordem (salvo módulo já carregado ou embutido no interpretador, como `sys`). Com `python main.py`, a primeira dessas pastas é a de `main.py`.
+
+### Carregar um módulo pelo caminho do seu arquivo
+
+O módulo `importlib.util` carrega um arquivo situado fora de `sys.path`, aqui `ferramentas/calculos.py`, que contém a função `adicao`:
+
+```python
+import importlib.util
+import sys
+
+# descreve o módulo a carregar: o nome a lhe dar, depois o arquivo
+spec = importlib.util.spec_from_file_location("calculos", "ferramentas/calculos.py")
+calculos = importlib.util.module_from_spec(spec)   # cria o módulo, ainda vazio
+sys.modules["calculos"] = calculos                 # registra entre os módulos carregados
+spec.loader.exec_module(calculos)                  # executa o arquivo nesse módulo
+
+print(calculos.adicao(2, 3))                       # 5
+```
+
+O caminho `ferramentas/calculos.py` é relativo: parte da pasta de onde o comando é executado.
+
 ## `if __name__ == "__main__":`
 
 Cada arquivo Python possui uma variável especial `__name__`: ela vale `"__main__"` apenas se o arquivo for **executado diretamente**, e o nome do módulo se for **importado** de outro arquivo.
@@ -52,6 +142,16 @@ pip uninstall requests        # desinstala
 pip list                      # lista as bibliotecas instaladas
 ```
 
+Um **pacote** é uma biblioteca tal como o `pip` a baixa e instala. O `pip` a coloca na pasta `site-packages` do Python ao qual pertence, que não é necessariamente o executado pelo comando `python`. Para saber:
+
+```bash
+python3 -m pip --version   # pip X from /caminho/.../site-packages/pip (python 3.x)
+```
+
+Escrever `python -m pip install requests` (ou `python3 -m pip`) garante que o pacote vai para o Python nomeado no início do comando.
+
+> **Armadilha:** o `pip` instala o nome digitado, tal e qual: um erro de digitação pode instalar um pacote imitador, com um nome parecido com o de um pacote conhecido (veja [O typosquatting de pacotes](/?c=securite&s=cybersecurite&p=securite-des-dependances#o-typosquatting-de-pacotes)).
+
 ## `requirements.txt`: fixar as dependências de um projeto
 
 ```text
@@ -69,17 +169,73 @@ pip install -r requirements.txt  # reinstala exatamente as mesmas versões em ou
 Sem isolamento, `pip install` instala as bibliotecas **globalmente** na máquina: dois projetos que precisam de versões diferentes de uma mesma biblioteca entram então em conflito. Um **ambiente virtual** cria uma instalação Python isolada, própria de um projeto:
 
 ```bash
-python -m venv .venv          # cria um ambiente virtual na pasta .venv
+python -m venv .venv             # cria um ambiente virtual na pasta .venv
 
-source .venv/bin/activate  # ativa o ambiente (Linux/macOS)
-.venv\Scripts\activate     # ativa o ambiente (Windows)
+source .venv/bin/activate        # ativa o ambiente (Linux/macOS)
+# Windows, no lugar da linha anterior: .venv\Scripts\activate
 
-pip install requests             # instala APENAS nesse ambiente, não globalmente
+pip install requests             # instala APENAS nesse ambiente
 
-deactivate                        # sai do ambiente virtual
+deactivate                       # sai do ambiente virtual
+```
+
+No Windows, no [PowerShell](/?c=langages&s=powershell&p=variables-denvironnement) (um programa onde se digitam comandos), o script de ativação se escreve:
+
+```powershell
+.venv\Scripts\Activate.ps1   # ativa o ambiente
 ```
 
 > **Nota:** uma vez ativado, `pip install` e `python` apontam para os executáveis **do ambiente virtual**, não os instalados globalmente no sistema: é isso que garante o isolamento. A pasta `.venv/` nunca deve ser versionada com [Git](/?c=git&p=git) (veja [O arquivo .gitignore](/?c=git&p=gitignore)): ela se regenera inteiramente a partir de `requirements.txt`.
+
+### Por que um ambiente por projeto
+
+Sem ambiente virtual, `pip install` coloca o pacote em um `site-packages` da máquina (o do Python ou o do usuário), comum a todos os projetos. Essa pasta guarda uma única versão de um pacote: se o projeto A exige a versão 1 e o projeto B a versão 2, instalar uma substitui a outra. `pip list` mostra a diferença:
+
+```bash
+python3 -m pip list          # fora do ambiente: os pacotes do Python da máquina
+source .venv/bin/activate    # ativa um ambiente recém-criado
+pip list                     # só o pip
+deactivate                   # sai do ambiente
+```
+
+> **Nota:** algumas distribuições Linux (versões do Linux, como o Ubuntu) recusam `pip install` fora de um ambiente virtual, com o erro `externally-managed-environment`: o Python da máquina é ali reservado ao sistema.
+
+### O que a pasta `.venv` contém
+
+| Conteúdo | Windows | Linux |
+|---|---|---|
+| Os programas do ambiente (Python, `pip`, ativação) | `Scripts`: `python.exe`, `pip.exe`, `Activate.ps1` | `bin`: `python`, `pip`, `activate` |
+| Os pacotes instalados (só o `pip` no início) | `Lib\site-packages` | `lib/pythonX.Y/site-packages` (`X.Y`: versão do Python) |
+| A configuração, incluindo a linha `home` | `pyvenv.cfg` | `pyvenv.cfg` |
+
+A linha `home` de `pyvenv.cfg` indica a pasta do Python da máquina que serviu para criar o ambiente. No Linux, `bin/python` é um link simbólico (um arquivo que aponta para outro) que leva a esse Python.
+
+### O que a ativação faz
+
+[`PATH`](/?c=langages&s=bash&p=variables-denvironnement#path-como-o-shell-encontra-um-comando) é a lista das pastas onde o shell (o programa que lê os comandos digitados) procura um comando. A ativação coloca `bin` (ou `Scripts`) **no início** de `PATH`: o shell pega o primeiro `python` encontrado, portanto o do ambiente. `deactivate` retira essa pasta. Para verificar no Linux (`command -v` exibe o caminho do programa que seria executado):
+
+```bash
+command -v python          # antes: o Python da máquina, ex. /usr/bin/python
+source .venv/bin/activate  # ativa o ambiente
+command -v python          # depois: .../.venv/bin/python
+deactivate                 # sai do ambiente
+command -v python          # de novo o da máquina
+```
+
+No Windows PowerShell, a mesma verificação se escreve:
+
+```powershell
+(Get-Command python).Source   # caminho do python.exe que seria executado
+```
+
+### Por que `.venv` não se copia
+
+Um ambiente virtual contém caminhos próprios da máquina e do seu local:
+
+- **Windows**: a linha `home` de `pyvenv.cfg` designa o Python da máquina. Um `.venv` copiado cujo caminho não existe não inicia: testado com o Python 3.14.10, `did not find executable at '…\python.exe'`, código de saída (o número que um programa retorna ao terminar) 103.
+- **Linux**: os scripts `activate` e `pip` contêm o caminho completo da pasta de origem. Ativar uma cópia feita na mesma máquina ainda executa, portanto, o Python do original.
+
+Versiona-se `requirements.txt` no lugar, depois recria-se o ambiente e executa-se `pip install -r requirements.txt`. O `pip freeze` não inscreve o próprio `pip`.
 
 ## `os.environ`: as variáveis de ambiente do processo
 
@@ -90,9 +246,9 @@ deactivate                        # sai do ambiente virtual
 ```python
 import os
 
-os.environ["CAMINHO_CONFIG"]                     # lanca um KeyError se a variável não existir
-os.environ.get("CAMINHO_CONFIG")                 # None se ausente, sem erro
-os.environ.get("CAMINHO_CONFIG", "/etc/config")  # valor padrão se ausente
+os.environ["CAMINHO_CONFIG"]                    # lança um KeyError se a variável não existir
+os.environ.get("CAMINHO_CONFIG")                # None se ausente, sem erro
+os.environ.get("CAMINHO_CONFIG", "/etc/config") # valor padrão se ausente
 
 os.environ["NOVA_VAR"] = "valor"  # cria ou modifica uma variável
 os.environ.pop("NOVA_VAR", None)  # remove sem erro se já estiver ausente (ao contrário de del)
@@ -183,13 +339,31 @@ import meu_pacote
 
 > **Armadilha:** um projeto que roda sem problema com uma instalação Python clássica pode falhar com `ModuleNotFoundError` uma vez implantado em um Python embarcado, por falta desse `sys.path.insert(0, ...)` manual antes de importar qualquer pacote vizinho.
 
----
+## As armadilhas
 
-## 📋 Recapitulando
+| Armadilha | Consequência | O que fazer |
+|---|---|---|
+| Instalar bibliotecas globalmente | Conflitos de versão entre projetos | Um ambiente virtual por projeto |
+| Redefinir um nome importado, ou importar um nome já definido | A última instrução executada vence, sem erro | Escolher outro nome; verificar com `pyflakes` |
+| `from module import *` | Nomes existentes podem ser sobrescritos | Importar os nomes desejados, ou o módulo |
+| Erro de digitação em `pip install` | Um pacote imitador pode ser instalado | Copiar o nome da documentação |
+| Copiar uma pasta `.venv` | Ela depende dos caminhos de origem | Recriá-la a partir de `requirements.txt` |
+| Achar que uma modificação de `os.environ` alcança o shell pai ou o sistema | Só o processo atual e seus futuros filhos a veem | Definir a variável fora do Python se ela precisar durar |
+| `os.environ.get(chave, padrao)` com um valor vazio | A string vazia é retornada: o padrão só vale se a chave estiver ausente | `os.environ.get(chave) or padrao` |
+| Python embarcado: pacote vizinho fora do `._pth` | `ModuleNotFoundError` | `sys.path.insert(0, ...)` antes do import |
+
+## Boas práticas
+
+| Boa prática | Por quê |
+|---|---|
+| Um ambiente virtual por projeto | Cada projeto tem suas próprias versões |
+| Versionar `requirements.txt`, nunca `.venv/` | O ambiente se recria a partir do arquivo |
+| `python -m pip install` | O Python visado é nomeado no comando |
+| `pip install -e .` no desenvolvimento ativo de uma biblioteca | As modificações do código valem sem reinstalação |
+
+## O que reter
 
 | | |
 |---|---|
-| **Para lembrar** | `import` carrega um módulo; `if __name__ == "__main__":` distingue execução direta e importação. `pip` instala bibliotecas, um ambiente virtual isola as dependências de um projeto -- não confundir com `os.environ`, que dá acesso às variáveis de ambiente do sistema. `pyproject.toml` descreve o projeto em si, além das versões fixadas apenas por `requirements.txt`. |
-| **Ferramentas utilizáveis** | `pip install`/`freeze`, `requirements.txt`, `python -m venv`, `os.environ` (leitura/escrita/remoção como um dict), `__init__.py` para um pacote clássico, `pyproject.toml` e `pip install -e .` para o packaging moderno. |
-| **Armadilhas a evitar** | Instalar bibliotecas globalmente em vez de em um ambiente virtual: conflitos de versão entre projetos. Usar `find_packages` em um `setup.py` quando há pastas sem `__init__.py`: elas são ignoradas silenciosamente na instalação. Achar que modificar `os.environ` afeta a shell pai ou o sistema: afeta apenas o processo atual e seus futuros filhos. Achar que `os.environ.get(chave, padrao)` recorre a `padrao` para um valor vazio: isso só é verdade se a chave estiver ausente. |
-| **Boas práticas** | Sempre trabalhar em um ambiente virtual por projeto; versionar `requirements.txt`, nunca `.venv/`. Usar `pip install -e .` no desenvolvimento ativo de uma biblioteca. |
+| **Para lembrar** | `import` carrega um módulo, procurado pelo nome em `sys.path`; `from ... import` também carrega o módulo inteiro. Um nome designa um único valor por vez: a última instrução executada vence. `if __name__ == "__main__":` distingue execução direta e importação. `pip` instala bibliotecas, um ambiente virtual isola as dependências de um projeto -- não confundir com `os.environ`, que dá acesso às variáveis de ambiente do sistema. Ativar um ambiente coloca seus programas no início de `PATH`. `pyproject.toml` descreve o projeto em si, além das versões fixadas apenas por `requirements.txt`. |
+| **Ferramentas utilizáveis** | `pip install`/`freeze`/`list`, `requirements.txt`, `python -m venv`, `importlib.util`, `pyflakes`, `os.environ` (leitura/escrita/remoção como um dict), `__init__.py` para um pacote clássico, `pyproject.toml` e `pip install -e .` para o packaging moderno. |

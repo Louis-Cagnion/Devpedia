@@ -76,6 +76,25 @@ Bom equilíbrio:
 >
 > **Boa prática:** substituir por um test double apenas as dependências genuinamente custosas ou não determinísticas de usar tal como estão em um teste; manter o código interno, puro e determinístico, tal como está no teste.
 
+## O que uma resposta falsa nunca verifica
+
+Um test double responde o que o teste lhe ditou. Tomemos uma função que consulta uma **API** (um servidor que responde a programas, veja [API e HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http)): dois erros lhe escapam.
+
+| Erro invisível | Exemplo |
+|---|---|
+| Um parâmetro desconhecido na requisição | o código envia `tmanho=2` em vez de `tamanho=2` no endereço; um servidor que só lê os parâmetros que conhece o ignora, sem sinalizar erro |
+| A forma real da resposta | o teste fabrica `{"livros": [...]}` enquanto o servidor envia `{"resultados": [...]}` |
+
+Três meios de responder à função, do mais rápido ao mais fiel:
+
+| Meio | O que verifica a mais | O que lhe escapa |
+|---|---|---|
+| **Função falsa** (veja [substituir `urlopen` em Python](/?c=tests&p=unittest-en-python)) | a lógica do código, sem rede | o envio real da requisição, o comportamento do servidor |
+| **Servidor local** (um falso servidor escrito para o teste, executado na própria máquina) | a requisição realmente parte e a resposta é realmente lida | o comportamento do servidor verdadeiro: o falso responde o que lhe ensinaram |
+| **Chamada real** (ao servidor verdadeiro) | a forma real da resposta | lenta, depende da rede, pode modificar dados reais; um parâmetro ignorado só se vê se o resultado for conferido |
+
+> **Boa prática:** manter testes rápidos com uma função falsa, e verificar pelo menos uma vez por uma chamada real que os parâmetros têm efeito e que a resposta tem a forma suposta.
+
 ---
 
 ## 📋 Recapitulação

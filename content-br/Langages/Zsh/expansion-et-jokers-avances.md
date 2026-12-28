@@ -4,72 +4,134 @@ order: 3
 
 # Expansão e coringas avançados
 
-O globbing básico (`*`, `?`, `[abc]`) funciona de forma idêntica no zsh (veja [Expansão e coringas](/?c=shells&s=bash&p=expansion-et-jokers) em [Bash](/?c=shells&s=bash&p=bash)). O zsh vai bem mais longe uma vez que o modo estendido está ativado, com padrões que o Bash simplesmente não entende.
+O [globbing](/?c=langages&s=bash&p=expansion-et-jokers) é a substituição, feita pelo shell, de um padrão como `*.txt` pelos nomes de arquivos correspondentes. Os padrões básicos (`*`, `?`, `[abc]`) se escrevem em zsh como no [Bash](/?c=langages&s=bash&p=bash). O zsh vai além, com padrões que filtram por tipo, data ou tamanho.
 
 ## Ativar o globbing estendido
 
 ```bash
-setopt EXTENDED_GLOB
+setopt EXTENDED_GLOB   # ativa os operadores de padrão adicionais, incluindo ^
 ```
 
-Sem essa opção (veja [O sistema de opções](/?c=shells&s=zsh&p=options-du-shell)), os padrões deste capítulo não são reconhecidos e são tratados como texto literal.
+Uma **opção** é um ajuste do shell que `setopt` ativa (veja [O sistema de opções](/?c=langages&s=zsh&p=options-du-shell)). Ela não é necessária para todo este capítulo:
 
-## `**`: busca recursiva em subdiretórios
+| Padrão | Exige `EXTENDED_GLOB`? |
+|---|---|
+| `**/` (subpastas) | Não |
+| Qualificadores entre parênteses, `*(.)` | Não |
+| Negação `^` | Sim |
+
+Sem a opção, `^` é um caractere comum: `ls ^*.txt` procura nomes que contenham um `^` de verdade.
+
+## `**/`: busca recursiva em subpastas
+
+Uma busca **recursiva** desce nas subpastas, depois nas subpastas delas, e assim por diante.
 
 ```bash
 ls **/*.txt
-# todos os arquivos .txt, em qualquer profundidade abaixo do diretório atual
+# todos os arquivos .txt, na pasta atual e em qualquer profundidade
 ```
 
-> **Nota:** em Bash, esse comportamento recursivo exige `shopt -s globstar` (opção equivalente, mas ausente por padrão e específica do Bash 4+); em zsh, `**` funciona assim que `EXTENDED_GLOB` (ou mesmo sem, `**` sozinho já está ativo por padrão na maioria das configurações recentes) está ativo, sem ajuste adicional.
+No [Bash](/?c=langages&s=bash&p=bash), é preciso antes ativar a opção com `shopt -s globstar`; sem ela, `**` se comporta como `*`.
 
 ## Negação: excluir um padrão
 
 ```bash
-ls *.^txt
-# todos os arquivos, EXCETO os que terminam em .txt (Bash não tem equivalente direto)
+setopt EXTENDED_GLOB
+ls ^*.txt   # tudo o que não termina em .txt
+ls *.^txt   # os nomes com um ponto cujo final não é txt
 ```
+
+| Nome presente | `^*.txt` | `*.^txt` |
+|---|---|---|
+| `notas.md` | pego | pego |
+| `Makefile` (sem ponto) | pego | ignorado |
+| `a.txt` | ignorado | ignorado |
+
+No [Bash](/?c=langages&s=bash&p=bash), o equivalente de `^*.txt` é `!(*.txt)`, depois de `shopt -s extglob`.
 
 ## Os qualificadores de glob: filtrar por tipo ou metadado
 
-Entre parênteses depois de um padrão, um **qualificador** filtra os resultados sem precisar de um comando separado como `find`:
+Entre parênteses depois de um padrão, um **qualificador** filtra os resultados sem passar por um comando separado como o [`find`](/?c=langages&s=bash&p=permissions-et-fichiers). Um **arquivo regular** é um arquivo comum (nem pasta nem link); um **link simbólico** é um atalho que aponta para outro caminho.
 
 ```bash
-ls *(.)          # apenas arquivos regulares (não diretórios, não links)
-ls *(/)          # apenas diretórios
-ls *(*)          # apenas arquivos executáveis
-# o arquivo regular modificado mais recentemente (ordenado por data, pega o 1o)
-ls *(.om[1])
-ls *.log(.Lm-7)  # arquivos .log com mais de 7 dias de modificação
+ls *(.)           # apenas os arquivos regulares
+ls -d *(/)        # apenas as pastas (-d: o nome delas, não o conteúdo)
+ls *(*)           # apenas os arquivos regulares executáveis (programas)
+ls *(.om[1])      # o arquivo regular modificado mais recentemente
+ls *.log(.m+7)    # arquivos .log modificados há mais de 7 dias
+ls *.log(.Lk+100) # arquivos .log com mais de 100 kilobytes
 ```
 
-| Qualificador | Filtra por... |
+| Qualificador | Filtra |
 |---|---|
 | `.` | Apenas arquivos regulares |
-| `/` | Apenas diretórios |
-| `*` | Arquivos executáveis |
+| `/` | Apenas pastas |
+| `*` | Arquivos regulares executáveis |
 | `@` | Links simbólicos |
-| `Lm-N` / `Lm+N` | Modificado há menos de / mais de N dias |
-| `om[N]` | Ordena por data de modificação, mantém o N-ésimo resultado |
+| `m-N` / `m+N` | Modificado há menos de / mais de N dias |
+| `L-N` / `L+N` | Tamanho menor / maior que N bytes (`Lk`: em kilobytes) |
+| `om[N]` | Ordena do mais recente ao mais antigo, mantém o N-ésimo |
+| `D` | Inclui os arquivos ocultos |
+| `N` | Nenhum resultado: o padrão desaparece, sem erro |
 
-> **Nota:** esses qualificadores substituem, em muitos casos simples, um `find . -type f` ou um `find . -mtime -7` (veja [Permissões e manipulação de arquivos](/?c=shells&s=bash&p=permissions-et-fichiers) em Bash), diretamente no padrão do glob, sem lançar um comando externo.
+Esses qualificadores substituem o `find` nos casos simples: `find . -type f -mtime -7` se escreve `**/*(.m-7)`. Diferença: o `find` percorre também os arquivos ocultos, o padrão pede além disso `D`, `**/*(.Dm-7)`. Veja a [documentação oficial dos padrões](https://zsh.sourceforge.io/Doc/Release/Expansion.html).
+
+## Os arquivos ocultos: `*` os deixa de lado
+
+Como no [Bash](/?c=langages&s=bash&p=expansion-et-jokers), `*` nunca corresponde a um nome que começa com ponto (arquivo oculto).
+
+| Escrita, para uma pasta `d` contendo `.gitconfig` e `notas` | Nomes obtidos |
+|---|---|
+| `d/*` | `d/notas` |
+| `d/.*` | `d/.gitconfig` |
+| `d/*(D)` | `d/.gitconfig` e `d/notas` |
+| `d/*` depois de `setopt GLOB_DOTS` (opção válida para todos os padrões) | `d/.gitconfig` e `d/notas` |
+
+Nenhum padrão zsh designa `.` (a própria pasta) nem `..` (a pasta pai).
+
+## Quando nenhum arquivo corresponde
+
+O zsh sinaliza um erro em vez de passar o padrão tal como está, como faz o [Bash](/?c=langages&s=bash&p=bash).
+
+```bash
+echo *.zzz      # zsh: no matches found: *.zzz (echo não é executado)
+echo *.zzz(N)   # exibe uma linha vazia: o padrão desapareceu
+```
+
+Em um [script](/?c=langages&s=bash&p=scripts-et-shebang) zsh, o erro pode interromper toda a execução: é o caso com `echo` ou um laço `for` sobre esse padrão. Com um programa separado como `ls`, só essa linha falha e o script continua.
 
 ## Combinar globbing estendido e aspas
 
-Como em Bash, envolver um padrão em aspas desativa sua interpretação (veja [As variáveis](/?c=shells&s=bash&p=variables) em Bash para a lógica de aspas simples/duplas):
+Como no [Bash](/?c=langages&s=bash&p=bash), envolver um padrão em aspas desativa sua interpretação (veja [As variáveis](/?c=langages&s=bash&p=variables) para a lógica de aspas simples/duplas):
 
 ```bash
 echo *(.)    # lista real dos arquivos regulares
 echo "*(.)"  # exibe literalmente *(.)
 ```
 
----
+## As armadilhas
 
-## 📋 Recapitulando
-
-| | |
+| Armadilha | Consequência |
 |---|---|
-| **Para lembrar** | O globbing básico funciona como em Bash; `EXTENDED_GLOB` libera padrões próprios do zsh (`**` recursivo, negação `^`, qualificadores entre parênteses). |
-| **Ferramentas utilizáveis** | `**/*.ext` (recursivo), `*.^txt` (negação), qualificadores de glob (`.`, `/`, `*`, `Lm-N`). |
-| **Armadilhas a evitar** | Usar esses padrões sem ter ativado `EXTENDED_GLOB`: eles são então tratados como texto literal. |
-| **Boas práticas** | Usar um qualificador de glob (`*(.Lm-7)`) em vez de um `find` externo para um filtro simples. |
+| Usar `^` sem `setopt EXTENDED_GLOB` | É lido como um caractere comum: o padrão não encontra o que se espera |
+| Confundir `m` (data) e `L` (tamanho) | `*.log(.Lm-7)` filtra os arquivos com menos de 7 megabytes, não com menos de 7 dias |
+| Contar com `*` para os arquivos ocultos | Eles ficam de lado, sem mensagem |
+| Um padrão sem nenhum resultado em um script | Erro: o comando não é executado, e o script pode parar |
+
+## Boas práticas
+
+| Boa prática | Por quê |
+|---|---|
+| Usar um qualificador (`*(.m-7)`) em vez de um `find` para um filtro simples | Nenhum comando externo a executar |
+| Escrever `setopt EXTENDED_GLOB` antes de qualquer padrão com `^` | O padrão deixa de depender do ajuste do usuário |
+| Acrescentar `N` quando "nenhum arquivo" é um caso normal | O script continua; prever então uma lista vazia |
+
+## O que reter
+
+| Noção | O que reter |
+|---|---|
+| Globbing básico | Mesmos padrões do [Bash](/?c=langages&s=bash&p=bash), mas um padrão sem resultado é um erro |
+| `**/*.ext` | Busca recursiva, sem opção a ativar |
+| `^padrao` | Negação, com `EXTENDED_GLOB` |
+| `(.)`, `(/)`, `(*)`, `(m-N)` | Qualificadores: filtrar por tipo, permissão de execução, data |
+| `*` e os arquivos ocultos | Ignorados, salvo com `(D)` ou `GLOB_DOTS` |
