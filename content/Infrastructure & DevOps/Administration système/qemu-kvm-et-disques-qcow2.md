@@ -362,7 +362,7 @@ QEMU pilote la machine allumée par une **console**, appelée **moniteur** : une
 | Façon | Comment |
 |---|---|
 | Avec `-nographic` | Dans la console de la VM, `Ctrl+A` puis `C` bascule entre la console de l'invité et le moniteur (`Ctrl+A` puis `X` quitte) |
-| Avec `-monitor stdio` | Le moniteur occupe le terminal qui a lancé QEMU, et la console de l'invité passe ailleurs (par exemple `-serial null` pour l'ignorer) |
+| Avec `-monitor stdio` | Le moniteur occupe le terminal qui a lancé QEMU, et la console de l'invité passe ailleurs (par exemple `-serial null` pour l'ignorer, voir [Le port série](#le-port-serie-garder-le-journal-de-la-machine)) |
 
 Dans le moniteur, les commandes sur les snapshots sont :
 
@@ -463,6 +463,78 @@ La séquence sûre :
 | 4 | Relancer la VM | Suite du travail |
 
 Pour un snapshot de machine allumée avec `savevm`, la question ne se pose pas dans les mêmes termes : l'état de la RAM est sauvegardé avec le disque, et `loadvm` rend la machine telle quelle, caches compris (les copies temporaires gardées en mémoire).
+
+## Le port série : garder le journal de la machine
+
+Le **port série** est la sortie texte simple de la machine virtuelle, déjà utilisée pour [vérifier l'ordre de démarrage](#verifier-l-ordre-sans-telecharger-de-distribution). L'option `-serial` choisit où QEMU l'envoie, sur l'hôte.
+
+| Option | Où va le texte | Ce qu'il en reste |
+|---|---|---|
+| `-serial file:serie.log` | Dans le fichier `serie.log` de l'hôte | Tout, jusqu'au lancement suivant |
+| `-serial stdio` | En direct dans le terminal qui a lancé QEMU | Rien n'est enregistré |
+| `-serial null` | Nulle part | Rien |
+
+QEMU appelle ces sorties des **périphériques caractère** (des canaux où le texte passe octet par octet). La commande `qemu-system-x86_64 -chardev help` en liste les types (`file`, `stdio`, `pty`, `socket`, etc.).
+
+Le type `file` sert à garder le journal de démarrage, même si la machine plante : la commande `dmesg`, qui affiche dans l'invité les messages du noyau, n'est utilisable que si la machine démarre, alors que le fichier reste sur l'hôte.
+
+```bash
+# -serial file:serie.log : tout ce que la VM envoie sur son port série va dans serie.log
+qemu-system-x86_64 -accel kvm -m 2G -smp 2 \
+  -drive file=debian-depannage.qcow2,format=qcow2 \
+  -serial file:serie.log
+# à lancer après l'arrêt de la VM, ou dans un autre terminal : affiche le journal
+cat serie.log
+```
+
+| Particularité | Détail |
+|---|---|
+| Le fichier est vidé à chaque lancement | Essai avec un fichier de 15 octets et une machine qui n'envoie rien : 0 octet après. Copier le journal avant de relancer |
+| Le sens est unique | On ne peut rien taper vers la machine par ce type : « No character can be read », dit le manuel de QEMU |
+
+### Faire écrire le noyau Linux sur le port série
+
+Un noyau Linux invité n'écrit ses messages sur ce port que si on le lui demande sur sa **ligne de démarrage** (les réglages que le programme de démarrage transmet au noyau) avec le paramètre `console=ttyS0`. `ttyS0` est le nom que Linux donne au premier port série, et son fichier est `/dev/ttyS0`. Ce réglage vient de la [documentation de la console série du noyau](https://www.kernel.org/doc/html/latest/admin-guide/serial-console.html) ; il n'a pas été essayé ici, faute de système installé.
+
+## Brancher un périphérique USB virtuel à chaud
+
+L'**USB** (*Universal Serial Bus*) est la prise courante des claviers, souris et clés de stockage. QEMU peut en simuler, et les brancher **à chaud**, c'est-à-dire pendant que la machine tourne. Il faut deux éléments distincts.
+
+| Élément | Rôle | Option |
+|---|---|---|
+| Contrôleur USB | La partie de la machine qui gère les prises USB ; **xHCI** est la norme de contrôleur de l'USB 3 | `-device qemu-xhci`, au lancement |
+| Périphérique | L'objet branché sur ce contrôleur (ici un clavier, `usb-kbd`) | Un autre `-device`, ou `device_add` dans le moniteur |
+
+Le périphérique n'est jamais une option du contrôleur. Deux commandes affichent ce qui existe :
+
+```bash
+# -device help : liste les périphériques simulables ; grep -i : ne garde que les lignes
+# contenant « usb », majuscules ou minuscules
+qemu-system-x86_64 -device help | grep -i usb
+# affiche les options du contrôleur lui-même
+qemu-system-x86_64 -device qemu-xhci,help
+```
+
+Le branchement se fait ensuite dans [la console de QEMU](#la-console-de-qemu), ouverte par `-monitor stdio` :
+
+```bash
+# -device qemu-xhci : ajoute le contrôleur USB ; aucun disque n'est nécessaire pour l'essai
+qemu-system-x86_64 -accel kvm -m 128M -nic none -monitor stdio -device qemu-xhci
+```
+
+| Commande du moniteur | Rôle |
+|---|---|
+| `device_add usb-kbd,id=k1` | Brancher un clavier, sous le nom `k1` choisi librement |
+| `info usb` | Lister les périphériques USB branchés |
+| `device_del k1` | Débrancher le périphérique nommé `k1` |
+
+Après `device_add`, `info usb` affiche cette ligne, qui disparaît après `device_del` :
+
+```text
+  Device 0.0, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: k1
+```
+
+Sans le contrôleur, `device_add` échoue avec `Error: No 'usb-bus' bus found for device 'usb-kbd'` : aucun **bus** (chemin qui relie les périphériques à la machine) USB n'existe pour recevoir le clavier.
 
 ## Travailler dans la VM avec SSH
 
@@ -606,6 +678,8 @@ Une distribution minimale sans `curl` ni `wget` ne convient donc pas. Un fichier
 | Empiler beaucoup de snapshots | Le fichier grossit et l'hôte peut manquer de place | Détruire les snapshots devenus inutiles (`-d`) |
 | Croire que la taille du disque est réservée | Le fichier grandit avec l'usage, l'hôte peut se remplir | Surveiller l'espace libre de l'hôte |
 | Mémoire d'invité trop grande | L'hôte manque de RAM et ralentit | Garder de la marge pour l'hôte |
+| Relancer la VM avant d'avoir copié le journal `-serial file:` | Le fichier est vidé, le journal du plantage est perdu | Copier le fichier avant de relancer |
+| `device_add usb-kbd` sans contrôleur USB | `No 'usb-bus' bus found` | Lancer avec `-device qemu-xhci` |
 | Effacer une clé d'hôte sans comparer les empreintes | On peut accepter un faux serveur | Comparer avec la clé lue dans la VM |
 | Ouvrir avec Remote - SSH une VM dont le disque doit rester identique | L'extension écrit dans la VM, la [somme de contrôle](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier) du disque change | Ne pas l'utiliser sur ce disque |
 
@@ -623,6 +697,7 @@ Une distribution minimale sans `curl` ni `wget` ne convient donc pas. Un fichier
 | Copier régulièrement le fichier `qcow2` vers un autre support | C'est la seule vraie sauvegarde |
 | Détruire les snapshots devenus inutiles | Le fichier cesse de grossir |
 | Lire `qemu-img snapshot -l` avant d'appliquer un snapshot | Savoir ce qu'on restaure et ce qu'on perd |
+| Enregistrer le port série avec `-serial file:` quand un démarrage échoue | Le journal reste lisible sur l'hôte |
 | Monter la VM en lecture seule (`sshfs -o ro`) pour la consulter | Aucune écriture par le dossier monté |
 
 ## Pour aller plus loin
@@ -632,6 +707,7 @@ Une distribution minimale sans `curl` ni `wget` ne convient donc pas. Un fichier
 | Toutes les options de QEMU | [Invocation de QEMU](https://www.qemu.org/docs/master/system/invocation.html) |
 | L'outil `qemu-img` et ses sous-commandes | [Manuel de qemu-img](https://www.qemu.org/docs/master/tools/qemu-img.html) |
 | Les commandes du moniteur | [Moniteur de QEMU](https://www.qemu.org/docs/master/system/monitor.html) |
+| La console série du noyau Linux | [Console série](https://www.kernel.org/doc/html/latest/admin-guide/serial-console.html) |
 | KVM | [Site du projet KVM](https://www.linux-kvm.org/page/Main_Page) |
 | Fabriquer un Linux à partir des sources | [Linux From Scratch](https://www.linuxfromscratch.org/lfs/) |
 
@@ -639,6 +715,6 @@ Une distribution minimale sans `curl` ni `wget` ne convient donc pas. Un fichier
 
 | | |
 |---|---|
-| **À retenir** | **QEMU** simule la machine (disques, écran, réseau) ; **KVM**, fonction du noyau Linux (`/dev/kvm`), la rend rapide en laissant le processeur réel exécuter l'invité, sinon `-accel tcg` émule tout par logiciel. Un lancement type : `qemu-system-x86_64 -accel kvm -m 2G -smp 2 -drive file=d.qcow2,format=qcow2 -cdrom x.iso -boot order=cd` (mémoire, cœurs, disque, lecteur CD ; `c` disque puis `d` CD, donc un disque vide laisse démarrer le CD, et `No bootable device.` signale qu'aucun support ne démarre). « Hôte » a deux sens : l'hôte de **virtualisation** (la machine réelle qui lance QEMU, face à l'invité) et l'hôte de **construction** (le Linux déjà installé qui sert à en fabriquer un autre, face au système cible) ; les deux peuvent se superposer. Un disque **`qcow2`** est un fichier qui grandit avec l'usage (`qemu-img create -f qcow2 d.qcow2 64M`, `qemu-img info`) et sait garder des **snapshots** : `qemu-img snapshot -c` crée, `-l` liste, `-a` applique, `-d` détruit (par le nom). Snapshot **disque seul** : VM éteinte, `qemu-img`. Snapshot **disque et RAM** : VM allumée, moniteur de QEMU, `savevm`, `loadvm`, `delvm`, `info snapshots`. Par SSH : `ssh-copy-id` dépose la clé, un bloc `Host` de `~/.ssh/config` nomme la VM, `scp` copie (`-P` port, `-r` dossier), `sshfs` monte la VM dans un dossier, Remote - SSH l'ouvre dans VS Code en y installant un serveur. |
+| **À retenir** | **QEMU** simule la machine (disques, écran, réseau) ; **KVM**, fonction du noyau Linux (`/dev/kvm`), la rend rapide en laissant le processeur réel exécuter l'invité, sinon `-accel tcg` émule tout par logiciel. Un lancement type : `qemu-system-x86_64 -accel kvm -m 2G -smp 2 -drive file=d.qcow2,format=qcow2 -cdrom x.iso -boot order=cd` (mémoire, cœurs, disque, lecteur CD ; `c` disque puis `d` CD, donc un disque vide laisse démarrer le CD, et `No bootable device.` signale qu'aucun support ne démarre). « Hôte » a deux sens : l'hôte de **virtualisation** (la machine réelle qui lance QEMU, face à l'invité) et l'hôte de **construction** (le Linux déjà installé qui sert à en fabriquer un autre, face au système cible) ; les deux peuvent se superposer. Un disque **`qcow2`** est un fichier qui grandit avec l'usage (`qemu-img create -f qcow2 d.qcow2 64M`, `qemu-img info`) et sait garder des **snapshots** : `qemu-img snapshot -c` crée, `-l` liste, `-a` applique, `-d` détruit (par le nom). Snapshot **disque seul** : VM éteinte, `qemu-img`. Snapshot **disque et RAM** : VM allumée, moniteur de QEMU, `savevm`, `loadvm`, `delvm`, `info snapshots`. Le **port série** se garde dans un fichier de l'hôte avec `-serial file:NOM` (vidé à chaque lancement ; le noyau Linux invité y écrit avec `console=ttyS0`). Un périphérique **USB** se branche à chaud avec `device_add` et se débranche avec `device_del`, à condition d'avoir lancé la VM avec un contrôleur (`-device qemu-xhci`). Par SSH : `ssh-copy-id` dépose la clé, un bloc `Host` de `~/.ssh/config` nomme la VM, `scp` copie (`-P` port, `-r` dossier), `sshfs` monte la VM dans un dossier, Remote - SSH l'ouvre dans VS Code en y installant un serveur. |
 | **Pièges à éviter** | Confondre les deux « hôtes » ; `-accel kvm` sans KVM ; oublier le format du disque ; fermer la fenêtre de la VM (c'est couper le courant) ; croire qu'un snapshot est une sauvegarde (il vit dans le fichier `qcow2` et disparaît avec lui) ; copier ou prendre un snapshot de disque pendant que la VM tourne ; un disque `raw` qui bloque `savevm` ; deux snapshots de même nom ; laisser les snapshots s'empiler. |
 | **Bonnes pratiques** | Tester `/dev/kvm` d'abord ; préciser le format partout ; nommer disques et snapshots clairement ; éteindre l'invité de l'intérieur (`sudo poweroff`) avant un snapshot de disque ; un snapshot avant chaque étape risquée ; copier le fichier `qcow2` ailleurs pour une vraie sauvegarde ; lancer les essais sous `timeout`. |
