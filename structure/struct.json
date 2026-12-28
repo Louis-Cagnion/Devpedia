@@ -1758,6 +1758,10 @@
             {
               "id": "amorcer-un-systeme-linux",
               "label": "Amorcer un système Linux : fstab, noyau, GRUB et entrée de secours (28/12/2026)"
+            },
+            {
+              "id": "modules-du-noyau-linux",
+              "label": "Les modules du noyau Linux : charger, écrire et compiler (28/12/2026)"
             }
           ]
         },
