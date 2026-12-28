@@ -673,7 +673,7 @@ import http from "node:http";
 
 // puerto de escucha del proxy y puerto de la aplicación detrás de él
 const PUERTO = Number(process.env.PORT);
-const ORIGEN = Number(process.env.AMONT);
+const ORIGEN = Number(process.env.ORIGEN);
 
 http.createServer((req, res) => {
   // dirección de quien acaba de llamar a este proxy
@@ -717,13 +717,13 @@ for i in $(seq 1 "$2"); do
 done
 ```
 
-El proxy se guarda en el archivo `proxy.mjs`. Primera prueba: la aplicación funciona con la versión provisional de `direccionCliente` (que devuelve siempre el par), y el proxy escucha en el puerto 18432 delante de ella. En tres terminales se lanzan la aplicación (puerto 18431), el proxy (`PORT` es su puerto de escucha, `AMONT` el de la aplicación), y después el cliente `127.0.0.2` envía 3 peticiones y el cliente `127.0.0.3` solo una:
+El proxy se guarda en el archivo `proxy.mjs`. Primera prueba: la aplicación funciona con la versión provisional de `direccionCliente` (que devuelve siempre el par), y el proxy escucha en el puerto 18432 delante de ella. En tres terminales se lanzan la aplicación (puerto 18431), el proxy (`PORT` es su puerto de escucha, `ORIGEN` el de la aplicación), y después el cliente `127.0.0.2` envía 3 peticiones y el cliente `127.0.0.3` solo una:
 
 ```bash
 # terminal 1: la aplicación, en el puerto 18431
 PORT=18431 node app.mjs
 # terminal 2: el proxy, en el puerto 18432, que reenvía a la aplicación del puerto 18431
-PORT=18432 AMONT=18431 node proxy.mjs
+PORT=18432 ORIGEN=18431 node proxy.mjs
 # terminal 3: 3 peticiones del cliente 127.0.0.2, luego 1 petición del cliente 127.0.0.3
 ./client.sh 127.0.0.2 3
 ./client.sh 127.0.0.3 1

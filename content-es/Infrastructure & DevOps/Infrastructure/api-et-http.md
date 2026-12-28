@@ -210,7 +210,7 @@ Esta **correspondencia de prefijo más largo** (*longest prefix match*) es el mi
 
 > **Buena práctica:** ordenar o comparar las reglas por longitud de prefijo (o una estructura dedicada como un *trie*) en lugar de detenerse en la primera regla que coincide según el orden en que fue declarada: el orden de declaración nunca debería influir en qué regla se aplica.
 
-## Resumen
+## Lo que hay que recordar
 
 | | |
 |---|---|

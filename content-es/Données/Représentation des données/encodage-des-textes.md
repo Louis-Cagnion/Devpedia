@@ -27,9 +27,9 @@ char mayuscula = minuscula - 32;
 int valor = caracter - '0';    // '7' - '0' = 55 - 48 = 7
 ```
 
-Por esta razón, en C un `char` **es** un entero: `'A'` y `65` son el mismo valor. Ver el capítulo [Las variables y tipos de datos](/?c=langages-de-programmation&s=c&p=variables).
+Por esta razón, en [C](/?c=langages-de-programmation&s=c&p=c) un `char` **es** un entero: `'A'` y `65` son el mismo valor. Ver el capítulo [Las variables y tipos de datos](/?c=langages-de-programmation&s=c&p=variables).
 
-Los códigos 0 a 31 no son caracteres imprimibles sino **caracteres de control**, herencia de los teletipos: `\n` (10, salto de línea), `\t` (9, tabulación), `\0` (0, marcador de fin de cadena en C).
+Los códigos 0 a 31 no son caracteres imprimibles sino **caracteres de control**, herencia de los teletipos: `\n` (10, salto de línea), `\t` (9, tabulación), `\0` (0, marcador de fin de cadena en [C](/?c=langages-de-programmation&s=c&p=c)).
 
 ## El problema: 128 caracteres no bastan
 

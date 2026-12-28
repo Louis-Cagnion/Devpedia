@@ -84,7 +84,7 @@ boton.addEventListener("click", (evento) => {
 | `submit` | Se envía un formulario |
 | `input` / `change` | El valor de un campo cambia |
 | `keydown` / `keyup` | Se presiona/suelta una tecla del teclado |
-| `DOMContentLoaded` | El HTML está completamente cargado (antes de las imágenes/estilos) |
+| `DOMContentLoaded` | El [HTML](/?c=langages-de-balisage&s=html&p=html) está completamente cargado (antes de las imágenes/estilos) |
 
 ## `preventDefault()`: anular el comportamiento por defecto
 
@@ -156,7 +156,7 @@ Los tres argumentos son siempre los mismos: un `state` (dato asociado a esta ent
 | `history.pushState(...)` | Añade una nueva entrada: el botón "Atrás" del navegador vuelve a ella | Cambiar de "página" en una [aplicación de página única](/?c=langages-de-programmation&s=javascript&p=ssr-vs-csr#csr-el-servidor-envia-una-cascara-vacia) sin recarga |
 | `history.replaceState(...)` | Reemplaza la entrada actual: no se crea ninguna entrada nueva | Sincronizar la URL con un estado ya mostrado en pantalla (un filtro, una pestaña activa), sin ensuciar el historial de navegación |
 
-> **Nota:** a diferencia de `window.location.href = "..."`, ni `pushState` ni `replaceState` recargan la página: el JavaScript ya cargado sigue ejecutándose, solo cambia la URL visible.
+> **Nota:** a diferencia de `window.location.href = "..."`, ni `pushState` ni `replaceState` recargan la página: el [JavaScript](/?c=langages-de-programmation&s=javascript&p=javascript) ya cargado sigue ejecutándose, solo cambia la URL visible.
 
 ## Fullscreen y Clipboard: dos API activadas por una acción del usuario
 
