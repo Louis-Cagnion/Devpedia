@@ -350,6 +350,10 @@
             {
               "id": "offsetof-et-litteral-compose",
               "label": "Driving fields by their offset (offsetof) and the compound literal"
+            },
+            {
+              "id": "api-abi-et-lecture-d-un-binaire",
+              "label": "API versus ABI, and reading a binary"
             }
           ]
         },
@@ -685,6 +689,30 @@
             {
               "id": "inference-de-types",
               "label": "Type Inference"
+            },
+            {
+              "id": "listes",
+              "label": "Lists"
+            },
+            {
+              "id": "modules",
+              "label": "Modules"
+            },
+            {
+              "id": "lwt-et-evenements",
+              "label": "Lwt tasks and browser events"
+            },
+            {
+              "id": "documentation-du-code",
+              "label": "Documenting your code"
+            },
+            {
+              "id": "exceptions",
+              "label": "Exceptions"
+            },
+            {
+              "id": "client-javascript-avec-js-of-ocaml",
+              "label": "The client compiled to JavaScript (27/12/2026)"
             }
           ]
         },
@@ -1063,6 +1091,10 @@
             {
               "id": "machine-a-etats-applicative",
               "label": "The application state machine"
+            },
+            {
+              "id": "factorisation",
+              "label": "Factoring: naming a rule written in several places"
             }
           ]
         },
@@ -1775,7 +1807,36 @@
           "id": "bases-et-reseau-local",
           "label": "Bases et réseau local",
           "folder": "Bases et réseau local",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "client-serveur-lan-wan-et-topologies",
+              "label": "Client, server and network shapes"
+            },
+            {
+              "id": "du-disque-au-signal",
+              "label": "From disk to signal"
+            },
+            {
+              "id": "ethernet-trames-et-commutateurs",
+              "label": "Ethernet, frames and switches"
+            },
+            {
+              "id": "wifi",
+              "label": "Wi-Fi"
+            },
+            {
+              "id": "arp-et-decouverte-des-voisins",
+              "label": "ARP and IPv6 neighbor discovery"
+            },
+            {
+              "id": "vlan",
+              "label": "VLANs"
+            },
+            {
+              "id": "couches-osi-et-tcp-ip",
+              "label": "OSI and TCP/IP layers on one exchange"
+            }
+          ]
         },
         {
           "id": "ip-et-trajet-des-paquets",
@@ -1785,6 +1846,18 @@
             {
               "id": "fondamentaux-reseau",
               "label": "Network Fundamentals"
+            },
+            {
+              "id": "ipv6",
+              "label": "IPv6"
+            },
+            {
+              "id": "icmp",
+              "label": "ICMP, the service messages"
+            },
+            {
+              "id": "mtu-et-fragmentation",
+              "label": "MTU and fragmentation"
             }
           ]
         },
@@ -1822,8 +1895,20 @@
           "folder": "Accès distant et transferts",
           "chapters": [
             {
+              "id": "ssh",
+              "label": "SSH"
+            },
+            {
               "id": "tunnel-ssh-et-redirection-de-port",
               "label": "SSH Tunnels and Port Forwarding"
+            },
+            {
+              "id": "sftp-et-scp",
+              "label": "SFTP and SCP"
+            },
+            {
+              "id": "ftp-et-ftps",
+              "label": "FTP and FTPS"
             }
           ]
         },
@@ -1837,7 +1922,20 @@
           "id": "diagnostic-et-performances",
           "label": "Diagnostic et performances",
           "folder": "Diagnostic et performances",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "capturer-un-echange",
+              "label": "Observing an exchange with tcpdump and Wireshark"
+            },
+            {
+              "id": "diagnostiquer-pas-a-pas",
+              "label": "Diagnosing a failure step by step"
+            },
+            {
+              "id": "latence-debit-gigue-et-pertes",
+              "label": "Latency, throughput, jitter and loss"
+            }
+          ]
         }
       ]
     },
