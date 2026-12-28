@@ -2048,7 +2048,20 @@
           "id": "diagnostic-et-performances",
           "label": "Diagnostic et performances",
           "folder": "Diagnostic et performances",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "capturer-un-echange",
+              "label": "Observer un échange avec tcpdump et Wireshark"
+            },
+            {
+              "id": "diagnostiquer-pas-a-pas",
+              "label": "Diagnostiquer une panne pas à pas"
+            },
+            {
+              "id": "latence-debit-gigue-et-pertes",
+              "label": "Latence, débit, gigue et pertes"
+            }
+          ]
         }
       ]
     },
