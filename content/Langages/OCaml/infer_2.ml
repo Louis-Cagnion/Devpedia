@@ -1,8 +1,0 @@
-let a = float_of_int 3         (* entier vers flottant : 3. *)
-let b = float 3                (* même fonction, nom plus court : 3. *)
-let c = int_of_float 3.7       (* flottant vers entier, partie après la virgule coupée : 3 *)
-let d = sqrt 9.0               (* racine carrée : 3., car 3. fois 3. donne 9. *)
-let e = 3.0 ** 2.0             (* puissance, ici 3 au carré : 9. *)
-let f = hypot 3.0 4.0          (* grand côté d'un triangle rectangle de côtés 3 et 4 : 5. *)
-let g = abs (-5)               (* 5 ; les parenthèses sont obligatoires *)
-let h = abs_float (-2.5)       (* 2.5 *)
