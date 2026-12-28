@@ -71,7 +71,7 @@ A escrita acima (`setProperty`) tem seu inverso, a **leitura**: útil para que u
 ```javascript
 const corPrimaria = getComputedStyle(document.documentElement)
     // "#3366cc" (string bruta, com os espaços originais)
-    .getPropertyValue("--couleur-primaire")
+    .getPropertyValue("--cor-primaria")
     .trim();
 
 console.log(corPrimaria || "#000000");        // valor de reserva se a variável não existir

@@ -2,7 +2,7 @@
 order: 5
 ---
 
-# Renforcer l'authentification
+# Reforçar a autenticação
 
 Os capítulos anteriores mostram que um único segredo (uma senha, uma conta SSO) continua sendo o ponto fraco de todo sistema de autenticação: descoberto por um atacante, ele abre o acesso por completo. Este assunto cobre a técnica mais eficaz para reduzir esse risco sem esperar que as senhas desapareçam: exigir mais de uma prova de identidade ao mesmo tempo.
 

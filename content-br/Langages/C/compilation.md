@@ -194,7 +194,7 @@ Três técnicas comuns explicam o ganho:
 - **Desenrolamento de laços** (*loop unrolling*): o corpo de um laço é duplicado várias vezes para reduzir o número de iterações (e, portanto, de verificações de condição), ao custo de um binário maior.
 
 ```bash
-gcc -O2 main.c -o programme
+gcc -O2 main.c -o programa
 ```
 
 > **Armadilha:** o inlining pode fazer aparecer um aviso invisível em `-O0`. Exemplo: uma função que retorna `-1` em caso de erro, cujo resultado é depois usado para calcular um tamanho passado a `malloc()`. Em `-O0`, o compilador vê duas funções separadas e não consegue relacionar os dois valores. Uma vez inlinada por `-O2`, ele vê o cálculo completo de uma vez e pode detectar que `malloc()` receberia um tamanho negativo (portanto gigantesco ao ser convertido para `size_t`) -- sinalizado por `-Walloc-size-larger-than=` (incluído em `-Wall -Wextra`, veja [Os Makefiles](/?c=langages-de-programmation&s=c&p=makefiles)), que se torna um erro bloqueante se `-Werror` estiver ativo. Um código sem avisos em `-O0` pode, portanto, falhar ao compilar em `-O2`: sempre testar a compilação no nível de otimização realmente usado em produção, não apenas em `-O0`.

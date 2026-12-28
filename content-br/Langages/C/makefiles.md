@@ -316,16 +316,16 @@ Com `FORCE`, a etapa 3 liga de novo os objetos de `obj/364582449/`, sem recompil
 
 ## Os cabeçalhos modificados: dependências automáticas (`-MMD -MP`)
 
-As regras acima citam `calculs.h` à mão. Um cabeçalho esquecido na lista, ou incluído por outro cabeçalho, é invisível para o `make`: o `.o` não é recompilado e o programa mantém o código antigo. Exemplo medido, com `#define FACTEUR 1` em `calculs.h` e uma regra `%.o: %.c` sem nenhum cabeçalho:
+As regras acima citam `calculos.h` à mão. Um cabeçalho esquecido na lista, ou incluído por outro cabeçalho, é invisível para o `make`: o `.o` não é recompilado e o programa mantém o código antigo. Exemplo medido, com `#define FATOR 1` em `calculos.h` e uma regra `%.o: %.c` sem nenhum cabeçalho:
 
 ```text
-$ make                      # FACTEUR vale 1
-$ ./programme
+$ make                      # FATOR vale 1
+$ ./programa
 9
-$ sed -i 's/FACTEUR 1/FACTEUR 2/' calculs.h
+$ sed -i 's/FATOR 1/FATOR 2/' calculos.h
 $ make
-make: 'programme' is up to date.
-$ ./programme
+make: 'programa' is up to date.
+$ ./programa
 9                           # deveria mostrar 36: nada foi recompilado
 ```
 
@@ -333,8 +333,8 @@ O `gcc` sabe listar sozinho os cabeçalhos que lê. Com `-MMD`, ele escreve ao l
 
 ```text
 $ cat main.d
-main.o: main.c calculs.h
-calculs.h:
+main.o: main.c calculos.h
+calculos.h:
 ```
 
 A primeira linha é uma regra `make` completa. A segunda vem de `-MP`: uma regra **vazia** por cabeçalho. Falta carregar esses arquivos com `include`:
@@ -342,10 +342,10 @@ A primeira linha é uma regra `make` completa. A segunda vem de `-MP`: uma regra
 ```makefile
 CC = gcc
 CFLAGS = -Wall -Wextra -O2 -MMD -MP
-SRCS = main.c calculs.c
+SRCS = main.c calculos.c
 OBJS = $(SRCS:%.c=%.o)
 
-programme: $(OBJS)
+programa: $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
 %.o: %.c
@@ -361,15 +361,15 @@ programme: $(OBJS)
 | `-MP` | uma regra vazia por cabeçalho | um cabeçalho renomeado ou apagado interrompe o `make` (veja abaixo) |
 | `-include` | carrega os `.d` sem erro se faltarem | o `make` para no primeiro build (`No rule to make target 'a.d'`), antes de existir qualquer `.d` |
 
-A mesma mudança de cabeçalho (`FACTEUR` em 3) com essas regras: os dois `.c` são recompilados e o programa mostra `81`. Se um cabeçalho for depois renomeado, os antigos `.d` ainda o citam. Sem `-MP`, o `make` para:
+A mesma mudança de cabeçalho (`FATOR` em 3) com essas regras: os dois `.c` são recompilados e o programa mostra `81`. Se um cabeçalho for depois renomeado, os antigos `.d` ainda o citam. Sem `-MP`, o `make` para:
 
 ```text
-make: *** No rule to make target 'calculs.h', needed by 'main.o'.  Stop.
+make: *** No rule to make target 'calculos.h', needed by 'main.o'.  Stop.
 ```
 
 Com `-MP`, a regra vazia faz o `make` acreditar que o cabeçalho existe: ele recompila o `.c`, e é o compilador que aponta o erro real ou constata que os `#include` estão em dia.
 
-**Outra dependência oculta: o próprio Makefile.** Mudar uma opção **dentro** do Makefile também não recompila nada, pois o `make` só compara datas de arquivos. Medido com `CFLAGS = -DOPT=1` mudado para `-DOPT=2`: sem `Makefile` entre as dependências (`programme: a.c`), o `make` responde «up to date» e o programa continua mostrando `opt=1`; com `programme: a.c Makefile`, ele recompila e mostra `opt=2`. O arquivo-fonte continua **em primeiro lugar**: `$<` designa a primeira dependência. Contrapartida: mexer no Makefile recompila tudo.
+**Outra dependência oculta: o próprio Makefile.** Mudar uma opção **dentro** do Makefile também não recompila nada, pois o `make` só compara datas de arquivos. Medido com `CFLAGS = -DOPT=1` mudado para `-DOPT=2`: sem `Makefile` entre as dependências (`programa: a.c`), o `make` responde «up to date» e o programa continua mostrando `opt=1`; com `programa: a.c Makefile`, ele recompila e mostra `opt=2`. O arquivo-fonte continua **em primeiro lugar**: `$<` designa a primeira dependência. Contrapartida: mexer no Makefile recompila tudo.
 
 ## Dependência de ordem: executar antes, sem forçar a reconstrução
 
@@ -399,9 +399,9 @@ $(OBJDIR):
 
 Na receita, `$^` contém apenas as dependências normais (`a.c`): as dependências de ordem ficam em outra variável automática, `$|` (aqui `obj`). Um `$^` passado ao compilador nunca carrega portanto a pasta (ao contrário de `FORCE`, visto acima, que é uma dependência normal).
 
-**Segundo caso: um alvo fictício (`.PHONY`) a executar antes, sem forçar a reconstrução.** Um alvo `.PHONY` colocado entre as dependências **normais** é sempre considerado a refazer, e portanto o alvo que depende dele também. Medido com um alvo `verif` que mostra uma mensagem e um `programme` ligado a partir de `a.o` e `b.o`:
+**Segundo caso: um alvo fictício (`.PHONY`) a executar antes, sem forçar a reconstrução.** Um alvo `.PHONY` colocado entre as dependências **normais** é sempre considerado a refazer, e portanto o alvo que depende dele também. Medido com um alvo `verif` que mostra uma mensagem e um `programa` ligado a partir de `a.o` e `b.o`:
 
-| Chamada | `programme: a.o b.o verif` | `programme: a.o b.o \| verif` |
+| Chamada | `programa: a.o b.o verif` | `programa: a.o b.o \| verif` |
 |---|---|---|
 | 1 | compila, `verif`, liga | compila, `verif`, liga |
 | 2 | `verif`, **liga de novo** | somente `verif` |

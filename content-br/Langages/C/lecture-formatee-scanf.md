@@ -102,9 +102,9 @@ Na linha errada, `nome` é preenchido, mas `quantidade` **não é tocada**: ela 
 Ao contrário de `%d`/`%f`, que sempre escrevem um tamanho fixo, `%s` copia uma string de **comprimento variável** para o buffer fornecido, sem nunca verificar seu tamanho:
 
 ```c
-char nom[16];
-// se entree_utilisateur tiver mais de 15 caracteres: estouro de buffer
-sscanf(entree_utilisateur, "%s", nom);
+char nome[16];
+// se entrada_usuario tiver mais de 15 caracteres: estouro de buffer
+sscanf(entrada_usuario, "%s", nome);
 ```
 
 > **Armadilha:** a mesma classe de vulnerabilidade já encontrada com as strings de formato de `printf` (veja o capítulo sobre as [funções variádicas](/?c=langages-de-programmation&s=c&p=fonctions-variadiques)): uma entrada não controlada que ultrapassa o tamanho do buffer escreve fora da memória alocada para ele.
