@@ -102,9 +102,9 @@ On the faulty line, `name` is filled but `quantity` **is not touched**: it keeps
 Unlike `%d`/`%f`, which always write a fixed size, `%s` copies a string of **variable length** into the provided buffer, without ever checking its size:
 
 ```c
-char nom[16];
-// if entree_utilisateur is longer than 15 characters: buffer overflow
-sscanf(entree_utilisateur, "%s", nom);
+char name[16];
+// if user_input is longer than 15 characters: buffer overflow
+sscanf(user_input, "%s", name);
 ```
 
 > **Pitfall:** the same class of vulnerability already encountered with `printf`'s format strings (see the chapter on [variadic functions](/?c=langages-de-programmation&s=c&p=fonctions-variadiques)): unchecked input that exceeds the buffer size writes outside the memory allocated for it.

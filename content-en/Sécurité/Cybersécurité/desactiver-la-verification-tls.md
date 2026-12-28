@@ -530,7 +530,7 @@ The name and the date are checked in the same way. These tests use a certificate
 
 ```bash
 # certificate issued for the name other.example (and not localhost)
-openssl req -x509 -nodes -days 30 -newkey rsa:2048 -keyout key-nom.pem -out cert-nom.pem \
+openssl req -x509 -nodes -days 30 -newkey rsa:2048 -keyout key-name.pem -out cert-name.pem \
   -subj "/CN=other.example" -addext "subjectAltName=DNS:other.example" 2>/dev/null
 # certificate request (-new), then signed by openssl ca; it creates the key key-exp.pem
 openssl req -new -nodes -newkey rsa:2048 -keyout key-exp.pem -out exp.csr \
@@ -559,7 +559,7 @@ openssl ca -batch -selfsign -config ca.cnf -keyfile key-exp.pem -in exp.csr \
   -extfile ext.cnf -notext
 ```
 
-To try them, we stop the running server, then start the server with one of these two certificates (`python3 server.py 7241 cert-nom.pem key-nom.pem N` or `python3 server.py 7241 cert-exp.pem key-exp.pem E`), then call it with `curl --cacert cert-nom.pem https://localhost:7241/` (or `cert-exp.pem`). Messages obtained:
+To try them, we stop the running server, then start the server with one of these two certificates (`python3 server.py 7241 cert-name.pem key-name.pem N` or `python3 server.py 7241 cert-exp.pem key-exp.pem E`), then call it with `curl --cacert cert-name.pem https://localhost:7241/` (or `cert-exp.pem`). Messages obtained:
 
 | Situation | `curl` | Python `requests` | Node.js |
 |---|---|---|---|

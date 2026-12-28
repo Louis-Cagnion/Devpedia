@@ -1,5 +1,5 @@
 ---
-order: 33
+order: 7
 ---
 
 # Choosing a provider and going to production
@@ -35,7 +35,7 @@ For interactive use (a voice assistant, live translation), the [delay before the
 >
 > **Best practice:** measure actual latency under network conditions representative of the target users, not only from the development environment.
 
-## Key takeaways
+## Key Takeaways
 
 | | |
 |---|---|

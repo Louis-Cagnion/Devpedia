@@ -9,14 +9,14 @@ order: 3
 ```bash
 # Builds an image named "my-app" with tag "1.0" from the Dockerfile in the current directory
 # (.)
-docker build -t mon-app:1.0 .
-docker run mon-app:1.0             # Launch a container from this image
+docker build -t my-app:1.0 .
+docker run my-app:1.0             # Launch a container from this image
 ```
 
 Common options for `docker run`:
 
 ```bash
-docker run -d --name serveur -p 8080:80 mon-app:1.0
+docker run -d --name server -p 8080:80 my-app:1.0
 ```
 
 | Option | Effect |
@@ -33,8 +33,8 @@ docker run -d --name serveur -p 8080:80 mon-app:1.0
 ```bash
 docker ps               # running containers
 docker ps -a             # All containers, including those that have been stopped
-docker logs serveur       # Standard/error output from the "server" container
-docker logs -f serveur     # Monitors logs in real time (equivalent to `tail -f`)
+docker logs server        # Standard/error output from the "server" container
+docker logs -f server      # Monitors logs in real time (equivalent to `tail -f`)
 ```
 
 From the host system’s perspective, a container is just one process among many: `docker ps` is equivalent to `ps aux` filtered to show only processes launched by Docker (see the chapter [Process Management](/?c=shells&s=bash&p=gestion-des-processus), under the Bash section).
@@ -64,7 +64,7 @@ The container stays in the list until `docker rm`.
 ## Entering a Running Container
 
 ```bash
-docker exec -it serveur sh    # Opens an interactive shell inside the "server" container
+docker exec -it server sh     # Opens an interactive shell inside the "server" container
 ```
 
 Useful for inspecting the status of a container that is already running (files, environment variables, internal processes) without having to restart it.
@@ -93,10 +93,10 @@ Leaving the shell opened by `exec` therefore does not stop the container.
 ```bash
 # Sends SIGTERM, allowing the container to shut down properly (see [signal
 # table](/?c=shells&s=bash&p=gestion-des-processus), Bash section)
-docker stop serveur
-docker kill serveur        # sends SIGKILL, causing an immediate and unconditional shutdown
-docker rm serveur          # Removes a stopped container
-docker rmi mon-app:1.0     # removes an image
+docker stop server
+docker kill server         # sends SIGKILL, causing an immediate and unconditional shutdown
+docker rm server           # Removes a stopped container
+docker rmi my-app:1.0      # removes an image
 ```
 
 > **Note:** `docker stop` and `docker kill` show exactly the same SIGTERM → SIGKILL hierarchy as described in the chapter on process management: Docker does not reinvent a shutdown mechanism; it controls the host system’s mechanism.

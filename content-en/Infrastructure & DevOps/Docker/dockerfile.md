@@ -331,16 +331,16 @@ A multi-stage build separates the **compilation** environment (heavy: compiler, 
 FROM golang:1.22 AS builder
 WORKDIR /app
 COPY . .
-RUN go build -o serveur
+RUN go build -o server
 
 # Step 2: Execution, minimal image without any compilation tools
 FROM alpine:3.19
 # takes back the only binary produced by the "builder" stage
-COPY --from=builder /app/serveur /usr/local/bin/serveur
+COPY --from=builder /app/server /usr/local/bin/server
 CMD ["server"]
 ```
 
-Only the `serveur` binary (the executable file produced) goes into the final image: the [Go](https://go.dev) compiler (several hundred MB) is not part of it.
+Only the `server` binary (the executable file produced) goes into the final image: the [Go](https://go.dev) compiler (several hundred MB) is not part of it.
 
 ## `.dockerignore`
 

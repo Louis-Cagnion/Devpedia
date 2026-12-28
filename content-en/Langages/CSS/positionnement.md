@@ -147,7 +147,7 @@ Stays in the same visual position **even while scrolling the page**, used for an
 ## `sticky`: a hybrid between `relative` and `fixed`
 
 ```css
-.entete-tableau {
+.table-header {
     position: sticky;
     top: 0;
 }

@@ -210,7 +210,7 @@ This **longest prefix match** is the same algorithmic principle as an [IP routin
 
 > **Best practice:** sort or compare rules by prefix length (or a dedicated structure like a *trie*) rather than stopping at the first rule that matches in declaration order: the order rules were declared should never influence which one applies.
 
-## Key takeaways
+## Key Takeaways
 
 | | |
 |---|---|

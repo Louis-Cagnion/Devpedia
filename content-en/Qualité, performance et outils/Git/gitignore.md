@@ -34,7 +34,7 @@ node_modules/       # ignores this entire folder, at the root or anywhere else
 ## `.gitignore` Applies only to files that **are never tracked**
 
 ```bash
-git rm --cached fichier_deja_suivi.txt
+git rm --cached already_tracked_file.txt
 ```
 
 > **Note:** Adding a file to `.gitignore` has **no effect** if it is already tracked by Git (i.e., has been committed at least once): Git continues to track changes to it as before. You must first explicitly remove it from tracking with `git rm --cached` (which leaves it intact on disk but stops tracking it) before the rule `.gitignore` takes effect.

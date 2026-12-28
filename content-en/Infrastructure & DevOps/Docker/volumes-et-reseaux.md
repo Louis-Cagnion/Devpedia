@@ -50,7 +50,7 @@ A **bind mount** mounts into the container a folder of the **host**, that is, of
 
 ```bash
 # $(pwd) is replaced by the terminal's current folder, mounted here on /app
-docker run -v "$(pwd):/app" mon-app:1.0
+docker run -v "$(pwd):/app" my-app:1.0
 ```
 
 The difference between a bind mount and a copy into the image is detailed in [The Dockerfile](/?c=infrastructure-devops&s=docker&p=dockerfile#copy-a-copy-taken-at-build-time).
@@ -171,12 +171,12 @@ docker run --rm alpine:3.21 ping -c 1 a
 ```
 
 ```bash
-# creates a network named mon-reseau
-docker network create mon-reseau
+# creates a network named my-network
+docker network create my-network
 # starts the database container on this network
-docker run -d --network mon-reseau --name base -e MYSQL_ROOT_PASSWORD=test mysql:8
+docker run -d --network my-network --name base -e MYSQL_ROOT_PASSWORD=test mysql:8
 # starts the application on the same network
-docker run -d --network mon-reseau --name api mon-app:1.0
+docker run -d --network my-network --name api my-app:1.0
 ```
 
 From `api`, the database is reached by the name `base` (for example `mysql://base:3306`; 3306 is the [port](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port#port-localhost-two-notions-to-know), the number that designates the targeted service). The IP address can change when a container is recreated; the name stays stable.
@@ -243,9 +243,9 @@ This separation applies the **reduction of the exposure surface**: leave reachab
 
 ```bash
 # host:8080 --> container:80, on all the host's addresses
-docker run -p 8080:80 mon-app:1.0
+docker run -p 8080:80 my-app:1.0
 # same redirection, but reserved for the host machine itself
-docker run -p 127.0.0.1:8080:80 mon-app:1.0
+docker run -p 127.0.0.1:8080:80 my-app:1.0
 ```
 
 `127.0.0.1` (or `localhost`) designates the machine itself.
@@ -262,7 +262,7 @@ Two containers on the same network communicate without `-p`. A published port, o
 
 ```bash
 # the container uses the host's network
-docker run --network host mon-app:1.0
+docker run --network host my-app:1.0
 ```
 
 This mode creates no network interface specific to the container: it reuses the host machine's, without the [network namespace](/?c=infrastructure-devops&s=docker&p=concepts-de-base#under-the-hood-namespaces-and-cgroups) (the kernel's partitioning) that normally isolates each container. A port opened by the application is therefore immediately a port open on the host, without `-p` or address translation.

@@ -18,10 +18,10 @@ A C program has two main memory areas for its data:
 | Speed | Very fast (simply moving a pointer) | Slower (searching for a free location) |
 
 ```c
-void exemple(void)
+void example(void)
 {
-    int x = 5;            // sur la stack, libéré automatiquement à la fin de la fonction
-    int *p = malloc(sizeof(int)); // sur le heap, reste alloué jusqu'à free(p)
+    int x = 5;            // on the stack, freed automatically at the end of the function
+    int *p = malloc(sizeof(int)); // on the heap, stays allocated until free(p)
     *p = 5;
     free(p);
 }
@@ -145,10 +145,10 @@ See also [Pointers](/?c=langages-de-programmation&s=c&p=pointeurs); understandin
 `malloc()` allocates a block of raw memory on the heap, the size of which is expressed in bytes:
 
 ```c
-int *tab = malloc(5 * sizeof(int)); // réserve la place pour 5 entiers
+int *tab = malloc(5 * sizeof(int)); // reserves room for 5 integers
 
 if (tab == NULL) {
-    // malloc a échoué (mémoire insuffisante) -> tab vaut NULL, à toujours vérifier
+    // malloc failed (out of memory) -> tab is NULL, always check
     return;
 }
 
@@ -160,22 +160,22 @@ for (int i = 0; i < 5; i++) {
 > **Note:** `malloc()` **does not** **reset** the allocated memory; it may contain any residual values ("garbage"). `calloc(number, taille)` does the same thing as `malloc(number * taille)`, but also sets all bytes to zero.
 
 ```c
-int *tab = calloc(5, sizeof(int)); // 5 entiers, tous initialisés à 0
+int *tab = calloc(5, sizeof(int)); // 5 integers, all initialized to 0
 ```
 
 ## Resizing a block: `realloc()`
 
 ```c
 int *tab = malloc(3 * sizeof(int));
-// ... on a besoin de plus de place ...
-int *nouveauTab = realloc(tab, 6 * sizeof(int));
+// ... more room is needed ...
+int *newTab = realloc(tab, 6 * sizeof(int));
 
-if (nouveauTab == NULL) {
-    // realloc a échoué : l'ancien bloc "tab" est toujours valide, ne pas le perdre
+if (newTab == NULL) {
+    // realloc failed: the old "tab" block is still valid, do not lose it
     free(tab);
     return;
 }
-tab = nouveauTab; // le bloc a pu être déplacé ailleurs en mémoire
+tab = newTab; // the block may have been moved elsewhere in memory
 ```
 
 `realloc()` preserves the existing content (truncated if the new size is smaller), but may move the block in memory if necessary: that's why we never reassign `tab` directly before verifying that `realloc()` did not return `NULL`.
@@ -277,8 +277,8 @@ Each successful `malloc()` / `calloc()` / `realloc()` must correspond to exactly
 int *p = malloc(sizeof(int));
 *p = 42;
 free(p);
-// p contient toujours l'ancienne adresse ("dangling pointer") : il ne faut plus l'utiliser
-p = NULL; // bonne pratique : empêche une utilisation accidentelle après libération
+// p still holds the old address ("dangling pointer"): it must no longer be used
+p = NULL; // good practice: prevents accidental use after free
 ```
 
 ## A String Array: Terminate It Before Filling It

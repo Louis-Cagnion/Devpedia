@@ -161,13 +161,13 @@ Compose creates a default network even without a `networks:` section (see above)
 services:
   api:
     networks:
-      - mon-reseau
+      - my-network
   base:
     networks:
-      - mon-reseau
+      - my-network
 
 networks:
-  mon-reseau:
+  my-network:
 ```
 
 

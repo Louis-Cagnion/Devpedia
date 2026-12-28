@@ -11,7 +11,7 @@ A **remote** is a reference to a copy of the repository hosted elsewhere ([GitHu
 ```bash
 # Lists the configured remotes (often just "origin")
 git remote -v
-git remote add origin https://exemple.com/projet.git
+git remote add origin https://example.com/project.git
 ```
 
 `origin` is the conventional name given to the main remote (there is no requirement to use this specific name, but it is the almost universal convention).
@@ -56,13 +56,13 @@ A local branch can be linked to a remote branch, which allows Git to know where 
 ```bash
 git branch -vv                     # shows which remote branch each local branch tracks
 # Establishes this tracking link as soon as the first push is made
-git push -u origin ma-branche
+git push -u origin my-branch
 ```
 
 ## Cloning an Already Configured Remote
 
 ```bash
-git clone https://exemple.com/projet.git
+git clone https://example.com/project.git
 ```
 
 `git clone` It automatically configures `origin` to point to the cloned address, which is why a simple `git pull` / `git push` works immediately after a clone, without any manual configuration.
@@ -87,10 +87,10 @@ HTTPS also requires the list of the system's certificate authorities: see [a mac
 
 ```bash
 # Captures all refs (branches, tags, HEAD) into a single file
-git bundle create sauvegarde.bundle --all
+git bundle create backup.bundle --all
 # Verifies that the bundle is complete and functional
-git bundle verify sauvegarde.bundle
-git clone sauvegarde.bundle nouveau-folder   # A bundle is cloned just like a standard remote.
+git bundle verify backup.bundle
+git clone backup.bundle new-folder       # A bundle is cloned just like a standard remote.
 ```
 
 > **Note:** A bundle is a static snapshot: it does not update automatically. It is the ideal tool for creating a one-time backup before a risky operation (such as rewriting the commit history), or for transferring a repository to a machine without network access (e.g., a USB drive).

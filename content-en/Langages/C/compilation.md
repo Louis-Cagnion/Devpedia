@@ -49,9 +49,9 @@ gcc main.o -o program
 A project with multiple source files can compile each `.c` into `.o` independently, and then link only the files that have changed: faster than a full recompilation every time a change is made. This is exactly what a [**Makefile**](/?c=langages-de-programmation&s=c&p=makefiles) automates:
 
 ```bash
-gcc -c fichier1.c -o fichier1.o
-gcc -c fichier2.c -o fichier2.o
-gcc fichier1.o fichier2.o -o program
+gcc -c file1.c -o file1.o
+gcc -c file2.c -o file2.o
+gcc file1.o file2.o -o program
 ```
 
 ### Several sources in one `-c` command
