@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 41/55)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 42/55)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : J1.
+Prochaine feuille prête : J2.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -74,7 +74,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] I3 builder : contact de cercles et rectangle (§48, §50) : `Fondamentaux/Algorithmes`, choix de Louis (sonnet/medium, 2 min)
 
 ## J. Tests
-- [ ] J1 builder : lire une grosse suite de tests (§24, §25)
+- [x] J1 builder : nouveau chapitre lire les résultats d'une suite de tests (§24, §25) (sonnet/medium, 4 min)
 - [ ] J2 builder : nouveau chapitre `unittest` et `mocks` (§55)
 
 ## K. Outils, Git, qualité, web

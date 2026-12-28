@@ -1473,6 +1473,10 @@
         {
           "id": "node-test",
           "label": "Le banc de tests intégré de Node : node:test (31/10/2026)"
+        },
+        {
+          "id": "lire-les-resultats-d-une-suite-de-tests",
+          "label": "Lire les résultats d'une grosse suite de tests"
         }
       ]
     },
