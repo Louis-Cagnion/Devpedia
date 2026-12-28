@@ -58,12 +58,36 @@ set -- ${=sz}     # zsh: o = pede explicitamente a divisão em palavras
 | `set -- ${=sz}` e depois `echo "$#"` | (sintaxe própria do zsh) | 2 |
 | `f="a b.txt"; for x in $f; do echo "[$x]"; done` | `[a]` e depois `[b.txt]` | `[a b.txt]` |
 
+Para reencontrar no zsh o comportamento do Bash, há dois meios:
+
 | Para obter... | No zsh |
 |---|---|
 | A divisão do Bash, uma vez | `${=var}` (ou `$=var`) |
 | A divisão do Bash em toda a sessão | `setopt SH_WORD_SPLIT` (medido: `set -- $sz` dá então 2) |
 
 > **Armadilha:** um script copiado do Bash para o zsh (ou o contrário) sem mudanças pode rodar sem erro e errar: um laço `for x in $lista` trata um único item em vez de vários. **Boa prática:** manter `"$var"` com aspas, que se comporta igual em todo lugar, e declarar o shell esperado com um [shebang](/?c=shells&s=bash&p=scripts-et-shebang) (`#!/bin/bash`). Detalhes do zsh: [documentação oficial das expansões](https://zsh.sourceforge.io/Doc/Release/Expansion.html).
+
+### Uma variável que contém opções
+
+O caso típico é uma lista de opções passadas ao [compilador](/?c=langages&s=c&p=compilation) C `gcc`, que transforma um arquivo-fonte em programa.
+
+```bash
+CFLAGS="-Wall -Wextra -Werror"   # três opções de aviso em uma única string
+gcc $CFLAGS main.c -o main       # sh, Bash: três argumentos; zsh: um só
+gcc "$CFLAGS" main.c -o main     # em todo lugar: um só argumento, portanto um erro
+```
+
+| Escrita | `sh` (dash) e Bash | zsh |
+|---|---|---|
+| `gcc $CFLAGS ...` | Compila | `unrecognized command-line option` |
+| `gcc "$CFLAGS" ...` | `unrecognized command-line option` | `unrecognized command-line option` |
+
+`sh script.sh` executa o `sh` (muitas vezes o `dash`, um shell reduzido, no Debian e no Ubuntu): o mesmo script, portanto, não se comporta igual conforme o shell que o executa. Tanto em Bash quanto em zsh, um **array** (uma lista de valores em uma única variável) mantém cada opção separada; o `sh` não os tem.
+
+```bash
+opcoes=(-Wall -Wextra -Werror)     # um array de três elementos
+gcc "${opcoes[@]}" main.c -o main  # cada elemento vira um argumento, em Bash e em zsh
+```
 
 ## Substituição de comando
 
@@ -143,13 +167,35 @@ echo "$total"  # vazio: total não existe fora da função
 
 Veja também o capítulo sobre funções, e o de variáveis de ambiente (`export`) para compartilhar um valor com processos filhos.
 
----
+## As armadilhas
 
-## 📋 Recapitulando
-
-| | |
+| Armadilha | Consequência |
 |---|---|
-| **Para lembrar** | O Bash só conhece um único tipo real, a string. Atribuição sem `$` (`nome="Joao"`), leitura com `$` (`$nome`) ou `${nome}`, sem nenhum espaço ao redor do `=`. `"$(...)"` captura a saída de um comando; `$((...))` avalia uma expressão numérica. `local` restringe uma variável à sua função. |
-| **Ferramentas utilizáveis** | `$(comando)` para a substituição de comando; `$((...))`, `((...))` ou `let` para a aritmética; `bc`/`awk` assim que um cálculo decimal for necessário. |
-| **Armadilhas a evitar** | Um espaço ao redor do `=` na atribuição. Uma variável ou uma substituição de comando não protegida por aspas (divisão em palavras silenciosa). Interpolar um valor externo não controlado em um comando (`eval`, `ssh host "$comando"`). Esquecer `local` em uma função. |
-| **Boas práticas** | Sempre proteger uma variável com aspas (`"$nome"`) exceto em um contexto aritmético explícito. Nunca construir um comando a partir de um dado externo não controlado. Declarar `local` sistematicamente em uma função. |
+| Um espaço ao redor do `=` na atribuição | O Bash procura um comando em vez de atribuir |
+| Variável ou substituição de comando sem aspas | Divisão em palavras silenciosa |
+| Script passado do Bash para o zsh (ou o inverso) com `$var` sem aspas | Divisão diferente, sem erro sinalizado em um laço |
+| Lista de opções colocada entre aspas (`"$CFLAGS"`) | O comando recebe um único argumento |
+| Valor externo interpolado em um comando (`eval`, `ssh host "$comando"`) | Ele pode executar outros comandos |
+| `$((a / b))` para um resultado decimal | A parte decimal desaparece sem erro |
+| Esquecer `local` em uma função | Uma variável de mesmo nome é sobrescrita em outro lugar |
+
+## Boas práticas
+
+| Prática | Por quê |
+|---|---|
+| Proteger uma variável com aspas (`"$nome"`), salvo em contexto aritmético explícito | Mesmo resultado em todos os shells |
+| Declarar o shell esperado com um shebang | O script não é interpretado por outro shell |
+| Guardar várias opções em um array (Bash, zsh) | Uma opção continua sendo um argumento |
+| Nunca construir um comando a partir de um dado externo não controlado | Sem injeção |
+| Usar `bc` ou `awk` para um cálculo decimal | A aritmética do Bash é inteira |
+| Declarar `local` em uma função | A variável não sai da função |
+
+## O que reter
+
+| Assunto | O que reter |
+|---|---|
+| Tipo | O Bash só conhece um único tipo real, a string |
+| Atribuir, ler | `nome="Joao"` sem `$` nem espaço ao redor do `=`; `$nome` ou `${nome}` para ler |
+| Capturar uma saída | `"$(comando)"` |
+| Calcular | `$((...))`, `((...))` ou `let`; `bc`/`awk` para os decimais |
+| Escopo | `local` restringe uma variável à sua função |

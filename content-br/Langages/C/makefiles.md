@@ -59,6 +59,18 @@ main.o: main.c calculos.h
 
 > **Armadilha:** `-O2`/`-O3` em `CFLAGS` pode fazer aparecer um aviso ausente em `-O0` (veja [Os níveis de otimização](/?c=langages-de-programmation&s=c&p=compilation)): testar o `make` com as `CFLAGS` realmente usadas em produção, não apenas com uma configuração de depuração (`-O0 -g`).
 
+### As opções de controle, em cada comando que compila
+
+`-Werror` transforma todo aviso em erro. Uma variável ajuda quando as mesmas opções valem para vários comandos: os avisos só são emitidos pelos comandos que as levam. Com uma variável nunca usada (`int u;`) em `teste.c`:
+
+```bash
+gcc teste.c -o teste                        # nenhuma mensagem, código de retorno 0
+gcc -Wall teste.c -o teste                  # warning: unused variable 'u'
+gcc -Wall -Wextra -Werror teste.c -o teste  # error: a compilação para
+```
+
+As opções de controle vão, portanto, em **cada** comando que lê um `.c`, inclusive o que produz diretamente o programa final. Uma ligação que só recebe `.o` não relê o código: ela não aponta essa variável.
+
 ## Alvos fictícios (`.PHONY`)
 
 Um alvo como `clean` não corresponde a nenhum arquivo real a produzir: ele serve apenas para executar um comando utilitário (aqui, remover os arquivos compilados):
@@ -167,7 +179,7 @@ programa: $(OBJS)
 	$(CC) $(CFLAGS) -c $< -o $@
 ```
 
-`$@`, `$<` e `$^` são **variáveis automáticas**: o `make` as preenche sozinho, regra por regra, no momento de executar o comando.
+`$@`, `$<` e `$^` são **variáveis automáticas**: o `make` as preenche sozinho, regra por regra, no momento de executar o comando. Elas só têm valor nos comandos de uma regra: escrito na linha `alvo: dependências`, `$@` fica vazio.
 
 | Variável | Contém | Para `main.o` na regra `%.o: %.c calculos.h` |
 |---|---|---|
@@ -186,6 +198,54 @@ gcc -Wall -Wextra -O2 -o programa main.o calculos.o
 
 > **Armadilha:** `$^` no lugar de `$<` na regra `%.o` passa também `calculos.h` ao `gcc` (`gcc -c main.c calculos.h -o main.o`), que recusa: `cannot specify '-o' with '-c', '-S' or '-E' with multiple files`. Para compilar um `.c`, sempre `$<`.
 
+## De onde vem o valor de uma variável
+
+`$(NOME)` pode receber o valor de três fontes. A mais alta nesta tabela prevalece.
+
+| Prioridade | Fonte | Exemplo |
+|---|---|---|
+| 1 | A linha de comando do `make` | `make NOME=cli` |
+| 2 | Uma atribuição do `Makefile`, ou de um arquivo que ele carrega com `include` | `NOME = arquivo` |
+| 3 | O [ambiente](/?c=langages&s=bash&p=variables-denvironnement) do [shell](/?c=langages&s=bash&p=bash) (as variáveis que cada programa iniciado recebe) | `NOME=env make` |
+
+```makefile
+# valor escrito no Makefile
+NOME = arquivo
+
+# $(NOME) é substituído pelo make; $$NOME é lido pelo shell que executa o comando
+ver:
+	@echo "make  : $(NOME)"
+	@echo "shell : $$NOME"
+```
+
+| Comando | `make :` exibe | `shell :` exibe |
+|---|---|---|
+| `make` | `arquivo` | nada |
+| `NOME=env make` | `arquivo`: o ambiente perde | `arquivo` |
+| `make NOME=cli` | `cli` | `cli` |
+| `NOME=env make -e` | `env`: `-e` dá prioridade ao ambiente sobre o `Makefile` | `env` |
+| `NOME=env make`, sem a linha `NOME = arquivo` | `env` | `env` |
+
+A última coluna mostra o que os comandos da regra recebem: uma variável dada na linha de comando ou presente no ambiente lhes é transmitida, uma variável apenas escrita no `Makefile` (ou em um `include`) não é. Para transmiti-la, acrescenta-se a linha `export NOME`.
+
+É o que vale para [`CC`](/?c=langages&s=c&p=compilation#escolher-o-compilador-e-o-padrao-cc-cc-std): com `CC = gcc` no `Makefile`, `CC=clang make` mantém `gcc`, enquanto `make CC=clang` usa `clang`. Escrever `CC ?= gcc` (atribuir somente se a variável ainda não tiver valor) não ajuda aqui: o `make` já dá a `CC` o valor `cc`.
+
+**Ver sem executar, ler outro arquivo.**
+
+```bash
+make -n NOME=cli   # exibe os comandos, variáveis substituídas, sem executá-los
+make -f teste.mk   # lê teste.mk no lugar de Makefile
+```
+
+Com o `Makefile` acima, `make -n NOME=cli` exibe:
+
+```text
+echo "make  : cli"
+echo "shell : $NOME"
+```
+
+`make -n` mostra também as linhas precedidas de `@`, e `$$NOME` aparece nelas na forma `$NOME` que o shell vai receber.
+
 ## Mudar as opções não recompila nada
 
 Uma variável do Makefile pode ser substituída no lançamento, só para aquela execução: `make CFLAGS="-O0 -g"` constrói com essas opções, sem modificar o arquivo. Mas o `make` decide o que reconstruir comparando apenas **datas de modificação**: as opções de compilação não entram na decisão.
@@ -203,6 +263,7 @@ make CFLAGS="-O0 -g"    # make: 'programa' is up to date.  (nada é recompilado)
 | Solução | Princípio | Custo |
 |---|---|---|
 | `make clean` antes de cada mudança de opções | Não sobra nenhum `.o`: tudo é recompilado | Recompilação completa a cada mudança; um esquecimento passa despercebido |
+| `make -B CFLAGS="-O0 -g"` (*always make*) | Refaz o alvo pedido e suas dependências sem olhar as datas | Recompilação completa; um esquecimento de `-B` passa despercebido |
 | Uma pasta de objetos por conjunto de opções | Cada conjunto de opções tem seus próprios `.o`: voltar a opções já usadas não recompila nada | Uma pasta a mais por conjunto de opções testado |
 
 ```makefile
@@ -475,13 +536,46 @@ make -s || exit 1                          # constrói se preciso, em silêncio
 
 > **Armadilha:** um alvo `.PHONY`, ou que depende de `FORCE`, nunca está "atualizado": `make -q ligar` responde sempre `1`. Fazer a pergunta sobre um alvo que seja um arquivo real, construído só quando suas dependências mudam (aqui `programa`, o alvo PGO).
 
----
+## As armadilhas
 
-## 📋 Recapitulando
+| Armadilha | Consequência | O que fazer |
+|---|---|---|
+| Indentar um comando com espaços | O `make` recusa o arquivo | Uma tabulação |
+| Apontar `-I` para o nível de pasta errado | Cabeçalho não encontrado | Visar a pasta que contém o arquivo incluído |
+| Confundir o nome `pkg-config` de uma biblioteca com o do seu pacote do sistema | Módulo não encontrado | `pkg-config --list-all` |
+| Usar `$^` para compilar um `.c` | Os cabeçalhos também passam ao `gcc`, que recusa | `$<` |
+| Escrever um comentário no fim de uma linha de variável | Espaços ficam no valor | Comentário em linha própria |
+| Achar que um novo `CFLAGS` foi aplicado | O programa antigo permanece, ou uma mistura | Uma pasta de objetos por conjunto de opções, ou `-B` |
+| Esperar que uma variável de ambiente substitua a do `Makefile` | O valor do `Makefile` permanece | `make NOME=valor`, ou `-e` |
+| Listar os cabeçalhos à mão | Um esquecimento deixa um programa desatualizado | `-MMD -MP` e `-include` |
+| Pôr uma pasta ou um alvo `.PHONY` como dependência normal | Reconstrução a cada chamada | Dependência de ordem, depois da barra |
+| Escrever `\#` em um `$(shell ...)` | O shell recebe o `\` e o `gcc` falha | `$(HASH)` ou `\043` |
+| Esconder os erros de um teste de compilação | A causa da falha se perde | Repetir o comando sem `2>/dev/null` |
 
-| | |
+## Boas práticas
+
+| Prática | Por quê |
 |---|---|
-| **Para lembrar** | Um Makefile descreve regras (`alvo: dependências` + comando) que `make` executa, reconstruindo apenas o que realmente mudou. Uma receita curta também pode ficar na própria linha do alvo, depois de um `;`. O `make` só compara datas: mudar as opções de compilação não recompila nada. |
-| **Ferramentas utilizáveis** | Variáveis (`CC`, `CFLAGS`), alvos fictícios (`.PHONY`), `-I` para os cabeçalhos, `pkg-config` para os flags de uma biblioteca, `@`/`MAKEFLAGS += -s` para o modo silencioso.; regras de padrão (`%`, `$@`, `$<`, `$^`); `make VARIÁVEL=valor`; `$(MAKE)` para encadear etapas (PGO); `make -n` e `make -q`; `-MMD -MP` com `-include` para os cabeçalhos; dependência de ordem (`alvo: normais \| ordem`); `command -v`, `$(error ...)` e um teste de compilação (`gcc -x c -`) para verificar uma ferramenta ou uma biblioteca. |
-| **Armadilhas a evitar** | Indentar um comando com espaços em vez de uma tabulação; apontar `-I` para o nível de pasta errado; confundir o nome `pkg-config` de uma biblioteca com o nome do seu pacote do sistema.; `$^` para compilar um `.c`; um comentário no fim de uma linha de variável; achar que um novo `CFLAGS` foi aplicado; listar os cabeçalhos à mão (um esquecimento deixa um programa desatualizado); pôr uma pasta ou um alvo `.PHONY` entre as dependências normais (reconstrução a cada chamada); escrever `\#` dentro de um `$(shell ...)`; esconder os erros de um teste de compilação sem poder relê-los. |
-| **Boas práticas** | Declarar `.PHONY` para todo alvo que não produz um arquivo real (`clean`, `test`...), para evitar um conflito com um arquivo de mesmo nome; passar por `pkg-config` em vez de adivinhar `-I`/`-l` na mão para uma biblioteca de terceiros.; uma pasta de objetos por conjunto de opções, com a ligação sempre refeita; `\|\| exit 1` em um laço de comando. Deixar o `gcc` produzir as dependências de cabeçalhos (`-MMD -MP`) e pôr o `Makefile` entre as dependências de um objeto; criar uma pasta de objetos por uma dependência de ordem; testar uma ferramenta antes de usá-la e parar com uma mensagem que a nomeie. |
+| Declarar `.PHONY` todo alvo que não produz um arquivo real (`clean`, `test`) | Nenhum conflito com um arquivo de mesmo nome |
+| Pôr as opções de controle em cada comando que compila | Nenhum aviso passa despercebido |
+| Usar `pkg-config` para uma biblioteca de terceiros | Nada de `-I` nem `-l` adivinhados à mão |
+| Uma pasta de objetos por conjunto de opções, com a ligação sempre refeita | Sem mistura entre opções |
+| Escrever `\|\| exit 1` em um laço de comando | A primeira falha interrompe tudo |
+| Deixar o `gcc` produzir as dependências de cabeçalhos, e pôr o `Makefile` entre as dos objetos | Uma mudança não é esquecida |
+| Criar uma pasta de objetos por uma dependência de ordem | A data dela não força recompilação |
+| Testar uma ferramenta antes de usá-la, com uma mensagem que a nomeie | A falha indica a causa |
+
+## O que reter
+
+| Noção | O que saber |
+|---|---|
+| Regra | `alvo: dependências` seguida de comandos; o `make` só reconstrói o que mudou; uma receita curta pode vir depois de um `;` |
+| Datas | O `make` só compara datas: mudar as opções não recompila nada |
+| Variáveis | `CC`, `CFLAGS`; prioridade: linha de comando, depois `Makefile`, depois ambiente (`-e` faz o ambiente passar à frente do `Makefile`) |
+| Regras genéricas | `%`, `$@`, `$<`, `$^` |
+| Opções do `make` | `-n` exibe, `-q` consulta, `-B` refaz tudo, `-f` lê outro arquivo |
+| Exibição | `@` ou `MAKEFLAGS += -s` |
+| Bibliotecas | `-I` para os cabeçalhos, `pkg-config` para as opções |
+| Dependências | `.PHONY`; `-MMD -MP` com `-include`; dependência de ordem (`alvo: normais \| ordem`) |
+| Controles | `command -v`, `$(error ...)`, teste de compilação (`gcc -x c -`) |
+| Encadeamento | `$(MAKE)` executa `make` de novo para etapas como a PGO |

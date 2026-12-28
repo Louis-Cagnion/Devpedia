@@ -888,7 +888,7 @@ real_ip_header X-Forwarded-For;
 real_ip_recursive on;
 ```
 
-(A notação `10.0.0.0/8` é a [notação CIDR](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau#a-notacao-cidr-uma-forma-abreviada-de-escrever-a-mascara).) Com esta configuração (adaptada à rede de teste: `127.0.0.1/32`), atrás do pequeno proxy, um cliente em `127.0.0.2` que envia `X-Forwarded-For: 1.1.1.i` foi contado sob `127.0.0.2`: `200`, `200`, `200`, `200`, `429`, `429` (rajada de 3, ou seja 4 requisições de imediato).
+(A notação `10.0.0.0/8` é a [notação CIDR](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau#a-notacao-cidr-uma-escrita-abreviada-da-mascara).) Com esta configuração (adaptada à rede de teste: `127.0.0.1/32`), atrás do pequeno proxy, um cliente em `127.0.0.2` que envia `X-Forwarded-For: 1.1.1.i` foi contado sob `127.0.0.2`: `200`, `200`, `200`, `200`, `429`, `429` (rajada de 3, ou seja 4 requisições de imediato).
 
 Segundo ensaio: uma conexão direta a partir de `127.0.0.2` (par não confiável) com um cabeçalho forjado era contada sob `127.0.0.2` também. A zona ainda estava esgotada pelo ensaio anterior, daí seis `429` seguidos: o cabeçalho forjado não deu um balde novo.
 

@@ -362,7 +362,7 @@ O QEMU controla a máquina ligada por um **console**, chamado **monitor**: um pr
 | Forma | Como |
 |---|---|
 | Com `-nographic` | No console da VM, `Ctrl+A` depois `C` alterna entre o console do convidado e o monitor (`Ctrl+A` depois `X` sai) |
-| Com `-monitor stdio` | O monitor ocupa o terminal que iniciou o QEMU, e o console do convidado vai para outro lugar (por exemplo, `-serial null` para ignorá-lo) |
+| Com `-monitor stdio` | O monitor ocupa o terminal que iniciou o QEMU, e o console do convidado vai para outro lugar (por exemplo, `-serial null` para ignorá-lo, ver [A porta serial](#a-porta-serial-guardar-o-log-da-maquina)) |
 
 No monitor, os comandos sobre snapshots são:
 
@@ -464,6 +464,193 @@ A sequência segura:
 
 Para um snapshot de máquina ligada com `savevm`, a questão não se coloca nos mesmos termos: o estado da RAM é salvo junto com o disco, e `loadvm` devolve a máquina tal como estava, incluindo os caches (cópias temporárias guardadas na memória).
 
+## A porta serial: guardar o log da máquina
+
+A **porta serial** é a saída de texto simples da máquina virtual, já usada para [verificar a ordem de boot](#verificar-a-ordem-sem-baixar-uma-distribuicao). A opção `-serial` escolhe para onde o QEMU a envia, no hospedeiro.
+
+| Opção | Para onde vai o texto | O que sobra dele |
+|---|---|---|
+| `-serial file:serial.log` | Para o arquivo `serial.log` do hospedeiro | Tudo, até a próxima execução |
+| `-serial stdio` | Ao vivo no terminal que iniciou o QEMU | Nada é gravado |
+| `-serial null` | Para lugar nenhum | Nada |
+
+O QEMU chama essas saídas de **dispositivos de caracteres** (canais por onde o texto passa byte a byte). O comando `qemu-system-x86_64 -chardev help` lista os tipos (`file`, `stdio`, `pty`, `socket` etc.).
+
+O tipo `file` serve para guardar o log de boot, mesmo que a máquina trave: o comando `dmesg`, que exibe no convidado as mensagens do kernel, só pode ser usado se a máquina iniciar, ao passo que o arquivo fica no hospedeiro.
+
+```bash
+# -serial file:serial.log: tudo o que a VM envia à sua porta serial vai para serial.log
+qemu-system-x86_64 -accel kvm -m 2G -smp 2 \
+  -drive file=debian-resgate.qcow2,format=qcow2 \
+  -serial file:serial.log
+# a executar depois de desligar a VM, ou em outro terminal: exibe o log
+cat serial.log
+```
+
+| Particularidade | Detalhe |
+|---|---|
+| O arquivo é esvaziado a cada execução | Teste com um arquivo de 15 bytes e uma máquina que não envia nada: 0 byte depois. Copie o log antes de executar de novo |
+| O sentido é único | Não se pode digitar nada para a máquina por esse tipo: "No character can be read", diz o manual do QEMU |
+
+### Fazer o kernel Linux escrever na porta serial
+
+Um kernel Linux convidado só escreve suas mensagens nessa porta se isso for pedido na sua **linha de inicialização** (os ajustes que o programa de boot passa ao kernel) com o parâmetro `console=ttyS0`. `ttyS0` é o nome que o Linux dá à primeira porta serial, e o arquivo dela é `/dev/ttyS0`. Esse ajuste vem da [documentação do console serial do kernel](https://www.kernel.org/doc/html/latest/admin-guide/serial-console.html); não foi testado aqui, por falta de um sistema instalado.
+
+## Conectar um dispositivo USB virtual a quente
+
+O **USB** (*Universal Serial Bus*) é a tomada comum de teclados, mouses e pendrives. O QEMU pode simular esses dispositivos e conectá-los **a quente**, ou seja, com a máquina ligada. São necessários dois elementos distintos.
+
+| Elemento | Papel | Opção |
+|---|---|---|
+| Controlador USB | A parte da máquina que gerencia as tomadas USB; **xHCI** é o padrão de controlador do USB 3 | `-device qemu-xhci`, na execução |
+| Dispositivo | O objeto conectado a esse controlador (aqui um teclado, `usb-kbd`) | Outro `-device`, ou `device_add` no monitor |
+
+O dispositivo nunca é uma opção do controlador. Dois comandos mostram o que existe:
+
+```bash
+# -device help: lista os dispositivos simuláveis; grep -i: mantém só as linhas
+# que contêm "usb", em maiúsculas ou minúsculas
+qemu-system-x86_64 -device help | grep -i usb
+# exibe as opções do próprio controlador
+qemu-system-x86_64 -device qemu-xhci,help
+```
+
+A conexão é feita em seguida no [console do QEMU](#o-console-do-qemu), aberto por `-monitor stdio`:
+
+```bash
+# -device qemu-xhci: adiciona o controlador USB; nenhum disco é necessário para o teste
+qemu-system-x86_64 -accel kvm -m 128M -nic none -monitor stdio -device qemu-xhci
+```
+
+| Comando do monitor | Papel |
+|---|---|
+| `device_add usb-kbd,id=k1` | Conectar um teclado, com o nome `k1` escolhido livremente |
+| `info usb` | Listar os dispositivos USB conectados |
+| `device_del k1` | Desconectar o dispositivo chamado `k1` |
+
+Depois de `device_add`, `info usb` exibe esta linha, que desaparece após `device_del`:
+
+```text
+  Device 0.0, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: k1
+```
+
+Sem o controlador, `device_add` falha com `Error: No 'usb-bus' bus found for device 'usb-kbd'`: não existe nenhum **barramento** (caminho que liga os dispositivos à máquina) USB para receber o teclado.
+
+## Trabalhar na VM com SSH
+
+Depois de instalado um sistema na VM, pode-se controlá-la a partir de um terminal do hospedeiro com [SSH](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port) (*Secure Shell*, a conexão criptografada com uma máquina remota). Para isso são necessários um **servidor SSH** no convidado (pacote `openssh-server` no Debian e no Ubuntu) e um [redirecionamento de porta](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port#alcancar-uma-maquina-virtual-qemu) na execução do QEMU. Os exemplos supõem que a porta 2222 do hospedeiro leva ao servidor SSH da VM, e que a conta da VM se chama `alice`.
+
+### Instalar a chave e dar um nome à VM
+
+Uma conexão por **chave** evita digitar a senha da conta: a [chave pública](/?c=securite&s=cybersecurite&p=cryptographie-appliquee) da máquina é inscrita na VM (ver [a chave do `root`](/?c=infrastructure-devops&s=administration-systeme&p=durcissement-ssh-sudo-mots-de-passe#a-chave-do-root) para o arquivo que a recebe).
+
+```bash
+# a executar no hospedeiro
+# somente se a máquina ainda não tiver um par de chaves: -t escolhe o tipo
+ssh-keygen -t ed25519
+# instala a chave pública na conta alice da VM
+# -p: porta; a senha da conta é pedida dessa vez
+ssh-copy-id -p 2222 alice@127.0.0.1
+```
+
+Para não precisar redigitar o endereço e a porta, dá-se um nome curto à VM em `~/.ssh/config`, o arquivo de ajustes do cliente SSH (`~` designa a pasta pessoal):
+
+```text
+# nome curto escolhido livremente
+Host minha-vm
+    # endereço realmente contatado
+    HostName 127.0.0.1
+    # porta redirecionada pelo QEMU
+    Port 2222
+    # conta usada na VM
+    User alice
+```
+
+`ssh minha-vm` então basta. Esse arquivo não deve ser modificável por outros usuários (`chmod 600 ~/.ssh/config`, ver [as permissões](/?c=langages&s=bash&p=permissions-et-fichiers) e o [manual do ssh](https://man.openbsd.org/ssh)).
+
+### "REMOTE HOST IDENTIFICATION HAS CHANGED"
+
+Cada servidor SSH tem seu próprio par de chaves, a **chave de host**, que prova sua identidade. Na primeira conexão, o cliente a guarda em `~/.ssh/known_hosts`, sob o nome e a porta contatados (aqui `[127.0.0.1]:2222`). Se a chave apresentada mudar depois, o `ssh` exibe esse aviso e, com os ajustes padrão, recusa a conexão: alguém poderia estar se passando pelo servidor.
+
+Com VMs, a causa costuma ser banal: várias máquinas se sucedem na mesma porta, cada uma com sua chave. **Verifica-se** isso antes de apagar qualquer coisa, comparando a [impressão digital](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#a-impressao-digital-de-um-arquivo) (o resumo curto da chave) anunciada pela mensagem com a lida no console da VM visada:
+
+```bash
+# na VM visada, pela sua janela: -l exibe a impressão digital, -f indica o arquivo de chave
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+# no hospedeiro, somente se as duas impressões forem idênticas:
+# -R remove as chaves guardadas para esse nome e essa porta
+ssh-keygen -R '[127.0.0.1]:2222'
+```
+
+O primeiro comando responde neste modelo (a impressão digital foi substituída por pontos):
+
+```text
+256 SHA256:... root@machine (ED25519)
+```
+
+O comentário final, `root@machine`, indica a máquina que criou a chave: o comando executado por engano em outra máquina dá a impressão digital dessa outra. `ssh-keygen -R` mantém o conteúdo antigo em `known_hosts.old`. Na conexão seguinte, a nova chave é proposta como na primeira.
+
+### Copiar um arquivo com `scp`
+
+`scp` copia via SSH: primeiro a **origem**, depois o **destino**. Um caminho remoto se escreve `usuario@endereco:caminho`, ou `minha-vm:caminho` com o ajuste acima.
+
+```bash
+# do hospedeiro para a VM; -P (maiúsculo): porta; caminho remoto relativo à pasta pessoal
+scp -P 2222 notas.txt alice@127.0.0.1:notas.txt
+# da VM para o hospedeiro; "." designa a pasta atual
+scp -P 2222 alice@127.0.0.1:notas.txt .
+# -r (recursive): necessário para copiar uma pasta e seu conteúdo
+scp -r -P 2222 projeto alice@127.0.0.1:
+```
+
+| Erro | Causa |
+|---|---|
+| `-p 2222` em vez de `-P 2222` | Para o `scp`, `-p` preserva as datas e permissões dos arquivos; a porta é `-P` (para o `ssh`, é `-p`) |
+| `local "projeto" is not a regular file` | Envio de uma pasta sem `-r` |
+| `download ...: not a regular file` | Recuperação de uma pasta sem `-r`; `download` também indica que a cópia sai da VM, útil se o sentido desejado era o inverso |
+
+Detalhes das opções: [manual do scp](https://man.openbsd.org/scp).
+
+### Ver os arquivos da VM a partir do editor
+
+Dois métodos, que não têm o mesmo efeito sobre a VM.
+
+| | `sshfs` | Extensão Remote - SSH do [VS Code](/?c=bases-de-l-informatique&p=editeur-de-code-et-ide) |
+|---|---|---|
+| Princípio | A VM aparece como uma pasta do hospedeiro, utilizável por qualquer programa | O editor abre uma pasta da VM como uma pasta local |
+| Necessário do lado da VM | Um servidor SSH com **SFTP** (*SSH File Transfer Protocol*, a transferência de arquivos via SSH) | Um servidor SSH e vários outros softwares (lista abaixo) |
+| Instala algo na VM | Não | Sim, um servidor próprio da extensão, em `~/.vscode-server` |
+
+#### `sshfs`
+
+O `sshfs` é instalado no hospedeiro (pacote `sshfs` no Debian e no Ubuntu). **Montar** uma pasta é fazê-la aparecer em um lugar da árvore de diretórios:
+
+```bash
+# cria a pasta vazia que vai receber a VM
+mkdir -p ~/vm
+# monta a raiz (/) da VM em ~/vm; -o ro: somente leitura; -p: porta
+sshfs -o ro -p 2222 alice@127.0.0.1:/ ~/vm
+# desmonta quando terminar (Linux)
+fusermount3 -u ~/vm
+```
+
+Abra no editor uma subpasta (`~/vm/etc`) em vez de `~/vm`: `/proc` e `/sys` não contêm arquivos de verdade, o kernel os fabrica sob demanda. Só se vê ali o que a conta `alice` tem direito de ler ([manual do sshfs](https://github.com/libfuse/sshfs/blob/master/sshfs.rst)).
+
+#### Remote - SSH
+
+A extensão (um módulo adicionado ao VS Code), de identificador `ms-vscode-remote.remote-ssh`, tem exigências do lado da VM, lidas na sua [documentação oficial](https://code.visualstudio.com/docs/remote/ssh) em 11/11/2026:
+
+| Exigência | Papel do elemento |
+|---|---|
+| Kernel Linux 4.18 no mínimo | O programa central do sistema |
+| `glibc` 2.28 no mínimo | A biblioteca C, usada pela maioria dos programas |
+| `libstdc++` 3.4.25 no mínimo | A biblioteca padrão da linguagem C++ |
+| Servidor OpenSSH | Recebe a conexão |
+| `bash`, `tar` | O interpretador de comandos; a ferramenta de arquivamento |
+| `curl` ou `wget` | Ferramentas de download |
+
+Uma distribuição mínima sem `curl` nem `wget`, portanto, não serve. Um arquivo pertencente ao `root` só é salvo se a conexão for feita como `root`, ou com um `sudo` configurado para isso.
+
 ## Perguntas frequentes
 
 | Pergunta | Resposta |
@@ -491,6 +678,10 @@ Para um snapshot de máquina ligada com `savevm`, a questão não se coloca nos 
 | Acumular muitos snapshots | O arquivo cresce e o hospedeiro pode ficar sem espaço | Destruir os snapshots que não servem mais (`-d`) |
 | Acreditar que o tamanho do disco é reservado | O arquivo cresce com o uso, e o hospedeiro pode encher | Monitorar o espaço livre do hospedeiro |
 | Memória do convidado grande demais | O hospedeiro fica sem RAM e desacelera | Deixar uma margem para o hospedeiro |
+| Executar a VM de novo antes de copiar o log `-serial file:` | O arquivo é esvaziado, o log da falha se perde | Copiar o arquivo antes de executar de novo |
+| `device_add usb-kbd` sem controlador USB | `No 'usb-bus' bus found` | Executar com `-device qemu-xhci` |
+| Apagar uma chave de host sem comparar as impressões digitais | Pode-se aceitar um servidor falso | Comparar com a chave lida na VM |
+| Abrir com Remote - SSH uma VM cujo disco deve permanecer idêntico | A extensão escreve na VM, a [soma de verificação](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier) do disco muda | Não usá-la nesse disco |
 
 ## Boas práticas
 
@@ -506,6 +697,8 @@ Para um snapshot de máquina ligada com `savevm`, a questão não se coloca nos 
 | Copiar regularmente o arquivo `qcow2` para outro suporte | É o único backup de verdade |
 | Destruir os snapshots que não servem mais | O arquivo para de crescer |
 | Ler `qemu-img snapshot -l` antes de aplicar um snapshot | Saber o que se restaura e o que se perde |
+| Gravar a porta serial com `-serial file:` quando um boot falhar | O log continua legível no hospedeiro |
+| Montar a VM em somente leitura (`sshfs -o ro`) para consultá-la | Nenhuma escrita pela pasta montada |
 
 ## Para ir mais longe
 
@@ -514,6 +707,7 @@ Para um snapshot de máquina ligada com `savevm`, a questão não se coloca nos 
 | Todas as opções do QEMU | [Invocação do QEMU](https://www.qemu.org/docs/master/system/invocation.html) |
 | A ferramenta `qemu-img` e seus subcomandos | [Manual do qemu-img](https://www.qemu.org/docs/master/tools/qemu-img.html) |
 | Os comandos do monitor | [Monitor do QEMU](https://www.qemu.org/docs/master/system/monitor.html) |
+| O console serial do kernel Linux | [Console serial](https://www.kernel.org/doc/html/latest/admin-guide/serial-console.html) |
 | KVM | [Site do projeto KVM](https://www.linux-kvm.org/page/Main_Page) |
 | Fabricar um Linux a partir dos códigos-fonte | [Linux From Scratch](https://www.linuxfromscratch.org/lfs/) |
 
@@ -521,6 +715,6 @@ Para um snapshot de máquina ligada com `savevm`, a questão não se coloca nos 
 
 | | |
 |---|---|
-| **Para lembrar** | **QEMU** simula a máquina (discos, tela, rede); **KVM**, função do kernel Linux (`/dev/kvm`), a torna rápida, deixando o processador real executar o convidado; senão, `-accel tcg` emula tudo por software. Um lançamento típico: `qemu-system-x86_64 -accel kvm -m 2G -smp 2 -drive file=d.qcow2,format=qcow2 -cdrom x.iso -boot order=cd` (memória, núcleos, disco, leitor de CD; `c` disco depois `d` CD, então um disco vazio deixa o CD iniciar, e `No bootable device.` indica que nenhuma mídia inicia). « Hospedeiro » tem dois sentidos: o hospedeiro de **virtualização** (a máquina real que inicia o QEMU, diante do convidado) e o hospedeiro de **construção** (o Linux já instalado que serve para fabricar outro, diante do sistema alvo); os dois podem se sobrepor. Um disco **`qcow2`** é um arquivo que cresce com o uso (`qemu-img create -f qcow2 d.qcow2 64M`, `qemu-img info`) e sabe guardar **snapshots**: `qemu-img snapshot -c` cria, `-l` lista, `-a` aplica, `-d` destrói (pelo nome). Snapshot **disco somente**: VM desligada, `qemu-img`. Snapshot **disco e RAM**: VM ligada, monitor do QEMU, `savevm`, `loadvm`, `delvm`, `info snapshots`. |
+| **O que reter** | O **QEMU** simula a máquina (discos, tela, rede); o **KVM**, função do kernel Linux (`/dev/kvm`), a torna rápida, deixando o processador real executar o convidado; senão, `-accel tcg` emula tudo por software. Um lançamento típico: `qemu-system-x86_64 -accel kvm -m 2G -smp 2 -drive file=d.qcow2,format=qcow2 -cdrom x.iso -boot order=cd` (memória, núcleos, disco, leitor de CD; `c` disco depois `d` CD, então um disco vazio deixa o CD iniciar, e `No bootable device.` indica que nenhuma mídia inicia). "Hospedeiro" tem dois sentidos: o hospedeiro de **virtualização** (a máquina real que inicia o QEMU, diante do convidado) e o hospedeiro de **construção** (o Linux já instalado que serve para fabricar outro, diante do sistema alvo); os dois podem se sobrepor. Um disco **`qcow2`** é um arquivo que cresce com o uso (`qemu-img create -f qcow2 d.qcow2 64M`, `qemu-img info`) e sabe guardar **snapshots**: `qemu-img snapshot -c` cria, `-l` lista, `-a` aplica, `-d` destrói (pelo nome). Snapshot **somente do disco**: VM desligada, `qemu-img`. Snapshot **de disco e RAM**: VM ligada, monitor do QEMU, `savevm`, `loadvm`, `delvm`, `info snapshots`. A **porta serial** é guardada em um arquivo do hospedeiro com `-serial file:NOME` (esvaziado a cada execução; o kernel Linux convidado escreve nela com `console=ttyS0`). Um dispositivo **USB** é conectado a quente com `device_add` e desconectado com `device_del`, desde que a VM tenha sido executada com um controlador (`-device qemu-xhci`). Por SSH: `ssh-copy-id` instala a chave, um bloco `Host` de `~/.ssh/config` dá nome à VM, `scp` copia (`-P` porta, `-r` pasta), `sshfs` monta a VM em uma pasta, e o Remote - SSH a abre no VS Code instalando ali um servidor. |
 | **Armadilhas a evitar** | Confundir os dois « hospedeiros »; `-accel kvm` sem KVM; esquecer o formato do disco; fechar a janela da VM (é cortar a energia); achar que um snapshot é um backup (ele vive no arquivo `qcow2` e desaparece com ele); copiar ou tirar um snapshot de disco enquanto a VM roda; um disco `raw` que bloqueia `savevm`; dois snapshots com o mesmo nome; deixar os snapshots se acumularem. |
 | **Boas práticas** | Testar `/dev/kvm` primeiro; informar o formato em todo lugar; nomear discos e snapshots com clareza; desligar o convidado por dentro (`sudo poweroff`) antes de um snapshot de disco; um snapshot antes de cada etapa arriscada; copiar o arquivo `qcow2` para outro lugar, para um backup de verdade; rodar os testes sob `timeout`. |

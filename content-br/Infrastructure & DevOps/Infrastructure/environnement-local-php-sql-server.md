@@ -74,6 +74,37 @@ O arquivo **hosts** do sistema associa manualmente um nome de domínio a um ende
 
 Uma vez adicionada essa linha, `http://meudominio.test:8000` designa o servidor local, exatamente como `http://127.0.0.1:8000`, mas com um nome estável e legível.
 
+Uma linha contém o endereço e depois um ou vários nomes, separados por espaços; um `#` inicia um comentário. O **DNS** (*Domain Name System*) é o catálogo de rede que normalmente traduz um nome em endereço. No Linux, é o arquivo `/etc/nsswitch.conf` que define a ordem das fontes consultadas:
+
+```text
+hosts:          files mdns4_minimal [NOTFOUND=return] dns
+```
+
+| Palavra da linha | Significado |
+|---|---|
+| `files` | primeiro o arquivo `/etc/hosts` |
+| `mdns4_minimal` | depois a busca na rede local, reservada aos nomes em `.local` |
+| `[NOTFOUND=return]` | se essa busca não encontrar o nome, para ali |
+| `dns` | por fim os servidores DNS |
+
+Essa linha, obtida em uma instalação do Ubuntu, pode ser diferente em outro lugar. Como `files` vem primeiro, um nome escrito em `/etc/hosts` prevalece sobre o DNS. O comando `getent` consulta as fontes nessa ordem:
+
+```bash
+getent hosts localhost   # exibe o endereço encontrado para esse nome e depois o nome
+```
+
+Para acrescentar uma linha no Linux, o redirecionamento habitual falha, mesmo com `sudo` (que executa um comando com os direitos do administrador):
+
+```bash
+# recusado: o shell abre /etc/hosts com os seus direitos, antes de iniciar o sudo
+sudo echo "127.0.0.1 meudominio.test" >> /etc/hosts
+
+# aceito: tee, iniciado pelo sudo, abre ele mesmo o arquivo; -a acrescenta no final
+echo "127.0.0.1 meudominio.test" | sudo tee -a /etc/hosts
+```
+
+O [`tee`](/?c=langages&s=bash&p=redirections-et-pipes#tee-redirecionar-mantendo-uma-exibicao) copia o que recebe para a tela e para o arquivo indicado. Sem `-a`, ele **substituiria** todo o conteúdo de `/etc/hosts`.
+
 > **Cuidado:** esse arquivo só pode ser modificado com direitos de administrador (acesso negado do contrário, mesmo para uma ferramenta que tenta editá-lo automaticamente). No Windows, abra o próprio editor de texto como administrador antes de acessá-lo.
 
 ## Por que um hostname estável importa: o `redirect_uri` do OAuth
