@@ -1477,6 +1477,14 @@
         {
           "id": "node-test",
           "label": "O executor de testes integrado do Node: node:test (31/10/2026)"
+        },
+        {
+          "id": "lire-les-resultats-d-une-suite-de-tests",
+          "label": "Ler os resultados de uma grande suíte de testes"
+        },
+        {
+          "id": "unittest-en-python",
+          "label": "Testar em Python sem rede: unittest e os mocks"
         }
       ]
     },
@@ -1852,12 +1860,32 @@
               "label": "IPv6"
             },
             {
+              "id": "sous-reseaux-et-cidr",
+              "label": "Calcular sub-redes"
+            },
+            {
+              "id": "routage",
+              "label": "Escolher uma rota"
+            },
+            {
+              "id": "trajet-d-un-paquet",
+              "label": "O trajeto de um pacote, ida e volta"
+            },
+            {
               "id": "icmp",
               "label": "ICMP, as mensagens de serviço"
             },
             {
+              "id": "nat",
+              "label": "A tradução de endereços (NAT)"
+            },
+            {
               "id": "mtu-et-fragmentation",
               "label": "MTU e fragmentação"
+            },
+            {
+              "id": "routage-dynamique-ospf-bgp",
+              "label": "O roteamento dinâmico: OSPF e BGP"
             }
           ]
         },
@@ -1867,8 +1895,28 @@
           "folder": "Transport et programmation réseau",
           "chapters": [
             {
+              "id": "ports-et-sockets",
+              "label": "Portas e sockets"
+            },
+            {
+              "id": "connexion-tcp",
+              "label": "Abrir e fechar uma conexão TCP"
+            },
+            {
+              "id": "fiabilite-et-debit-tcp",
+              "label": "Confirmações, retransmissões e taxa do TCP"
+            },
+            {
+              "id": "echanger-en-udp-et-tcp",
+              "label": "Fazer dois programas conversarem"
+            },
+            {
               "id": "sockets-et-io-non-bloquante",
               "label": "Sockets e E/S não bloqueante"
+            },
+            {
+              "id": "quic",
+              "label": "QUIC"
             }
           ]
         },
@@ -1877,6 +1925,30 @@
           "label": "Services réseau",
           "folder": "Services réseau",
           "chapters": [
+            {
+              "id": "dhcp",
+              "label": "DHCP"
+            },
+            {
+              "id": "dns-resolution",
+              "label": "DNS: resolver um nome"
+            },
+            {
+              "id": "dns-enregistrements-et-cache",
+              "label": "DNS: registros e cache"
+            },
+            {
+              "id": "ntp",
+              "label": "Sincronizar o relógio com NTP"
+            },
+            {
+              "id": "diffusion-et-multidiffusion",
+              "label": "Broadcast e multicast"
+            },
+            {
+              "id": "decouverte-de-services",
+              "label": "A descoberta de serviços"
+            },
             {
               "id": "protocoles-pair-a-pair",
               "label": "Os protocolos ponto a ponto (P2P)"
@@ -1887,7 +1959,43 @@
           "id": "web-et-api-reseau",
           "label": "Web et API réseau",
           "folder": "Web et API réseau",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "http-requetes-et-reponses",
+              "label": "HTTP: requisições, respostas e cabeçalhos"
+            },
+            {
+              "id": "versions-de-http",
+              "label": "As versões do HTTP"
+            },
+            {
+              "id": "https-tls-et-certificats",
+              "label": "HTTPS, TLS e certificados"
+            },
+            {
+              "id": "api-rest-json-et-openapi",
+              "label": "API REST, JSON e OpenAPI"
+            },
+            {
+              "id": "api-authentification-et-robustesse",
+              "label": "API: autenticação, paginação e novas tentativas"
+            },
+            {
+              "id": "graphql",
+              "label": "GraphQL"
+            },
+            {
+              "id": "grpc",
+              "label": "gRPC"
+            },
+            {
+              "id": "webhooks",
+              "label": "Os webhooks"
+            },
+            {
+              "id": "websocket-et-sse",
+              "label": "SSE e WebSocket"
+            }]
         },
         {
           "id": "acces-distant-et-transferts",
@@ -1916,7 +2024,23 @@
           "id": "reseaux-en-production",
           "label": "Réseaux en production",
           "folder": "Réseaux en production",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "pare-feu-et-segmentation",
+              "label": "Firewall e segmentação"
+            },
+            {
+              "id": "vpn",
+              "label": "As VPNs"
+            },
+            {
+              "id": "proxys-repartition-de-charge-et-cdn",
+              "label": "Proxies, distribuição de carga e CDN"
+            },
+            {
+              "id": "reseaux-docker-kubernetes-et-cloud",
+              "label": "Redes dos contêineres e da nuvem"
+            }]
         },
         {
           "id": "diagnostic-et-performances",
@@ -2048,6 +2172,10 @@
             {
               "id": "donnees-personnelles-dans-les-journaux",
               "label": "Dados pessoais nos logs e nas cópias (31/10/2026)"
+            },
+            {
+              "id": "verifier-l-integrite-d-un-fichier",
+              "label": "Verificar a integridade de um arquivo baixado"
             }
           ]
         },
