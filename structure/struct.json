@@ -1657,6 +1657,10 @@
             {
               "id": "qemu-kvm-et-disques-qcow2",
               "label": "QEMU, KVM et disques qcow2 (31/10/2026)"
+            },
+            {
+              "id": "utilisateurs-droits-et-liens",
+              "label": "Utilisateurs, droits et liens"
             }
           ]
         },

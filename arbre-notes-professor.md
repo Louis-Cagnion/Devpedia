@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 27/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 28/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : F2.
+Prochaine feuille prête : F3.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -47,7 +47,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 
 ## F. Administration, QEMU, SSH
 - [x] F1 builder : `partitionnement-et-lvm.md` avec `fstab` et montages (§12, §27, §28, §31) (sonnet/medium, 3 min)
-- [ ] F2 builder : utilisateurs, droits, liens ; vérifier l'hôte avant de construire (§12, §15)
+- [x] F2 builder : nouveau chapitre `utilisateurs-droits-et-liens.md` (§12, §15) (sonnet/medium, 3 min)
 - [ ] F3 builder : `durcissement-ssh-sudo-mots-de-passe.md` (§30, §32)
 - [ ] F4 builder : `tunnel-ssh-et-redirection-de-port.md`, clé d'hôte changée, `scp`, VS Code et `sshfs` (§27, §30, §34)
 - [ ] F5 builder : `qemu-kvm-et-disques-qcow2.md` (§29)
