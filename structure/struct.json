@@ -1766,6 +1766,10 @@
             {
               "id": "installer-un-programme-depuis-les-sources",
               "label": "Installer un programme depuis les sources"
+            },
+            {
+              "id": "compilation-croisee",
+              "label": "Compiler pour une autre machine : la compilation croisée"
             }
           ]
         },
