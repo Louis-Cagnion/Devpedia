@@ -1753,15 +1753,19 @@
             },
             {
               "id": "demarrage-des-services-system-v-et-systemd",
-              "label": "System V et systemd : démarrer et gérer les services (28/12/2026)"
+              "label": "System V et systemd : démarrer et gérer les services"
             },
             {
               "id": "amorcer-un-systeme-linux",
-              "label": "Amorcer un système Linux : fstab, noyau, GRUB et entrée de secours (28/12/2026)"
+              "label": "Amorcer un système Linux : fstab, noyau, GRUB et entrée de secours"
             },
             {
               "id": "modules-du-noyau-linux",
-              "label": "Les modules du noyau Linux : charger, écrire et compiler (28/12/2026)"
+              "label": "Les modules du noyau Linux : charger, écrire et compiler"
+            },
+            {
+              "id": "installer-un-programme-depuis-les-sources",
+              "label": "Installer un programme depuis les sources"
             }
           ]
         },
