@@ -59,6 +59,18 @@ main.o: main.c calculs.h
 
 > **Pitfall:** `-O2`/`-O3` in `CFLAGS` can surface a warning absent at `-O0` (see [Optimization Levels](/?c=langages-de-programmation&s=c&p=compilation)): test `make` with the `CFLAGS` actually used in production, not just a debug configuration (`-O0 -g`).
 
+### Checking options, on every command that compiles
+
+`-Werror` turns every warning into an error. A variable is useful when the same options apply to several commands: warnings are only emitted by the commands that carry them. With a never-used variable (`int u;`) in `test.c`:
+
+```bash
+gcc test.c -o test                          # no message, return code 0
+gcc -Wall test.c -o test                    # warning: unused variable 'u'
+gcc -Wall -Wextra -Werror test.c -o test    # error: compilation stops
+```
+
+Checking options therefore go on **every** command that reads a `.c`, including the one that directly produces the final program. A link step that only receives `.o` files does not reread the code: it does not report this variable.
+
 ## Phony Targets (`.PHONY`)
 
 A target like `clean` does not correspond to any actual file to be produced: it is simply used to execute a utility command (in this case, to delete the compiled files):
@@ -167,7 +179,7 @@ program: $(OBJS)
 	$(CC) $(CFLAGS) -c $< -o $@
 ```
 
-`$@`, `$<` and `$^` are **automatic variables**: `make` fills them in itself, rule by rule, when it runs the command.
+`$@`, `$<` and `$^` are **automatic variables**: `make` fills them in itself, rule by rule, when it runs the command. They only have a value in a rule's commands: written on the `target: dependencies` line, `$@` is empty.
 
 | Variable | Contains | For `main.o` in the rule `%.o: %.c calculs.h` |
 |---|---|---|
@@ -186,6 +198,54 @@ gcc -Wall -Wextra -O2 -o program main.o calculs.o
 
 > **Pitfall:** `$^` instead of `$<` in the `%.o` rule also passes `calculs.h` to `gcc` (`gcc -c main.c calculs.h -o main.o`), which refuses: `cannot specify '-o' with '-c', '-S' or '-E' with multiple files`. To compile a `.c`, always use `$<`.
 
+## Where a variable's value comes from
+
+`$(NAME)` can get its value from three sources. The highest one in this table wins.
+
+| Priority | Source | Example |
+|---|---|---|
+| 1 | The `make` command line | `make NAME=cli` |
+| 2 | An assignment in the `Makefile`, or in a file it loads with `include` | `NAME = file` |
+| 3 | The [environment](/?c=langages&s=bash&p=variables-denvironnement) of the [shell](/?c=langages&s=bash&p=bash) (the variables every launched program receives) | `NAME=env make` |
+
+```makefile
+# value written in the Makefile
+NAME = file
+
+# $(NAME) is replaced by make; $$NAME is read by the shell running the command
+show:
+	@echo "make  : $(NAME)"
+	@echo "shell : $$NAME"
+```
+
+| Command | `make :` prints | `shell :` prints |
+|---|---|---|
+| `make` | `file` | nothing |
+| `NAME=env make` | `file`: the environment loses | `file` |
+| `make NAME=cli` | `cli` | `cli` |
+| `NAME=env make -e` | `env`: `-e` gives the environment priority over the `Makefile` | `env` |
+| `NAME=env make`, without the line `NAME = file` | `env` | `env` |
+
+The last column shows what the rule's commands receive: a variable given on the command line or present in the environment is passed to them, a variable only written in the `Makefile` (or in an `include`) is not. To pass it, add the line `export NAME`.
+
+This applies to [`CC`](/?c=langages&s=c&p=compilation#choosing-the-compiler-and-the-standard-cc-cc-std): with `CC = gcc` in the `Makefile`, `CC=clang make` keeps `gcc`, whereas `make CC=clang` takes `clang`. Writing `CC ?= gcc` (assign only if the variable has no value yet) does not help here: `make` already gives `CC` the value `cc`.
+
+**Seeing without running, reading another file.**
+
+```bash
+make -n NAME=cli   # prints the commands, variables replaced, without running them
+make -f test.mk    # reads test.mk instead of Makefile
+```
+
+With the `Makefile` above, `make -n NAME=cli` prints:
+
+```text
+echo "make  : cli"
+echo "shell : $NAME"
+```
+
+`make -n` also shows lines preceded by `@`, and `$$NAME` appears there in the form `$NAME` that the shell will receive.
+
 ## Changing Options Recompiles Nothing
 
 A Makefile variable can be overridden at launch, for that run only: `make CFLAGS="-O0 -g"` builds with those options, without editing the file. But `make` decides what to rebuild by comparing **modification dates** only: compilation options play no part in that decision.
@@ -203,6 +263,7 @@ make CFLAGS="-O0 -g"    # make: 'program' is up to date.  (nothing is recompiled
 | Remedy | Principle | Cost |
 |---|---|---|
 | `make clean` before every change of options | No `.o` left: everything is recompiled | Full recompilation at every change; forgetting it goes unnoticed |
+| `make -B CFLAGS="-O0 -g"` (*always make*) | Rebuilds the requested target and its dependencies without looking at dates | Full recompilation; forgetting `-B` goes unnoticed |
 | One object folder per set of options | Each set of options has its own `.o` files: going back to options already used recompiles nothing | One more folder per set of options tried |
 
 ```makefile
@@ -475,13 +536,46 @@ make -s || exit 1                      # builds if needed, silently
 
 > **Pitfall:** a `.PHONY` target, or one that depends on `FORCE`, is never "up to date": `make -q link` always answers `1`. Ask the question about a target that is a real file, built only when its dependencies change (here `program`, the PGO target).
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Consequence | What to do |
+|---|---|---|
+| Indenting a command with spaces | `make` refuses the file | A tab |
+| Pointing `-I` at the wrong folder level | Header not found | Target the folder containing the included file |
+| Confusing a library's `pkg-config` name with its system package name | Module not found | `pkg-config --list-all` |
+| Using `$^` to compile a `.c` | Headers are also passed to `gcc`, which refuses | `$<` |
+| Writing a comment at the end of a variable line | Spaces remain in the value | Comment on its own line |
+| Believing a new `CFLAGS` was applied | The old program remains, or a mix | One object folder per set of options, or `-B` |
+| Expecting an environment variable to replace the `Makefile`'s one | The `Makefile` value remains | `make NAME=value`, or `-e` |
+| Listing headers by hand | One omission leaves an out-of-date program | `-MMD -MP` and `-include` |
+| Putting a folder or a `.PHONY` target as a normal dependency | Rebuild on every call | Order-only dependency, after the bar |
+| Writing `\#` in a `$(shell ...)` | The shell receives the `\` and `gcc` fails | `$(HASH)` or `\043` |
+| Hiding a compile test's errors | The cause of the failure is lost | Rerun the command without `2>/dev/null` |
 
-| | |
+## Best practices
+
+| Practice | Why |
 |---|---|
-| **Key takeaways** | A Makefile describes rules (`target: dependencies` + command) that `make` executes, rebuilding only what has actually changed. A short recipe can also sit on the target's own line, after a `;`. `make` only compares dates: changing the compilation options recompiles nothing. |
-| **Tools you can use** | Variables (`CC`, `CFLAGS`), phony targets (`.PHONY`), `-I` for headers, `pkg-config` for a library's flags, `@`/`MAKEFLAGS += -s` for silent mode.; pattern rules (`%`, `$@`, `$<`, `$^`); `make VARIABLE=value`; `$(MAKE)` to chain steps (PGO); `make -n` and `make -q`; `-MMD -MP` with `-include` for headers; order-only dependency (`target: normal \| order`); `command -v`, `$(error ...)` and a compile test (`gcc -x c -`) to check a tool or a library. |
-| **Pitfalls to avoid** | Indenting a command with spaces instead of a tab; pointing `-I` at the wrong folder level; confusing a library's `pkg-config` name with its system package name.; `$^` to compile a `.c`; a comment at the end of a variable line; believing a new `CFLAGS` was applied; listing headers by hand (one omission leaves an out-of-date program); putting a folder or a `.PHONY` target among the normal dependencies (rebuild on every call); writing `\#` inside a `$(shell ...)`; hiding a compile test's errors without being able to reread them. |
-| **Best practices** | Declare `.PHONY` for any target that doesn't produce an actual file (`clean`, `test`...), to avoid a conflict with a file of the same name; go through `pkg-config` rather than guessing `-I`/`-l` by hand for a third-party library.; one object folder per set of options, with linking always redone; `\|\| exit 1` in a command loop. Let `gcc` produce the header dependencies (`-MMD -MP`) and put the `Makefile` among an object's dependencies; create an object folder through an order-only dependency; test a tool before using it and stop with a message that names it. |
+| Declare `.PHONY` any target that does not produce a real file (`clean`, `test`) | No conflict with a file of the same name |
+| Put checking options on every command that compiles | No warning goes unnoticed |
+| Go through `pkg-config` for a third-party library | No `-I` or `-l` guessed by hand |
+| One object folder per set of options, with linking always redone | No mix between options |
+| Write `\|\| exit 1` in a command loop | The first failure stops everything |
+| Let `gcc` produce header dependencies, and put the `Makefile` among those of objects | A change is not forgotten |
+| Create an object folder with an order-only dependency | Its date does not force recompilation |
+| Test a tool before using it, with a message naming it | The failure points to its cause |
+
+## Key Takeaways
+
+| Notion | To know |
+|---|---|
+| Rule | `target: dependencies` followed by commands; `make` only rebuilds what changed; a short recipe can follow a `;` |
+| Dates | `make` only compares dates: changing options recompiles nothing |
+| Variables | `CC`, `CFLAGS`; priority: command line, then `Makefile`, then environment (`-e` puts the environment before the `Makefile`) |
+| Pattern rules | `%`, `$@`, `$<`, `$^` |
+| `make` options | `-n` displays, `-q` asks, `-B` redoes everything, `-f` reads another file |
+| Output | `@` or `MAKEFLAGS += -s` |
+| Libraries | `-I` for headers, `pkg-config` for options |
+| Dependencies | `.PHONY`; `-MMD -MP` with `-include`; order-only dependency (`target: normal \| order`) |
+| Checks | `command -v`, `$(error ...)`, compile test (`gcc -x c -`) |
+| Chaining | `$(MAKE)` reruns `make` for steps such as PGO |

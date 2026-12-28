@@ -8,6 +8,47 @@ Every command launched in a terminal starts a **process**. Bash makes it possibl
 
 > The tools in this chapter display each process's **CPU** (*Central Processing Unit*) usage, as a percentage of one core. A value above 100% isn't therefore an anomaly: it means the process is using several cores in parallel.
 
+## Typing a long command
+
+The shell displays a **prompt** (often ending with `$`) when it is waiting for a command in the [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal); the Enter key sends the line. While the command is not complete, it displays a continuation prompt (`>` in Bash) and waits for the rest.
+
+```bash
+echo abc\
+def        # prints abcdef: "\" then Enter disappear, the two words are glued
+echo abc \
+def        # prints abc def: the space before "\" separates the two words
+echo "un
+deux"      # open quote: the shell waits for the closing quote
+hello() {
+    echo hi
+}          # open function brace: the shell waits for the "}"
+```
+
+The `\` must be the very last character of the line: followed by a space, it no longer continues anything. After the `}` of a [function](/?c=langages&s=bash&p=fonctions), the next command requires a new line or a `;`:
+
+```bash
+greet() { echo ok; } greet   # syntax error: nothing separates "}" from "greet"
+greet() { echo ok; }; greet  # defines the function then calls it: prints ok
+```
+
+Zsh waits in the same way, with a prompt that names what is missing (`dquote>` for a double quote, `function>` for a function).
+
+To correct a line without retyping it all, there are shortcuts. `Ctrl+A` means: hold down the `Ctrl` key and press `A`.
+
+| Shortcut | Effect in Bash |
+|---|---|
+| `Ctrl+A` | Go to the start of the line |
+| `Ctrl+E` | Go to the end of the line |
+| `Ctrl+W` | Erase the word before the cursor, up to the previous space (a whole path goes at once) |
+| `Ctrl+U` | Erase from the cursor to the start of the line (Zsh erases the whole line) |
+| `Ctrl+C` | Abandon the line without running it, including a command left waiting |
+
+To see which character a key actually sends, `showkey -a` prints its code at each keystroke; `Ctrl+D` quits.
+
+```bash
+showkey -a   # Ctrl+A shows "^A" (^ denotes the Ctrl key) followed by its number, 1
+```
+
 ## Foreground vs. background
 
 By default, a command runs in the **foreground**: the terminal waits for it to finish before accepting a new command.
@@ -144,15 +185,65 @@ pgrep -f "long_process.sh"   # displays the PID(s) matching the given pattern
 pkill -f "long_process.sh"
 ```
 
+`pgrep` compares its pattern, an extended [regular expression](/?c=langages&s=bash&p=traitement-de-texte), with the process **name** (the program name) and is case-sensitive.
+
+```bash
+pgrep -a sleep          # prints the PID AND the command line: 4242 sleep 30
+pgrep -a 'xorg|Xorg'    # "|" means "or": searches both spellings
+pgrep -x sleep          # the name must be exactly "sleep", not just contain it
+pgrep -v -x sleep       # inverted: all processes EXCEPT those named "sleep"
+```
+
+| Option | Effect |
+|---|---|
+| `-a` | Adds the full command line after the PID |
+| `-f` | Compares the pattern with the full command line, not only the name |
+| `-x` | Requires an exact match |
+| `-v` | Inverts the selection |
+| `-i` | Ignores the difference between uppercase and lowercase |
+
+Without `-f`, the compared name is limited to 15 characters: a longer pattern finds nothing, and `pgrep` reports it.
+
+**Kernel** tasks (the core of the operating system) appear with their name in brackets, for example `2 [kthreadd]`: `pgrep -a k | grep -v ' \['` removes them.
+
+The PID is assigned when the process is created and says nothing about its nature: filtering on the number's value is misleading.
+
+To know whether a program exists, [`command -v`](/?c=langages&s=bash&p=commandes-de-base) prints its path **without running it**. Typing its name to "see if it answers" really runs it, and some programs act as soon as they are launched without argument.
+
 > **`kill` vs. `pkill`**: `kill` needs an already-known **PID** (`kill 1234`): it's the only way to send a signal to a specific process with no risk of targeting the wrong one. `pkill` avoids having to look up that PID by hand: it sends the signal to any process whose name (or full command line with `-f`) matches the given pattern, which amounts to chaining `pgrep` then `kill` on each PID found. The risk with `pkill`, then, is targeting more processes than intended if the pattern is too broad (e.g. `pkill -f script.sh` on a machine where several scripts have "script.sh" in their name).
 
----
+## Pitfalls
 
-## 📋 Summary
-
-| | |
+| Pitfall | Consequence |
 |---|---|
-| **Key takeaways** | A trailing `&` launches a command in the background. `kill` sends a signal (SIGTERM by default, SIGKILL as a last resort); `trap` makes it possible to catch a signal for clean cleanup. `mktemp` creates a temporary file with a unique name; a `trap` on `EXIT`, `INT` and `TERM` deletes it however the script ends (`EXIT` alone is enough in Bash, not in zsh). `timeout` stops a command that runs too long (code 124), but Ctrl-C only reaches it with `--foreground`. |
-| **Tools you can use** | `jobs`/`fg`/`bg`, `ps`/`top`, `pgrep`/`pkill`, `nohup`. |
-| **Pitfalls to avoid** | Using `kill -9` (SIGKILL) as a reflex: the process then has no chance to clean up after itself. A fixed temporary file name. Relying on `trap … EXIT` alone in zsh. Testing the cleanup with Ctrl-C on a script started with `&`. Forgetting `--foreground` on an interactive script, or using it where the whole descendance must be cut. |
-| **Best practices** | Always try `kill` (SIGTERM) before `kill -9`; check `pkill`'s pattern before running it, to avoid targeting more processes than intended. Set the `trap` before `mktemp` and write it on `EXIT`, `INT` and `TERM`; choose `--foreground` depending on whether the script is started by a human or by a scheduled task. |
+| No space before the `\` that continues a line | The two words are glued |
+| `kill -9` (SIGKILL) as a reflex | The process has no chance to clean up after itself |
+| Fixed temporary file name | Two runs step on each other, a symbolic link can divert the write |
+| Relying on `trap … EXIT` alone in zsh | The file remains after a signal |
+| Testing the cleanup with Ctrl-C on a script started with `&` | `SIGINT` is ignored there: the test proves nothing |
+| `timeout` without `--foreground` on an interactive script | Ctrl-C does not reach it |
+| `--foreground` where the whole descendance must be cut | The command's children survive the delay |
+| `pkill` pattern too broad | More processes targeted than intended |
+| Running a program to find out whether it exists | It really runs |
+
+## Best practices
+
+| Practice | Why |
+|---|---|
+| Try `kill` (SIGTERM) before `kill -9` | The process can close cleanly |
+| Check the pattern with `pgrep -a` before `pkill` | You see the processes that would be targeted |
+| Set the `trap` before `mktemp`, on `EXIT`, `INT` and `TERM` | The file is deleted in both shells, with no risk window |
+| Choose `--foreground` according to who launches the script (human or scheduled task) | Ctrl-C on one side, stopping the whole descendance on the other |
+| Look for a program with `command -v` | Nothing is run |
+
+## Key Takeaways
+
+| Need | Means |
+|---|---|
+| Continue a command over several lines, correct the line | `\` at end of line; `Ctrl+A`, `E`, `W`, `U`, `C` |
+| Run in the background | trailing `&`; `jobs`, `fg`, `bg` |
+| See processes | `ps`, `top`, `pgrep` |
+| Stop a process | `kill` (SIGTERM by default, SIGKILL as a last resort), `pkill` by pattern |
+| Clean up when a script exits | `mktemp`, then `trap` (which catches a signal) on `EXIT`, `INT`, `TERM` (`EXIT` alone is enough in Bash, not in zsh) |
+| Limit the duration | `timeout` (code 124 when exceeded); Ctrl-C only reaches it with `--foreground` |
+| Survive closing the terminal | `nohup` |

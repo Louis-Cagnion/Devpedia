@@ -80,6 +80,43 @@ The exact names of commands vary from one shell to another (`ls` in Bash becomes
 >
 > **Best practice:** If you’re unsure about the exact effect of an option in a command you’ve copied online, look it up (`--help`, documentation) before executing it, never after.
 
+## On Linux: `tty`, console and `pts`
+
+**`tty`** comes from *teletype*: a typewriter connected remotely, which printed the answers. The word stayed. For Linux, a **terminal** is a place where the system writes text and reads keys, with or without a window.
+
+Each terminal has its file in the `/dev` folder, which holds the [devices seen as files](/?c=infrastructure-devops&s=systemes-d-exploitation&p=peripheriques-udev-et-debugfs) (writing to the file sends to the device).
+
+| File | Which terminal |
+|---|---|
+| `/dev/tty0` | the **virtual console** currently displayed: an entirely textual screen, handled by the [kernel](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage) (the central program of the system), with the machine's screen and keyboard |
+| `/dev/tty1`, `/dev/tty2`… | the first, the second virtual console, etc. |
+| `/dev/ttyS0` | the first [serial port](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage#the-serial-port-and-its-frame) (S for *serial*): a socket that sends bits one by one |
+| `/dev/pts/0`, `/dev/pts/1`… | a **pseudo-terminal**: that of a terminal window or a remote connection |
+| `/dev/tty` | "my terminal": each program uses it to mean the one it is attached to |
+
+A pseudo-terminal is a pair of linked ends. The window holds one, the shell receives the other (`/dev/pts/N`) and behaves there as in front of a real terminal ([`pts(4)`](https://man7.org/linux/man-pages/man4/pts.4.html)).
+
+```text
+terminal window      ◄──►  "master" end      │  /dev/pts/0  ◄──►  shell
+                           (window side)     │  (program side)
+```
+
+The [`tty`](https://man7.org/linux/man-pages/man1/tty.1.html) command prints the file of the terminal you are typing from:
+
+```bash
+tty                          # prints for example /dev/pts/0
+echo hello > /dev/pts/0      # ">" sends "hello" into this file: it is displayed
+tty < /dev/null              # input taken from an empty file: prints "not a tty"
+```
+
+In the last line, `< /dev/null` replaces the keyboard with `/dev/null`, a file that is always empty. The message is `not a tty`: the command is not connected to a terminal, like a program run automatically, with nobody in front of it.
+
+The kernel can also write its messages to a chosen terminal: the `console=ttyS0` setting, passed at its startup, sends them to the serial port ([the kernel command line](/?c=infrastructure-devops&s=systemes-d-exploitation&p=amorcer-un-systeme-linux#the-kernel-command-line)).
+
+> **Pitfall:** confusing `/dev/tty` and `/dev/tty0`. The first is the terminal of the program that opens it, the second the console displayed on the machine's screen.
+>
+> **Best practice:** before writing to a `/dev/pts/N`, run `tty` in the target window to learn its number.
+
 ## Coloring Terminal Output (ANSI Escape Codes)
 
 A program can display colored text (red for an error, green for success...). This isn't a shell feature: the program sends an **ANSI escape sequence**, a special string of characters the terminal recognizes and interprets as a formatting instruction rather than text to display as-is.
@@ -114,7 +151,7 @@ The terminal is what interprets these sequences, never the shell or the programm
 
 | | |
 |---|---|
-| **Key Points** | The **terminal** displays and transmits the text you type; the **shell** interprets and actually executes it. A **command** consists of a name, options (`-x`), and arguments. Nothing is executed before you press `Enter`. |
+| **Key Points** | The **terminal** displays and transmits the text you type; the **shell** interprets and actually executes it. A **command** consists of a name, options (`-x`), and arguments. Nothing is executed before you press `Enter`. On Linux, each terminal is a file in `/dev` (`tty`, `ttyS0`, `pts/N`), which the `tty` command shows. |
 | **Available tools** | The terminal already installed on your system (see table above): no additional installation is required to get started. |
 | **Pitfalls to Avoid** | Confusing the terminal with the shell: Changing the terminal’s appearance never changes the available commands, which depend solely on the shell. Typing a copied command without knowing what it does, especially if it modifies or deletes files. |
 | **Best Practices** | Read the output displayed after each command before entering another one. If you are unsure about the effect of a command you found online, look up what it does before executing it, rather than after. |

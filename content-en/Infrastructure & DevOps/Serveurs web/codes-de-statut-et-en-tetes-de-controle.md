@@ -40,7 +40,7 @@ The commands in this chapter are written for Bash (Linux, macOS, WSL or Git Bash
 | Option | Effect |
 |---|---|
 | `-i` | Shows the headers of the response before the body |
-| `-I` | Sends a `HEAD` request (a [HTTP method](/?c=infrastructure-devops&s=infrastructure&p=api-et-http#une-requete-une-methode-une-adresse-parfois-des-donnees): like `GET`, but the server only returns the status line and the headers, without a body) |
+| `-I` | Sends a `HEAD` request (a [HTTP method](/?c=infrastructure-devops&s=infrastructure&p=api-et-http#a-request-a-method-an-address-sometimes-data): like `GET`, but the server only returns the status line and the headers, without a body) |
 | `-s` | Silent: no progress bar |
 | `-o /dev/null` | Throws away the body (`/dev/null` is the "trash can" file of Linux and macOS, see [redirections](/?c=langages&s=bash&p=redirections-et-pipes)) |
 | `-w '%{http_code}\n'` | Once the request is finished, prints only the status code (`\n` starts a new line) |

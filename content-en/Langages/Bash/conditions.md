@@ -114,7 +114,11 @@ case $day in
 esac
 ```
 
-`|` separates several patterns for the same block, `*)` catches everything else (the equivalent of a `switch`'s `default`), and `;;` marks the end of each block.
+| Symbol | Role in a `case` |
+|---|---|
+| `\|` | Separates several patterns for the same block |
+| `*)` | Catches everything else (the equivalent of a `switch`'s `default`) |
+| `;;` | Marks the end of each block |
 
 ---
 

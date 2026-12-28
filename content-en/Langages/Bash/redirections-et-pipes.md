@@ -24,6 +24,18 @@ echo "Again" >> file.txt   # appends to the end of file.txt, without overwriting
 sort < list.txt
 ```
 
+### The pitfall: reading and writing the same file
+
+With `command < f > f`, the shell (the program that reads and runs commands) prepares the redirections **before** launching the command. `> f` therefore empties `f`, and the command reads an empty file: the content is lost, without an error message.
+
+```bash
+sort < list.txt > list.txt    # list.txt is emptied before reading: it stays empty
+sort < list.txt > sorted.txt  # correct: the result goes into ANOTHER file
+mv sorted.txt list.txt        # then "mv" (rename) replaces the original
+```
+
+`sort` sorts lines (see [text processing](/?c=langages&s=bash&p=traitement-de-texte)).
+
 ## Redirecting standard error
 
 The streams are numbered: `0` = standard input, `1` = standard output, `2` = standard error.
@@ -57,6 +69,26 @@ ps aux | sort -k 3 -nr | head -5      # the 5 processes consuming the most CPU
 ```
 
 Every command in a pipe runs simultaneously, one's output feeding the next one's input as it goes: this isn't sequential execution with intermediate storage.
+
+### A pipe carries what is written, not what is read
+
+A pipe passes to the right-hand command the text the left-hand one has **written**, never the data it has **read**. The `<` redirection therefore goes on the command that must read the file.
+
+The pitfall appears with a **checksum**: a short string of characters computed from a content (a [hash fingerprint](/?c=securite&s=fondamentaux&p=mots-de-passe-et-hachage)), which changes if the content changes. The [`sha1sum`](https://www.gnu.org/software/coreutils/manual/html_node/sha1sum-invocation.html) command computes it; with `-c` (*check*), it recomputes it and compares it with the one noted in a file.
+
+```bash
+echo "content to protect" > data.bin           # creates a small example file
+sha1sum < data.bin > sum.sha1                  # notes its sum in sum.sha1
+sha1sum -c sum.sha1 < data.bin                 # OK: sha1sum reads the file
+sha1sum < data.bin | sha1sum -c sum.sha1       # FAILED: it receives the sum's text
+```
+
+| Detail of `sha1sum -c` | Consequence |
+|---|---|
+| In a checksum file, the name `-` designates standard input | Without redirection or pipe, `sha1sum -c sum.sha1` waits for keyboard input |
+| Each name given after `-c` is a file that **lists sums** | `sha1sum -c data.bin` fails: `data.bin` contains no sum to check |
+
+The third line prints `-: OK` and the fourth `-: FAILED`. In the fourth, the second `sha1sum` computes the sum of the line written by the first one, and not that of the file.
 
 ## Chaining commands based on their result: `;`, `&&`, `||`
 
@@ -177,13 +209,36 @@ ls -l | tee results.txt   # displays the result on screen AND saves it to result
 | `&&` | Runs the next one only if the previous one succeeded |
 | `\|\|` | Runs the next one only if the previous one failed |
 
----
+## Pitfalls
 
-## 📋 Summary
-
-| | |
+| Pitfall | Why it is a problem |
 |---|---|
-| **Key takeaways** | `>`/`>>`/`<` redirect the stdin/stdout/stderr streams to or from a file; `\|` connects one command's output to the next one's input. `&&`/`\|\|`/`;` chain commands based on their exit code. |
-| **Tools you can use** | `2>&1` (merging stderr into stdout), `/dev/null` (discarding an output), `tee` (displaying and saving at once). |
-| **Pitfalls to avoid** | `>` silently overwriting an existing file; the order of `2>&1` relative to `>` (`2>&1 > file` doesn't do what you'd expect). Mixing stdout and stderr with `2>&1` in a pipe or file without thinking about the buffer: error ahead of time, line cut, last messages lost on a crash. |
-| **Best practices** | Write `> file 2>&1` (never the reverse); prefer an explicit `if` over `&& ... \|\| ...` as soon as the conditional logic actually matters. Ask for line buffering (`stdbuf -oL`, `setvbuf`) for an output read live. |
+| `>` instead of `>>` | `>` silently overwrites the content of an existing file |
+| `command < f > f` | `f` is emptied before being read: its content is lost |
+| `2>&1 > file` | Error output stays on the terminal: the order of redirections matters |
+| `2>&1` into a pipe or file | With block buffering: error ahead of time, line cut |
+| Crash with an unflushed buffer | The last messages are lost |
+| `... \| sha1sum -c sum.sha1` | The sum covers the received text, not the file read on the left |
+| `command && ... \|\| ...` | It is not an `if/else`: both messages can be displayed |
+| `&&` or `\|\|` under `set -e` | The failure of the left command does not stop the script |
+
+## Best practices
+
+| Best practice | Effect |
+|---|---|
+| Write `> file 2>&1`, never the reverse | Normal output and errors both go into the file |
+| Write the result into a different file from the one read | The original stays intact during reading |
+| Place `<` on the command that must read the file | It receives the data, not another command's text |
+| Prefer an explicit `if` over `&& ... \|\| ...` | Important logic behaves as expected |
+| Ask for line buffering (`stdbuf -oL`, `setvbuf`) | Output read live stays in order |
+
+## Key Takeaways
+
+| Notion | To remember |
+|---|---|
+| `>`, `>>`, `<`, `2>` | Connect the `stdin`, `stdout` and `stderr` streams to files |
+| `\|` | Connects a command's output to the next one's input |
+| `;`, `&&`, `\|\|` | Chain commands, unconditionally or according to the exit code |
+| `2>&1` | Merges `stderr` into `stdout` |
+| `/dev/null` | Discards an output |
+| `tee` | Displays and saves at once |

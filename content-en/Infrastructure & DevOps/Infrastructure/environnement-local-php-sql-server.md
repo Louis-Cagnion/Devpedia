@@ -74,6 +74,37 @@ The system's **hosts** file manually maps a domain name to an IP address, before
 
 Once this line is added, `http://mydomain.test:8000` refers to the local server, exactly like `http://127.0.0.1:8000`, but under a stable, readable name.
 
+A line contains the address, then one or more names, separated by spaces; a `#` starts a comment. **DNS** (*Domain Name System*) is the network directory that usually translates a name into an address. On Linux, the file `/etc/nsswitch.conf` sets the order of the sources consulted:
+
+```text
+hosts:          files mdns4_minimal [NOTFOUND=return] dns
+```
+
+| Word of the line | Meaning |
+|---|---|
+| `files` | first the `/etc/hosts` file |
+| `mdns4_minimal` | then the search on the local network, reserved for names ending in `.local` |
+| `[NOTFOUND=return]` | if this search does not find the name, stop there |
+| `dns` | finally the DNS servers |
+
+This line, read on an Ubuntu installation, may differ elsewhere. Since `files` comes first, a name written in `/etc/hosts` wins over DNS. The `getent` command queries the sources in this order:
+
+```bash
+getent hosts localhost   # prints the address found for this name, then the name
+```
+
+To add a line on Linux, the usual redirection fails, even with `sudo` (which runs a command with administrator rights):
+
+```bash
+# refused: the shell opens /etc/hosts with your rights, before launching sudo
+sudo echo "127.0.0.1 mydomain.test" >> /etc/hosts
+
+# accepted: tee, launched by sudo, opens the file itself; -a appends at the end
+echo "127.0.0.1 mydomain.test" | sudo tee -a /etc/hosts
+```
+
+[`tee`](/?c=langages&s=bash&p=redirections-et-pipes#tee-redirecting-while-still-displaying) copies what it receives to the screen and into the given file. Without `-a`, it would **replace** the whole content of `/etc/hosts`.
+
 > **Pitfall:** this file can only be edited with administrator rights (access denied otherwise, even for a tool that tries to edit it automatically). On Windows, open the text editor itself as administrator before accessing it.
 
 ## Why a Stable Hostname Matters: the OAuth `redirect_uri`

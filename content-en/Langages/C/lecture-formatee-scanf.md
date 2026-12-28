@@ -34,13 +34,68 @@ int trouves = sscanf("25/12/2026", "%d/%d/%d", &jour, &mois, &annee);
 int jour, mois, annee;
 int trouves = sscanf("25-12", "%d/%d/%d", &jour, &mois, &annee);
 
-// trouves is 0: the expected first "/" does not match the actual "-",
-// parsing stops before even reading "jour" -> jour remains UNINITIALIZED
+// trouves is 1: jour=25 is read, then the expected "/" does not match the actual "-":
+// parsing stops, mois and annee remain UNINITIALIZED
 ```
 
 > **Pitfall:** ignoring the return value of `sscanf` and directly using the variables that were supposed to be filled. If the format does not fully match the source string, some variables are **never written**: reading them afterward reads an uninitialized value, undefined behavior that may work "by luck" in testing and fail silently elsewhere.
 >
 > **Best practice:** always compare the return value of `sscanf` to the expected number of fields before using the filled variables, exactly as you would check the return code of any system call (see [the chapter on system calls](/?c=langages-de-programmation&s=c&p=appels-systeme-et-descripteurs)).
+
+## `fscanf`: reading a file according to a format
+
+`fscanf` does the same job as `sscanf`, but reads characters from an open **file**. Its first argument is a `FILE *`, obtained with `fopen` (see [reading files](/?c=langages&s=c&p=lecture-de-fichiers)). Take this `stock.txt` file, whose third line is faulty.
+
+```text
+apple 3
+pear 12
+kiwi many
+fig 5
+```
+
+The program reads a name then a quantity, as long as **both** conversions succeed.
+
+```c
+#include <stdio.h>                        // fopen, fscanf, printf, fclose
+
+int main(void)
+{
+    FILE *f = fopen("stock.txt", "r");    // "r": open for reading
+    char name[16];                        // 15 characters at most, and the '\0'
+    int quantity;
+    int count;                            // number of successful conversions
+
+    if (!f)                               // cannot open
+        return 1;
+    while ((count = fscanf(f, "%15s %d", name, &quantity)) == 2)
+        printf("%s : %d\n", name, quantity);
+    printf("stop: count=%d name=%s quantity=%d\n", count, name, quantity);
+    count = fscanf(f, "%15s", name);      // the refused word is still to be read
+    printf("rest: %d %s\n", count, name);
+    fclose(f);                            // closes the file
+    return 0;
+}
+```
+
+The output shows what happens at the stop.
+
+```text
+apple : 3
+pear : 12
+stop: count=1 name=kiwi quantity=12
+rest: 1 many
+```
+
+On the faulty line, `name` is filled but `quantity` **is not touched**: it keeps the pear's `12`. The word `many`, not converted, stays in the file for the next read.
+
+| Value returned | Meaning |
+|---|---|
+| `2` (here) | Both conversions succeeded |
+| `1` | Only the first one succeeded |
+| `0` | None: the text does not match the format |
+| `EOF` (negative constant) | End of file (or read error) before any conversion |
+
+`%s` and `%d` skip spaces **and newlines**: `fscanf` does not see lines. For a file organized by lines, reading a line with `fgets` then analyzing it with `sscanf` isolates errors.
 
 ## `%s` Without a Limit: A Buffer Overflow Risk
 
@@ -60,13 +115,28 @@ sscanf(entree_utilisateur, "%s", nom);
 
 Writing your own simplified version of `sscanf` (often named `ft_sscanf` in exercises that require it) is a common exercise for understanding this mechanism from the inside: the function itself must be [variadic](/?c=langages-de-programmation&s=c&p=fonctions-variadiques) (it receives a variable number of output pointers, guided like `printf` by the `%` in the format string), and must walk through the source string and the format string simultaneously, character by character, advancing in one of them only when a format specifier matches.
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Consequence | What to do |
+|---|---|---|
+| Using a variable without checking that it was filled | Uninitialized or stale value | Test the return value |
+| `%s` without a width on unchecked input | Buffer overflow | Write `%15s` for 16 bytes |
+| Looping while `fscanf` differs from `EOF` | Unconverted text remains to be read: endless loop with `%d` | Loop while the expected count is reached |
+| Believing that `fscanf` respects lines | An incomplete line takes words from the next one | `fgets` then `sscanf` |
 
-| | |
+## Best practices
+
+| Practice | Why |
 |---|---|
-| **Key takeaways** | `sscanf` extracts typed values from a string according to a format, the opposite operation of `printf`. Its return value indicates the number of fields actually read, not a simple success/failure. |
-| **Tools you can use** | `sscanf(source, format, ...)`, an explicit maximum width (`%15s`) to bound a string read. |
-| **Pitfalls to avoid** | Using a variable without checking that `sscanf` actually filled it. Reading a string with `%s` with no size limit on unchecked input. |
-| **Best practices** | Always compare the return value of `sscanf` to the expected number of fields. Always bound `%s` with an explicit maximum width. |
+| Compare the return value with the number of expected fields | The only proof that the variables are filled |
+| Bound every `%s` with a maximum width | The buffer does not overflow |
+
+## Key Takeaways
+
+| Topic | To know |
+|---|---|
+| Principle | Extract typed values according to a format, the opposite of `printf` |
+| `sscanf(source, format, ...)` | Reads from a string |
+| `fscanf(f, format, ...)` | Reads from an open file |
+| Return value | Number of fields actually read, not a simple success or failure; `EOF` at end of input |
+| Bounded string | An explicit width, `%15s` |

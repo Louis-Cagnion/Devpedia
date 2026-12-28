@@ -51,6 +51,61 @@ Once launched, the terminal displays an address (often `http://localhost:8000` o
 
 > **Learn more:** `localhost` and `127.0.0.1` both refer to "this machine itself"; the number after the `:` (the **port**) distinguishes between several servers that might be running at the same time on the same machine.
 
+## Which address the server listens on
+
+A server **listens** on an address of the machine: only the requests arriving through it are received. `127.0.0.1` is reachable only from the machine itself; `0.0.0.0` means all its addresses, therefore also those that other machines on the network see.
+
+`python3 -m http.server`, with nothing else specified, listens on **all** addresses. On a shared network, you limit it to your machine:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1   # --bind: the address listened on
+```
+
+In a [Docker container](/?c=infrastructure-devops&s=docker&p=concepts-de-base) (an isolated program, with its own network), it is the opposite: a server that only listens on `127.0.0.1` does not answer on the port published to the machine. It must listen on `0.0.0.0`.
+
+## Which folder the server shows
+
+An address breaks into four pieces: in `http://127.0.0.1:8000/pages/a.html`, you read the **protocol** (`http`, the language of the dialogue), the **machine** (`127.0.0.1`), the **port** (`8000`) and the **path** (`/pages/a.html`). The server follows the path from its **root folder**, the one it received at launch (failing that, the terminal's current folder).
+
+```bash
+python3 -m http.server 8000 --directory pages   # serves the pages folder
+php -S localhost:8000 -t pages                  # same idea with PHP, option -t
+```
+
+| Situation | `python3 -m http.server` | `php -S` with `-t` |
+|---|---|---|
+| `/` with an `index.html` in the folder | shows that file | shows that file (or `index.php`) |
+| `/` without an index file | `Directory listing for /` page: the list of files | `404`, `The requested resource / was not found on this server.` |
+| The given folder does not exist | starts, then answers `404 File not found` | refuses to start: `Directory absent does not exist.` (for a folder `absent`) |
+
+`-t` expects a **folder**: giving it a file stops PHP at launch with `outil.php is not a directory.`.
+
+The number `404` is the [status code](/?c=infrastructure-devops&s=infrastructure&p=api-et-http) that means "not found". A line like this is normal in the server's terminal: the browser asks on its own for `/favicon.ico`, the small tab icon, even if the page does not mention it.
+
+```text
+127.0.0.1 - - [28/Dec/2026 09:48:33] "GET /favicon.ico HTTP/1.1" 404 -
+```
+
+These servers are development tools. The [Python documentation](https://docs.python.org/3/library/http.server.html) advises against `http.server` in production, that is, for a site open to the public.
+
+## Page memory or browser cache
+
+A game written in [JavaScript](/?c=langages&s=javascript&p=dom-et-evenements) keeps its score and the position of its characters in variables. These variables live in the **page memory** and disappear on every reload. You can observe it in the browser console (the tab of its developer tools where you type JavaScript):
+
+```js
+window.test = 42;   // creates a variable in the page
+window.test;        // 42
+// reload the page (F5), then:
+window.test;        // undefined: the variable disappeared with the old page
+```
+
+| | Page memory | Browser cache |
+|---|---|---|
+| Contains | the state of the running program (variables) | copies of downloaded files (script, stylesheet) |
+| After a reload | empty | may be kept |
+
+> **Pitfall:** calling the state of a running program "cache". To keep a state after a reload, you have to write it somewhere that survives: on a server, or in the [browser storage](/?c=langages&s=javascript&p=dom-et-evenements#persistent-browser-storage-sessionstorage-and-localstorage).
+
 ## Automatic or Manual Reload
 
 Some tools (Live Server) reload the page automatically every time a file is modified and saved; others (`http.server`, `php -S`) never do, so you have to reload it yourself (`F5`).
@@ -69,7 +124,7 @@ Some tools (Live Server) reload the page automatically every time a file is modi
 
 | | |
 |---|---|
-| **Key Points** | A file opened under `file://` has no access to `fetch`, to JS modules, or to automatic reload: a **local server** lifts these restrictions by serving files the way a real server would, but reachable only from its own machine (`localhost`). |
+| **Key Points** | A file opened under `file://` has no access to `fetch`, to JS modules, or to automatic reload: a **local server** lifts these restrictions by serving files the way a real server would. Limited to `127.0.0.1` (`localhost`), it is reachable only from its own machine; `python3 -m http.server` listens on all addresses as long as you do not specify `--bind 127.0.0.1`. |
 | **Available tools** | `python3 -m http.server`, `npx serve`, `php -S`, the Live Server extension for VS Code. |
 | **Pitfalls to Avoid** | Looking for a bug in your code when faced with a CORS error/`Failed to fetch` while the page is running under `file://`. Using a tool with automatic reload for a timing-sensitive test (audio, animation): the reload can interrupt it mid-way. Assuming an F5, or even a full reload, always empties the browser's cache. |
 | **Best Practices** | Always test from a local server as soon as the page loads another file. Choose a tool without automatic reload for a timing-sensitive test. If a change still doesn't show up, change the local server's port (automatically empty cache) rather than fighting to clear the existing one. |

@@ -58,12 +58,36 @@ set -- ${=sz}     # zsh: the = explicitly asks for word splitting
 | `set -- ${=sz}` then `echo "$#"` | (zsh-specific syntax) | 2 |
 | `f="a b.txt"; for x in $f; do echo "[$x]"; done` | `[a]` then `[b.txt]` | `[a b.txt]` |
 
+To recover Bash's behavior in zsh, there are two ways:
+
 | To get... | In zsh |
 |---|---|
 | Bash's splitting, once | `${=var}` (or `$=var`) |
 | Bash's splitting everywhere in the session | `setopt SH_WORD_SPLIT` (measured: `set -- $sz` then gives 2) |
 
 > **Pitfall:** a script copied from Bash to zsh (or the reverse) unchanged can run without error and still get it wrong: a `for x in $list` loop handles one item instead of several. **Good practice:** keep `"$var"` with quotes, which behaves the same everywhere, and declare the expected shell with a [shebang](/?c=shells&s=bash&p=scripts-et-shebang) (`#!/bin/bash`). zsh details: [official documentation on expansions](https://zsh.sourceforge.io/Doc/Release/Expansion.html).
+
+### A variable containing options
+
+The typical case is a list of options passed to the C [compiler](/?c=langages&s=c&p=compilation) `gcc`, which turns a source file into a program.
+
+```bash
+CFLAGS="-Wall -Wextra -Werror"   # three warning options in a single string
+gcc $CFLAGS main.c -o main       # sh, Bash: three arguments; zsh: only one
+gcc "$CFLAGS" main.c -o main     # everywhere: a single argument, hence an error
+```
+
+| Writing | `sh` (dash) and Bash | zsh |
+|---|---|---|
+| `gcc $CFLAGS ...` | Compiles | `unrecognized command-line option` |
+| `gcc "$CFLAGS" ...` | `unrecognized command-line option` | `unrecognized command-line option` |
+
+`sh script.sh` runs `sh` (often `dash`, a reduced shell, on Debian and Ubuntu): the same script therefore does not behave alike depending on the shell that runs it. In Bash as in zsh, an **array** (a list of values in a single variable) keeps each option separate; `sh` has none.
+
+```bash
+options=(-Wall -Wextra -Werror)     # an array of three elements
+gcc "${options[@]}" main.c -o main  # each element becomes an argument, in Bash and zsh
+```
 
 ## Command substitution
 
@@ -143,13 +167,35 @@ echo "$total"  # empty: total doesn't exist outside the function
 
 See also the chapter on functions, and the one on environment variables (`export`) for sharing a value with child processes.
 
----
+## Pitfalls
 
-## 📋 Summary
-
-| | |
+| Pitfall | Consequence |
 |---|---|
-| **Key takeaways** | Bash has only one real type, the string. Assignment with no `$` (`name="John"`), reading with `$` (`$name`) or `${name}`, with no space at all around the `=`. `"$(...)"` captures a command's output; `$((...))` evaluates a numeric expression. `local` restricts a variable to its function. |
-| **Tools you can use** | `$(command)` for command substitution; `$((...))`, `((...))`, or `let` for arithmetic; `bc`/`awk` as soon as a decimal computation is needed. |
-| **Pitfalls to avoid** | A space around the `=` in an assignment. An unquoted variable or command substitution (silent word splitting). Interpolating an uncontrolled external value into a command (`eval`, `ssh host "$command"`). Forgetting `local` in a function. |
-| **Best practices** | Always quote a variable (`"$name"`) except in an explicit arithmetic context. Never build a command from an uncontrolled external value. Systematically declare `local` inside a function. |
+| A space around the `=` in an assignment | Bash looks for a command instead of assigning |
+| Unquoted variable or command substitution | Silent word splitting |
+| Script moved from Bash to zsh (or the reverse) with `$var` unquoted | Different splitting, with no error reported for a loop |
+| List of options put between quotes (`"$CFLAGS"`) | The command receives a single argument |
+| External value interpolated into a command (`eval`, `ssh host "$command"`) | It can execute other commands |
+| `$((a / b))` for a decimal result | The decimal part disappears without error |
+| Forgetting `local` in a function | A variable of the same name is overwritten elsewhere |
+
+## Best practices
+
+| Practice | Why |
+|---|---|
+| Quote a variable (`"$name"`), except in an explicit arithmetic context | Same result in all shells |
+| Declare the expected shell with a shebang | The script is not interpreted by another shell |
+| Store several options in an array (Bash, zsh) | One option stays one argument |
+| Never build a command from uncontrolled external data | No injection |
+| Use `bc` or `awk` for decimal computation | Bash arithmetic is integer |
+| Declare `local` in a function | The variable does not leave the function |
+
+## Key Takeaways
+
+| Topic | To remember |
+|---|---|
+| Type | Bash has only one real type, the string |
+| Assign, read | `name="John"` without `$` or space around the `=`; `$name` or `${name}` to read |
+| Capture an output | `"$(command)"` |
+| Compute | `$((...))`, `((...))` or `let`; `bc`/`awk` for decimals |
+| Scope | `local` restricts a variable to its function |

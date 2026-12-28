@@ -54,6 +54,127 @@ gcc -c fichier2.c -o fichier2.o
 gcc fichier1.o fichier2.o -o program
 ```
 
+### Several sources in one `-c` command
+
+`gcc -c` accepts several `.c` files at once and writes one `.o` per source into the current folder. The `-o` option, which names a single output file, is then refused.
+
+```bash
+gcc -c file1.c file2.c                  # writes file1.o and file2.o
+gcc -c file1.c file2.c -o x.o           # refused: one name for two object files
+```
+
+```text
+gcc: fatal error: cannot specify '-o' with '-c', '-S' or '-E' with multiple files
+```
+
+To store the `.o` files in a folder, write one command per source with `-o`, or compile everything at once then move the `.o` files. In both cases the folder must exist beforehand: `gcc` does not create it.
+
+```bash
+mkdir -p obj                            # creates the folder (no error if it already exists)
+gcc -c file1.c -o obj/file1.o           # one command per source
+gcc -c file2.c -o obj/file2.o
+```
+
+## Choosing the compiler and the standard: `cc`, `CC`, `-std`
+
+`gcc` and [Clang](https://clang.llvm.org) (command `clang`) are two different compilers: they share most of their options, but do not always judge code the same way. `cc` is not a third compiler: it is a generic name, a **link** (a shortcut to another file) that designates one of the two depending on the system.
+
+```bash
+# command -v cc: the path of cc; readlink -f: follows links to the real file
+# $(...): replaces the parenthesis with the output of the command it contains
+readlink -f "$(command -v cc)"
+```
+
+```text
+/usr/bin/x86_64-linux-gnu-gcc-12
+```
+
+Here (an Ubuntu machine), `cc` is therefore `gcc`.
+
+### The `CC` variable
+
+By convention, build tools read the compiler name from the `CC` variable. [`make`](/?c=langages&s=c&p=makefiles) gives it the value `cc` by default. A [`configure`](/?c=langages&s=bash&p=commandes-de-base#understanding-a-configure-failure-config-log) script reads it too; without it, it tries a compiler of its choice, which may be missing on a machine where few tools are installed.
+
+```bash
+CC=gcc ./configure             # CC is gcc for this command only
+CC='gcc -std=c99' ./configure  # the quotes keep the option with the name
+make CC=clang                  # replaces the Makefile's CC, for this run
+```
+
+A compiler name absent from the machine gives a message naming it, such as `make: c99: No such file or directory`: you then choose an installed compiler with `CC`.
+
+### The language standard: `-std`
+
+The C language is defined by successive **standards** (C90, C99, C11, C17, C23): each one sets what a program is allowed to write. The `-std=` option chooses the one the compiler applies. Without it, it follows its default standard, which depends on its version: code accepted on one machine may be refused on another.
+
+```c
+/* loop.c: i is declared in the for, which C99 allows and C90 does not */
+#include <stdio.h>
+
+int main(void)
+{
+    for (int i = 0; i < 3; i++)        /* prints 0, 1 and 2 */
+        printf("%d\n", i);
+    return 0;
+}
+```
+
+```bash
+gcc -std=c99 -c loop.c        # accepted
+gcc -std=c90 -c loop.c        # error: declaration forbidden before C99
+clang -std=c90 -c loop.c      # simple warning: the object file is produced
+```
+
+| Writing | What is applied |
+|---|---|
+| `-std=c99` | The C99 standard |
+| `-std=gnu99` | C99 plus the **GNU extensions** (additions specific to GCC, outside the standard) |
+| No option | The compiler's default standard, with GNU extensions |
+
+The default standard can be read in the `__STDC_VERSION__` macro, which the compiler defines itself.
+
+```bash
+# -dM -E: lists the defined macros; "-": reads standard input, empty here thanks to echo
+echo | gcc -dM -E -x c - | grep STDC_VERSION
+```
+
+```text
+#define __STDC_VERSION__ 201710L
+```
+
+`201710L` denotes C17 (`199901L` denotes C99). The chosen standard can also **refuse** code accepted without option, and conversely, because the list of reserved words (those that cannot be given as a name) changes with it.
+
+| Line of code | Accepted by | Refused by |
+|---|---|---|
+| `int true = 1;` | `clang` without option | `clang -std=c2x` (C23, under the name it has in this version): `true` is reserved there |
+| `int asm = 1;` | `gcc -std=c99` | `gcc` without option: `asm` is a reserved word of the GNU extensions |
+
+> **Pitfall:** `-std=c99` also removes the functions that are not part of the C standard. `strdup` (copy of a text) is then no longer declared by `<string.h>`: `gcc` warns `implicit declaration of function 'strdup'`. `-std=gnu99` keeps it.
+
+## At launch: the dynamic loader
+
+A program linked to [dynamic libraries](/?c=langages&s=c&p=bibliotheques) needs, at each launch, the **dynamic loader** (`ld.so`), which places them in memory: see [the fifth step](/?c=langages&s=c&p=api-abi-et-lecture-d-un-binaire#the-fifth-step-loading). It is an ordinary program: the [kernel](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage) (the central program of the system) launches it according to the path written in the executable, and you can also call it by hand.
+
+```bash
+# -l: shows the executable's layout; grep keeps the loader line
+readelf -l program | grep -i interpr
+/lib64/ld-linux-x86-64.so.2 ./program     # runs program by calling the loader yourself
+```
+
+```text
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+```
+
+Three mechanisms with close names or roles are to be distinguished.
+
+| Mechanism | When | What it finds or loads |
+|---|---|---|
+| Dynamic loader (`ld.so`) | At each program launch | The required libraries |
+| [Boot loader](/?c=infrastructure-devops&s=systemes-d-exploitation&p=composants-dun-ordinateur-et-demarrage#from-the-button-to-the-kernel) (GRUB) | Once, when the machine is powered on, launched by the BIOS or UEFI | The kernel |
+| [`PATH`](/?c=langages&s=bash&p=variables-denvironnement#path-how-the-shell-finds-a-command) variable | When you type a command | The program to run, **never** its libraries |
+
+Adding the folder of a `.so` to `PATH` therefore changes nothing: for libraries, the variable is `LD_LIBRARY_PATH`.
+
 ## Optimization Levels (`-O0` to `-O3`, `-Os`)
 
 Once the program compiles, `gcc`/[Clang](https://clang.llvm.org) can rewrite the machine code produced at step 2 to make it faster, without changing its observable behavior. This is controlled with the `-O` option:
@@ -350,13 +471,45 @@ Knowing at which stage an error occurs helps diagnose it:
 | `fatal error: xxx.h: No such file or directory` | Preprocessor | [Header file](/?c=langages-de-programmation&s=c&p=headers) not found |
 | `undefined reference to 'ma_fonction'` | Linking | Function declared but never defined/linked (`.o` file or missing library) |
 
----
+## Pitfalls
 
-## 📋 Summary
+| Pitfall | Consequence | What to do |
+|---|---|---|
+| Confusing a compilation error with a linking error (`undefined reference`) | You look for a syntax mistake while a function is never linked | Read the message: it indicates the step concerned |
+| Testing only at `-O0` | A warning hidden by non-inlined functions appears at `-O2`, and blocks compilation with `-Werror` | Compile at the production optimization level |
+| Forgetting `-flto` on a single file | The optimization disappears for it, without error | Pass `-flto` to each compilation and to linking |
+| Changing the output name between the two PGO compilations | Program compiled without PGO, with a simple warning | Keep the same output name |
+| Removing the canary from a program that reads outside data | An overflow is no longer stopped by this protection | Keep it |
+| Leaving constants overridable with `-D` without checking their consistency | A `clamp` whose minimum exceeds its maximum always returns the maximum | `_Static_assert` |
+| Turning off `-Wpedantic` for a whole file | Real problems are hidden | `push` and `pop` around the only lines concerned |
+| Testing with `_Static_assert` a value known only at run time | The condition is not a constant | An `if` with an error message |
+| Relying on the compiler's default standard | The same code passes here and fails elsewhere | Write `-std=` |
+| Putting the folder of a `.so` in `PATH` | The library remains unfindable | `LD_LIBRARY_PATH`, `-rpath` or system installation |
 
-| | |
+## Best practices
+
+| Practice | Why |
 |---|---|
-| **Key Points** | A C program goes through 4 steps before execution: preprocessor → compilation (assembly) → assembly (machine code, `.o`) → linking (final executable). The optimization level (`-O0` to `-O3`, `-Os`) is set at the compilation step. The compiler only sees one translation unit at a time: without `static inline` or `-flto`, a function from another `.c` is never inlined. PGO optimizes from a trial run; the stack canary stops a program whose local buffer overflowed. `_Static_assert(condition, "message")` checks a constant condition at compile time, at no run-time cost. |
-| **Available Tools** | `gcc -E`/`-S`/`-c` to observe each step separately; `-O0` to `-O3`/`-Os` to set the optimization level; `-march=native` for the machine's processor; `-pthread` for a threaded program; `static inline` and `-flto` for inlining across files; `-fprofile-generate`/`-fprofile-use` for PGO; `objdump -d` to check the generated code. `_Static_assert` (C11); `-DNAME=value` to tune a constant; `#pragma GCC diagnostic push`/`ignored`/`pop` to turn off a warning over a few lines. |
-| **Pitfalls to Avoid** | Confusing a compilation error (syntax) with a linking error (`undefined reference`, function never linked): the message indicates the affected step. A warning invisible at `-O0` (hidden by two non-inlined functions) can appear, or even block compilation with `-Werror`, as early as `-O2`. Forgetting `-flto` on a single file, or changing the output name between the two PGO steps: the optimization disappears without any error. Removing the canary from a program that reads outside data. Leaving constants overridable with `-D` without checking their consistency (a `clamp` whose minimum exceeds its maximum always returns the maximum), turning off `-Wpedantic` for a whole file, testing with `_Static_assert` a value known only at run time. |
-| **Best Practices** | Compile each `.c` file into `.o` separately on a multi-file project, so only what changed needs relinking rather than recompiling everything. Test compilation at the optimization level actually used in production, not just `-O0`. Keep functions called very often in the same unit (or `static inline`), and measure before and after any split or option change. Check at compile time, with a message that names the faulty constant, the consistency of constants with each other and the assumptions about the machine; limit a `#pragma GCC diagnostic ignored` with `push` and `pop`. |
+| Compile each `.c` into `.o` separately on a multi-file project | Only what changed is recompiled before relinking |
+| Write `-std=` in the compilation commands | The applied standard no longer depends on the machine |
+| Test at the optimization level actually used in production | Some warnings only appear at that level |
+| Keep functions called very often in the same unit (or as `static inline`) | Inlining stays possible |
+| Measure before and after any split or option change | Gain or loss cannot be guessed |
+| Check constants and assumptions about the machine at compile time, with a message naming the faulty constant | The error appears before the first launch |
+| Limit a `#pragma GCC diagnostic ignored` with `push` and `pop` | The rest of the file stays checked |
+
+## Key Takeaways
+
+| Notion | To know |
+|---|---|
+| Four steps | Preprocessor, compilation (assembly), assembly (machine code, `.o`), linking (executable); `gcc -E`, `-S` and `-c` show them one by one |
+| Compiler and standard | `cc` designates `gcc` or `clang`; the `CC` variable chooses it; `-std=` sets the C standard |
+| Loading | `ld.so`, launched with the program, loads the libraries; `PATH` does not concern it |
+| Optimization | `-O0` to `-O3` and `-Os`, at the compilation step; `-march=native` targets the processor of the compiling machine |
+| Threads | `-pthread`, at compilation and linking |
+| Translation unit | One seen at a time: without `static inline` or `-flto`, a function from another `.c` is never inlined |
+| PGO | `-fprofile-generate`, trial run, then `-fprofile-use` |
+| Stack canary | Stops a program whose local buffer overflowed |
+| `_Static_assert(condition, "message")` | Checks a constant condition at compile time (C11), at no run-time cost; `-DNAME=value` tunes the constant |
+| Local warnings | `#pragma GCC diagnostic push`, `ignored`, `pop` |
+| Checking the generated code | `objdump -d` |

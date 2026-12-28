@@ -319,6 +319,33 @@ The safe reader does not try to guess: it reads the BOM, and **explicitly refuse
 >
 > **Best practice:** read the first bytes before parsing a text file that comes from outside, skip a UTF-8 BOM, explicitly refuse the other encodings (with the BOM found in the message), and report an unknown directive rather than ignoring it silently.
 
+## From Windows PowerShell 5.1: a file written in UTF-16
+
+Windows PowerShell 5.1 is the version of [PowerShell](/?c=langages&s=powershell&p=powershell), a [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal) where you type commands, shipped with Windows. [WSL](https://learn.microsoft.com/fr-fr/windows/wsl/about) (*Windows Subsystem for Linux*) lets you run Linux commands there with `wsl`. With a `>` [redirection](/?c=langages&s=powershell&p=redirections-et-pipes), it is not Linux that writes the file: it is PowerShell, in [UTF-16 little-endian with BOM](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_character_encoding).
+
+```text
+wsl command > file                  PowerShell receives the output and writes the file: UTF-16
+wsl sh -c 'command > file'          the Linux shell writes the file: bytes unchanged
+```
+
+The file then starts with `FF FE`, and each ASCII character is followed by a `00` byte. A Linux tool reads it badly. Example with a list of [fingerprints](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier) (a summary of a few dozen characters that changes if the file changes), which `sha256sum -c` must read back to check the files:
+
+```powershell
+# to avoid: PowerShell writes the list in UTF-16
+wsl sha256sum a.txt > list.sha256
+# preferred: sh starts a Linux shell, which runs the text between quotes and redirects itself
+wsl sh -c 'sha256sum a.txt > list.sha256'
+```
+
+In the first case, reading it back fails:
+
+```text
+$ sha256sum -c list.sha256
+sha256sum: list.sha256: no properly formatted checksum lines found
+```
+
+The message says that no correctly written fingerprint line was found, although the file looks right on screen. The command `file list.sha256` or `xxd list.sha256`, seen above, reveals the UTF-16.
+
 ## Stripping accents from text: Unicode normalization (NFKD)
 
 Comparing or searching text while ignoring accents (grouping "café" and "cafe" as the same entry, for instance) requires separating each accented letter from its accent. The standard `unicodedata` module provides this decomposition without reinventing a lookup table:
@@ -354,5 +381,5 @@ NFKD is one of the 4 standard Unicode normalization forms:
 |---|---|
 | **Key takeaways** | An encoding maps each character to a number (Unicode: the catalog) then to bytes (UTF-8: the format). UTF-8 is ASCII-compatible and encodes a character in 1 to 4 bytes, so a character isn't necessarily a byte. Unicode normalization (NFC/NFD/NFKC/NFKD) recomposes or decomposes an accented character, notably to compare or search text while ignoring accents. |
 | **Tools you can use** | `<meta charset="utf-8">`, `utf8mb4` for MySQL, a dedicated library for counting graphemes, `unicodedata.normalize()`/`unicodedata.combining()` to normalize text or strip its accents. |
-| **Pitfalls to avoid** | Reading a UTF-8 file with the wrong encoding declared (mojibake, `Ã©`); splitting a string at an exact byte offset without accounting for multi-byte characters; comparing two visually identical texts composed differently in memory without normalizing them first; parsing a file that starts with a BOM without handling it (directive lost in UTF-8, all the text ignored in UTF-16). |
-| **Best practices** | Declare the right encoding at every layer (file, HTTP, database) rather than "fixing" characters that are already corrupted. Normalize two texts into the same Unicode form before comparing or searching them. Read the first bytes of a file that comes from outside to spot a BOM, and report an unsupported encoding instead of ignoring it. |
+| **Pitfalls to avoid** | Reading a UTF-8 file with the wrong encoding declared (mojibake, `Ã©`); splitting a string at an exact byte offset without accounting for multi-byte characters; comparing two visually identical texts composed differently in memory without normalizing them first; parsing a file that starts with a BOM without handling it (directive lost in UTF-8, all the text ignored in UTF-16); from Windows PowerShell 5.1, redirecting the output of a Linux command with `>` (file written in UTF-16). |
+| **Best practices** | Declare the right encoding at every layer (file, HTTP, database) rather than "fixing" characters that are already corrupted. Normalize two texts into the same Unicode form before comparing or searching them. Read the first bytes of a file that comes from outside to spot a BOM, and report an unsupported encoding instead of ignoring it. Let the Linux shell do the redirection (`wsl sh -c '… > file'`). |
