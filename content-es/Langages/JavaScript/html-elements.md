@@ -165,18 +165,101 @@ elemento instanceof HTMLImageElement;    // true si es un <img>
 
 ## Dimensiones y posición
 
+Un elemento es una **caja** formada por el contenido, el `padding` (margen interior), el borde y luego el `margin` (margen exterior): véase [el modelo de caja](/?c=langages&s=css&p=box-model). Todas las medidas siguientes están en píxeles.
+
 | Propiedad | Devuelve |
 |---|---|
-| `getBoundingClientRect()` | Un objeto `{ width, height, top, left, ... }`: tamaño y posición respecto a la ventana |
-| `offsetWidth` / `offsetHeight` | Tamaño del elemento (contenido + padding + borde) |
+| `clientWidth` / `clientHeight` | Tamaño interior: contenido + padding, sin el borde ni la barra de desplazamiento del elemento |
+| `offsetWidth` / `offsetHeight` | Tamaño exterior: contenido + padding + borde + barra de desplazamiento del elemento |
+| `clientLeft` / `clientTop` | Grosor del borde izquierdo / superior |
+| `offsetLeft` / `offsetTop` | Distancia del borde exterior del elemento al ancestro [posicionado](/?c=langages&s=css&p=positionnement) más cercano; sin un ancestro así, a la esquina de la página |
+| `getBoundingClientRect()` | Un objeto `{ width, height, top, left, right, ... }`: tamaño y posición respecto a la ventana |
+
+El ejemplo siguiente mide un bloque de 50 píxeles rodeado por un borde de 1 píxel, solo al principio de una página.
+
+```html
+<div id="caja"></div>  <!-- un bloque vacío -->
+```
+
+```css
+#caja {
+    width: 50px;          /* ancho del contenido */
+    height: 20px;         /* alto del contenido */
+    border: 1px solid;    /* borde de 1 píxel en los cuatro lados */
+}
+```
 
 ```javascript
-const rect = elemento.getBoundingClientRect();
-rect.width;   // ancho
-rect.top;     // distancia desde la parte superior de la ventana
+const caja = document.querySelector("#caja");  // el elemento que medir
 
-elemento.offsetWidth;
+caja.clientWidth;                   // 50: sin el borde
+caja.offsetWidth;                   // 52: 50 + 1 a la izquierda + 1 a la derecha
+caja.clientLeft;                    // 1: grosor del borde izquierdo
+caja.offsetLeft;                    // 8: el margen por defecto del <body>
+caja.getBoundingClientRect().left;  // 8: distancia al borde izquierdo de la ventana
 ```
+
+Estas medidas guardan algunas sorpresas.
+
+| Situación | Efecto sobre la medida |
+|---|---|
+| `padding: 5px` añadido al bloque | `clientWidth` vale 60 y `offsetWidth` 62 |
+| `box-sizing: border-box` (el borde está incluido en `width`) | `clientWidth` vale 48 y `offsetWidth` 50 |
+| Elemento en `display: none` (no mostrado) | `clientWidth` y `offsetWidth` valen 0 |
+| Elemento en línea, como un `<span>` | `clientWidth` vale 0 |
+| `transform: scale(2)` (ampliación visual) | `offsetWidth` sigue en 52, `getBoundingClientRect().width` vale 104 |
+
+### El ancho de la ventana y la barra de desplazamiento
+
+| Expresión | Ancho devuelto |
+|---|---|
+| `window.innerWidth` | La ventana, **barra de desplazamiento vertical incluida** cuando está presente |
+| `document.documentElement.clientWidth` | El espacio realmente visible, sin esa barra (`documentElement` designa el elemento `<html>`) |
+
+### Mantener un elemento `absolute` dentro de la ventana
+
+Para un elemento en [`position: absolute`](/?c=langages&s=css&p=positionnement), `left` se cuenta desde su ancestro posicionado, no desde la ventana. Acotar `left` solo por el ancho de la ventana le permite, por tanto, sobresalir en el valor de ese desplazamiento, y aparece una barra de desplazamiento horizontal.
+
+```javascript
+// "zona": ancestro en position: relative, sin borde; "ficha": hijo en absolute
+const zona = document.querySelector("#zona");
+const ficha = document.querySelector("#ficha");
+
+const ancho = document.documentElement.clientWidth;     // espacio visible
+const desfase = zona.getBoundingClientRect().left;      // borde izquierdo de la zona
+const maximo = ancho - desfase - ficha.offsetWidth;     // mayor left permitido
+
+// Math.min se queda con el menor: la posición deseada (aquí 5000) queda limitada
+ficha.style.left = `${Math.min(5000, maximo)}px`;
+```
+
+Con una ventana de 800 píxeles, una zona que empieza en 38 píxeles y una ficha de 50 píxeles, acotar a `800 - 50` sitúa el borde derecho de la ficha en 838 píxeles. Restar también el desfase lo sitúa en 800.
+
+## Las trampas
+
+| Trampa | Por qué es un problema | Qué hacer |
+|---|---|---|
+| Asignar un dato de usuario sin escapar a `innerHTML`/`insertAdjacentHTML` | Vulnerabilidad XSS | `textContent`, o `createElement` + `textContent` |
+| Modificar una `HTMLCollection` en vivo mientras se recorre | Se saltan o repasan elementos | `querySelectorAll` |
+| Tomar `offsetWidth` por el ancho interior | El borde se cuenta de más | `clientWidth` |
+| Medir un elemento en `display: none` | La medida vale 0 | Medir una vez mostrado el elemento |
+| Acotar un elemento `absolute` al ancho de la ventana | El desfase del ancestro posicionado lo hace sobresalir | Restar ese desfase |
+| Tomar `window.innerWidth` por el espacio visible | La barra de desplazamiento está incluida | `document.documentElement.clientWidth` |
+
+## Buenas prácticas
+
+| Buena práctica | Por qué |
+|---|---|
+| Preferir `textContent` a `innerHTML` en cuanto el contenido sea texto sin formato | El contenido nunca se interpreta |
+| Preferir `querySelectorAll` (fija) a `getElementsByClassName`/`getElementsByTagName` (en vivo) si el DOM se modifica durante el recorrido | La lista no cambia bajo el bucle |
+| Elegir la medida según la necesidad: `clientWidth` para el interior, `offsetWidth` con el borde, `getBoundingClientRect` en pantalla | Cada una cuenta partes distintas de la caja |
+
+## Lo que hay que recordar
+
+| | |
+|---|---|
+| **Para recordar** | Un `HTMLElement` representa una etiqueta [HTML](/?c=langages-de-balisage&s=html&p=html) manipulable en JavaScript: crearla (`createElement`), seleccionarla (`querySelector`), modificar su contenido (`textContent`/`innerHTML`), sus atributos, sus clases o su estilo, y medir su caja (`clientWidth` sin el borde, `offsetWidth` con él). |
+| **Herramientas utilizables** | `querySelector`/`querySelectorAll`, `classList`, `setAttribute`/`getAttribute`, `clientWidth`/`offsetWidth`, `getBoundingClientRect`. |
 
 ## Recursos
 
@@ -185,14 +268,3 @@ elemento.offsetWidth;
 - [MDN: Element.classList](https://developer.mozilla.org/fr/docs/Web/API/Element/classList)
 - [MDN: Element.setAttribute](https://developer.mozilla.org/fr/docs/Web/API/Element/setAttribute)
 - [MDN: insertAdjacentHTML](https://developer.mozilla.org/fr/docs/Web/API/Element/insertAdjacentHTML)
-
----
-
-## 📋 Resumen
-
-| | |
-|---|---|
-| **Para recordar** | Un `HTMLElement` representa una etiqueta HTML manipulable en JavaScript: crearla (`createElement`), seleccionarla (`querySelector`), modificar su contenido (`textContent`/`innerHTML`), sus atributos, sus clases o su estilo. |
-| **Herramientas utilizables** | `querySelector`/`querySelectorAll`, `classList`, `setAttribute`/`getAttribute`, `getBoundingClientRect`. |
-| **Trampas a evitar** | Asignar un dato de usuario sin escapar a `innerHTML`/`insertAdjacentHTML` (vulnerabilidad XSS); modificar una `HTMLCollection` en vivo mientras se recorre. |
-| **Buenas prácticas** | Preferir `textContent` a `innerHTML` en cuanto el contenido sea texto sin formato; preferir `querySelectorAll` (fija) a `getElementsByClassName`/`getElementsByTagName` (en vivo) si el DOM se modifica durante el recorrido. |

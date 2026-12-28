@@ -28,6 +28,72 @@ void ejemplo(void)
 }
 ```
 
+## Las zonas de un proceso
+
+Un [proceso](/?c=langages&s=c&p=processus) es un programa en ejecución. Su memoria no se limita a la pila y al montón: está dividida en **zonas**, cada una con sus **permisos** (lo que el procesador acepta hacer en ella: leer, escribir, ejecutar los bytes como instrucciones).
+
+| Zona | Qué se guarda en ella | Duración | Permisos |
+|---|---|---|---|
+| Código (`.text`) | Las instrucciones compiladas de las funciones | Todo el programa | Leer, ejecutar |
+| Solo lectura (`.rodata`) | Los textos literales (`"gato"`), las globales `const` | Todo el programa | Leer |
+| `data` | Las globales y `static` con un valor inicial distinto de cero | Todo el programa | Leer, escribir |
+| `bss` | Las globales y `static` sin valor, o que valen 0: puestas a cero al arrancar | Todo el programa | Leer, escribir |
+| Montón | Los bloques de `malloc` | De `malloc` a `free` | Leer, escribir |
+| Pila | Las variables locales y los parámetros | Hasta el final del bloque o de la función | Leer, escribir |
+
+Una variable **global** se declara fuera de cualquier función. Una local [`static`](/?c=langages&s=c&p=headers#static-en-una-variable-local-duracion-de-almacenamiento-estatica) conserva su valor de una llamada a otra. El programa siguiente coloca un elemento en cada zona.
+
+```c
+#include <stdio.h>                         // para printf
+#include <stdlib.h>                        // para malloc y free
+
+int contador = 5;                          // global con valor: data
+int total;                                 // global sin valor: bss
+const int maximo = 7;                      // global constante: solo lectura
+
+int main(void)                             // las instrucciones de main: código
+{
+    static int llamadas;                   // static sin valor: bss
+    static int inicial = 9;                // static con valor: data
+    int local = 3;                         // pila
+    const char *texto = "gato";            // el puntero: pila; "gato": solo lectura
+    char copia[] = "gato";                 // pila: los 5 bytes se copian ahí
+    int *bloque = malloc(sizeof *bloque);  // el puntero: pila; el int apuntado: montón
+
+    if (!bloque)                           // malloc ha fallado
+        return 1;
+    *bloque = contador + total + maximo + llamadas + inicial + local;
+    printf("%s %s %d\n", texto, copia, *bloque);  // gato gato 24
+    free(bloque);                          // fin de vida del bloque del montón
+    return 0;                              // éxito
+}
+```
+
+Qué contiene ya el archivo compilado, y qué se fabrica solo en la ejecución, se detalla en [cuándo existe un valor](/?c=langages&s=c&p=api-abi-et-lecture-d-un-binaire#cuando-existe-un-valor).
+
+### Modificar un texto literal provoca un fallo
+
+`char copia[] = "gato"` crea un array suyo, en la pila. `char *s = "gato"` no copia nada: `s` designa el texto guardado en la zona de solo lectura.
+
+```c
+#include <stdio.h>                         // para printf y fflush
+
+int main(void)
+{
+    char *literal = "gato";                // dirección del texto en solo lectura
+    char copia[] = "gato";                 // copia modificable en la pila
+
+    copia[0] = 'r';                        // permitido
+    printf("%s\n", copia);                 // rato
+    fflush(stdout);                        // muestra de inmediato, antes del fallo
+    literal[0] = 'r';                      // escritura prohibida: el programa se detiene
+    printf("%s\n", literal);               // nunca se alcanza
+    return 0;                              // nunca se alcanza
+}
+```
+
+`gcc -Wall -Wextra` no dice nada, y la ejecución se detiene con un error `Segmentation fault` (acceso a memoria denegado). Declarar `const char *literal` convierte este fallo en un error de compilación.
+
 ## Los arrays de tamaño variable (VLA)
 
 Un VLA (*Variable-Length Array*, array de tamaño variable, [C99](https://en.wikipedia.org/wiki/C99)) es un array declarado como una variable local normal (`int tab[n];`), pero cuyo tamaño `n` es una expresión conocida solo en tiempo de ejecución, no una constante fijada en la compilación. A diferencia de `malloc()` (véase más abajo), permanece en la pila: no hay que hacer `free()`, su memoria se libera automáticamente al final del bloque que lo contiene.
@@ -147,7 +213,7 @@ char *leer_todo(FILE *f)
                 return NULL;
             }
             char *nuevo = realloc(bufer, capacidad * 2);
-            if (!nuevo) {                    // fallo: el bloque antiguo sigue siendo válido, se libera
+            if (!nuevo) {                    // fallo: el bloque antiguo queda por liberar
                 free(bufer);
                 return NULL;
             }
@@ -331,8 +397,8 @@ Para ejecutar este camino de fallo, se hace fallar la asignación número k con 
 void	*__real_malloc(size_t size);
 void	*__real_calloc(size_t n, size_t size);
 
-static long	g_calls;                            /* llamadas a malloc o calloc desde el inicio */
-static long	g_fail_at = -1;                     /* número de la llamada que debe fallar (-1: ninguna) */
+static long	g_calls;                            /* llamadas a malloc/calloc desde el inicio */
+static long	g_fail_at = -1;                     /* llamada que debe fallar (-1: ninguna) */
 
 void	set_fail_at(long k)
 {
@@ -356,9 +422,12 @@ void	*__wrap_calloc(size_t n, size_t size)
 ```
 
 ```bash
-gcc -g -fsanitize=address -Wl,--wrap=malloc -Wl,--wrap=calloc split.c wrap.c -o split_asan        # versión defectuosa
-gcc -g -Wl,--wrap=malloc -Wl,--wrap=calloc split.c wrap.c -o split_plain
-gcc -g -fsanitize=address -Wl,--wrap=malloc -Wl,--wrap=calloc -DFIXED split.c wrap.c -o fixed_asan # versión corregida
+W="-Wl,--wrap=malloc -Wl,--wrap=calloc"   # variable: las dos opciones de redirección
+# versión defectuosa, con y sin ASan
+gcc -g -fsanitize=address $W split.c wrap.c -o split_asan
+gcc -g $W split.c wrap.c -o split_plain
+# versión corregida
+gcc -g -fsanitize=address $W -DFIXED split.c wrap.c -o fixed_asan
 valgrind -q ./split_plain
 ```
 
@@ -543,13 +612,40 @@ int main(void)
 
 El último uso, leer los bits de un `float` como un entero (*type punning*), tiene una versión tentadora pero **prohibida**: `*(uint32_t *)&f`. Acceder a un objeto mediante un puntero de otro tipo viola la regla de **aliasing estricto** de C (comportamiento indefinido, que el optimizador puede aprovechar). `memcpy()` es la forma segura, y el compilador la sustituye por un simple movimiento de 4 bytes.
 
----
+## Las trampas
 
-## 📋 Resumen
+| Trampa | Consecuencia | Qué hacer |
+|---|---|---|
+| Fuga de memoria (nunca se llama a `free`) | La memoria ocupada no hace más que subir | Un `free` por asignación |
+| *Use-after-free*, doble `free` | Comportamiento indefinido | Poner el puntero a `NULL` después de `free` |
+| Desbordamiento de búfer | Memoria vecina sobrescrita, fallo de seguridad | Funciones acotadas |
+| VLA demasiado grande | Desbordamiento de pila, sin ningún fallo detectable (a diferencia de `malloc`) | `malloc` para un tamaño grande |
+| Confundir `T (*)[n]` (VLA como parámetro) con `T **` | Error de compilación | Mantener el mismo tipo en ambos lados |
+| Agrandar un búfer de un elemento en un elemento | Tiempo cuadrático | Duplicar la capacidad |
+| `strlen()` en la condición de un bucle | Tiempo cuadrático | Calcularla antes |
+| Leer bytes de `realloc()` nunca escritos | Valores residuales | `memset` sobre la zona nueva |
+| Limpiar un arreglo de cadenas interrumpido con celdas sin inicializar | `free` de una dirección al azar | `calloc` |
+| Escribir en un texto literal (`s[0] = 'x'`) | `Segmentation fault` | `const char *`, o un array |
 
-| | |
+## Buenas prácticas
+
+| Práctica | Por qué |
 |---|---|
-| **Para recordar** | C deja en manos del desarrollador toda la responsabilidad de la memoria dinámica (montón): `malloc`/`calloc`/`realloc` para asignar, `free` para liberar; la pila (variables locales, VLA incluidos) se gestiona automáticamente. |
-| **Herramientas utilizables** | `malloc`/`calloc`/`realloc`/`free`, `sizeof`, VLA (`int tab[n]`) para un array de tamaño dinámico sin `free()`, Valgrind para detectar fugas y accesos no válidos; `memcpy`/`memset` para copiar o rellenar bytes; una arena para muchísimos objetos pequeños. |
-| **Trampas a evitar** | Fuga de memoria (nunca se llama a `free`), use-after-free, double free, desbordamiento de búfer, desbordamiento de pila por un VLA demasiado grande (sin detección posible, a diferencia de `malloc`), confundir `T (*)[n]` (VLA como parámetro) con `T **`, agrandar un búfer de un elemento en un elemento (cuadrático), `strlen()` en la condición de un bucle, leer bytes de `realloc()` nunca escritos, limpiar un arreglo de cadenas interrumpido cuyas celdas no se inicializaron. |
-| **Buenas prácticas** | Comprobar siempre que un `malloc`/`realloc` no ha devuelto `NULL`; poner un puntero a `NULL` justo después de su `free()`; preferir `fgets`/`strncpy`/`snprintf` a las funciones no acotadas (`gets`/`strcpy`/`sprintf`); `strlcpy`/`strlcat` para detectar un truncamiento mediante su valor de retorno; asignar un arreglo de punteros con `calloc`. |
+| Comprobar siempre que `malloc`/`realloc` no ha devuelto `NULL` | Pueden fallar |
+| Poner un puntero a `NULL` justo después de su `free()` | Impide una reutilización accidental |
+| Preferir `fgets`/`strncpy`/`snprintf` a `gets`/`strcpy`/`sprintf` | Las primeras están acotadas |
+| Usar `strlcpy`/`strlcat` | Su valor de retorno revela un truncamiento |
+| Asignar un arreglo de punteros con `calloc` | Si se interrumpe, sigue pudiendo liberarse |
+
+## Lo que hay que recordar
+
+| Tema | Qué saber |
+|---|---|
+| Responsabilidad | El desarrollador gestiona solo la memoria dinámica (montón) |
+| Asignar y liberar | `malloc`/`calloc`/`realloc`, luego `free`; `sizeof` para el tamaño |
+| Pila | Variables locales, VLA incluidos: gestionada automáticamente |
+| VLA (`int tab[n]`) | Tamaño elegido en la ejecución, sin `free()` |
+| Zonas | Código, solo lectura, `data`, `bss`, montón, pila, cada una con sus permisos |
+| Copiar y rellenar | `memcpy` y `memset`, sobre bytes |
+| Muchos objetos pequeños | Una arena |
+| Detectar los errores | Valgrind, `-fsanitize=address` |

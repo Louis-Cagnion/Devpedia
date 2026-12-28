@@ -45,10 +45,96 @@ Un elemento `absolute` se retira del flujo normal (los demás elementos se compo
 
 > **Nota (trampa clásica):** un `.badge { position: absolute; }` sin **ningún** ancestro posicionado se posiciona respecto al bloque contenedor inicial, no respecto a su contenedor visual aparente: por eso `.contenedor { position: relative; }` acompaña casi sistemáticamente a un hijo en `absolute`, incluso sin ningún desplazamiento (`top`/`left`) en el propio contenedor.
 
+### El tamaño y el lugar de un elemento `absolute`
+
+```css
+.marco {
+    position: relative;   /* punto de referencia */
+    width: 400px;         /* ancho del marco */
+    height: 200px;        /* alto del marco */
+}
+.zona {
+    position: absolute;   /* colocada respecto a .marco, su padre */
+    top: 10%;             /* 10 % del alto del marco: 20 px */
+    left: 25%;            /* 25 % del ancho del marco: 100 px */
+    width: 50%;           /* 200 px */
+    height: 50%;          /* 100 px */
+}
+```
+
+Los porcentajes miden una fracción del padre posicionado, no de la página. La unidad `vh` (una centésima del alto de la ventana, véase [las unidades CSS](/?c=langages&s=css&p=unites-et-fonctions-de-taille)) ignora al padre.
+
+| Escritura en un elemento `absolute` | Referencia o resultado |
+|---|---|
+| `height: 50%` | La mitad del alto del padre posicionado: 100 px aquí |
+| `height: 50vh` | La mitad del alto de la ventana: 300 px en una ventana de 600 px de alto, sea cual sea el padre |
+| `width: auto` (valor por defecto), elemento vacío | Ancho 0: el elemento es invisible, incluso con un color de fondo |
+| `width: auto`, elemento con texto | El ancho de su texto |
+| `width: auto` con `left: 0` y `right: 0` | El elemento se estira a todo el ancho del padre |
+
+Un alto automático sigue la misma lógica: un elemento vacío sin `height`, ni `top` y `bottom` puestos a la vez, mide 0 de alto.
+
+### Cubrir un contenedor con una capa semitransparente
+
+```css
+.contenedor {
+    position: relative;                  /* referencia de los dos hijos */
+    height: 200px;                       /* alto que hay que cubrir */
+}
+.velo {
+    position: absolute;                  /* sale del flujo */
+    top: 0;                              /* parte de arriba */
+    left: 0;                             /* y de la izquierda */
+    width: 100%;                         /* todo el ancho */
+    height: 100%;                        /* todo el alto */
+    background: rgba(0, 0, 0, 0.5);      /* negro semitransparente */
+}
+.cartel {
+    position: absolute;                  /* también posicionado */
+    top: 50px;                           /* colocado en el contenedor */
+    left: 50px;
+    background: white;                   /* fondo opaco */
+}
+```
+
+`rgba()` da un color por sus cantidades de rojo, de verde y de azul, y luego su opacidad, de 0 (invisible) a 1 (opaco).
+
+```javascript
+const contenedor = document.querySelector(".contenedor");  // el elemento que cubrir
+const velo = document.createElement("div");                // la capa oscura
+const cartel = document.createElement("div");              // el mensaje
+velo.className = "velo";                                   // aplica la regla .velo
+cartel.className = "cartel";                               // aplica la regla .cartel
+cartel.textContent = "Fin";                                // texto del mensaje
+contenedor.appendChild(velo);                              // añadido primero: debajo
+contenedor.appendChild(cartel);                            // añadido después: delante
+```
+
+Sin `z-index`, entre dos elementos posicionados hermanos, el que viene después en la página pasa delante. El cartel, añadido después del velo con [`appendChild`](/?c=langages&s=javascript&p=dom-et-evenements), sigue siendo, por tanto, legible.
+
+### Dos efectos para destacar un texto
+
+| Propiedad | Efecto |
+|---|---|
+| [`filter: brightness(0.5)`](https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/brightness) | Oscurece el elemento **y todo su contenido** (0: negro; 1: sin cambios) |
+| [`-webkit-text-stroke: 2px black`](https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-text-stroke) | Traza un contorno alrededor de las letras: grosor y luego color |
+
+El prefijo `-webkit-` viene del motor de renderizado que introdujo la propiedad: forma parte de su nombre. El contorno está centrado en el borde de las letras: la mitad de su grosor cubre el interior, y un contorno demasiado grueso se come la letra.
+
+```css
+.titulo {
+    -webkit-text-stroke: 2px black;   /* contorno negro de 2 px */
+    color: white;                     /* relleno de las letras */
+}
+.fondo-atenuado {
+    filter: brightness(0.5);          /* el bloque y sus hijos, el doble de oscuros */
+}
+```
+
 ## `fixed`: posicionado respecto a la ventana, inmóvil al desplazarse
 
 ```css
-.bandeau-cookies {
+.banner-cookies {
     position: fixed;
     bottom: 0;
     left: 0;
@@ -61,7 +147,7 @@ Permanece en la misma posición visual **incluso al desplazar la página**, se u
 ## `sticky`: un híbrido entre `relative` y `fixed`
 
 ```css
-.entete-tableau {
+.cabecera-tabla {
     position: sticky;
     top: 0;
 }
@@ -88,7 +174,7 @@ El resultado (llamado *glassmorphism*) deja entrever el contenido que se desplaz
 ## `z-index`: gestionar la superposición
 
 ```css
-.modale {
+.modal {
     position: absolute;
     z-index: 100;    /* se muestra POR ENCIMA de los elementos con un z-index menor */
 }
@@ -120,13 +206,28 @@ La nota sobre `z-index` arriba menciona que un ancestro con `transform` (o `filt
 >
 > **Buena práctica:** si un menú/panel `fixed` debe seguir posicionado respecto a la ventana a pesar de un ancestro animado, reubicarlo directamente bajo `<body>` (mediante JavaScript, o declarándolo ahí en el HTML) en lugar de dejarlo bajo ese ancestro.
 
----
+## Las trampas
 
-## 📋 Resumen
+| Trampa | Por qué es un problema | Qué hacer |
+|---|---|---|
+| Un `absolute` sin ancestro `relative` | Se posiciona respecto al bloque contenedor inicial (del tamaño de la ventana), no al contenedor visual esperado | Poner `position: relative` en el contenedor |
+| `z-index` en un elemento `static` | Se ignora | Posicionar el elemento |
+| Un ancestro con `transform`/`filter` | Rompe el posicionamiento `fixed` habitual de un descendiente | Colocar el descendiente bajo `<body>` |
+| Un elemento `absolute` vacío con `width: auto` | Su tamaño es nulo: no se muestra nada | Dar `width` y `height` |
+| Creer que un porcentaje mide la página | Mide una fracción del padre posicionado | `vh` para seguir la ventana |
+| `filter: brightness` en un contenedor para oscurecer solo su fondo | El contenido también se oscurece | Añadir una capa `rgba` bajo el contenido |
+
+## Buenas prácticas
+
+| Buena práctica | Por qué |
+|---|---|
+| Poner siempre `position: relative` en el contenedor de un hijo en `absolute`, incluso sin ningún desplazamiento propio de ese contenedor | La referencia es explícita |
+| Reubicar bajo `<body>` un panel `fixed` a pesar de un ancestro animado | Sigue siendo relativo a la ventana |
+| Añadir el velo antes del cartel que no debe cubrir | Basta el orden en la página, sin `z-index` |
+
+## Lo que hay que recordar
 
 | | |
 |---|---|
-| **Para recordar** | `position` cambia cómo se coloca un elemento: `static` (por defecto, flujo normal), `relative` (desplazado, lugar reservado), `absolute` (retirado del flujo, relativo a un ancestro posicionado), `fixed` (relativo a la ventana), `sticky` (híbrido relative/fixed). `z-index` gestiona la superposición, pero solo entre elementos posicionados. |
-| **Herramientas utilizables** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` para un elemento `sticky`/`fixed` semitransparente. |
-| **Trampas a evitar** | Un `absolute` sin ancestro `relative` se posiciona respecto al bloque contenedor inicial (del tamaño de la ventana), no al contenedor visual esperado; `z-index` se ignora en un elemento `static`; un ancestro con `transform`/`filter` rompe el posicionamiento `fixed` habitual de un descendiente. |
-| **Buenas prácticas** | Poner siempre `position: relative` en el contenedor de un hijo en `absolute`, incluso sin ningún desplazamiento propio de ese contenedor. Reubicar bajo `<body>` un panel `fixed` que deba seguir relativo a la ventana a pesar de un ancestro animado. |
+| **Para recordar** | `position` cambia cómo se coloca un elemento: `static` (por defecto, flujo normal), `relative` (desplazado, lugar reservado), `absolute` (retirado del flujo, relativo a un ancestro posicionado), `fixed` (relativo a la ventana), `sticky` (híbrido relative/fixed). `z-index` gestiona la superposición, pero solo entre elementos posicionados. Los porcentajes de un `absolute` siguen a su padre posicionado, `vh` sigue a la ventana. |
+| **Herramientas utilizables** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` para un elemento `sticky`/`fixed` semitransparente, `rgba()`, `filter: brightness()`, `-webkit-text-stroke`. |

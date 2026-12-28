@@ -206,26 +206,161 @@ A menudo se utilizan para representar entidades complejas.
 >
 > **Buena práctica:** comparar una estructura campo por campo de forma explícita (`a.id == b.id && strcmp(a.name, b.name) == 0`), nunca por igualdad global ni por `memcmp` sobre la estructura entera.
 
-## Resumen
+## Las uniones (`union`)
 
-Los principales tipos de datos en C son:
+Una `union` se escribe como una `struct`, pero sus campos (sus **miembros**) no se guardan uno a continuación de otro: comparten **la misma ubicación de memoria**. Como una única taquilla en la que se guarda o un libro, o un par de zapatos, nunca los dos.
+
+```text
+struct { int entero; float real; }        union { int entero; float real; }
+
+| entero (4 bytes) | real (4 bytes) |     | entero O real (4 bytes) |
+```
+
+El esquema muestra la diferencia: dos ubicaciones para la estructura, una sola para la unión.
+
+```c
+#include <stdio.h>                       // para printf
+
+union Valor {
+    int entero;                          // 4 bytes
+    float real;                          // 4 bytes
+    char texto[8];                       // 8 bytes: el miembro más grande
+};
+
+int main(void)
+{
+    union Valor u;                       // una sola zona para los tres miembros
+
+    printf("%zu\n", sizeof u);           // 8: el tamaño del mayor (%zu muestra un sizeof)
+    u.real = 1.0f;                       // escribe 4 bytes con la codificación de un float
+    printf("%08X\n", (unsigned)u.entero); // 3F800000: los mismos bytes leídos como int
+    u.entero = 0x41424344;               // 0x: número escrito en hexadecimal (base 16)
+    u.texto[0] = 'z';                    // tapa el primer byte de entero
+    printf("%08X\n", (unsigned)u.entero); // 4142437A: 44 se ha convertido en 7A ('z')
+    return 0;                            // éxito
+}
+```
+
+`%08X` muestra un entero en [hexadecimal](/?c=langages&s=c&p=operateurs-binaires#el-hexadecimal-una-cifra-para-4-bits) con 8 cifras. La `'z'` ha sustituido la última cifra mostrada porque la máquina de prueba guarda [primero el byte menos significativo](/?c=donnees&s=representation-des-donnees&p=organisation-en-memoire#el-orden-de-los-bytes-endianness).
+
+| Acción sobre una unión | Efecto |
+|---|---|
+| `sizeof` de la unión | Al menos el tamaño del miembro más grande |
+| Escribir un miembro | Tapa bytes de los demás miembros |
+| Leer un miembro distinto del último escrito | **Reinterpreta** los mismos bytes con otro tipo: ninguna conversión |
+
+Una unión no recuerda qué miembro se ha escrito. Hace falta, por tanto, un campo a su lado, a menudo un **`enum`** (una lista de nombres que representan enteros), que diga cuál es válido.
+
+```c
+#include <stdio.h>                       // para printf
+
+enum Tipo { ENTERO, REAL };              // dos nombres: ENTERO vale 0, REAL vale 1
+
+struct Numero {
+    enum Tipo tipo;                      // dice qué miembro de v es válido
+    union {
+        int entero;                      // válido si tipo vale ENTERO
+        float real;                      // válido si tipo vale REAL
+    } v;
+};
+
+static void mostrar(struct Numero n)     // static: función privada de este archivo
+{
+    if (n.tipo == ENTERO)                // se consulta la etiqueta antes de leer
+        printf("entero %d\n", n.v.entero);
+    else
+        printf("real %.1f\n", n.v.real); // %.1f: una cifra tras la coma
+}
+
+int main(void)
+{
+    struct Numero a = { .tipo = ENTERO, .v.entero = 42 };  // campos designados por su nombre
+    struct Numero b = { .tipo = REAL, .v.real = 2.5f };
+
+    mostrar(a);                          // entero 42
+    mostrar(b);                          // real 2.5
+    return 0;                            // éxito
+}
+```
+
+## El ámbito de un bloque y el ocultamiento
+
+Un **bloque** es el código situado entre dos llaves `{ }`. El **ámbito** de una variable es la parte del código donde existe su nombre: desde su declaración hasta la llave de cierre de su bloque. Fuera de ahí, el compilador responde que el nombre no está declarado (`undeclared`).
+
+Un bloque interior puede declarar una variable con el mismo nombre que una variable exterior. La nueva **oculta** la antigua hasta el final del bloque: es una segunda variable, no una modificación de la primera.
+
+```c
+#include <stdio.h>                       // para printf
+
+int main(void)
+{
+    int total = 10;                      // variable exterior
+
+    if (total > 0) {                     // comienzo de un bloque interior
+        int total = 99;                  // variable nueva: oculta la primera
+        printf("%d\n", total);           // 99
+    }                                    // la segunda variable desaparece aquí
+    printf("%d\n", total);               // 10: la primera nunca ha cambiado
+    return 0;                            // éxito
+}
+```
+
+`-Wall -Wextra` (las opciones que piden [avisos al compilador](/?c=langages&s=c&p=compilation)) no señalan este ocultamiento. La opción `-Wshadow` sí lo hace:
+
+```bash
+gcc -Wall -Wextra -Wshadow ambito.c
+# warning: declaration of ‘total’ shadows a previous local
+```
+
+## Las trampas
+
+| Trampa | Consecuencia | Qué hacer |
+|---|---|---|
+| Confundir `'A'` con `"A"` | Un carácter por un lado, una cadena de 2 bytes por el otro | Comillas simples para un carácter |
+| Esperar de un `bool` el valor asignado | `bool b = 5;` contiene `1` | Limitarse a `true`/`false` |
+| Comparar dos flotantes con `==` | Resultado falso sin mensaje | Comparar su diferencia |
+| `sizeof` sobre un array recibido por una función | Tamaño de un puntero, no de la cadena | `strlen()` |
+| Comparar dos `struct` con `==` o `memcmp` | Error de compilación, o bytes de relleno distintos | Campo por campo |
+| Probar `strcmp()` como un booleano | Lógica invertida | Escribir `== 0` |
+| Confundir `strchr()` con `strrchr()` | Primera ocurrencia en lugar de la última | Elegir según el sentido buscado |
+| `atof()`/`atoi()` sobre una entrada inválida | `0` silencioso | `strtod()`/`strtol()` |
+| Leer un miembro de `union` que no es el escrito | Los bytes se reinterpretan | Mantener un campo etiqueta |
+| Volver a declarar un nombre en un bloque interior | La variable exterior no cambia | Compilar con `-Wshadow` |
+
+## Buenas prácticas
+
+| Práctica | Por qué |
+|---|---|
+| Elegir el tipo más estrecho que cubra los valores esperados | Mejor que un `int`/`double` sistemático |
+| Comparar los flotantes por diferencia, las cadenas con `strcmp`, las estructuras campo por campo | La igualdad directa engaña o no compila |
+| Preferir `strtol()`/`strtod()` para una entrada que validar | Señalan el fallo, no así `atoi()`/`atof()` |
+| Acompañar una `union` de un `enum` | Se sabe qué miembro leer |
+| Añadir `-Wshadow` a la compilación | El ocultamiento se hace visible |
+
+## Lo que hay que recordar
+
+Cada variable en C tiene un tipo fijo que determina su tamaño en memoria, los valores posibles y las operaciones permitidas.
 
 | Tipo | Descripción |
 |--------|-------------|
-| `bool` | Valor lógico |
+| `bool` | Valor lógico (C99, `stdbool.h`) |
 | `char` | Carácter |
 | `int` | Entero |
 | `float` | Número decimal |
 | `double` | Número decimal de alta precisión |
 | `char[]` | Cadena de caracteres |
 | `struct` | Conjunto de datos personalizados |
+| `union` | Varios miembros en la misma ubicación |
 | `pointer` | Dirección de memoria |
 
-El dominio de estos tipos es indispensable antes de abordar conceptos más avanzados como las listas enlazadas, los árboles binarios, los hilos o la gestión de procesos (véanse los capítulos dedicados a cada uno de estos temas).
+Las herramientas que hay que conocer se agrupan aquí.
 
-| | |
+| Necesidad | Herramienta |
 |---|---|
-| **Para recordar** | Cada variable en C tiene un tipo fijo que determina su tamaño en memoria, los valores posibles y las operaciones permitidas: `int`, `char`, `bool` (C99), `float`/`double`, array de `char` (cadena), `struct`, puntero. |
-| **Herramientas utilizables** | `stdbool.h` para un verdadero tipo booleano; `sizeof` para el tamaño de un tipo en tiempo de compilación; `strlen()` para la longitud real de una cadena en tiempo de ejecución; `strcmp()`/`strchr()`/`strrchr()`/`strstr()` para comparar/buscar en una cadena; `atof()`/`atoi()` para convertirla en número. |
-| **Trampas a evitar** | Confundir `'A'` con `"A"`. Asignar a un `bool` un valor que no devuelve tal cual. Comparar dos flotantes con `==`. Confundir `sizeof` sobre un array y sobre el puntero que lo sustituye una vez pasado a una función. Comparar dos `struct` con `==` o `memcmp` (bytes de relleno). Probar `strcmp()` como un booleano sin el `== 0`. Confundir `strchr()` (primera ocurrencia) con `strrchr()` (última). `atof()`/`atoi()` que devuelven silenciosamente `0` ante una entrada inválida. |
-| **Buenas prácticas** | Elegir el tipo más estrecho que cubra realmente los valores esperados, en lugar de un `int`/`double` por defecto sistemático. Comparar los flotantes por diferencia, las cadenas con `strcmp`, las estructuras campo por campo. Preferir `strtol()`/`strtod()` a `atoi()`/`atof()` en cuanto una entrada deba validarse. |
+| Verdadero tipo booleano | `stdbool.h` |
+| Tamaño de un tipo, en tiempo de compilación | `sizeof` |
+| Longitud de una cadena, en tiempo de ejecución | `strlen()` |
+| Comparar o buscar en una cadena | `strcmp()`, `strchr()`, `strrchr()`, `strstr()` |
+| Convertir una cadena en número | `atof()`, `atoi()` |
+
+El dominio de estos tipos es indispensable antes de abordar conceptos más avanzados como las listas enlazadas, los árboles binarios, los hilos o la gestión de procesos (véanse los capítulos dedicados a cada uno de estos temas).
