@@ -137,6 +137,24 @@ Docker Compose is configured to build using Bake, but buildx isn't installed
 
 [Bake](https://docs.docker.com/build/bake/) es una herramienta de construcción de Docker, proporcionada por la extensión [buildx](https://github.com/docker/buildx). La advertencia señala su ausencia y no detiene la construcción: la imagen se construye de todos modos.
 
+### `KeyError: 'ContainerConfig'` con `docker-compose`
+
+`docker-compose`, con guion, es el antiguo programa de la versión 1, escrito en [Python](/?c=langages-de-programmation&s=python&p=python). `docker compose`, sin guion, es la versión 2, integrada en el comando `docker`. Con `docker-compose` 1.29.2, un segundo `up --build` puede fallar con este mensaje:
+
+```text
+KeyError: 'ContainerConfig'
+```
+
+`KeyError` es el error que Python lanza cuando un programa pide una **clave** (el nombre bajo el que se guarda un dato) que no existe. El contenedor antiguo puede entonces seguir en marcha: el sitio responde, pero con los archivos anteriores a la reconstrucción.
+
+```bash
+# elimina primero los contenedores antiguos y luego reconstruye
+docker-compose down
+docker-compose up --build
+# o usar la versión 2
+docker compose up --build
+```
+
 ## Reinicio automático en caso de caída
 
 Por defecto, un contenedor que falla queda detenido; `restart` define la conducta a seguir:

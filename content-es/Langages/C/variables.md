@@ -106,6 +106,26 @@ Por lo tanto, una cadena es simplemente una sucesión de caracteres almacenados 
 
 Véase también [La gestión de la memoria](/?c=langages-de-programmation&s=c&p=memoire) para conocer las funciones recomendadas (`strncpy`, `snprintf`...) que permiten no escribir nunca más allá del tamaño realmente asignado de una cadena.
 
+### Dos literales vecinos se unen
+
+Un **literal** de cadena es un texto escrito directamente en el código, entre comillas dobles. Dos literales seguidos, separados solo por espacios o saltos de línea, se unen en uno solo durante la compilación, lo que permite partir un texto largo en varias líneas.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    // una sola cadena: "Hola mundo"
+    const char *mensaje = "Hola "
+                          "mundo";
+
+    printf("%s\n", mensaje);
+    return 0;
+}
+```
+
+El operador `+`, en cambio, no **concatena** (no pone una tras otra) dos cadenas: el compilador rechaza `"Ho" + "la"` (`invalid operands to binary +`), porque cada texto vale ahí la dirección de su primer carácter, y dos direcciones no se suman. Para unir cadenas durante la ejecución, `snprintf` las escribe una tras otra en un array: `snprintf(bufer, sizeof(bufer), "%s%s", inicio, fin);`.
+
 ### Buscar y comparar una cadena: `strcmp`, `strchr`, `strrchr`, `strstr`
 
 ```c

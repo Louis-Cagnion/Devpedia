@@ -111,6 +111,44 @@ This result isn't a coincidence specific to this example: dividing each componen
 >
 > **Best practice:** check that a vector isn't zero before normalizing it, rather than letting the program fail on a division by zero.
 
+## Measuring an angle in radians
+
+An **angle** measures how far one direction is turned from another. The **radian** measures it with a length: that of the **arc** (the piece of circle) travelled on a circle of **radius** 1 (the distance between the centre and the edge). The full turn of this circle measures 2π, where π ("pi") is about 3.14.
+
+```text
+              quarter turn: π/2
+                     ,-"""-.
+                   /    |    \
+half turn: π      |     o-----|   start: 0
+                   \    1    /    (radius 1)
+                     `-...-'
+```
+
+| Rotation | In degrees | In radians | In C |
+|---|---|---|---|
+| Quarter turn | 90 | π/2 ≈ 1.57 | `M_PI_2` |
+| Half turn | 180 | π ≈ 3.14 | `M_PI` |
+| Full turn | 360 | 2π ≈ 6.28 | `2 * M_PI` |
+
+The **cosine** of an angle, `cos`, is the horizontal coordinate of the point reached on this circle starting from `(1, 0)`. In C, the `cos` function expects radians, never degrees.
+
+```c
+// asks <math.h> for the M_PI and M_PI_2 constants, absent from standard C
+#define _XOPEN_SOURCE 700
+#include <math.h>
+#include <stdio.h>
+
+int main(void)
+{
+    printf("%.2f\n", cos(M_PI));                // -1.00: half turn
+    printf("%.2f\n", cos(60.0 * M_PI / 180.0)); // 0.50: 60 degrees converted
+    printf("%.2f\n", cos(60.0));                // -0.95: read as 60 radians
+    return 0;
+}
+```
+
+The compilation adds `-lm`, which links the program to the maths library: `gcc angles.c -o angles -lm`.
+
 ## Geometric test: is a point inside a triangle?
 
 Given a triangle formed by three points `A`, `B`, `C` and a point `P` to test, a simple method compares **areas**: compute the area of the full triangle `ABC`, then the sum of the areas of the three sub-triangles formed by `P` and each pair of vertices (`P-A-B`, `P-B-C`, `P-C-A`). If that sum equals the full triangle's area, `P` is inside; if `P` were outside, the sum of the sub-areas would be strictly greater.

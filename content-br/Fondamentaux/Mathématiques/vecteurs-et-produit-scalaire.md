@@ -111,6 +111,44 @@ Esse resultado não é uma coincidência particular desse exemplo: dividir cada 
 >
 > **Boa prática:** verificar que um vetor não é nulo antes de normalizá-lo, em vez de deixar o programa falhar em uma divisão por zero.
 
+## Medir um ângulo em radianos
+
+Um **ângulo** mede o quanto uma direção está girada em relação a outra. O **radiano** o mede por um comprimento: o do **arco** (o pedaço de circunferência) percorrido em um círculo de **raio** 1 (a distância entre o centro e a borda). A volta completa desse círculo mede 2π, em que π (« pi ») vale cerca de 3,14.
+
+```text
+              quarto de volta: π/2
+                     ,-"""-.
+                   /    |    \
+meia-volta: π     |     o-----|   partida: 0
+                   \    1    /    (raio 1)
+                     `-...-'
+```
+
+| Rotação | Em graus | Em radianos | Em C |
+|---|---|---|---|
+| Quarto de volta | 90 | π/2 ≈ 1,57 | `M_PI_2` |
+| Meia-volta | 180 | π ≈ 3,14 | `M_PI` |
+| Volta completa | 360 | 2π ≈ 6,28 | `2 * M_PI` |
+
+O **cosseno** de um ângulo, `cos`, é a coordenada horizontal do ponto alcançado nesse círculo partindo de `(1, 0)`. Em C, a função `cos` espera radianos, nunca graus.
+
+```c
+// pede a <math.h> as constantes M_PI e M_PI_2, ausentes do C padrão
+#define _XOPEN_SOURCE 700
+#include <math.h>
+#include <stdio.h>
+
+int main(void)
+{
+    printf("%.2f\n", cos(M_PI));                // -1.00: meia-volta
+    printf("%.2f\n", cos(60.0 * M_PI / 180.0)); // 0.50: 60 graus convertidos
+    printf("%.2f\n", cos(60.0));                // -0.95: lido como 60 radianos
+    return 0;
+}
+```
+
+A compilação acrescenta `-lm`, que liga o programa à biblioteca matemática: `gcc angles.c -o angles -lm`.
+
 ## Teste geométrico: um ponto está dentro de um triângulo?
 
 Dado um triângulo formado por três pontos `A`, `B`, `C` e um ponto `P` a testar, um método simples consiste em comparar **áreas**: calcular a área do triângulo completo `ABC`, depois a soma das áreas dos três subtriângulos formados por `P` e cada par de vértices (`P-A-B`, `P-B-C`, `P-C-A`). Se essa soma for igual à área do triângulo completo, `P` está dentro; se `P` estivesse fora, a soma das subáreas seria estritamente maior.

@@ -106,6 +106,26 @@ Une chaîne est donc simplement une suite de caractères stockés de manière co
 
 Voir aussi [La gestion de la mémoire](/?c=langages-de-programmation&s=c&p=memoire) pour les fonctions à privilégier (`strncpy`, `snprintf`...) afin de ne jamais écrire au-delà de la taille réellement allouée d'une chaîne.
 
+### Deux littéraux voisins sont collés
+
+Un **littéral** de chaîne est un texte écrit directement dans le code, entre guillemets doubles. Deux littéraux qui se suivent, séparés seulement par des espaces ou des retours à la ligne, sont réunis en un seul à la compilation, ce qui permet de couper un long texte sur plusieurs lignes.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    // une seule chaîne : "Bonjour le monde"
+    const char *message = "Bonjour "
+                          "le monde";
+
+    printf("%s\n", message);
+    return 0;
+}
+```
+
+L'opérateur `+`, lui, ne **concatène** pas (ne met pas bout à bout) deux chaînes : `"Bon" + "jour"` est refusé par le compilateur (`invalid operands to binary +`), car chaque texte y vaut l'adresse de son premier caractère, et deux adresses ne s'additionnent pas. Pour réunir des chaînes pendant l'exécution, `snprintf` les écrit l'une après l'autre dans un tableau : `snprintf(tampon, sizeof(tampon), "%s%s", debut, fin);`.
+
 ### Chercher et comparer une chaîne : `strcmp`, `strchr`, `strrchr`, `strstr`
 
 ```c

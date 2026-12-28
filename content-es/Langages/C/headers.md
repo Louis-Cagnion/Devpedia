@@ -73,8 +73,37 @@ En una **variable local**, `static` cambia un aspecto completamente distinto: su
 
 ```c
 #include <stdio.h>    // ángulos: busca en los directorios del sistema (biblioteca estándar)
-#include "calculos.h" // comillas: busca primero en el directorio actual del proyecto
+#include "calculos.h" // comillas: primero la carpeta del archivo que incluye
 ```
+
+## La cabecera privada de una biblioteca
+
+Una [biblioteca](/?c=langages-de-programmation&s=c&p=bibliotheques) (código compilado, reutilizado por varios programas) suele tener funciones compartidas entre sus propios archivos `.c`, pero que no están destinadas a sus usuarios. Se declaran en una **cabecera privada**, guardada con los fuentes, que la cabecera pública no incluye.
+
+```text
+calculos/
+├── include/
+│   └── calculos.h          <- pública: se entrega al usuario
+└── src/
+    ├── calculos.c          <- incluye calculos.h y calculos_interno.h
+    ├── verificacion.c      <- incluye calculos_interno.h
+    └── calculos_interno.h  <- privada: se queda con los fuentes
+```
+
+```c
+// src/calculos.c
+#include "calculos.h"          // encontrada gracias a la opción -I include
+#include "calculos_interno.h"  // encontrada en src/, la carpeta de calculos.c
+```
+
+Con comillas, el preprocesador busca primero en la carpeta **del archivo que contiene la línea `#include`**, sea cual sea la carpeta desde la que se lanza la compilación.
+
+Esta separación tiene un límite frente a [`static`](#static-en-una-funcion-nunca-exponerla-en-una-cabecera): oculta la **declaración**, no la función. El **símbolo** (el nombre de la función, registrado en el código compilado) sigue visible en el **archivo de biblioteca** (el fichero `.a` que agrupa los archivos objeto): un programa que reescriba el prototipo todavía puede llamarla.
+
+| Medio | Invocable desde otro archivo de la biblioteca | Invocable por un programa usuario |
+|---|---|---|
+| `static` | No | No, por su nombre |
+| Cabecera privada | Sí | Sí, si reescribe el prototipo |
 
 ## Los include guards
 

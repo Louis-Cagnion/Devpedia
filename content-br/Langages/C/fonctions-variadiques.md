@@ -87,6 +87,66 @@ printf("%*d\n", 10, 42);
 ## Um limite: o número de argumentos precisa ser comunicado de outra forma
 
 Ao contrário de `printf` (guiado pela string de formato), o exemplo `soma()` acima precisa receber explicitamente o número de argumentos no primeiro parâmetro (`numero`): `va_list` não permite saber sozinho "quantos argumentos restam", é sempre necessário um meio externo de comunicá-lo (um contador, um valor sentinela como `NULL` no último argumento, ou uma string de formato).
+## Não há valor padrão para um argumento
+
+Em C++, um parâmetro pode ter um **valor padrão**, usado quando quem chama omite o argumento: `void saudar(const char *nome, int vezes = 1);`. O C não tem essa sintaxe: cada parâmetro declarado precisa receber um argumento. Existem dois contornos.
+
+**Uma segunda função**, que chama a primeira com o valor escolhido:
+
+```c
+#include <stdio.h>
+
+// versão completa: todos os parâmetros são obrigatórios
+void saudar_vezes(const char *nome, int vezes)
+{
+    for (int i = 0; i < vezes; i++)
+        printf("Olá %s\n", nome);
+}
+
+// versão curta: fixa "vezes" em 1
+void saudar(const char *nome)
+{
+    saudar_vezes(nome, 1);
+}
+```
+
+**Uma macro com argumentos variáveis**. Uma **macro** é um nome que o pré-processador (a etapa que reescreve o texto antes da compilação) substitui por outro texto. Com `...`, ela aceita um número variável de argumentos, copiados onde aparece `__VA_ARGS__`. Esta escolhe a função conforme a quantidade:
+
+```c
+#include <stdio.h>
+
+// as duas funções, como acima
+void saudar_vezes(const char *nome, int vezes)
+{
+    for (int i = 0; i < vezes; i++)
+        printf("Olá %s\n", nome);
+}
+
+void saudar_uma_vez(const char *nome)
+{
+    saudar_vezes(nome, 1);
+}
+
+// ESCOLHER só mantém seu terceiro argumento
+#define ESCOLHER(primeiro, segundo, funcao, ...) funcao
+// os argumentos da chamada deslocam os nomes: o certo fica em terceiro
+#define SAUDAR(...) \
+    ESCOLHER(__VA_ARGS__, saudar_vezes, saudar_uma_vez, sem_uso)(__VA_ARGS__)
+
+int main(void)
+{
+    SAUDAR("Ana");       // vira saudar_uma_vez("Ana")
+    SAUDAR("Bob", 2);    // vira saudar_vezes("Bob", 2)
+    return 0;
+}
+```
+
+| Chamada | Terceiro argumento recebido por `ESCOLHER` | Função chamada |
+|---|---|---|
+| `SAUDAR("Ana")` | `saudar_uma_vez` | Um único argumento |
+| `SAUDAR("Bob", 2)` | `saudar_vezes` | Dois argumentos |
+
+A macro é mais curta de chamar, mas mais difícil de ler: a segunda função basta na maioria dos casos.
 
 ---
 

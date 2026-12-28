@@ -61,13 +61,3 @@ PowerShell est absent de la machine Linux : les blocs du chapitre `Langages/Powe
 
 ## 25. Notion de la session /professor ft_linux (09/11/2026) : comparer les résultats d'une suite de tests à des journaux de référence (GCC 15.2.0, section 8.29 du livre LFS)
 - `Tests/lire-les-resultats-d-une-suite-de-tests.md`, hypothèse à vérifier avant de l'écrire comme un fait : des tests de vectorisation (instructions SIMD du processeur) peuvent différer d'une machine à l'autre parce que le processeur virtuel d'une VM n'annonce pas les mêmes jeux d'instructions ; vérifiable avec `grep -o -w -m1 -E "sse4_1|sse4_2" /proc/cpuinfo` dans la VM. Non testé le 09/11/2026.
-
-## 48. Notions de la séance contamination de `h42n42` (session `/professor` du 15/12/2026)
-- `Infrastructure & DevOps/Docker/` (ajout) : avec `docker-compose` 1.29.2 (avec tiret), un second `up --build` peut échouer sur `KeyError: 'ContainerConfig'` et laisser l'ancien conteneur tourner : `docker-compose down` avant, ou `docker compose` (version 2). Vérifié le 15/12/2026 : le CSS et le compteur servis étaient périmés jusqu'à `down` puis `up --build` ; la cause exacte du jour n'est pas établie.
-
-## 58. Notions de la séance Al-Kashi en C (session `/professor` du 27/12/2026)
-
-- `content/Langages/C/` (chapitre sur les fonctions, à repérer) : pas de valeur par défaut d'argument en C (permise en C++), contournements (seconde fonction qui appelle la première, macro à arguments variables).
-- `content/Langages/C/headers.md` : en-tête privé d'une bibliothèque, rangé avec les sources et non inclus par l'en-tête public ; `#include "…"` cherche d'abord dans le dossier du fichier ; limite face à `static` (le symbole reste dans l'archive).
-- Même dossier (chapitre sur les chaînes, à repérer) : deux littéraux voisins collés à la compilation, `+` ne concatène pas des chaînes.
-- Page sur les angles (`content/Fondamentaux/`, à repérer ; `matrices-et-camera.md` n'en donne qu'une phrase) : radian comme longueur d'arc sur un cercle de rayon 1, demi-tour et quart de tour, `M_PI` et `M_PI_2`, `cos` attend des radians.

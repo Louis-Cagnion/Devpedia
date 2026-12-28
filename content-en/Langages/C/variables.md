@@ -106,6 +106,26 @@ A string is therefore simply a sequence of characters stored contiguously.
 
 See also [Memory Management](/?c=langages-de-programmation&s=c&p=memoire) for the functions to prefer (`strncpy`, `snprintf`...) to never write past a string's actually allocated size.
 
+### Two adjacent literals are joined
+
+A string **literal** is a text written directly in the code, between double quotes. Two literals that follow each other, separated only by spaces or line breaks, are merged into one at compile time, which allows a long text to be split over several lines.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    // a single string: "Hello world"
+    const char *message = "Hello "
+                          "world";
+
+    printf("%s\n", message);
+    return 0;
+}
+```
+
+The `+` operator, on the other hand, does not **concatenate** (put end to end) two strings: `"Hel" + "lo"` is rejected by the compiler (`invalid operands to binary +`), because each text stands there for the address of its first character, and two addresses cannot be added. To join strings while the program runs, `snprintf` writes them one after the other into an array: `snprintf(buffer, sizeof(buffer), "%s%s", start, end);`.
+
 ### Searching and Comparing a String: `strcmp`, `strchr`, `strrchr`, `strstr`
 
 ```c

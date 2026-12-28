@@ -87,6 +87,66 @@ printf("%*d\n", 10, 42);
 ## One limitation: the number of arguments must be specified in another way
 
 Unlike `printf` (which is guided by the format string), the example `somme()` above must explicitly receive the number of arguments as its first parameter (`number`): `va_list` alone does not allow you to know "how many arguments are left"; you always need an external means of communicating this (a counter, a sentinel value such as `NULL` as the last argument, or a format string).
+## No default value for an argument
+
+In C++, a parameter can have a **default value**, used when the caller omits the argument: `void greet(const char *name, int times = 1);`. C has no such syntax: every declared parameter must receive an argument. There are two workarounds.
+
+**A second function**, which calls the first one with the chosen value:
+
+```c
+#include <stdio.h>
+
+// full version: every parameter is mandatory
+void greet_times(const char *name, int times)
+{
+    for (int i = 0; i < times; i++)
+        printf("Hello %s\n", name);
+}
+
+// short version: sets "times" to 1
+void greet(const char *name)
+{
+    greet_times(name, 1);
+}
+```
+
+**A macro with variable arguments**. A **macro** is a name that the preprocessor (the step that rewrites the text before compilation) replaces with other text. With `...`, it accepts a variable number of arguments, copied where `__VA_ARGS__` appears. This one picks the function according to their number:
+
+```c
+#include <stdio.h>
+
+// the two functions, as above
+void greet_times(const char *name, int times)
+{
+    for (int i = 0; i < times; i++)
+        printf("Hello %s\n", name);
+}
+
+void greet_once(const char *name)
+{
+    greet_times(name, 1);
+}
+
+// PICK keeps only its third argument
+#define PICK(first, second, function, ...) function
+// the call's arguments shift the names: the right one lands in third position
+#define GREET(...) \
+    PICK(__VA_ARGS__, greet_times, greet_once, unused)(__VA_ARGS__)
+
+int main(void)
+{
+    GREET("Ana");       // becomes greet_once("Ana")
+    GREET("Bob", 2);    // becomes greet_times("Bob", 2)
+    return 0;
+}
+```
+
+| Call | Third argument received by `PICK` | Function called |
+|---|---|---|
+| `GREET("Ana")` | `greet_once` | A single argument |
+| `GREET("Bob", 2)` | `greet_times` | Two arguments |
+
+The macro is shorter to call, but harder to read: the second function is enough in most cases.
 
 ---
 

@@ -106,6 +106,26 @@ Uma string é então simplesmente uma sequência de caracteres armazenados de fo
 
 Veja também [O gerenciamento de memória](/?c=langages-de-programmation&s=c&p=memoire) para as funções a priorizar (`strncpy`, `snprintf`...) para nunca escrever além do tamanho realmente alocado de uma string.
 
+### Dois literais vizinhos são unidos
+
+Um **literal** de string é um texto escrito diretamente no código, entre aspas duplas. Dois literais seguidos, separados apenas por espaços ou quebras de linha, são reunidos em um só na compilação, o que permite dividir um texto longo em várias linhas.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    // uma única string: "Olá mundo"
+    const char *mensagem = "Olá "
+                           "mundo";
+
+    printf("%s\n", mensagem);
+    return 0;
+}
+```
+
+O operador `+`, por sua vez, não **concatena** (não coloca uma após a outra) duas strings: o compilador recusa `"Ol" + "á"` (`invalid operands to binary +`), pois cada texto vale ali o endereço de seu primeiro caractere, e dois endereços não se somam. Para juntar strings durante a execução, `snprintf` as escreve uma depois da outra em um array: `snprintf(buffer, sizeof(buffer), "%s%s", inicio, fim);`.
+
 ### Buscar e comparar uma string: `strcmp`, `strchr`, `strrchr`, `strstr`
 
 ```c

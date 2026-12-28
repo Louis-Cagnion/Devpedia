@@ -72,8 +72,37 @@ On a **local variable**, `static` changes a completely different aspect: its **l
 
 ```c
 #include <stdio.h>   // angle brackets: searches the system directories (standard library)
-#include "calculs.h" // quotes: searches the project's current directory first
+#include "calculs.h" // quotes: the folder of the including file first
 ```
+
+## A library's private header
+
+A [library](/?c=langages-de-programmation&s=c&p=bibliotheques) (compiled code, reused by several programs) often has functions shared between its own `.c` files but not meant for its users. They are declared in a **private header**, stored with the sources, which the public header does not include.
+
+```text
+calculs/
+├── include/
+│   └── calculs.h           <- public: shipped to the user
+└── src/
+    ├── calculs.c           <- includes calculs.h and calculs_internal.h
+    ├── check.c             <- includes calculs_internal.h
+    └── calculs_internal.h  <- private: stays with the sources
+```
+
+```c
+// src/calculs.c
+#include "calculs.h"           // found thanks to the -I include option
+#include "calculs_internal.h"  // found in src/, the folder of calculs.c
+```
+
+With quotes, the preprocessor first searches the folder **of the file that contains the `#include` line**, whatever folder the compilation is started from.
+
+This separation has a limit compared with [`static`](#static-on-a-function-never-expose-it-in-a-header): it hides the **declaration**, not the function. The **symbol** (the function's name, recorded in the compiled code) remains visible in the **archive** (the `.a` file that bundles the library's object files): a program that rewrites the prototype can still call it.
+
+| Means | Callable from another file of the library | Callable by a user program |
+|---|---|---|
+| `static` | No | No, not by its name |
+| Private header | Yes | Yes, if it rewrites the prototype |
 
 ## Include guards
 

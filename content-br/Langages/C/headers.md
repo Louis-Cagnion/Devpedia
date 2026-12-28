@@ -74,8 +74,37 @@ Em uma **variável local**, `static` muda um aspecto completamente diferente: su
 ```c
 // colchetes angulares: busca nos diretórios do sistema (biblioteca padrão)
 #include <stdio.h>
-#include "calculos.h"  // aspas: busca primeiro no diretório atual do projeto
+#include "calculos.h"  // aspas: primeiro a pasta do arquivo que inclui
 ```
+
+## O header privado de uma biblioteca
+
+Uma [biblioteca](/?c=langages-de-programmation&s=c&p=bibliotheques) (código compilado, reutilizado por vários programas) costuma ter funções compartilhadas entre seus próprios arquivos `.c`, mas que não se destinam aos usuários. Elas são declaradas em um **header privado**, guardado com os fontes, que o header público não inclui.
+
+```text
+calculos/
+├── include/
+│   └── calculos.h          <- público: entregue ao usuário
+└── src/
+    ├── calculos.c          <- inclui calculos.h e calculos_interno.h
+    ├── verificacao.c       <- inclui calculos_interno.h
+    └── calculos_interno.h  <- privado: fica com os fontes
+```
+
+```c
+// src/calculos.c
+#include "calculos.h"          // encontrado graças à opção -I include
+#include "calculos_interno.h"  // encontrado em src/, a pasta de calculos.c
+```
+
+Com aspas, o pré-processador procura primeiro na pasta **do arquivo que contém a linha `#include`**, seja qual for a pasta de onde a compilação é iniciada.
+
+Essa separação tem um limite em relação a [`static`](#static-em-uma-funcao-nunca-expo-la-em-um-header): ela esconde a **declaração**, não a função. O **símbolo** (o nome da função, registrado no código compilado) continua visível no **arquivo de biblioteca** (o arquivo `.a` que reúne os arquivos objeto): um programa que reescreva o protótipo ainda pode chamá-la.
+
+| Meio | Pode ser chamada de outro arquivo da biblioteca | Pode ser chamada por um programa usuário |
+|---|---|---|
+| `static` | Não | Não, pelo nome |
+| Header privado | Sim | Sim, se ele reescrever o protótipo |
 
 ## Os include guards
 

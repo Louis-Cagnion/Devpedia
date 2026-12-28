@@ -91,6 +91,66 @@ printf("%*d\n", 10, 42);
 ## Una limitación: el número de argumentos debe comunicarse de otra forma
 
 A diferencia de `printf` (guiado por la cadena de formato), el ejemplo `suma()` anterior debe recibir explícitamente el número de argumentos como primer parámetro (`cantidad`): `va_list` no permite saber por sí solo "cuántos argumentos quedan", siempre hace falta un medio externo para comunicarlo (un contador, un valor centinela como `NULL` en el último argumento, o una cadena de formato).
+## No hay valor por defecto para un argumento
+
+En C++, un parámetro puede tener un **valor por defecto**, usado cuando quien llama omite el argumento: `void saludar(const char *nombre, int veces = 1);`. C no tiene esa sintaxis: cada parámetro declarado debe recibir un argumento. Existen dos soluciones alternativas.
+
+**Una segunda función**, que llama a la primera con el valor elegido:
+
+```c
+#include <stdio.h>
+
+// versión completa: todos los parámetros son obligatorios
+void saludar_veces(const char *nombre, int veces)
+{
+    for (int i = 0; i < veces; i++)
+        printf("Hola %s\n", nombre);
+}
+
+// versión corta: fija "veces" en 1
+void saludar(const char *nombre)
+{
+    saludar_veces(nombre, 1);
+}
+```
+
+**Una macro con argumentos variables**. Una **macro** es un nombre que el preprocesador (la etapa que reescribe el texto antes de la compilación) sustituye por otro texto. Con `...`, acepta un número variable de argumentos, copiados donde aparece `__VA_ARGS__`. Esta elige la función según su número:
+
+```c
+#include <stdio.h>
+
+// las dos funciones, como arriba
+void saludar_veces(const char *nombre, int veces)
+{
+    for (int i = 0; i < veces; i++)
+        printf("Hola %s\n", nombre);
+}
+
+void saludar_una_vez(const char *nombre)
+{
+    saludar_veces(nombre, 1);
+}
+
+// ELEGIR solo conserva su tercer argumento
+#define ELEGIR(primero, segundo, funcion, ...) funcion
+// los argumentos de la llamada desplazan los nombres: el correcto queda tercero
+#define SALUDAR(...) \
+    ELEGIR(__VA_ARGS__, saludar_veces, saludar_una_vez, sin_uso)(__VA_ARGS__)
+
+int main(void)
+{
+    SALUDAR("Ana");       // se convierte en saludar_una_vez("Ana")
+    SALUDAR("Bob", 2);    // se convierte en saludar_veces("Bob", 2)
+    return 0;
+}
+```
+
+| Llamada | Tercer argumento que recibe `ELEGIR` | Función llamada |
+|---|---|---|
+| `SALUDAR("Ana")` | `saludar_una_vez` | Un solo argumento |
+| `SALUDAR("Bob", 2)` | `saludar_veces` | Dos argumentos |
+
+La macro es más corta de llamar, pero más difícil de leer: la segunda función basta en la mayoría de los casos.
 
 ---
 

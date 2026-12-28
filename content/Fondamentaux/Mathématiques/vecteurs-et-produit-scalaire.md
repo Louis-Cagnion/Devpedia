@@ -111,6 +111,44 @@ Ce résultat n'est pas une coïncidence propre à cet exemple : diviser chaque c
 >
 > **Bonne pratique :** vérifier qu'un vecteur n'est pas nul avant de le normaliser, plutôt que de laisser le programme échouer sur une division par zéro.
 
+## Mesurer un angle en radians
+
+Un **angle** mesure de combien une direction est tournée par rapport à une autre. Le **radian** le mesure par une longueur : celle de l'**arc** (le morceau de cercle) parcouru sur un cercle de **rayon** 1 (la distance entre le centre et le bord). Le tour complet de ce cercle mesure 2π, où π (« pi ») vaut environ 3,14.
+
+```text
+              quart de tour : π/2
+                     ,-"""-.
+                   /    |    \
+demi-tour : π     |     o-----|   départ : 0
+                   \    1    /    (rayon 1)
+                     `-...-'
+```
+
+| Rotation | En degrés | En radians | En C |
+|---|---|---|---|
+| Quart de tour | 90 | π/2 ≈ 1,57 | `M_PI_2` |
+| Demi-tour | 180 | π ≈ 3,14 | `M_PI` |
+| Tour complet | 360 | 2π ≈ 6,28 | `2 * M_PI` |
+
+Le **cosinus** d'un angle, `cos`, est la coordonnée horizontale du point atteint sur ce cercle en partant de `(1, 0)`. En C, la fonction `cos` attend des radians, jamais des degrés.
+
+```c
+// demande à <math.h> les constantes M_PI et M_PI_2, absentes du C standard
+#define _XOPEN_SOURCE 700
+#include <math.h>
+#include <stdio.h>
+
+int main(void)
+{
+    printf("%.2f\n", cos(M_PI));                // -1.00 : demi-tour
+    printf("%.2f\n", cos(60.0 * M_PI / 180.0)); // 0.50 : 60 degrés convertis
+    printf("%.2f\n", cos(60.0));                // -0.95 : lu comme 60 radians
+    return 0;
+}
+```
+
+La compilation ajoute `-lm`, qui relie le programme à la bibliothèque mathématique : `gcc angles.c -o angles -lm`.
+
 ## Test géométrique : un point est-il à l'intérieur d'un triangle ?
 
 Étant donné un triangle formé par trois points `A`, `B`, `C` et un point `P` à tester, une méthode simple consiste à comparer des **aires** : calculer l'aire du triangle complet `ABC`, puis la somme des aires des trois sous-triangles formés par `P` et chaque paire de sommets (`P-A-B`, `P-B-C`, `P-C-A`). Si cette somme est égale à l'aire du triangle complet, `P` est à l'intérieur ; si `P` était à l'extérieur, la somme des sous-aires serait strictement supérieure.

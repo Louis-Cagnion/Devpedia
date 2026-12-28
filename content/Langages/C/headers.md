@@ -73,8 +73,37 @@ Sur une **variable locale**, `static` change un tout autre aspect : sa **durée 
 ```c
 // chevrons : cherche dans les répertoires système (bibliothèque standard)
 #include <stdio.h>
-#include "calculs.h"  // guillemets : cherche d'abord dans le répertoire courant du projet
+#include "calculs.h"  // guillemets : d'abord le dossier du fichier qui inclut
 ```
+
+## L'en-tête privé d'une bibliothèque
+
+Une [bibliothèque](/?c=langages-de-programmation&s=c&p=bibliotheques) (du code compilé, réutilisé par plusieurs programmes) a souvent des fonctions partagées entre ses propres fichiers `.c`, mais qui ne sont pas destinées à ses utilisateurs. Elles se déclarent dans un **en-tête privé**, rangé avec les sources, que l'en-tête public n'inclut pas.
+
+```text
+calculs/
+├── include/
+│   └── calculs.h          <- public : livré à l'utilisateur
+└── src/
+    ├── calculs.c          <- inclut calculs.h et calculs_interne.h
+    ├── verification.c     <- inclut calculs_interne.h
+    └── calculs_interne.h  <- privé : reste avec les sources
+```
+
+```c
+// src/calculs.c
+#include "calculs.h"          // trouvé grâce à l'option -I include
+#include "calculs_interne.h"  // trouvé dans src/, le dossier de calculs.c
+```
+
+Avec des guillemets, le préprocesseur cherche d'abord dans le dossier **du fichier qui contient la ligne `#include`**, quel que soit le dossier où la compilation est lancée.
+
+Cette séparation a une limite par rapport à [`static`](#static-sur-une-fonction-ne-jamais-l-exposer-dans-un-header) : elle cache la **déclaration**, pas la fonction. Le **symbole** (le nom de la fonction, enregistré dans le code compilé) reste visible dans l'**archive** (le fichier `.a` qui regroupe les fichiers objets de la bibliothèque) : un programme qui réécrit le prototype peut encore l'appeler.
+
+| Moyen | Appelable depuis un autre fichier de la bibliothèque | Appelable par un programme utilisateur |
+|---|---|---|
+| `static` | Non | Non, par son nom |
+| En-tête privé | Oui | Oui, s'il réécrit le prototype |
 
 ## Les include guards
 

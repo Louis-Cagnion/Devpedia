@@ -135,6 +135,24 @@ Docker Compose is configured to build using Bake, but buildx isn't installed
 
 [Bake](https://docs.docker.com/build/bake/) is a Docker build tool, provided by the [buildx](https://github.com/docker/buildx) extension. The warning reports its absence and does not stop the build: the image is still built.
 
+### `KeyError: 'ContainerConfig'` with `docker-compose`
+
+`docker-compose`, with a hyphen, is the old version 1 program, written in [Python](/?c=langages-de-programmation&s=python&p=python). `docker compose`, without a hyphen, is version 2, built into the `docker` command. With `docker-compose` 1.29.2, a second `up --build` can fail with this message:
+
+```text
+KeyError: 'ContainerConfig'
+```
+
+`KeyError` is the error Python raises when a program asks for a **key** (the name under which a piece of data is stored) that does not exist. The old container can then keep running: the site answers, but with the files from before the rebuild.
+
+```bash
+# first removes the old containers, then rebuilds
+docker-compose down
+docker-compose up --build
+# or use version 2
+docker compose up --build
+```
+
 ## Automatic restart in the event of a crash
 
 By default, a container that crashes remains stopped; `restart` defines the appropriate course of action:
