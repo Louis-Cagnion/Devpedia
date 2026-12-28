@@ -24,6 +24,18 @@ echo "Otra vez" >> archivo.txt  # añade al final de archivo.txt, sin sobrescrib
 sort < lista.txt
 ```
 
+### La trampa: leer y escribir el mismo archivo
+
+Con `comando < f > f`, el shell (el programa que lee y ejecuta los comandos) prepara las redirecciones **antes** de lanzar el comando. Por tanto, `> f` vacía `f`, y el comando lee un archivo vacío: el contenido se pierde, sin mensaje de error.
+
+```bash
+sort < lista.txt > lista.txt     # lista.txt se vacía antes de leerlo: queda vacío
+sort < lista.txt > ordenada.txt  # correcto: el resultado va a OTRO archivo
+mv ordenada.txt lista.txt        # después "mv" (renombrar) sustituye al original
+```
+
+`sort` ordena líneas (véase [el procesamiento de texto](/?c=langages&s=bash&p=traitement-de-texte)).
+
 ## Redirigir la salida de error
 
 Los flujos están numerados: `0` = entrada estándar, `1` = salida estándar, `2` = salida de error.
@@ -57,6 +69,26 @@ ps aux | sort -k 3 -nr | head -5  # los 5 procesos que más CPU consumen
 ```
 
 Cada comando de un pipe se ejecuta simultáneamente, alimentando la salida de uno la entrada del siguiente sobre la marcha: no es una ejecución secuencial con almacenamiento intermedio.
+
+### Un pipe transmite lo que se escribe, no lo que se lee
+
+Un pipe (en español, «tubería») transmite al comando de la derecha el texto que el de la izquierda ha **escrito**, nunca los datos que ha **leído**. La redirección `<` se coloca, por tanto, en el comando que debe leer el archivo.
+
+La trampa aparece con una **suma de comprobación**: una corta secuencia de caracteres calculada a partir de un contenido (una [huella por hash](/?c=securite&s=fondamentaux&p=mots-de-passe-et-hachage)), que cambia si el contenido cambia. El comando [`sha1sum`](https://www.gnu.org/software/coreutils/manual/html_node/sha1sum-invocation.html) la calcula; con `-c` (*check*, comprobar), la vuelve a calcular y la compara con la anotada en un archivo.
+
+```bash
+echo "contenido a proteger" > datos.bin        # crea un pequeño archivo de ejemplo
+sha1sum < datos.bin > suma.sha1                # anota su suma en suma.sha1
+sha1sum -c suma.sha1 < datos.bin               # OK: sha1sum lee el archivo
+sha1sum < datos.bin | sha1sum -c suma.sha1     # FAILED: recibe el texto de la suma
+```
+
+| Detalle de `sha1sum -c` | Consecuencia |
+|---|---|
+| En un archivo de sumas, el nombre `-` designa la entrada estándar | Sin redirección ni pipe, `sha1sum -c suma.sha1` espera una entrada por teclado |
+| Cada nombre dado tras `-c` es un archivo que **enumera sumas** | `sha1sum -c datos.bin` falla: `datos.bin` no contiene ninguna suma que comprobar |
+
+La tercera línea muestra `-: OK` y la cuarta `-: FAILED` (el texto varía según el idioma del sistema). En la cuarta, el segundo `sha1sum` calcula la suma de la línea escrita por el primero, y no la del archivo.
 
 ## Encadenar comandos según su resultado: `;`, `&&`, `||`
 
@@ -177,13 +209,36 @@ ls -l | tee resultados.txt   # muestra el resultado en pantalla Y lo guarda en r
 | `&&` | Ejecuta el siguiente solo si el anterior tuvo éxito |
 | `\|\|` | Ejecuta el siguiente solo si el anterior falló |
 
----
+## Las trampas
 
-## 📋 Resumen
-
-| | |
+| Trampa | Por qué es un problema |
 |---|---|
-| **Para recordar** | `>`/`>>`/`<` redirigen los flujos stdin/stdout/stderr hacia o desde un archivo; `\|` conecta la salida de un comando con la entrada del siguiente. `&&`/`\|\|`/`;` encadenan comandos según su código de salida. |
-| **Herramientas utilizables** | `2>&1` (fusionar stderr en stdout), `/dev/null` (ignorar una salida), `tee` (mostrar y guardar a la vez). |
-| **Trampas a evitar** | `>` que sobrescribe silenciosamente un archivo existente; el orden de `2>&1` respecto a `>` (`2>&1 > archivo` no hace lo esperado). Mezclar stdout y stderr con `2>&1` en un tubo o archivo sin pensar en el búfer: error por adelantado, línea cortada, últimos mensajes perdidos en un fallo. |
-| **Buenas prácticas** | Escribir `> archivo 2>&1` (nunca al revés); preferir un `if` explícito a un `&& ... \|\| ...` en cuanto la lógica condicional sea realmente importante. Pedir un búfer por línea (`stdbuf -oL`, `setvbuf`) para una salida leída en directo. |
+| `>` en lugar de `>>` | `>` sobrescribe silenciosamente el contenido de un archivo existente |
+| `comando < f > f` | `f` se vacía antes de leerlo: su contenido se pierde |
+| `2>&1 > archivo` | La salida de error se queda en la terminal: el orden de las redirecciones importa |
+| `2>&1` hacia un pipe o un archivo | Con el búfer por bloques: error por adelantado, línea cortada |
+| Fallo con un búfer sin vaciar | Se pierden los últimos mensajes |
+| `... \| sha1sum -c suma.sha1` | La suma se calcula sobre el texto recibido, no sobre el archivo leído a la izquierda |
+| `comando && ... \|\| ...` | No es un `if/else`: pueden mostrarse los dos mensajes |
+| `&&` o `\|\|` bajo `set -e` | El fallo del comando de la izquierda no interrumpe el script |
+
+## Buenas prácticas
+
+| Buena práctica | Efecto |
+|---|---|
+| Escribir `> archivo 2>&1`, nunca al revés | La salida normal y los errores van los dos al archivo |
+| Escribir el resultado en un archivo distinto del leído | El original queda intacto durante la lectura |
+| Colocar `<` en el comando que debe leer el archivo | Recibe los datos, no el texto de otro comando |
+| Preferir un `if` explícito a `&& ... \|\| ...` | La lógica importante se comporta como se espera |
+| Pedir un búfer por línea (`stdbuf -oL`, `setvbuf`) | Una salida leída en directo queda en orden |
+
+## Lo que hay que recordar
+
+| Noción | Para recordar |
+|---|---|
+| `>`, `>>`, `<`, `2>` | Unen los flujos `stdin`, `stdout` y `stderr` con archivos |
+| `\|` | Conecta la salida de un comando con la entrada del siguiente |
+| `;`, `&&`, `\|\|` | Encadenan comandos, sin condición o según el código de salida |
+| `2>&1` | Fusiona `stderr` en `stdout` |
+| `/dev/null` | Ignora una salida |
+| `tee` | Muestra y guarda a la vez |

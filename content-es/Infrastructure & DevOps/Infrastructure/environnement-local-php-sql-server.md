@@ -74,6 +74,37 @@ El archivo **hosts** del sistema asocia manualmente un nombre de dominio a una d
 
 Una vez añadida esta línea, `http://midominio.test:8000` designa el servidor local, exactamente igual que `http://127.0.0.1:8000`, pero con un nombre estable y legible.
 
+Una línea contiene la dirección y luego uno o varios nombres, separados por espacios; un `#` inicia un comentario. El **DNS** (*Domain Name System*) es el directorio de red que normalmente traduce un nombre en una dirección. En Linux, el archivo `/etc/nsswitch.conf` fija el orden de las fuentes consultadas:
+
+```text
+hosts:          files mdns4_minimal [NOTFOUND=return] dns
+```
+
+| Palabra de la línea | Significado |
+|---|---|
+| `files` | primero el archivo `/etc/hosts` |
+| `mdns4_minimal` | luego la búsqueda en la red local, reservada a los nombres en `.local` |
+| `[NOTFOUND=return]` | si esta búsqueda no encuentra el nombre, se detiene ahí |
+| `dns` | por último los servidores DNS |
+
+Esta línea, tomada de una instalación de Ubuntu, puede ser distinta en otros sistemas. Como `files` va primero, un nombre escrito en `/etc/hosts` prevalece sobre el DNS. El comando `getent` consulta las fuentes en ese orden:
+
+```bash
+getent hosts localhost   # muestra la dirección encontrada para ese nombre y luego el nombre
+```
+
+Para añadir una línea en Linux, la redirección habitual falla, incluso con `sudo` (que ejecuta un comando con los permisos del administrador):
+
+```bash
+# rechazado: el shell abre /etc/hosts con tus permisos, antes de lanzar sudo
+sudo echo "127.0.0.1 midominio.test" >> /etc/hosts
+
+# aceptado: tee, lanzado por sudo, abre él mismo el archivo; -a añade al final
+echo "127.0.0.1 midominio.test" | sudo tee -a /etc/hosts
+```
+
+[`tee`](/?c=langages&s=bash&p=redirections-et-pipes#tee-redirigir-conservando-la-visualizacion) copia lo que recibe en la pantalla y en el archivo indicado. Sin `-a`, **sustituiría** todo el contenido de `/etc/hosts`.
+
 > **Trampa:** este archivo solo puede modificarse con derechos de administrador (acceso denegado en caso contrario, incluso para una herramienta que intente editarlo automáticamente). En Windows, hay que abrir el propio editor de texto como administrador antes de acceder a él.
 
 ## Por qué importa un nombre de host estable: el `redirect_uri` de OAuth

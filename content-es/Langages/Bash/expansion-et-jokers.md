@@ -4,7 +4,7 @@ order: 8
 
 # Expansión y comodines (globbing)
 
-Antes de ejecutar un comando, Bash sustituye ciertos patrones que contiene por su valor real: [variables](/?c=shells&s=bash&p=variables) (`$nombre`), pero también patrones de archivos (*globbing*) y expansiones de llaves. Entender este paso (invisible pero sistemático) explica por qué algunos comandos se comportan de forma diferente según las comillas usadas.
+Antes de ejecutar un comando, Bash sustituye ciertos patrones que contiene por su valor real: [variables](/?c=langages&s=bash&p=variables) (`$nombre`), pero también patrones de archivos (*globbing*) y expansiones de llaves. Entender este paso (invisible pero sistemático) explica por qué algunos comandos se comportan de forma diferente según las comillas usadas.
 
 ## El globbing: `*`, `?`, `[]`
 
@@ -24,6 +24,29 @@ ls archivo[a-z].txt  # una sola letra minúscula en esa posición
 | `[^abc]` | Un solo carácter que no sea ni `a`, `b`, ni `c` |
 
 > **Nota:** esto **no** es una [regex](/?c=domain-specific-languages-dsl&p=regex): el globbing es más simple, propio de la interpretación de los nombres de archivo por el propio shell, incluso antes de que el comando se lance.
+
+## Los archivos ocultos: `*` los deja fuera
+
+Un [archivo oculto](/?c=langages&s=bash&p=commandes-de-base) tiene un nombre que empieza por un punto. El comodín `*` **nunca** coincide con un nombre así: hay que escribir el punto en el patrón.
+
+```bash
+mkdir d                      # crea una carpeta de prueba
+touch d/.gitconfig d/notas   # crea en ella un archivo oculto y uno visible
+echo d/*                     # d/notas : falta el archivo oculto
+echo d/.*                    # d/.gitconfig : el punto está escrito en el patrón
+```
+
+Por tanto, un comando que recibe `carpeta/*` (copia, borrado, envío) olvida los archivos ocultos, sin error ni aviso.
+
+`.` designa la propia carpeta y `..` su carpeta padre. `shopt` es el comando de Bash que activa (`-s`) o desactiva (`-u`) una opción de su comportamiento ([The Shopt Builtin](https://www.gnu.org/software/bash/manual/html_node/The-Shopt-Builtin.html)).
+
+| Opción `shopt` | Efecto |
+|---|---|
+| `dotglob` | `*` también toma los archivos ocultos (nunca `.` ni `..`) |
+| `globskipdots` activada (ajuste inicial) | `.*` nunca designa `.` ni `..` |
+| `globskipdots` desactivada, o ausente (Bash más antiguo) | `.*` designa también `.` y `..` |
+
+En este último caso, un comando que baja a las subcarpetas y recibe `.*` (`chmod -R`, que cambia los permisos de todo un contenido) actúa también sobre la carpeta padre.
 
 ## Atención: ¿qué pasa si ningún archivo coincide?
 
@@ -53,9 +76,20 @@ echo {a..e}
 # a b c d e
 ```
 
+El texto pegado delante de las llaves se repite delante de cada elemento, y un elemento puede estar vacío. Así, un principio de ruta largo solo se escribe una vez.
+
+```bash
+LFS=/mnt/lfs                    # variable que contiene un principio de ruta
+echo "$LFS"{,/boot,/usr/src}    # /mnt/lfs /mnt/lfs/boot /mnt/lfs/usr/src
+```
+
+El primer elemento, antes de la primera coma, está vacío: da `/mnt/lfs` solo. Las comillas rodean la variable, no las llaves: entre comillas, estas ya no se expanden.
+
 > **Nota:** a diferencia del globbing, la expansión de llaves no depende de ningún archivo existente: `archivo{1,2,3}.txt` siempre genera estas tres cadenas, existan o no los archivos correspondientes.
 
 ## La expansión de la tilde (`~`)
+
+La tilde designa la **carpeta personal** del usuario, la que contiene sus archivos. Su ruta está guardada también en la variable `HOME`.
 
 ```bash
 cd ~            # equivalente a cd $HOME
@@ -71,7 +105,7 @@ echo "*.txt"  # muestra literalmente *.txt -> las comillas dobles desactivan el 
 echo '*.txt'
 ```
 
-Ver también [Las variables](/?c=shells&s=bash&p=variables) para la distinción comillas simples/dobles respecto a la interpretación de `$variable`.
+Ver también [Las variables](/?c=langages&s=bash&p=variables) para la distinción comillas simples/dobles respecto a la interpretación de `$variable`.
 
 ## La barra invertida `\`: un carácter de escape
 
@@ -106,13 +140,83 @@ Entre comillas dobles, la barra invertida conserva un significado especial delan
 >
 > **Buena práctica:** rodear una ruta de Windows con comillas simples, o sustituir sus `\` por `/`.
 
----
+## `$HOME` sin comillas: un argumento de más
 
-## 📋 Resumen
+Un **argumento** es cada una de las palabras que recibe un comando. Bash divide por los espacios el valor de una variable escrita sin [comillas](/?c=langages&s=bash&p=variables): si `HOME` vale `/tmp/mi carpeta`, `$HOME` se convierte en dos argumentos.
 
-| | |
+El comando [`env`](/?c=langages&s=bash&p=environnement-propre-d-un-shell) lanza un programa con variables adicionales: lee los `NOMBRE=valor` y luego toma la primera palabra restante como el programa a lanzar.
+
+```bash
+# printenv muestra el valor de una variable transmitida a un programa
+env HOME=$HOME printenv HOME     # error: env busca un programa llamado « carpeta »
+env HOME="$HOME" printenv HOME   # /tmp/mi carpeta
+```
+
+Para probar un script en este caso sin tocar tu `HOME` real, coloca la asignación delante del comando: vale solo para ese lanzamiento.
+
+```bash
+mkdir "/tmp/mi carpeta"            # carpeta de prueba cuyo nombre contiene un espacio
+HOME="/tmp/mi carpeta" ./script    # ./script (tu script) ve ese HOME, no el real
+echo "$HOME"                       # el HOME del terminal no ha cambiado
+```
+
+Cuando el valor viene del exterior, esta división permite añadir al comando argumentos, incluso **opciones** (las palabras que empiezan por `-` y cambian su comportamiento). Este fallo se llama **inyección de argumentos**, referenciada como [CWE-88](https://cwe.mitre.org/data/definitions/88.html) en el catálogo público de tipos de debilidades del software. Es prima de las [inyecciones de comandos](/?c=securite&s=cybersecurite&p=injections-au-dela-du-sql).
+
+```bash
+printf 'y\n' > z    # crea un archivo z que contiene la línea « y »
+dato="z -n"         # valor recibido del exterior
+cat $dato           # cat recibe z y la opción -n: la línea sale numerada
+cat "$dato"         # un solo argumento: error, ningún archivo se llama « z -n »
+```
+
+Las comillas no bastan si el valor entero empieza por `-`: el programa lo lee como una opción. La palabra `--`, reconocida por la mayoría de los comandos, anuncia el final de las opciones.
+
+```bash
+printf 'x\n' > ./-n   # crea un archivo llamado -n, que contiene « x »
+archivo=-n
+cat "$archivo"        # -n se lee como una opción: el archivo no se muestra
+cat -- "$archivo"     # x
+```
+
+## Las trampas
+
+`sudo` lanza un comando con los permisos de administrador ([documentación de `sudo`](https://www.sudo.ws/docs/man/sudo.man/)). En `sudo A || B`, solo actúa sobre `A`: Bash corta la línea en el [`||`](/?c=langages&s=bash&p=redirections-et-pipes) antes de lanzar nada. `B` solo se ejecuta si `A` falla (o si `sudo` mismo falla, por ejemplo por una contraseña rechazada), y sin los permisos de administrador.
+
+La prueba siguiente sustituye `sudo` por `env`, que se divide de la misma forma y se puede usar sin contraseña.
+
+```bash
+# false falla siempre; QUIEN solo existe para lo que lanza env
+env QUIEN=admin false || printenv QUIEN           # no muestra nada: el respaldo no tiene QUIEN
+env QUIEN=admin sh -c 'false || printenv QUIEN'   # admin: toda la lista está bajo env
+```
+
+`sh -c '...'` lanza un segundo [shell](/?c=langages&s=bash&p=architecture-dun-shell) que ejecuta el texto entre comillas: `sudo sh -c 'A || B'` da los permisos a los dos comandos.
+
+| Trampa | Consecuencia |
 |---|---|
-| **Para recordar** | Antes de ejecutar un comando, Bash sustituye variables, patrones de archivos (globbing) y expansiones de llaves: un paso invisible pero sistemático. El globbing depende de los archivos realmente presentes; la expansión de llaves nunca depende de ellos. |
-| **Herramientas utilizables** | `*`/`?`/`[abc]` (globbing), `{1,2,3}`/`{1..5}` (llaves), `~` (tilde). |
-| **Trampas a evitar** | Un patrón de globbing que no coincide con ningún archivo se transmite literalmente al comando, sin error ni aviso. Una ruta de Windows sin comillas pierde todas sus `\`. |
-| **Buenas prácticas** | Rodear de comillas dobles toda variable que pueda contener un espacio o un carácter especial, para desactivar la división en palabras y el globbing no deseados. Rodear una ruta de Windows con comillas simples, o usar `/`. |
+| Un patrón que no coincide con ningún archivo | Se transmite tal cual al comando, sin error ni aviso |
+| `carpeta/*` para copiar, borrar o enviar | Los archivos ocultos quedan fuera, sin mensaje |
+| `.*` con un Bash sin `globskipdots` | También se designan `.` y `..` |
+| `{1..$n}` para contar hasta `n` | Las llaves se procesan antes que las variables: Bash produce `{1..3}` si `n` vale 3 |
+| Una ruta de Windows sin comillas | Desaparecen todos sus `\` |
+| `$HOME` u otra variable sin comillas | Un valor con espacio se convierte en varios argumentos (CWE-88 si viene del exterior) |
+| `sudo A \|\| B` | `B` se ejecuta sin los permisos de administrador |
+
+## Buenas prácticas
+
+| Buena práctica | Por qué |
+|---|---|
+| Rodear de comillas dobles toda variable que pueda contener un espacio o un carácter especial | Desactiva la división en palabras y el globbing no deseados |
+| Colocar `--` antes de un argumento recibido del exterior | Ya no puede leerse como una opción |
+| Pensar en los archivos ocultos antes de escribir `carpeta/*` | `*` solo no los toma |
+| Rodear una ruta de Windows con comillas simples, o usar `/` | Se conservan los separadores |
+
+## Lo que hay que recordar
+
+| Noción | Para recordar |
+|---|---|
+| Expansión | Antes de ejecutar un comando, Bash sustituye variables, patrones de archivos (globbing) y llaves: un paso invisible pero sistemático |
+| `*`, `?`, `[abc]` | Globbing: depende de los archivos realmente presentes; `*` ignora los nombres que empiezan por un punto |
+| `{1,2,3}`, `{1..5}` | Llaves: no dependen de ningún archivo |
+| `~` | Carpeta personal |
+| Comillas y `\` | Impiden la expansión |

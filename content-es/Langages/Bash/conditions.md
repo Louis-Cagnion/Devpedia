@@ -115,7 +115,11 @@ case $dia in
 esac
 ```
 
-`|` separa varios patrones para un mismo bloque, `*)` captura todo el resto (equivalente al `default` de un `switch`), y `;;` marca el final de cada bloque.
+| Símbolo | Función en un `case` |
+|---|---|
+| `\|` | Separa varios patrones para un mismo bloque |
+| `*)` | Captura todo el resto (equivalente al `default` de un `switch`) |
+| `;;` | Marca el final de cada bloque |
 
 ---
 

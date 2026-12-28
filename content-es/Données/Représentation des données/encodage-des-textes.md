@@ -319,6 +319,33 @@ El lector seguro no intenta adivinar: lee el BOM y **rechaza expresamente** la c
 >
 > **Buena práctica:** leer los primeros bytes antes de analizar un archivo de texto llegado del exterior, saltar un BOM UTF-8, rechazar expresamente las demás codificaciones (con el BOM hallado en el mensaje), y señalar una directiva desconocida en lugar de ignorarla en silencio.
 
+## Desde Windows PowerShell 5.1: un archivo escrito en UTF-16
+
+Windows PowerShell 5.1 es la versión de [PowerShell](/?c=langages&s=powershell&p=powershell), un [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal) donde se escriben comandos, incluida con Windows. [WSL](https://learn.microsoft.com/es-es/windows/wsl/about) (*Windows Subsystem for Linux*) permite lanzar en él comandos de Linux con `wsl`. Con una [redirección](/?c=langages&s=powershell&p=redirections-et-pipes) `>`, no es Linux quien escribe el archivo: es PowerShell, en [UTF-16 little-endian con BOM](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_character_encoding).
+
+```text
+wsl comando > archivo              PowerShell recibe la salida y escribe el archivo: UTF-16
+wsl sh -c 'comando > archivo'      el shell de Linux escribe el archivo: bytes sin cambios
+```
+
+El archivo empieza entonces por `FF FE`, y cada carácter ASCII va seguido de un byte `00`. Una herramienta de Linux lo lee mal. Ejemplo con una lista de [huellas](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier) (un resumen de unas decenas de caracteres que cambia si el archivo cambia), que `sha256sum -c` debe volver a leer para comprobar los archivos:
+
+```powershell
+# a evitar: PowerShell escribe la lista en UTF-16
+wsl sha256sum a.txt > lista.sha256
+# preferible: sh lanza un shell de Linux, que ejecuta el texto entre comillas simples y redirige él mismo
+wsl sh -c 'sha256sum a.txt > lista.sha256'
+```
+
+En el primer caso, la relectura falla:
+
+```text
+$ sha256sum -c lista.sha256
+sha256sum: lista.sha256: no properly formatted checksum lines found
+```
+
+El mensaje dice que no se ha encontrado ninguna línea de huella correctamente escrita, aunque el archivo parezca correcto en pantalla. El comando `file lista.sha256` o `xxd lista.sha256`, vistos más arriba, revelan el UTF-16.
+
 ## Quitar los acentos de un texto: la normalización Unicode (NFKD)
 
 Comparar o buscar texto ignorando los acentos (agrupar "café" y "cafe" como una misma entrada, por ejemplo) exige separar cada letra acentuada de su acento. El módulo estándar `unicodedata` ofrece esta descomposición sin reinventar una tabla de correspondencia:
@@ -354,6 +381,6 @@ NFKD es una de las 4 formas de normalización Unicode estándar:
 | | |
 |---|---|
 | **Para recordar** | Una codificación asocia cada carácter a un número (Unicode: el catálogo) y luego a bytes (UTF-8: el formato). UTF-8 es compatible con ASCII y codifica un carácter en 1 a 4 bytes: un carácter por tanto no es necesariamente un byte. La normalización Unicode (NFC/NFD/NFKC/NFKD) recompone o descompone un carácter acentuado, en particular para comparar o buscar texto ignorando los acentos. |
-| **Herramientas utilizables** | `<meta charset="utf-8">`, `utf8mb4` para MySQL, una biblioteca dedicada para contar grafemas, `unicodedata.normalize()`/`unicodedata.combining()` para normalizar un texto o quitarle los acentos. |
-| **Trampas a evitar** | Leer un archivo UTF-8 con la codificación equivocada declarada (mojibake, `Ã©`); dividir una cadena al byte exacto sin tener en cuenta los caracteres multibyte; comparar dos textos visualmente idénticos pero compuestos de forma distinta en memoria sin normalizarlos antes; analizar un archivo que empieza por un BOM sin tratarlo (directiva perdida en UTF-8, todo el texto ignorado en UTF-16). |
+| **Trampas a evitar** | Leer un archivo UTF-8 con la codificación equivocada declarada (mojibake, `Ã©`); dividir una cadena al byte exacto sin tener en cuenta los caracteres multibyte; comparar dos textos visualmente idénticos pero compuestos de forma distinta en memoria sin normalizarlos antes; analizar un archivo que empieza por un BOM sin tratarlo (directiva perdida en UTF-8, todo el texto ignorado en UTF-16); desde Windows PowerShell 5.1, redirigir con `>` la salida de un comando de Linux (archivo escrito en UTF-16). |
+| **Buenas prácticas** | Declarar la codificación correcta en cada capa (archivo, HTTP, base de datos) en lugar de "reparar" caracteres ya corruptos. Normalizar dos textos a la misma forma Unicode antes de compararlos o buscarlos. Leer los primeros bytes de un archivo venido del exterior para detectar un BOM, y señalar una codificación no admitida en lugar de ignorarla. Dejar que el shell de Linux redirija (`wsl sh -c '… > archivo'`). |
 | **Buenas prácticas** | Declarar la codificación correcta en cada capa (archivo, HTTP, base de datos) en lugar de "reparar" caracteres ya corruptos. Normalizar dos textos a la misma forma Unicode antes de compararlos o buscarlos. Leer los primeros bytes de un archivo llegado del exterior para detectar un BOM, y señalar una codificación no admitida en lugar de ignorarla. |

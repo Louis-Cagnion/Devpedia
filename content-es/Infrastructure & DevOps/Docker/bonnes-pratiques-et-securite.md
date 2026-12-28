@@ -11,8 +11,10 @@ Cada paquete instalado en una imagen es una **superficie de ataque** (un punto d
 ## Fijar las versiones, nunca usar `latest` en producción
 
 ```dockerfile
-FROM node:latest   # a evitar: el contenido real de "latest" cambia con el tiempo, sin avisar
-FROM node:20.11.1  # reproducible: el mismo Dockerfile siempre construye lo mismo
+# a evitar: el contenido real de "latest" cambia con el tiempo, sin avisar
+FROM node:latest
+# reproducible: el mismo Dockerfile siempre construye lo mismo
+FROM node:20.11.1
 ```
 
 Una imagen `latest` que cambia silenciosamente bajo un despliegue falla de la peor forma posible: el build tiene éxito, pero con un contenido distinto al de la última vez. Sería mejor que una versión ausente hiciera fallar el build explícitamente en lugar de construir igualmente con un contenido imprevisible.
@@ -27,6 +29,17 @@ USER miapp
 ```
 
 Esta precaución se relaciona con el [principio del mínimo privilegio](/?c=domain-specific-languages-dsl&p=sql) ya visto para una cuenta de conexión a una base de datos, sección SQL: un proceso nunca debería tener más permisos de los que realmente necesita.
+
+Un contenedor en `root` esquiva los permisos en todo lo que se [monta desde el anfitrión](/?c=infrastructure-devops&s=docker&p=volumes-et-reseaux#a-quien-pertenecen-los-archivos-escritos): limitar los montajes y definir `USER` reduce este riesgo.
+
+### Aislamiento y mínimo privilegio: dos defensas
+
+| Defensa | Qué limita | Ejemplo |
+|---|---|---|
+| Aislamiento del contenedor | Lo que el programa **ve** | No ve los procesos del anfitrión |
+| Mínimo privilegio | Lo que el programa **tiene derecho a hacer** | Un `USER` no `root` no modifica los archivos de `root` |
+
+Se complementan: si un programa queda comprometido (un atacante toma su control), cada una reduce los daños posibles.
 
 ## Nunca embarcar un secreto en una imagen
 
@@ -64,13 +77,54 @@ Sin [`.dockerignore`](/?c=docker&p=dockerfile), un `COPY . .` embarca todo lo qu
 
 Un contenedor comparte el kernel de la máquina host (ver [Los conceptos básicos](/?c=docker&p=concepts-de-base)): una falla en ese kernel, o una mala configuración (contenedor lanzado en modo privilegiado `--privileged`, socket de Docker montado dentro de un contenedor) puede permitir salir de él y alcanzar el host directamente. Una VM opone una frontera de hardware mucho más hermética. Para un servicio expuesto públicamente y particularmente sensible, esta diferencia debe pesar en la elección entre contenedor y VM: Docker aísla procesos, no kernels.
 
----
+Que el núcleo se comparte se puede comprobar en un anfitrión Linux:
 
-## 📋 Resumen
+```bash
+# uname -r muestra la versión del núcleo: aquí la del anfitrión
+uname -r
+# el mismo comando en un contenedor: la misma versión
+docker run --rm alpine:3.22 uname -r
+```
 
-| | |
+Por tanto, un fallo del núcleo afecta a todos los contenedores del anfitrión. Una máquina virtual tiene su propio núcleo.
+
+## ¿Una base de datos en un contenedor?
+
+Mantener una base de datos de producción en un contenedor es un arbitraje, no una regla. Los datos se conservan si se colocan en un [volumen](/?c=infrastructure-devops&s=docker&p=volumes-et-reseaux), un espacio de almacenamiento externo al contenedor.
+
+| A sopesar | Pregunta que hacerse |
 |---|---|
-| **Para recordar** | Una imagen mínima reduce la superficie de ataque. Un contenedor nunca debería ejecutarse como `root`, ni embarcar un secreto en sus capas: los secretos se inyectan en la ejecución, nunca en el Dockerfile. |
-| **Herramientas utilizables** | `USER` (usuario no root), secretos de Docker Compose (archivo montado), `.dockerignore`. |
-| **Trampas a evitar** | Usar `latest` en producción (contenido imprevisible); pasar un secreto vía `ARG`/`ENV`: sigue siendo legible en el historial de la imagen incluso tras un build multi-etapa. |
-| **Buenas prácticas** | Fijar una versión precisa de cada imagen base; inyectar los secretos en la ejecución (variable de entorno al lanzar, archivo montado, gestor dedicado); nunca ejecutar un contenedor como `root`. |
+| Almacenamiento | ¿Cómo accede el contenedor al disco? |
+| Red | ¿Cómo llegan las aplicaciones a la base? |
+| Rendimiento | ¿El acceso al disco y a la red sigue siendo lo bastante rápido? |
+| Mantenimiento | ¿El contenedor simplifica las actualizaciones y las copias de seguridad del equipo? |
+
+## Las trampas
+
+| Trampa | Consecuencia |
+|---|---|
+| Usar `latest` en producción | Contenido imprevisible de una construcción a otra |
+| Pasar un secreto por `ARG` o `ENV` | Legible en el historial de la imagen, incluso tras un build multi-etapa |
+| Dejar el contenedor en `root` con carpetas del anfitrión montadas | Se esquivan los permisos de los archivos |
+| Lanzar con `--privileged` o montar el socket de Docker | Se puede alcanzar el anfitrión |
+| Tomar un contenedor por una máquina virtual | Un fallo del núcleo afecta a todos los contenedores |
+
+## Buenas prácticas
+
+| Práctica | Por qué |
+|---|---|
+| Partir de una imagen mínima, construida en varias etapas | Menos superficie de ataque |
+| Fijar la versión de cada imagen base | La construcción sigue siendo reproducible |
+| Definir un `USER` no `root` y limitar los montajes | Un programa comprometido hace menos daño |
+| Inyectar los secretos en la ejecución (variable al lanzar, archivo montado, gestor dedicado) | No quedan grabados en la imagen |
+| Mantener un `.dockerignore` | `.env` y `.git/` quedan fuera de la imagen |
+
+## Lo que hay que recordar
+
+| Noción | Resumen |
+|---|---|
+| Imagen mínima | Reduce la superficie de ataque |
+| `root` y secretos | Ni `root` en el contenedor, ni secretos en las capas |
+| Aislamiento y mínimo privilegio | Lo que se ve / lo que se tiene derecho a hacer |
+| Núcleo compartido | La frontera es menos estanca que la de una máquina virtual |
+| Herramientas | `USER`, secretos de Docker Compose, `.dockerignore` |

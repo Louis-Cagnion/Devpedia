@@ -331,6 +331,39 @@ location ~ \.php$ {
 
 Una **expresión regular** es un patrón de búsqueda en un texto (véase [el capítulo dedicado](/?c=langages&s=javascript&p=regex)). El protocolo FastCGI y el socket de PHP-FPM se explican en el [capítulo sobre PHP-FPM](/?c=langages&s=php&p=php-fpm).
 
+### El nombre pedido por el cliente: `HTTP_HOST`
+
+Un programa PHP lee en `$_SERVER["HTTP_HOST"]` el nombre que ha pedido el cliente, es decir, el contenido de su cabecera `Host` ([los sitios virtuales](#varios-sitios-en-una-misma-maquina-los-sitios-virtuales) lo detallan más abajo). Esta cabecera contiene también el puerto cuando no es el habitual: `ejemplo.test:8443`.
+
+El archivo `fastcgi_params` cargado por `include` puede fijar ya este valor. El del paquete nginx de Debian 12, consultado el 28/12/2026, contiene esta línea:
+
+```nginx
+fastcgi_param  HTTP_HOST        $host;
+```
+
+`$host` es una variable de nginx que contiene el nombre **sin el puerto**. Para un cliente que pide `ejemplo.test:8443`, PHP recibe por tanto `ejemplo.test`. Una aplicación que compara la dirección recibida con la que tiene guardada puede entonces redirigir sin fin: [WordPress](https://wordpress.org), un software PHP para crear sitios, registrado con una dirección en `:8443`, responde con una redirección `301` hacia esa misma dirección, una y otra vez.
+
+Una segunda línea `fastcgi_param HTTP_HOST`, colocada **después** del `include`, sustituye el valor. PHP-FPM recibe las dos y se queda con la última; colocada antes del `include`, no tiene efecto.
+
+```nginx
+location ~ \.php$ {
+    include fastcgi_params;                 # fija HTTP_HOST en $host (paquete Debian)
+    # a elegir, UNA de las dos líneas siguientes, después del include
+    fastcgi_param HTTP_HOST $http_host;     # la cabecera Host tal como la envió el cliente
+    # fastcgi_param HTTP_HOST ejemplo.test:8443;   # o un valor fijo, elegido por ti
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_pass unix:/run/php/php-fpm.sock;
+}
+```
+
+| Ajuste | Lo que PHP recibe para `Host: ejemplo.test:9999` | Contrapartida |
+|---|---|---|
+| Solo `include` | `ejemplo.test` | Se pierde el puerto del cliente |
+| `$http_host` después del `include` | `ejemplo.test:9999` | El cliente elige el valor, sin control |
+| Valor fijo `ejemplo.test:8443` después del `include` | `ejemplo.test:8443` | Hay que actualizarlo cuando cambie la dirección del sitio |
+
+> **Trampa:** pasar a `$http_host` sin pensarlo. El comentario del archivo de Debian explica el riesgo: la cabecera `Host` la escribe el cliente, y una aplicación que la use para construir enlaces o redirecciones puede ser engañada. Un valor fijo procedente de la configuración evita este problema cuando el sitio solo tiene una dirección.
+
 ### Lo mismo con Apache y Caddy
 
 Para comparar, aquí está el mismo sitio en Apache. Esta configuración deriva de la que se ejecutó **realmente** para este capítulo: solo aparece uno de los dos sitios, las rutas están abreviadas y la línea `LogFormat` se muestra más abajo, en la sección sobre los registros. Un archivo de instalación habitual, en cambio, se divide en varios fragmentos:
@@ -781,6 +814,7 @@ En Linux, es el programa [`logrotate`](https://github.com/logrotate/logrotate) q
 | Un registro que crece sin fin | Un disco lleno detiene el sitio | Configurar la rotación y vigilar el espacio en disco |
 | Clave privada legible por todos o enviada a un repositorio | Quien la lea puede hacerse pasar por el sitio | Permisos restringidos solo a la cuenta del servidor, nunca en un repositorio Git |
 | Certificado caducado | Los navegadores muestran una advertencia o bloquean el sitio | Renovación automática y vigilancia de la fecha de caducidad |
+| Aplicación PHP que redirige sin fin detrás de un puerto inhabitual | `HTTP_HOST` ha perdido el puerto | Comprobar la línea `HTTP_HOST` de `fastcgi_params` y [sustituirla](#el-nombre-pedido-por-el-cliente-http-host) |
 
 El mensaje `EADDRINUSE` se reproduce al lanzar dos veces el servidor de este capítulo:
 

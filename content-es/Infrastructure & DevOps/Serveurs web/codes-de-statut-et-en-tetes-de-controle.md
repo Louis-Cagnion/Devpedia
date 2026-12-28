@@ -40,7 +40,7 @@ Los comandos de este capítulo están escritos para Bash (Linux, macOS, WSL o Gi
 | Opción | Efecto |
 |---|---|
 | `-i` | Muestra las cabeceras de la respuesta antes del cuerpo |
-| `-I` | Envía una petición `HEAD` (un [método HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http#une-requete-une-methode-une-adresse-parfois-des-donnees): como `GET`, pero el servidor solo devuelve la línea de estado y las cabeceras, sin cuerpo) |
+| `-I` | Envía una petición `HEAD` (un [método HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http#una-peticion-un-metodo-una-direccion-a-veces-datos): como `GET`, pero el servidor solo devuelve la línea de estado y las cabeceras, sin cuerpo) |
 | `-s` | Silencioso: sin barra de progreso |
 | `-o /dev/null` | Descarta el cuerpo (`/dev/null` es el «archivo papelera» de Linux y macOS, véase [las redirecciones](/?c=langages&s=bash&p=redirections-et-pipes)) |
 | `-w '%{http_code}\n'` | Muestra, al terminar la petición, solo el código de estado (`\n` salta de línea) |
