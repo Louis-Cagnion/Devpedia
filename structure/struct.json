@@ -1746,6 +1746,10 @@
             {
               "id": "hierarchie-des-fichiers-linux-fhs",
               "label": "Hiérarchie des fichiers de Linux (FHS)"
+            },
+            {
+              "id": "peripheriques-udev-et-debugfs",
+              "label": "Périphériques sous Linux : /dev, udev et debugfs"
             }
           ]
         },
