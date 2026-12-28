@@ -2004,8 +2004,20 @@
           "folder": "Accès distant et transferts",
           "chapters": [
             {
+              "id": "ssh",
+              "label": "SSH"
+            },
+            {
               "id": "tunnel-ssh-et-redirection-de-port",
               "label": "Tunnel SSH et redirection de port"
+            },
+            {
+              "id": "sftp-et-scp",
+              "label": "SFTP et SCP"
+            },
+            {
+              "id": "ftp-et-ftps",
+              "label": "FTP et FTPS"
             }
           ]
         },

@@ -4,7 +4,7 @@ order: 2
 
 # Tunnel SSH et redirection de port
 
-Certains services ne sont volontairement joignables que depuis la machine où ils tournent : une base de données, une interface d'administration, le port de débogage d'un navigateur. Un **tunnel SSH** permet de les atteindre depuis un autre poste sans les exposer au réseau, en faisant passer la connexion à l'intérieur d'une connexion [SSH](/?c=shells&s=bash&p=bash) (*Secure Shell*, le protocole standard pour se connecter en sécurité à une machine distante) déjà chiffrée.
+Certains services ne sont volontairement joignables que depuis la machine où ils tournent : une base de données, une interface d'administration, le port de débogage d'un navigateur. Un **tunnel SSH** permet de les atteindre depuis un autre poste sans les exposer au réseau, en faisant passer la connexion à l'intérieur d'une connexion [SSH](/?c=reseau&s=acces-distant-et-transferts&p=ssh) (*Secure Shell*, le protocole standard pour se connecter en sécurité à une machine distante) déjà chiffrée.
 
 ## Port, `localhost` : deux notions à connaître
 
@@ -40,7 +40,7 @@ ssh -N -L 9222:localhost:9222 utilisateur@serveur.exemple.fr
 |---|---|
 | `-L 9222:localhost:9222` | Écouter sur le port 9222 de **ma** machine, et rediriger vers `localhost:9222` **vu depuis le serveur** |
 | `-N` | Ne lancer aucune commande sur le serveur : la session ne sert qu'au tunnel |
-| `utilisateur@serveur.exemple.fr` | Compte et machine auxquels on se connecte en SSH (authentification habituelle, par clé ou mot de passe) |
+| `utilisateur@serveur.exemple.fr` | Compte et machine auxquels on se connecte en SSH (authentification habituelle, [par clé ou mot de passe](/?c=reseau&s=acces-distant-et-transferts&p=ssh#les-cles-de-l-utilisateur)) |
 
 Tant que cette commande tourne, un programme local qui se connecte à `localhost:9222` parle en réalité au service du serveur. Le client `ssh` est fourni avec Windows 10 et 11, Linux et macOS ([manuel de ssh](https://man.openbsd.org/ssh)).
 

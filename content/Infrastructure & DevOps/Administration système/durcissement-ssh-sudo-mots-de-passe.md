@@ -8,7 +8,7 @@ Un système installé avec ses réglages par défaut reste vulnérable à des at
 
 ## Durcir l'accès distant : SSH
 
-[SSH](/?c=langages&s=bash&p=bash) (*Secure Shell*) est le protocole standard pour administrer un serveur à distance ; son fichier de configuration, `/etc/ssh/sshd_config`, contrôle son comportement :
+[SSH](/?c=reseau&s=acces-distant-et-transferts&p=ssh) (*Secure Shell*) est le protocole standard pour administrer un serveur à distance ; son fichier de configuration, `/etc/ssh/sshd_config`, contrôle son comportement :
 
 | Réglage | Effet | Pourquoi |
 |---|---|---|
