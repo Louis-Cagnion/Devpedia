@@ -48,7 +48,7 @@ describe("identity table", () => {
     });
 
     test("every subject of the site has a colour and an icon", () => {
-        assert.equal(SITE_SUBJECTS.length, 50);
+        assert.equal(SITE_SUBJECTS.length, 58);
         assert.deepEqual(incomplete(SUBJECTS, SITE_SUBJECTS), []);
     });
 

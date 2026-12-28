@@ -12,7 +12,7 @@ Un système installé avec ses réglages par défaut reste vulnérable à des at
 
 | Réglage | Effet | Pourquoi |
 |---|---|---|
-| `Port 2222` (au lieu de `22`) | Change le [port](/?c=reseau&p=tunnel-ssh-et-redirection-de-port#port-localhost-deux-notions-a-connaitre) d'écoute par défaut | Réduit le bruit des scans automatisés qui ciblent le port 22 par défaut (ne remplace pas une vraie sécurité, mais filtre les tentatives les plus basiques) |
+| `Port 2222` (au lieu de `22`) | Change le [port](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port#port-localhost-deux-notions-a-connaitre) d'écoute par défaut | Réduit le bruit des scans automatisés qui ciblent le port 22 par défaut (ne remplace pas une vraie sécurité, mais filtre les tentatives les plus basiques) |
 | `PermitRootLogin no` | Interdit la connexion SSH directe avec le compte `root` | Force à se connecter avec un compte utilisateur nominatif, puis à élever ses privilèges via `sudo` (voir plus bas) : chaque action reste tracée à une personne précise |
 
 > **Note :** changer le port SSH ne remplace pas les autres mesures (mot de passe fort, `PermitRootLogin no`) : un attaquant ciblé peut toujours scanner tous les ports. C'est une réduction de bruit, pas une protection à elle seule.

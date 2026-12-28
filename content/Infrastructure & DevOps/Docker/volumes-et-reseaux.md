@@ -153,7 +153,7 @@ Ce volume apparaît dans `docker volume ls`, tout en étant rattaché à un doss
 
 ## Réseaux : les conteneurs se voient par leur nom
 
-Un **réseau Docker** est un réseau virtuel qui relie des conteneurs. Son type courant, **bridge** (pont), donne à chaque conteneur sa propre [adresse IP](/?c=reseau&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine). La résolution d'un nom en adresse (le principe du [DNS](https://developer.mozilla.org/fr/docs/Glossary/DNS)) dépend du réseau :
+Un **réseau Docker** est un réseau virtuel qui relie des conteneurs. Son type courant, **bridge** (pont), donne à chaque conteneur sa propre [adresse IP](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine). La résolution d'un nom en adresse (le principe du [DNS](https://developer.mozilla.org/fr/docs/Glossary/DNS)) dépend du réseau :
 
 | Réseau | D'où il vient | Joindre un voisin par son nom | Par son adresse IP |
 |---|---|---|---|
@@ -179,7 +179,7 @@ docker run -d --network mon-reseau --name base -e MYSQL_ROOT_PASSWORD=essai mysq
 docker run -d --network mon-reseau --name api mon-app:1.0
 ```
 
-Depuis `api`, la base se joint par le nom `base` (par exemple `mysql://base:3306` ; 3306 est le [port](/?c=reseau&p=tunnel-ssh-et-redirection-de-port#port-localhost-deux-notions-a-connaitre), le numéro qui désigne le service visé). L'adresse IP peut changer quand un conteneur est recréé ; le nom, lui, reste stable.
+Depuis `api`, la base se joint par le nom `base` (par exemple `mysql://base:3306` ; 3306 est le [port](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port#port-localhost-deux-notions-a-connaitre), le numéro qui désigne le service visé). L'adresse IP peut changer quand un conteneur est recréé ; le nom, lui, reste stable.
 
 ## Séparer les réseaux
 

@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 47/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 48/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : L0b.
+Prochaine feuille prête : L1.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -84,7 +84,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 
 ## L. Cours Réseau (§45, §17)
 - [x] L0 analyst : inventaire et plan des chapitres du cours, dans `plan-cours-reseau.md` (sonnet/high, 4 min)
-- [ ] L0b builder : les 8 sous-sections, déplacement des 4 chapitres, redirections et tests (`plan-cours-reseau.md`, section 0)
+- [x] L0b builder : les 8 sous-sections, déplacement des 4 chapitres, redirections et tests (sonnet/high, 14 min)
 - [ ] L1 à L8 builder : les huit blocs du §45, un par feuille (le trajet du disque au signal, §17, dans L1)
 
 ## M. Défauts de contenu (§0, §16)

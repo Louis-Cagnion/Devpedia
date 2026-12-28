@@ -43,10 +43,34 @@ export const LEGACY_CATEGORY_REDIRECTS = {
     "shells": { newCategory: "langages", asSubject: false },
 };
 
+/* Subject each chapter of the network category went to when it was split into subjects. */
+const NETWORK_SUBJECTS = {
+    "fondamentaux-reseau": "ip-et-trajet-des-paquets",
+    "sockets-et-io-non-bloquante": "transport-et-programmation-reseau",
+    "tunnel-ssh-et-redirection-de-port": "acces-distant-et-transferts",
+    "protocoles-pair-a-pair": "services-reseau",
+};
+
+/**
+ * @brief Places a target of the network category without subject in the subject its page went
+ * to, otherwise returns it unchanged.
+ *
+ * @param {{categoryId: string, subjectId: string|null, pageId: string}} target
+ *
+ * @returns {{categoryId: string, subjectId: string|null, pageId: string}}
+ */
+function resolveNetworkSubject(target) {
+    if (target.categoryId !== "reseau" || target.subjectId ||
+        !Object.hasOwn(NETWORK_SUBJECTS, target.pageId))
+        return target;
+    return { ...target, subjectId: NETWORK_SUBJECTS[target.pageId] };
+}
+
 /**
  * @brief Rewrites a navigation target to its new location if `target.categoryId` is a folded-away
  * top-level category, following the chain if that new location was itself folded away again by a
- * later reorganization, otherwise returns it unchanged.
+ * later reorganization, otherwise returns it unchanged. A network chapter asked without subject
+ * is also given the one it went to.
  *
  * @param {{categoryId: string, subjectId: string|null, pageId: string}} target
  *
@@ -56,7 +80,8 @@ export function resolveLegacyCategory(target) {
     if (target.categoryId === "reseaux" ||
         (target.categoryId === "infrastructure-devops" && target.subjectId === "reseaux")) {
         const isIntro = target.pageId === "reseaux" || target.pageId === target.categoryId;
-        return { categoryId: "reseau", subjectId: null, pageId: isIntro ? "reseau" : target.pageId };
+        const pageId = isIntro ? "reseau" : target.pageId;
+        return resolveNetworkSubject({ categoryId: "reseau", subjectId: null, pageId });
     }
 
     let current = target;
@@ -71,5 +96,5 @@ export function resolveLegacyCategory(target) {
         else
             current = { categoryId: redirect.newCategory, subjectId: current.subjectId, pageId: current.pageId };
     }
-    return current;
+    return resolveNetworkSubject(current);
 }

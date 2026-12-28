@@ -1726,22 +1726,74 @@
       "id": "reseau",
       "label": "Réseau",
       "folder": "Réseau",
-      "chapters": [
+      "subjects": [
         {
-          "id": "fondamentaux-reseau",
-          "label": "Fundamentos de rede"
+          "id": "bases-et-reseau-local",
+          "label": "Bases et réseau local",
+          "folder": "Bases et réseau local",
+          "chapters": []
         },
         {
-          "id": "sockets-et-io-non-bloquante",
-          "label": "Sockets e E/S não bloqueante"
+          "id": "ip-et-trajet-des-paquets",
+          "label": "IP et trajet des paquets",
+          "folder": "IP et trajet des paquets",
+          "chapters": [
+            {
+              "id": "fondamentaux-reseau",
+              "label": "Fundamentos de rede"
+            }
+          ]
         },
         {
-          "id": "protocoles-pair-a-pair",
-          "label": "Os protocolos ponto a ponto (P2P)"
+          "id": "transport-et-programmation-reseau",
+          "label": "Transport et programmation réseau",
+          "folder": "Transport et programmation réseau",
+          "chapters": [
+            {
+              "id": "sockets-et-io-non-bloquante",
+              "label": "Sockets e E/S não bloqueante"
+            }
+          ]
         },
         {
-          "id": "tunnel-ssh-et-redirection-de-port",
-          "label": "Túnel SSH e redirecionamento de portas"
+          "id": "services-reseau",
+          "label": "Services réseau",
+          "folder": "Services réseau",
+          "chapters": [
+            {
+              "id": "protocoles-pair-a-pair",
+              "label": "Os protocolos ponto a ponto (P2P)"
+            }
+          ]
+        },
+        {
+          "id": "web-et-api-reseau",
+          "label": "Web et API réseau",
+          "folder": "Web et API réseau",
+          "chapters": []
+        },
+        {
+          "id": "acces-distant-et-transferts",
+          "label": "Accès distant et transferts",
+          "folder": "Accès distant et transferts",
+          "chapters": [
+            {
+              "id": "tunnel-ssh-et-redirection-de-port",
+              "label": "Túnel SSH e redirecionamento de portas"
+            }
+          ]
+        },
+        {
+          "id": "reseaux-en-production",
+          "label": "Réseaux en production",
+          "folder": "Réseaux en production",
+          "chapters": []
+        },
+        {
+          "id": "diagnostic-et-performances",
+          "label": "Diagnostic et performances",
+          "folder": "Diagnostic et performances",
+          "chapters": []
         }
       ]
     },

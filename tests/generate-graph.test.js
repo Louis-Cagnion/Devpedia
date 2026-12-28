@@ -313,7 +313,7 @@ describe("generate-graph on a fabricated content tree", () => {
 });
 
 describe("generate-graph on the repository content", () => {
-    /* Measured on commit 9fb4d52d: measure again when content/ changes. */
+    /* Measured on 28/12/2026: measure again when content/ changes. */
     test("graph matches the reference values", async () => {
         const { nodes, edges } = await buildGraph(path.join(ROOT_DIR, "content"));
         const ids = nodes.map(({ c, s, p }) => `${c}/${s ?? ""}/${p}`);
@@ -325,24 +325,25 @@ describe("generate-graph on the repository content", () => {
         const subjects = nodes.filter(node => node.s !== null).map(({ c, s }) => `${c}/${s}`);
 
         assert.equal(new Set(nodes.map(node => node.c)).size, 12, "categories");
-        /* struct.json lists 50 subjects, but langages/xml has no chapter, hence no node. */
+        /* struct.json lists 58 subjects; langages/xml and 4 of reseau have no chapter,
+         * hence no node. */
         const { categories } = buildStruct(path.join(ROOT_DIR, "content"));
-        assert.equal(categories.flatMap(category => category.subjects ?? []).length, 50);
-        assert.equal(new Set(subjects).size, 49, "subjects with chapters");
-        assert.equal(nodes.length, 490, "chapters");
-        assert.equal(new Set(ids).size, 490, "distinct chapter ids");
-        assert.equal(edges.length, 1910, "linked pairs");
-        assert.equal(edges.filter(([, , sense]) => sense === 2).length, 166, "mutual pairs");
+        assert.equal(categories.flatMap(category => category.subjects ?? []).length, 58);
+        assert.equal(new Set(subjects).size, 53, "subjects with chapters");
+        assert.equal(nodes.length, 512, "chapters");
+        assert.equal(new Set(ids).size, 512, "distinct chapter ids");
+        assert.equal(edges.length, 2232, "linked pairs");
+        assert.equal(edges.filter(([, , sense]) => sense === 2).length, 208, "mutual pairs");
         assert.equal(
             edges.filter(([i, j]) => nodes[i].c !== nodes[j].c).length,
-            802,
+            966,
             "pairs across categories",
         );
-        assert.equal(degrees.filter(degree => degree === 0).length, 8, "isolated chapters");
-        assert.equal(Math.max(...degrees), 41, "most neighbours");
+        assert.equal(degrees.filter(degree => degree === 0).length, 7, "isolated chapters");
+        assert.equal(Math.max(...degrees), 52, "most neighbours");
         assert.equal(
             degrees[ids.indexOf("infrastructure-devops/infrastructure/api-et-http")],
-            41,
+            47,
         );
     });
 

@@ -538,7 +538,7 @@ Sans le contrôleur, `device_add` échoue avec `Error: No 'usb-bus' bus found fo
 
 ## Travailler dans la VM avec SSH
 
-Une fois un système installé dans la VM, on peut la piloter depuis un terminal de l'hôte avec [SSH](/?c=reseau&p=tunnel-ssh-et-redirection-de-port) (*Secure Shell*, la connexion chiffrée à une machine distante). Il faut pour cela un **serveur SSH** dans l'invité (paquet `openssh-server` sur Debian et Ubuntu) et une [redirection de port](/?c=reseau&p=tunnel-ssh-et-redirection-de-port#joindre-une-machine-virtuelle-qemu) au lancement de QEMU. Les exemples supposent que le port 2222 de l'hôte mène au serveur SSH de la VM, et que le compte de la VM s'appelle `alice`.
+Une fois un système installé dans la VM, on peut la piloter depuis un terminal de l'hôte avec [SSH](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port) (*Secure Shell*, la connexion chiffrée à une machine distante). Il faut pour cela un **serveur SSH** dans l'invité (paquet `openssh-server` sur Debian et Ubuntu) et une [redirection de port](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port#joindre-une-machine-virtuelle-qemu) au lancement de QEMU. Les exemples supposent que le port 2222 de l'hôte mène au serveur SSH de la VM, et que le compte de la VM s'appelle `alice`.
 
 ### Déposer sa clé et nommer la VM
 

@@ -54,6 +54,14 @@ const MERGED = {
     "shells": ["langages", ["bash", "zsh", "powershell"]],
 };
 
+/* The chapters of the network category, each with its subject since the category was split. */
+const NETWORK_MOVES = {
+    "fondamentaux-reseau": "ip-et-trajet-des-paquets",
+    "sockets-et-io-non-bloquante": "transport-et-programmation-reseau",
+    "tunnel-ssh-et-redirection-de-port": "acces-distant-et-transferts",
+    "protocoles-pair-a-pair": "services-reseau",
+};
+
 /* Addresses written in the content with `s` but no `p`: each names a subject's page. */
 const SUBJECT_ONLY_LINKS = [
     "?c=langages&s=python",
@@ -102,13 +110,17 @@ function formerAddresses(pages) {
                 pairs.push([`?c=${former}&s=${subjectId}&p=${page.pageId}`, page]);
         }
     }
-    // The network pages were a category, then a subject of infrastructure-devops.
-    for (const page of pagesOf("reseau", null)) {
-        const isIntro = page.kind === "category";
-        for (const former of ["?c=reseaux", "?c=infrastructure-devops&s=reseaux"]) {
-            pairs.push([`${former}&p=${isIntro ? "reseaux" : page.pageId}`, page]);
-            if (isIntro) pairs.push([former, page]);
-        }
+    // The network pages were a category, a subject of infrastructure-devops, then a category
+    // without subjects.
+    const formerNetworks = ["?c=reseaux", "?c=infrastructure-devops&s=reseaux"];
+    const [networkIntro] = pagesOf("reseau", null);
+    for (const former of formerNetworks)
+        pairs.push([`${former}&p=reseaux`, networkIntro], [former, networkIntro]);
+    for (const [pageId, subjectId] of Object.entries(NETWORK_MOVES)) {
+        const page = pagesOf("reseau", subjectId).find(found => found.pageId === pageId);
+        assert.ok(page, `no chapter ${pageId} in reseau/${subjectId}`);
+        for (const former of ["?c=reseau", ...formerNetworks])
+            pairs.push([`${former}&p=${pageId}`, page]);
     }
     return pairs;
 }
@@ -220,6 +232,15 @@ describe("links", () => {
             const address = buildNavUrl(categoryId, subjectId, pageId);
             const read = parseNavParams(address);
             assert.deepEqual(read, { categoryId, subjectId, pageId }, address);
+        }
+    });
+
+    test("a page the network category never had is not given a subject", async () => {
+        const { resolveLegacyCategory } = await import("../js/legacy-category-redirects.js");
+        for (const pageId of ["reseau", "constructor", "absent"]) {
+            const target = { categoryId: "reseau", subjectId: null, pageId };
+
+            assert.deepEqual(resolveLegacyCategory(target), target);
         }
     });
 

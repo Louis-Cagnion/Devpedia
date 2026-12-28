@@ -123,7 +123,7 @@ describe("category page", () => {
         assert.equal(findAll("main .indexLink").length, 3);
 
         await open("tests");
-        assert.equal(findAll("main .indexRow").length, 13);
+        assert.equal(findAll("main .indexRow").length, 15);
         assert.equal(find("main .indexContents").textContent, STRINGS.fr.contents);
         assert.equal(findAll("main .rule-strong").length, 0);
     });
@@ -168,7 +168,7 @@ describe("category page", () => {
 describe("subject page", () => {
     test("C, one chapter, none: h1, single numbered list or sentence", async () => {
         const cases = [
-            ["langages", "c", 31],
+            ["langages", "c", 32],
             ["securite", "renforcer-lauthentification", 1],
             ["langages", "xml", 0],
         ];

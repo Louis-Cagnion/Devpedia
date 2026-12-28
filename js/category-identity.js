@@ -65,7 +65,30 @@ export const CATEGORIES = {
             },
         ],
     },
-    "reseau": { color: "#84b4fc", icon: "network" },
+    "reseau": {
+        color: "#84b4fc",
+        icon: "network",
+        groups: [
+            {
+                id: "comprendre-le-reseau",
+                subjects: [
+                    "bases-et-reseau-local",
+                    "ip-et-trajet-des-paquets",
+                    "transport-et-programmation-reseau",
+                    "services-reseau",
+                ],
+            },
+            {
+                id: "utiliser-et-exploiter",
+                subjects: [
+                    "web-et-api-reseau",
+                    "acces-distant-et-transferts",
+                    "reseaux-en-production",
+                    "diagnostic-et-performances",
+                ],
+            },
+        ],
+    },
     "securite": {
         color: "#f0de00",
         icon: "shield",
@@ -154,6 +177,14 @@ export const SUBJECTS = {
     },
     "infrastructure-devops/systemes-d-exploitation": { color: "#5fcfae", icon: "app-window" },
     "infrastructure-devops/serveurs-web": { color: "#6cc46a", icon: "globe" },
+    "reseau/bases-et-reseau-local": { color: "#84b4fc", icon: "network" },
+    "reseau/ip-et-trajet-des-paquets": { color: "#5fd0d8", icon: "locate-fixed" },
+    "reseau/transport-et-programmation-reseau": { color: "#c4a8f4", icon: "layers" },
+    "reseau/services-reseau": { color: "#9fd46a", icon: "server" },
+    "reseau/web-et-api-reseau": { color: "#e3a93c", icon: "globe" },
+    "reseau/acces-distant-et-transferts": { color: "#f4a0b4", icon: "key-round" },
+    "reseau/reseaux-en-production": { color: "#c9b48a", icon: "cloud" },
+    "reseau/diagnostic-et-performances": { color: "#ff9466", icon: "gauge" },
     "securite/cybersecurite": { color: "#f08a6c", icon: "bug" },
     "securite/fondamentaux": { color: "#5bb8e8", icon: "fingerprint" },
     "securite/sessions-et-tokens": { color: "#d4cf4a", icon: "ticket" },
