@@ -114,6 +114,10 @@
             {
               "id": "tri-puis-balayage",
               "label": "Ordenar y barrer (sweep and prune): comparar solo a los vecinos plausibles"
+            },
+            {
+              "id": "contact-entre-cercles-et-rectangles",
+              "label": "Contacto entre dos círculos y entre un disco y un rectángulo"
             }
           ]
         },
@@ -346,6 +350,10 @@
             {
               "id": "offsetof-et-litteral-compose",
               "label": "Controlar campos por su desplazamiento (offsetof) y el literal compuesto"
+            },
+            {
+              "id": "api-abi-et-lecture-d-un-binaire",
+              "label": "API frente a ABI y lectura de un binario"
             }
           ]
         },
@@ -681,6 +689,30 @@
             {
               "id": "inference-de-types",
               "label": "La inferencia de tipos"
+            },
+            {
+              "id": "listes",
+              "label": "Las listas"
+            },
+            {
+              "id": "modules",
+              "label": "Los módulos"
+            },
+            {
+              "id": "lwt-et-evenements",
+              "label": "Las tareas Lwt y los eventos del navegador"
+            },
+            {
+              "id": "documentation-du-code",
+              "label": "Documentar el código"
+            },
+            {
+              "id": "exceptions",
+              "label": "Las excepciones"
+            },
+            {
+              "id": "client-javascript-avec-js-of-ocaml",
+              "label": "El cliente compilado a JavaScript (27/12/2026)"
             }
           ]
         },
@@ -1059,6 +1091,10 @@
             {
               "id": "machine-a-etats-applicative",
               "label": "La máquina de estados de una aplicación"
+            },
+            {
+              "id": "factorisation",
+              "label": "Factorizar: dar nombre a una regla escrita en varios sitios"
             }
           ]
         },
@@ -1353,6 +1389,10 @@
             {
               "id": "flottants-loin-de-l-origine",
               "label": "Los flotantes lejos del origen: precisión perdida y origen local"
+            },
+            {
+              "id": "binaire-et-hexadecimal",
+              "label": "Binario y hexadecimal"
             }
           ]
         },
@@ -1621,6 +1661,10 @@
             {
               "id": "qemu-kvm-et-disques-qcow2",
               "label": "QEMU, KVM y discos qcow2 (31/10/2026)"
+            },
+            {
+              "id": "utilisateurs-droits-et-liens",
+              "label": "Usuarios, permisos y enlaces"
             }
           ]
         },
@@ -1702,6 +1746,38 @@
             {
               "id": "creer-un-systeme-d-exploitation",
               "label": "Crear un sistema operativo, paso a paso"
+            },
+            {
+              "id": "hierarchie-des-fichiers-linux-fhs",
+              "label": "Jerarquía de archivos de Linux (FHS)"
+            },
+            {
+              "id": "peripheriques-udev-et-debugfs",
+              "label": "Periféricos en Linux: /dev, udev y debugfs"
+            },
+            {
+              "id": "demarrage-des-services-system-v-et-systemd",
+              "label": "System V y systemd: arrancar y gestionar los servicios"
+            },
+            {
+              "id": "amorcer-un-systeme-linux",
+              "label": "Arrancar un sistema Linux: fstab, núcleo, GRUB y entrada de rescate"
+            },
+            {
+              "id": "modules-du-noyau-linux",
+              "label": "Los módulos del núcleo Linux: cargar, escribir y compilar"
+            },
+            {
+              "id": "installer-un-programme-depuis-les-sources",
+              "label": "Instalar un programa desde el código fuente"
+            },
+            {
+              "id": "compilation-croisee",
+              "label": "Compilar para otra máquina: la compilación cruzada"
+            },
+            {
+              "id": "chaine-d-outils-et-paquets",
+              "label": "La cadena de herramientas, los paquetes y los archivos libtool"
             }
           ]
         },
@@ -1731,7 +1807,36 @@
           "id": "bases-et-reseau-local",
           "label": "Bases et réseau local",
           "folder": "Bases et réseau local",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "client-serveur-lan-wan-et-topologies",
+              "label": "Cliente, servidor y formas de redes"
+            },
+            {
+              "id": "du-disque-au-signal",
+              "label": "Del disco a la señal"
+            },
+            {
+              "id": "ethernet-trames-et-commutateurs",
+              "label": "Ethernet, tramas y conmutadores"
+            },
+            {
+              "id": "wifi",
+              "label": "El wifi"
+            },
+            {
+              "id": "arp-et-decouverte-des-voisins",
+              "label": "ARP y el descubrimiento de vecinos IPv6"
+            },
+            {
+              "id": "vlan",
+              "label": "Las VLAN"
+            },
+            {
+              "id": "couches-osi-et-tcp-ip",
+              "label": "Las capas OSI y TCP/IP en un intercambio"
+            }
+          ]
         },
         {
           "id": "ip-et-trajet-des-paquets",
@@ -1741,6 +1846,18 @@
             {
               "id": "fondamentaux-reseau",
               "label": "Fundamentos de redes"
+            },
+            {
+              "id": "ipv6",
+              "label": "IPv6"
+            },
+            {
+              "id": "icmp",
+              "label": "ICMP, los mensajes de servicio"
+            },
+            {
+              "id": "mtu-et-fragmentation",
+              "label": "MTU y fragmentación"
             }
           ]
         },
@@ -1778,8 +1895,20 @@
           "folder": "Accès distant et transferts",
           "chapters": [
             {
+              "id": "ssh",
+              "label": "SSH"
+            },
+            {
               "id": "tunnel-ssh-et-redirection-de-port",
               "label": "Túnel SSH y redirección de puertos"
+            },
+            {
+              "id": "sftp-et-scp",
+              "label": "SFTP y SCP"
+            },
+            {
+              "id": "ftp-et-ftps",
+              "label": "FTP y FTPS"
             }
           ]
         },
@@ -1793,7 +1922,20 @@
           "id": "diagnostic-et-performances",
           "label": "Diagnostic et performances",
           "folder": "Diagnostic et performances",
-          "chapters": []
+          "chapters": [
+            {
+              "id": "capturer-un-echange",
+              "label": "Observar un intercambio con tcpdump y Wireshark"
+            },
+            {
+              "id": "diagnostiquer-pas-a-pas",
+              "label": "Diagnosticar una avería paso a paso"
+            },
+            {
+              "id": "latence-debit-gigue-et-pertes",
+              "label": "Latencia, tasa de transferencia, jitter y pérdidas"
+            }
+          ]
         }
       ]
     },
