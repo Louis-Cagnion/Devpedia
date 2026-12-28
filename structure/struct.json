@@ -1091,6 +1091,10 @@
             {
               "id": "machine-a-etats-applicative",
               "label": "La machine à états applicative"
+            },
+            {
+              "id": "factorisation",
+              "label": "Factoriser : nommer une règle écrite à plusieurs endroits"
             }
           ]
         },

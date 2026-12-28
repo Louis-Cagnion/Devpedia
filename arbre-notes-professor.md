@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 43/55)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 44/55)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : K1.
+Prochaine feuille prête : K2.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -78,7 +78,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] J2 builder : nouveau chapitre `unittest` et `mocks` (§55) (sonnet/medium, 3 min)
 
 ## K. Outils, Git, qualité, web
-- [ ] K1 builder : `gitignore.md`, factorisation, `sanitizers-et-tests-d-allocation.md` (§51, §52, §54, §56)
+- [x] K1 builder : `gitignore.md`, nouveau chapitre factorisation, `sanitizers-et-tests-d-allocation.md` (§51, §52, §54, §56) (sonnet/medium, 4 min)
 - [ ] K2 builder : `serveurs-web.md`, serveur local, `/etc/hosts`, `api-et-http.md`, mesure d'une construction (§15, §16, §18, §19, §39, §49)
 
 ## L. Cours Réseau (§45, §17)

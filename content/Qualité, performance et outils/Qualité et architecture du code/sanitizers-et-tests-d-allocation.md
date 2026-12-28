@@ -116,6 +116,102 @@ Les facteurs dépendent du programme : celui-ci ne fait presque que des accès m
 >
 > **Bonne pratique :** sanitizers pendant le développement et en [intégration continue](/?c=infrastructure-devops&s=ci-cd&p=pipeline-cicd) (rapides), valgrind avant une livraison ou pour un programme qu'on ne peut pas recompiler.
 
+## Lire un rapport valgrind
+
+Sans option, `valgrind` lance **Memcheck**, son vérificateur d'accès mémoire. Le programme suivant contient trois situations : une lecture après `free`, un bloc dont l'adresse est perdue, et un bloc jamais libéré mais encore désigné par une variable.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static char	*g_kept;                            /* reste désigné jusqu'à la fin */
+
+static void	close_name(char *name)
+{
+	free(name);                                     /* libère le bloc */
+}
+
+static void	show_name(char *name)
+{
+	printf("%c\n", name[0]);                        /* lit le bloc */
+}
+
+static void	lose_block(void)
+{
+	char	*lost = malloc(32);
+
+	if (lost)
+		lost[0] = 'x';                          /* aucun free : l'adresse disparaît */
+}
+
+int	main(void)
+{
+	char	*name = malloc(8);
+
+	g_kept = malloc(64);
+	if (!name || !g_kept)
+		return (1);
+	strcpy(name, "Alice");
+	close_name(name);
+	show_name(name);                                /* lecture après libération */
+	lose_block();
+	return (0);
+}
+```
+
+```bash
+gcc -g -O0 rapport.c -o rapport            # -g : sans lui, pas de numéro de ligne
+# --leak-check=full : détaille chaque fuite ; --show-leak-kinds=all : toutes les catégories
+valgrind --leak-check=full --show-leak-kinds=all ./rapport
+```
+
+Le premier bloc du rapport (mesuré avec `valgrind` 3.22 et `gcc` 12.4, adresses et chemins raccourcis) :
+
+```text
+==105672== Invalid read of size 1
+==105672==    at 0x1091BC: show_name (rapport.c:14)
+==105672==    by 0x109272: main (rapport.c:34)
+==105672==  Address 0x4a8a040 is 0 bytes inside a block of size 8 free'd
+==105672==    at 0x484988F: free (in .../vgpreload_memcheck-amd64-linux.so)
+==105672==    by 0x1091A4: close_name (rapport.c:9)
+==105672==    by 0x109266: main (rapport.c:33)
+==105672==  Block was alloc'd at
+==105672==    at 0x4846828: malloc (in .../vgpreload_memcheck-amd64-linux.so)
+==105672==    by 0x10921B: main (rapport.c:27)
+```
+
+`==105672==` est le numéro du processus, répété devant chaque ligne du rapport. Chaque groupe est une **pile d'appels** : `at` désigne la fonction où la chose s'est produite, et chaque `by` la fonction qui a appelé la précédente. Elle se lit **de bas en haut** pour suivre l'histoire : `main`, ligne 34, appelle `show_name`, qui lit à la ligne 14.
+
+| Partie | Question à laquelle elle répond | Ici |
+|---|---|---|
+| `Invalid read of size 1` | Quelle faute ? | Lecture d'un octet interdit (`Invalid write` pour une écriture) |
+| La première pile | Où la faute a-t-elle lieu ? | `show_name`, ligne 14 |
+| `Address ... free'd` et sa pile | Qui a libéré le bloc ? | `close_name`, ligne 9, appelée ligne 33 |
+| `Block was alloc'd at` | Qui l'avait alloué ? | `main`, ligne 27 |
+
+La cause est souvent dans la deuxième pile : la ligne qui plante est correcte, c'est la libération faite plus tôt qui est de trop, ou l'adresse gardée après elle.
+
+À la fin du programme, le résumé classe les blocs qui n'ont jamais été libérés :
+
+```text
+==105672== LEAK SUMMARY:
+==105672==    definitely lost: 32 bytes in 1 blocks
+==105672==    indirectly lost: 0 bytes in 0 blocks
+==105672==      possibly lost: 0 bytes in 0 blocks
+==105672==    still reachable: 64 bytes in 1 blocks
+==105672==         suppressed: 0 bytes in 0 blocks
+```
+
+| Catégorie ([manuel de Memcheck](https://valgrind.org/docs/manual/mc-manual.html#mc-manual.leaks)) | Sens | Que faire |
+|---|---|---|
+| `definitely lost` | Plus aucun pointeur ne désigne le bloc : impossible de le libérer (ici les 32 octets de `lose_block`) | Une vraie fuite, à corriger |
+| `indirectly lost` | Bloc désigné seulement par un bloc lui-même perdu (les éléments d'une liste dont la tête est perdue) | Corriger la perte du premier bloc |
+| `possibly lost` | Seul un pointeur vers le milieu du bloc a été trouvé | À examiner |
+| `still reachable` | Un pointeur désigne encore le bloc à la fin (ici les 64 octets de `g_kept`) | Souvent voulu ; le libérer reste plus propre |
+
+> **Piège :** `valgrind` rend le code de retour du programme testé : ici 0, malgré la lecture interdite. Un test automatique ajoute `--error-exitcode=1`, qui a donné le code 1 sur ce même programme.
+
 ## Limiter la mémoire d'un test sous ASan
 
 Un test qui alloue beaucoup doit avoir un plafond de mémoire, pour qu'une erreur ne fasse pas ramer toute la machine (voir [les garde-fous de ressources](/?c=infrastructure-devops&s=administration-systeme&p=garde-fous-de-ressources)). ASan impose deux précautions.
@@ -252,6 +348,79 @@ Le wrapper ne voit que les appels à `malloc` **écrits dans le code lié par so
 | `LD_PRELOAD=./libfail.so` (bibliothèque qui remplace `malloc` pour tout le processus) | **Tous** les `malloc`, bibliothèque C comprise, sans recompiler | Touche aussi les outils lancés avec la variable |
 
 > **Piège (`LD_PRELOAD`) :** la variable d'environnement est héritée par chaque processus lancé ensuite. Mesuré avec une bibliothèque qui fait échouer la deuxième allocation du processus : `LD_PRELOAD=./libfail.so valgrind -q true` s'arrête avec `sh: 0: Out of space` et le code 2, tout comme `LD_PRELOAD=./libfail.so sh -c 'echo ok'` : le shell et l'outil lancés subissent l'échec à la place du programme testé. Mettre la variable uniquement devant la commande du programme testé, jamais exportée, et préférer `--wrap` quand on peut recompiler.
+
+### Rappeler la fonction après le premier échec
+
+Gérer l'échec ne suffit pas : la fonction doit aussi **rester utilisable ensuite**. Le danger vient des variables [`static`](/?c=langages&s=c&p=headers#static-sur-une-variable-locale-duree-de-vie-statique), qui gardent leur valeur d'un appel à l'autre : une adresse libérée mais non remise à `NULL` passe pour valide à l'appel suivant (voir [après `free`](/?c=langages&s=c&p=pointeurs#apres-free-une-variable-static-garde-l-ancienne-adresse)). Le banc fait donc deux appels : le premier avec l'échec, le second sans.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void	set_fail_at(long k);
+
+/* Copie word (63 caractères au plus) par un tampon gardé d'un appel à l'autre. */
+static char	*keep_word(const char *word)
+{
+	static char	*work;                          /* survit à la fin de la fonction */
+	char		*result;
+
+	if (strlen(word) >= 64)
+		return (NULL);
+	if (!work)
+		work = malloc(64);                      /* 1re allocation */
+	if (!work)
+		return (NULL);
+	strcpy(work, word);                             /* écrit dans le tampon */
+	result = malloc(strlen(work) + 1);              /* 2e allocation */
+	if (!result)
+	{
+		free(work);
+#ifdef FIXED
+		work = NULL;                            /* oublie l'adresse libérée */
+#endif
+		return (NULL);
+	}
+	strcpy(result, work);
+	return (result);
+}
+
+int	main(int argc, char **argv)
+{
+	long	k = argc > 1 ? atoi(argv[1]) : 0;       /* allocation à faire échouer */
+	char	*first;
+	char	*second;
+
+	set_fail_at(k);
+	first = keep_word("bonjour");                   /* appel avec l'échec */
+	set_fail_at(-1);
+	second = keep_word("monde");                    /* appel suivant, sans échec */
+	printf("k=%ld : %s puis %s\n", k, first ? "succès" : "échec", second ? second : "NULL");
+	free(first);
+	free(second);
+	return (0);
+}
+```
+
+Le fichier `wrap.c` est celui de la section précédente. La [boucle `for` du shell](/?c=langages&s=bash&p=boucles) lance un processus par valeur de `k` :
+
+```bash
+gcc -g -fsanitize=address -Wl,--wrap=malloc reprise.c wrap.c -o reprise_bug
+gcc -g -fsanitize=address -Wl,--wrap=malloc -DFIXED reprise.c wrap.c -o reprise_ok
+for k in 1 2 3; do ./reprise_ok "$k"; done      # même boucle avec reprise_bug
+```
+
+| `k` | Sans remise à `NULL` | Avec `-DFIXED` |
+|---|---|---|
+| 1 : le tampon échoue | `k=1 : échec puis monde` | identique |
+| 2 : la copie échoue | `ERROR: AddressSanitizer: heap-use-after-free` au second appel | `k=2 : échec puis monde` |
+| 3 : plus aucun échec | `k=3 : succès puis monde` | identique |
+
+| Erreur de banc | Conséquence | Parade |
+|---|---|---|
+| Un seul appel par test | Le défaut n'apparaît qu'à l'appel suivant : jamais vu | Rappeler la fonction après l'échec |
+| Toutes les valeurs de `k` dans le même processus | La variable `static` garde le tampon de l'essai `k=1` : à `k=2`, une seule allocation a lieu, rien n'échoue, et le banc ne voit pas le défaut | Un processus par valeur de `k` |
 
 ## Valider l'outil de test sur l'ancien code défectueux
 
@@ -597,6 +766,6 @@ L'écart brut (80 niveaux sur 255) ferait échouer un test de comparaison alors 
 | | |
 |---|---|
 | **À retenir** | Un bug mémoire en C passe souvent inaperçu : `-fsanitize=address,undefined` (ASan : accès hors limites et utilisation après `free` ; LeakSanitizer : fuites ; UBSan : comportement indéfini) les rend visibles pour un coût d'environ ×3 en durée et ×1,2 en mémoire, contre ×14 et ×2,6 pour valgrind. Faire échouer la k-ième `malloc` (`-Wl,--wrap=malloc`) exécute les chemins d'échec qu'aucun test normal n'atteint. Un outil de test se valide en le lançant sur du code défectueux connu, et une alerte se confirme sur l'ancien code avant d'accuser le nouveau. |
-| **Outils utilisables** | `gcc`/`clang` avec `-fsanitize=address,undefined -g -fno-omit-frame-pointer` ; `UBSAN_OPTIONS=halt_on_error=1` ; `valgrind --leak-check=full` ; MSan (`clang -fsanitize=memory`) pour les valeurs non initialisées ; `ASAN_OPTIONS=hard_rss_limit_mb=N` ; `systemd-run ... -p MemoryMax=...` ; `-Wl,--wrap=malloc` ; un banc balayage exhaustif + fuzz à graine fixe + entrées conservées dans `regress/`. |
-| **Pièges à éviter** | `ulimit -v` avec ASan (le programme ne démarre pas) ; ne regarder que le code de sortie (UBSan continue, code 0) ; croire un programme « propre sous ASan » sans valeur non initialisée (ASan ne la voit pas) ; la sortie de `stdout` perdue quand LeakSanitizer termine le processus ; `LD_PRELOAD` exporté qui casse les outils lancés ensuite ; une référence qui partage le bug du code ; comparer des numéros plutôt que le contenu ; recompiler l'outil pendant une série ; lire une valeur avant l'appel qui la modifie ; ne valider un test que sur du code correct. |
-| **Bonnes pratiques** | Sanitizers en développement et en intégration continue, valgrind avant livraison ; injecter l'échec de chaque allocation (k = 1, 2, 3...) et vérifier fuite et message ; lancer l'outil de test sur l'ancien code défectueux avant de lui faire confiance ; garder chaque échec du fuzz comme test permanent ; confirmer toute alerte inattendue sur l'ancien code ; comparer le contenu et normaliser ce qui varie (luminosité) avant de comparer deux rendus. |
+| **Outils utilisables** | `gcc`/`clang` avec `-fsanitize=address,undefined -g -fno-omit-frame-pointer` ; `UBSAN_OPTIONS=halt_on_error=1` ; `valgrind --leak-check=full --error-exitcode=1` ; MSan (`clang -fsanitize=memory`) pour les valeurs non initialisées ; `ASAN_OPTIONS=hard_rss_limit_mb=N` ; `systemd-run ... -p MemoryMax=...` ; `-Wl,--wrap=malloc` ; un banc balayage exhaustif + fuzz à graine fixe + entrées conservées dans `regress/`. |
+| **Pièges à éviter** | `ulimit -v` avec ASan (le programme ne démarre pas) ; ne regarder que le code de sortie (UBSan continue, code 0) ; croire un programme « propre sous ASan » sans valeur non initialisée (ASan ne la voit pas) ; la sortie de `stdout` perdue quand LeakSanitizer termine le processus ; `LD_PRELOAD` exporté qui casse les outils lancés ensuite ; une référence qui partage le bug du code ; comparer des numéros plutôt que le contenu ; recompiler l'outil pendant une série ; lire une valeur avant l'appel qui la modifie ; ne valider un test que sur du code correct ; un seul appel après un échec d'allocation ; une variable `static` partagée par toutes les valeurs de k. |
+| **Bonnes pratiques** | Sanitizers en développement et en intégration continue, valgrind avant livraison ; injecter l'échec de chaque allocation (k = 1, 2, 3...) et vérifier fuite et message, puis rappeler la fonction ; lire un rapport valgrind jusqu'à la pile qui a libéré le bloc ; lancer l'outil de test sur l'ancien code défectueux avant de lui faire confiance ; garder chaque échec du fuzz comme test permanent ; confirmer toute alerte inattendue sur l'ancien code ; comparer le contenu et normaliser ce qui varie (luminosité) avant de comparer deux rendus. |
