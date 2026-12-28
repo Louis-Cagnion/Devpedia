@@ -1770,6 +1770,10 @@
             {
               "id": "compilation-croisee",
               "label": "Compiler pour une autre machine : la compilation croisée"
+            },
+            {
+              "id": "chaine-d-outils-et-paquets",
+              "label": "La chaîne d'outils, les paquets et les fichiers libtool"
             }
           ]
         },

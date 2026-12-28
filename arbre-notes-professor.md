@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 38/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 39/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : G9.
+Prochaine feuille prête : G10.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -61,7 +61,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] G6 builder : nouveau chapitre modules du noyau (§26, §34, §41) (sonnet/medium, 4 min)
 - [x] G7 builder : nouveau chapitre installer depuis les sources, `configure` (§15, §22, §28) (sonnet/medium, 4 min)
 - [x] G8 builder : nouveau chapitre compilation croisée (§12, §15, §21) (sonnet/medium, 5 min)
-- [ ] G9 builder : nouveau chapitre chaîne d'outils, paquets, fichiers `.la` (§20, §22, §23)
+- [x] G9 builder : nouveau chapitre chaîne d'outils, paquets, fichiers `.la` (§20, §22, §23) (sonnet/medium, 4 min)
 - [ ] G10 builder : `composants-dun-ordinateur-et-demarrage.md`, terminaux `tty`, série et USB (§36)
 
 ## H. Sécurité
