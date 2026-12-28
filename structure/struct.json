@@ -1742,6 +1742,10 @@
             {
               "id": "creer-un-systeme-d-exploitation",
               "label": "Créer un système d'exploitation, étape par étape"
+            },
+            {
+              "id": "hierarchie-des-fichiers-linux-fhs",
+              "label": "Hiérarchie des fichiers de Linux (FHS)"
             }
           ]
         },

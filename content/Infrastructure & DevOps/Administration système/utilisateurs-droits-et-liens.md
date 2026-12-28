@@ -189,7 +189,7 @@ ls -ld /bin /sbin /lib  # -d : la ligne de chaque entrée, pas son contenu
 | `/sbin/...` | `/usr/sbin/...` |
 | `/lib/...` | `/usr/lib/...` |
 
-Le rôle habituel de chaque dossier est décrit dans le manuel [`hier`](https://man7.org/linux/man-pages/man7/hier.7.html).
+Le rôle habituel de chaque dossier est décrit dans le chapitre sur la [hiérarchie des fichiers](/?c=infrastructure-devops&s=systemes-d-exploitation&p=hierarchie-des-fichiers-linux-fhs).
 
 ## Les pièges
 
