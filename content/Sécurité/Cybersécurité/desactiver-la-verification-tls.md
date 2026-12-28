@@ -17,6 +17,7 @@ Ce chapitre explique ce que la vérification contrôle, pourquoi on est tenté d
 | [Les options équivalentes](#la-meme-coupure-dans-chaque-outil) | Comment s'écrit la coupure dans chaque outil ? |
 | [Un exemple dans un framework PHP](#un-exemple-dans-un-framework-php-drupal-et-guzzle) | À quoi ressemble-t-elle dans un vrai projet ? |
 | [Les bonnes solutions](#les-bonnes-solutions) | Que faire à la place, et comment détecter l'oubli ? |
+| [Une machine sans autorités de certification](#une-machine-sans-autorites-de-certification) | Que faire quand le système n'a aucun magasin de confiance ? |
 
 ## Ce que la vérification TLS garantit
 
@@ -73,7 +74,7 @@ L'option n'est pas écrite par malveillance. Elle apparaît presque toujours au 
 | Certificat **expiré** sur un serveur de test ou interne | `certificate has expired` | Personne n'a renouvelé le certificat | Le renouvellement dépend d'un autre service, la livraison est demain |
 | Appel par une **adresse IP** ou un alias | `no alternative certificate subject name matches...` | Le certificat est établi pour un autre nom | Le bon nom n'est pas encore dans le DNS (l'annuaire qui traduit un nom en adresse) |
 | Réseau d'entreprise avec un **proxy** (un intermédiaire par lequel passent tous les appels) qui inspecte le trafic | `certificate verify failed` | Le proxy réémet ses propres certificats, que l'outil ne connaît pas (voir [la note sur le proxy TLS](/?c=infrastructure-devops&s=infrastructure&p=environnement-local-php-sql-server#note-un-proxy-d-entreprise-peut-ralentir-composer-sans-le-bloquer)) | Tous les appels échouent d'un coup |
-| Magasin de confiance trop ancien (ancien système, conteneur minimal) | `unable to get local issuer certificate` | La CA qui a signé le certificat n'est pas dans la liste | Le site marche dans le navigateur, pas dans le script |
+| Magasin de confiance trop ancien ou [absent](#une-machine-sans-autorites-de-certification) (ancien système, conteneur minimal) | `unable to get local issuer certificate` | La CA qui a signé le certificat n'est pas dans la liste | Le site marche dans le navigateur, pas dans le script |
 
 Dans chacun de ces cas, l'option qui coupe la vérification **supprime le contrôle** au lieu de **corriger la cause**. L'erreur disparaît, comme un voyant d'alerte qu'on débrancherait au lieu de réparer le moteur. Et l'option, une fois écrite, a une fâcheuse tendance à rester : elle est copiée dans un autre fichier, validée en revue sans commentaire, puis livrée. Le test qui passe en développement passe aussi en production, y compris quand il ne devrait pas.
 
@@ -574,6 +575,7 @@ Chaque outil a son nom pour la même idée. Le tableau indique aussi **jusqu'où
 | `curl` | `curl -k` ou `curl --insecure` | Un appel | `curl --cacert fichier.pem` ([manuel de curl](https://curl.se/docs/manpage.html)) |
 | Python `requests` | `requests.get(url, verify=False)` | Un appel | `verify="fichier.pem"` ([documentation de requests](https://requests.readthedocs.io/en/latest/user/advanced/#ssl-cert-verification)) |
 | Python (module `ssl`) | `contexte.check_hostname = False` puis `contexte.verify_mode = ssl.CERT_NONE` | Tous les appels qui utilisent ce contexte | `ssl.create_default_context(cafile="fichier.pem")` ([module `ssl`](https://docs.python.org/3/library/ssl.html)) |
+| Python (réglage global) | `ssl._create_default_https_context = ssl._create_unverified_context` | Les appels HTTPS de `urllib.request` faits sans contexte, dans **tout le programme** ([détail](#en-python-le-reglage-qui-coupe-tout-le-programme)) | `urlopen(adresse, context=ssl.create_default_context(cafile="fichier.pem"))` |
 | Node.js (variable) | `NODE_TLS_REJECT_UNAUTHORIZED=0` | **Tout le processus** | `NODE_EXTRA_CA_CERTS=fichier.pem` ([options de Node.js](https://nodejs.org/api/cli.html#node_extra_ca_certsfile)) |
 | Node.js (code) | `https.get({ rejectUnauthorized: false })` | Un appel (ou un agent partagé) | L'option `ca: contenu du certificat` de la même requête, lu par exemple avec `fs.readFileSync("fichier.pem")` ([module `https`](https://nodejs.org/api/https.html)) |
 | PHP, extension cURL | `CURLOPT_SSL_VERIFYPEER` à `false` et `CURLOPT_SSL_VERIFYHOST` à `0` | Un appel | `CURLOPT_CAINFO` (le fichier de CA, voir [`curl_setopt`](https://www.php.net/curl_setopt)) |
@@ -734,7 +736,7 @@ La règle générale : **corriger la cause de l'erreur, pas la supprimer**. Chaq
 | Certificat expiré | Le **renouveler**, et surtout **automatiser** le renouvellement : [Let's Encrypt](https://letsencrypt.org/docs/) délivre gratuitement des certificats de CA reconnue, renouvelables par un programme grâce au protocole **ACME** (un échange standardisé entre le serveur et la CA) |
 | Nom qui ne correspond pas | Appeler le serveur **par le nom du certificat**, ou faire établir un certificat qui contient le nom réellement utilisé (le SAN) |
 | Proxy d'entreprise qui réémet les certificats | Ajouter la **CA du proxy** (fournie par l'équipe informatique) au magasin de confiance de l'outil, au lieu de tout couper. Avec `NODE_EXTRA_CA_CERTS`, elle s'ajoute ; avec `--cacert` ou `verify=`, le fichier remplace la liste (voir [ajouter ou remplacer](#ajouter-ou-remplacer-ce-que-fait-chaque-option-de-confiance)) : il faut alors y recopier aussi les CA publiques |
-| Magasin de confiance trop ancien | Mettre à jour le paquet des CA du système ou de l'image du conteneur |
+| Magasin de confiance trop ancien | Mettre à jour le paquet des CA du système ou de l'image du conteneur ; s'il n'y en a aucun, [installer le magasin](#une-machine-sans-autorites-de-certification) |
 | Appel vers un partenaire qui présente un certificat fixe connu | **Épingler** son empreinte, en plus de la vérification normale |
 
 ### Épingler : ce que ça apporte et ce que ça coûte
@@ -795,6 +797,68 @@ Les six motifs coupés sont trouvés ; le fichier correct (`verify=True`) ne l'e
 
 Enfin, trois indices d'exécution à ne pas ignorer : l'`InsecureRequestWarning` de Python, l'avertissement de Node.js sur `NODE_TLS_REJECT_UNAUTHORIZED`, et tout programme qui accepte un certificat qu'un navigateur, lui, refuserait.
 
+## Une machine sans autorités de certification
+
+Un système minimal ou construit à la main (un conteneur réduit, un [Linux assemblé paquet par paquet](/?c=infrastructure-devops&s=systemes-d-exploitation&p=chaine-d-outils-et-paquets)) peut n'avoir aucun magasin de confiance. Tous les téléchargements en `https` échouent alors, même vers des sites irréprochables : Python affiche `CERTIFICATE_VERIFY_FAILED` avec `unable to get local issuer certificate`. Le serveur n'est pas en cause : le client n'a aucune CA à laquelle rattacher son certificat.
+
+Sur Debian et Ubuntu, le magasin existe déjà : la commande [`update-ca-certificates`](https://manpages.debian.org/stable/ca-certificates/update-ca-certificates.8.en.html) le fabrique dans `/etc/ssl/certs/`. Sur un système construit à la main, on l'installe soi-même.
+
+### Installer le magasin de confiance
+
+L'exemple suit [BLFS](https://www.linuxfromscratch.org/blfs/view/stable/postlfs/make-ca.html) (*Beyond Linux From Scratch*), un livre qui fait installer des logiciels depuis leurs [sources](/?c=infrastructure-devops&s=systemes-d-exploitation&p=installer-un-programme-depuis-les-sources). La liste des CA utilisée est celle de **Mozilla**, la fondation qui développe le navigateur Firefox.
+
+| Ordre | Paquet | Rôle |
+|---|---|---|
+| 1 | `libtasn1` | Bibliothèque qui lit le format **ASN.1**, la notation dans laquelle les certificats sont écrits |
+| 2 | `p11-kit` | Gère le magasin de confiance (commande `trust`) ; il s'appuie sur `libtasn1` et appelle `make-ca` |
+| 3 | `make-ca` | Télécharge la liste de Mozilla et fabrique les magasins |
+| 4 | `libpsl`, puis `curl` | Le client HTTPS, et la [bibliothèque qu'il recommande](/?c=git&p=remotes#https-demande-un-git-construit-avec-curl) |
+
+```bash
+# à lancer en administrateur (root) ; -g (get) : télécharge la liste de Mozilla,
+# puis fabrique les magasins, dont /etc/pki/tls/certs/ca-bundle.crt
+make-ca -g
+```
+
+Ces premières archives se téléchargent avant que le HTTPS soit vérifiable : on contrôle chacune avec une [empreinte publiée par une autre source](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#d-ou-vient-la-reference) (BLFS donne une somme MD5 sur la page de chaque paquet).
+
+### Prouver que le HTTPS est vérifié
+
+```bash
+# -f : échoue si le serveur répond par une erreur ; -s : silencieux ; -S : montre les erreurs
+# -o /dev/null : jette la page reçue
+curl -fsS -o /dev/null https://curl.se/
+echo $?   # 0 : la connexion a réussi, vérification comprise
+# interroge un dépôt distant sans rien copier : affiche l'identifiant de son dernier commit
+git ls-remote https://github.com/git/git HEAD
+```
+
+Aucune des deux commandes ne porte d'option qui coupe la vérification : leur réussite prouve que le magasin est trouvé et utilisé. `git ls-remote` demande un Git [construit avec cURL](/?c=git&p=remotes#https-demande-un-git-construit-avec-curl).
+
+### En Python, le réglage qui coupe tout le programme
+
+Pour télécharger quand même sur une telle machine, on rencontre cette ligne :
+
+```python
+# ssl : le module TLS ; urllib.request : un client HTTP fourni avec Python
+import ssl
+import urllib.request
+
+# DANGEREUX : à partir d'ici, les appels HTTPS faits sans contexte ne vérifient plus rien
+ssl._create_default_https_context = ssl._create_unverified_context
+# télécharge l'adresse (fictive) et enregistre le fichier sous le nom archive.tar.gz
+urllib.request.urlretrieve("https://example.org/archive.tar.gz", "archive.tar.gz")
+```
+
+| Point | Ce qu'il faut savoir |
+|---|---|
+| Effet | Remplace la fonction qui prépare la vérification par défaut : un **contexte** (l'ensemble des réglages TLS d'une connexion) qui ne contrôle ni la chaîne ni le nom. Ce remplacement est décrit par la [PEP 476](https://peps.python.org/pep-0476/) (une **PEP** est une proposition d'évolution de Python) |
+| Le `_` initial | Par [convention](https://peps.python.org/pep-0008/), il marque un nom à usage interne : Python ne garantit pas qu'il reste en place |
+| Risque | On ne sait plus si le serveur qui répond est le bon |
+| Compensation | Comparer le fichier reçu à une [somme de contrôle prise à une autre source](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#d-ou-vient-la-reference), puis installer le magasin et retirer la ligne |
+
+La recherche `grep` de la section précédente ne trouve pas cette écriture : y ajouter le motif `_create_unverified_context`.
+
 ## Les pièges
 
 | Piège | Pourquoi c'est un problème | À faire |
@@ -809,6 +873,7 @@ Enfin, trois indices d'exécution à ne pas ignorer : l'`InsecureRequestWarning`
 | Croire qu'un certificat auto-signé chiffre moins bien | Le chiffrement est le même ; seule la preuve d'identité manque | Donner ce certificat en confiance au client concerné |
 | Appels de serveur à serveur sans humain pour voir une alerte | Aucun avertissement visible, personne ne renonce | Refuser en production toute configuration à vérification coupée |
 | Ne pas renouveler le jeton qui a transité par une connexion non vérifiée | Un jeton déjà lu par un tiers reste valable | Le renouveler après avoir corrigé la connexion |
+| Couper la vérification parce que la machine n'a aucune CA | Tout ce qui est téléchargé peut avoir été remplacé | Installer le magasin de confiance ; en attendant, contrôler chaque fichier par une empreinte d'une autre source |
 
 ## Bonnes pratiques
 
@@ -828,6 +893,6 @@ Enfin, trois indices d'exécution à ne pas ignorer : l'`InsecureRequestWarning`
 
 | | |
 |---|---|
-| **À retenir** | TLS apporte la confidentialité, l'intégrité **et** la preuve de l'identité du serveur ; seule la vérification du certificat (chaîne vers une CA de confiance, nom, dates) apporte la dernière. `curl -k`, `verify=False`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, `verify => FALSE` ne coupent pas le chiffrement mais cette preuve : un tiers placé entre le client et le serveur (DNS corrompu, Wi-Fi, proxy) présente son propre certificat, et lit ou modifie tout, sans que le client voie rien. Le laboratoire l'a montré : un second serveur au certificat différent a lu un jeton envoyé par le client à vérification coupée, et a été refusé par le client qui connaissait le bon certificat. La bonne réponse corrige la cause : donner le certificat de confiance (`--cacert`, `verify="fichier.pem"`, `NODE_EXTRA_CA_CERTS`), renouveler et automatiser (Let's Encrypt), corriger le nom, ajouter la CA du proxy, épingler une clé. |
+| **À retenir** | TLS apporte la confidentialité, l'intégrité **et** la preuve de l'identité du serveur ; seule la vérification du certificat (chaîne vers une CA de confiance, nom, dates) apporte la dernière. `curl -k`, `verify=False`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, `verify => FALSE` ne coupent pas le chiffrement mais cette preuve : un tiers placé entre le client et le serveur (DNS corrompu, Wi-Fi, proxy) présente son propre certificat, et lit ou modifie tout, sans que le client voie rien. Le laboratoire l'a montré : un second serveur au certificat différent a lu un jeton envoyé par le client à vérification coupée, et a été refusé par le client qui connaissait le bon certificat. La bonne réponse corrige la cause : donner le certificat de confiance (`--cacert`, `verify="fichier.pem"`, `NODE_EXTRA_CA_CERTS`), renouveler et automatiser (Let's Encrypt), corriger le nom, ajouter la CA du proxy, installer le magasin de confiance d'un système qui n'en a pas, épingler une clé. |
 | **Pièges à éviter** | « C'est seulement du développement » ; une variable d'environnement ou une configuration commune qui coupe tout le processus ou tout le site ; faire taire l'avertissement ; ne couper que le contrôle du nom ; épingler sans empreinte de secours ; ne pas renouveler un jeton qui a transité par une connexion non vérifiée. |
 | **Bonnes pratiques** | Vérification active par défaut et lue dans la configuration ; certificat ou CA donnés au client plutôt que tout couper ; renouvellement automatique des certificats ; refus de démarrer en production si la vérification est coupée ; recherche des motifs de coupure en revue de code et par analyse statique ; avertissements du langage laissés visibles. |

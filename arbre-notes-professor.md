@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 40/55)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 41/55)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : H2.
+Prochaine feuille prête : J1.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -66,7 +66,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 
 ## H. Sécurité
 - [x] H1 builder : nouveau chapitre intégrité d'un fichier (§12, §28) (sonnet/medium, 1 min)
-- [ ] H2 builder : certificats, `desactiver-la-verification-tls.md`, cURL et Git (§28, §32)
+- [x] H2 builder : certificats, `desactiver-la-verification-tls.md`, cURL et Git (§28, §32) (sonnet/medium, 3 min)
 
 ## I. Données, mathématiques, algorithmes
 - [x] I1 builder : nouveau chapitre binaire et hexadécimal (§37) (sonnet/medium, 1 min)

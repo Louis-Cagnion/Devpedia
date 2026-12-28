@@ -66,6 +66,20 @@ git clone https://exemple.com/projet.git
 
 `git clone` configure automatiquement `origin` pour pointer vers l'adresse clonée : c'est pour ça qu'un simple `git pull`/`git push` fonctionne immédiatement après un clone, sans configuration manuelle.
 
+## HTTPS demande un Git construit avec cURL
+
+Git délègue les adresses `http://` et `https://` à un programme à part, `git-remote-https`. Ce programme s'appuie sur [cURL](https://curl.se/), un outil et sa bibliothèque (du code réutilisable) qui parlent HTTP. Il n'existe que si Git a été [compilé](/?c=langages&s=c&p=compilation) avec cURL : le [livre BLFS](https://www.linuxfromscratch.org/blfs/view/stable/general/git.html), qui fait installer des logiciels depuis leurs sources, le dit nécessaire pour `http`, `https`, `ftp` et `ftps`.
+
+Cela ne concerne que qui construit ses logiciels [depuis les sources](/?c=infrastructure-devops&s=systemes-d-exploitation&p=installer-un-programme-depuis-les-sources). L'ordre compte : installer cURL après coup ne change rien à un Git déjà construit.
+
+| Ordre | À installer | Pourquoi |
+|---|---|---|
+| 1 | `libpsl` | Recommandée par cURL : elle lit la **liste des suffixes publics** (`.fr`, `.co.uk` : les terminaisons sous lesquelles chacun réserve un nom). Elle sert à la sécurité des **cookies** (petites données qu'un site fait garder au client), pour qu'un site n'en pose pas un valable pour tout un suffixe |
+| 2 | cURL | Le client HTTP et HTTPS |
+| 3 | Git | Construit alors avec `git-remote-https` |
+
+Le HTTPS demande aussi la liste des autorités de certification du système : voir [une machine sans autorités de certification](/?c=securite&s=cybersecurite&p=desactiver-la-verification-tls#une-machine-sans-autorites-de-certification).
+
 ## Sauvegarder ou transférer un dépôt sans serveur : `git bundle`
 
 `git bundle` empaquette tout ou partie d'un dépôt (commits, branches, tags) dans un unique fichier binaire, sans avoir besoin d'un serveur remote :
