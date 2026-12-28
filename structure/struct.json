@@ -1750,6 +1750,10 @@
             {
               "id": "peripheriques-udev-et-debugfs",
               "label": "Périphériques sous Linux : /dev, udev et debugfs"
+            },
+            {
+              "id": "demarrage-des-services-system-v-et-systemd",
+              "label": "System V et systemd : démarrer et gérer les services (28/12/2026)"
             }
           ]
         },
