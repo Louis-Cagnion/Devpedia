@@ -70,6 +70,130 @@ Un programme peut alors lire directement `temperature` ou `conditions`, sans avo
 >
 > **Bonne pratique :** distinguer explicitement, dans le code qui appelle une API, l'absence de réponse (timeout) du refus explicite de la requête (code d'erreur) ; les deux appellent des réactions différentes (réessayer, ou corriger la requête).
 
+## Le même contrat qu'une API en C
+
+Une API n'est pas réservée au web. Une **bibliothèque** (un ensemble de fonctions déjà écrites, réutilisables par d'autres programmes) a elle aussi une API : ce que l'on peut appeler, et comment. Une **fonction** est un morceau de programme que l'on appelle par son nom, avec des valeurs d'entrée (les arguments), et qui rend un résultat.
+
+Le contrat est le même des deux côtés, seul le canal change. Ici une fonction `triple`, qui multiplie un nombre par 3 :
+
+| Contrat | [API en C](/?c=langages&s=c&p=api-abi-et-lecture-d-un-binaire) | API web |
+|---|---|---|
+| Canal | appel de fonction, dans le même programme en cours d'exécution | requête HTTP, à travers le réseau |
+| Nom | `triple` | le chemin `/triple` |
+| Argument | `triple(14)` | `GET /triple?n=14` |
+| Résultat | la valeur `42` | `{"resultat": 42}` en JSON, statut `200` |
+| Cas d'erreur | une valeur ou un signal convenu | statut `400` (requête mal formée), avec un message |
+
+Ce qui suit le `?` dans l'adresse est un **paramètre** : un nom et une valeur (`n=14`).
+
+Voici ce serveur en Python, avec son module [`http.server`](https://docs.python.org/3/library/http.server.html), dans un fichier `serveur.py` :
+
+```python
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
+
+
+def triple(n):
+    """La fonction que l'API met à disposition."""
+    return 3 * n
+
+
+class Api(BaseHTTPRequestHandler):
+    def do_GET(self):                                # appelée à chaque requête GET
+        adresse = urlparse(self.path)                # sépare le chemin des paramètres
+        n = parse_qs(adresse.query).get("n", [""])[0]
+        if adresse.path != "/triple":
+            self.repondre(404, {"erreur": "chemin inconnu"})
+        elif not n.isdecimal():
+            self.repondre(400, {"erreur": "n doit être un nombre entier positif"})
+        else:
+            self.repondre(200, {"resultat": triple(int(n))})
+
+    def repondre(self, statut, donnees):
+        self.send_response(statut)                   # le code de statut
+        self.send_header("Content-Type", "application/json")   # le format du corps
+        self.end_headers()                           # fin des en-têtes
+        texte = json.dumps(donnees, ensure_ascii=False) + "\n"
+        self.wfile.write(texte.encode())             # le corps de la réponse
+
+
+# écoute cette machine seulement, sur le port 8000
+HTTPServer(("127.0.0.1", 8000), Api).serve_forever()
+```
+
+Un **en-tête** est une ligne d'information placée avant le contenu de la réponse (le **corps**). On lance `python3 serveur.py`, puis, dans un second terminal, on interroge le serveur avec [`curl`](https://curl.se), un outil qui envoie des requêtes depuis la ligne de commande :
+
+```bash
+curl -i 'http://127.0.0.1:8000/triple?n=14'   # -i : affiche aussi statut et en-têtes
+curl -i 'http://127.0.0.1:8000/triple'        # sans paramètre : statut 400
+```
+
+La première réponse est la suivante (les lignes `Server` et `Date` varient) :
+
+```text
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.12.3
+Date: Mon, 28 Dec 2026 08:49:20 GMT
+Content-Type: application/json
+
+{"resultat": 42}
+```
+
+### Où lire le contrat
+
+| API | Documentation |
+|---|---|
+| Fonction C, par exemple `atoi` | la page de manuel `man 3 atoi` et le [fichier d'en-tête](/?c=langages&s=c&p=headers) `.h` |
+| API web | le site de son fournisseur, un fichier [OpenAPI](/?c=ia&s=nlp-llm&p=openapi) (description lisible par un programme), parfois l'adresse racine de l'API |
+
+### Deux API l'une sur l'autre
+
+[libcurl](https://curl.se/libcurl/) est la bibliothèque C sur laquelle repose `curl`. Un programme C appelle son API (`curl_easy_init`, `curl_easy_setopt`, `curl_easy_perform`), et libcurl appelle à son tour l'API web du serveur. Voici `client.c` :
+
+```c
+#include <curl/curl.h>   /* l'API C de libcurl */
+#include <stdio.h>       /* pour printf */
+
+int main(void)
+{
+    CURL *requete = curl_easy_init();                 /* prépare une requête */
+    long statut = 0;
+
+    if (requete == NULL)                              /* préparation impossible */
+        return 1;
+    curl_easy_setopt(requete, CURLOPT_URL, "http://127.0.0.1:8000/triple?n=14");
+    CURLcode resultat = curl_easy_perform(requete);   /* envoie ; affiche le corps */
+    if (resultat == CURLE_OK)                         /* une réponse est arrivée */
+    {
+        curl_easy_getinfo(requete, CURLINFO_RESPONSE_CODE, &statut);
+        printf("statut HTTP : %ld\n", statut);
+    }
+    else                                              /* aucune réponse */
+        printf("pas de réponse : %s\n", curl_easy_strerror(resultat));
+    curl_easy_cleanup(requete);                       /* libère la requête */
+    return resultat == CURLE_OK ? 0 : 1;
+}
+```
+
+La compilation demande les fichiers de développement de libcurl (paquet `libcurl4-openssl-dev` sous Ubuntu). L'option `-lcurl` relie le programme à la [bibliothèque partagée](/?c=langages&s=c&p=bibliotheques) `libcurl.so`.
+
+```bash
+gcc -Wall -Wextra client.c -o client -lcurl   # compile et relie à libcurl
+./client                                      # le serveur doit tourner
+```
+
+```text
+{"resultat": 42}
+statut HTTP : 200
+```
+
+Serveur arrêté, le même programme affiche `pas de réponse : Couldn't connect to server`.
+
+### Casser le contrat
+
+Si le serveur renomme le champ `resultat` en `valeur`, il répond toujours `200`, mais un client qui lit `resultat` échoue : en Python, avec `KeyError: 'resultat'`. C'est l'équivalent web d'une rupture d'[ABI](/?c=langages&s=c&p=bibliotheques#api-et-abi-ce-qui-peut-casser-a-la-mise-a-jour) (le contrat entre programmes déjà compilés) : ceux qui dépendaient de l'ancienne forme ne fonctionnent plus. La protection d'une API web contre les abus est traitée dans [la sécurité des API](/?c=securite&s=cybersecurite&p=securite-api-web).
+
 ## Router une requête vers la bonne règle : la correspondance de préfixe le plus long
 
 Un serveur web configure souvent plusieurs règles selon le chemin de la requête (`/`, `/api`, `/uploads`...) pour une même adresse. Pour choisir laquelle s'applique à une requête donnée, le serveur compare son chemin au début de chaque règle configurée, et retient celle dont le préfixe correspondant est le **plus long** :
@@ -90,7 +214,7 @@ Cette **correspondance de préfixe le plus long** (*longest prefix match*) est l
 
 | | |
 |---|---|
-| **À retenir** | HTTP est le protocole le plus courant pour échanger des données entre un client et un serveur. Une requête précise une méthode (`GET`/`POST`/`PUT`/`DELETE`) ; une réponse porte toujours un code de statut. Une API est un serveur pensé pour être utilisé par un programme plutôt qu'un humain. |
+| **À retenir** | HTTP est le protocole le plus courant pour échanger des données entre un client et un serveur. Une requête précise une méthode (`GET`/`POST`/`PUT`/`DELETE`) ; une réponse porte toujours un code de statut. Une API est un serveur pensé pour être utilisé par un programme plutôt qu'un humain ; comme celle d'une bibliothèque C, c'est un contrat (nom, arguments, résultat, erreurs). |
 | **Outils utilisables** | Un navigateur (pour un `GET` simple), ou un outil dédié ([`curl`](https://curl.se), [Postman](https://www.postman.com), une bibliothèque HTTP dans le langage de son choix) pour construire une requête complète. La correspondance de préfixe le plus long pour router une requête vers la bonne règle configurée. |
-| **Pièges à éviter** | Utiliser `GET` pour une action qui modifie une donnée. Ignorer le code de statut d'une réponse. Confondre une absence de réponse et une réponse d'erreur explicite. |
+| **Pièges à éviter** | Utiliser `GET` pour une action qui modifie une donnée. Ignorer le code de statut d'une réponse. Confondre une absence de réponse et une réponse d'erreur explicite. Renommer un champ d'une réponse sans prévenir les clients. |
 | **Bonnes pratiques** | Réserver `GET` à la lecture seule. Vérifier systématiquement le code de statut avant d'utiliser le contenu d'une réponse. Traiter explicitement les cas d'erreur, pas seulement le cas de succès. |

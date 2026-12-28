@@ -74,6 +74,37 @@ Le fichier **hosts** du système associe manuellement un nom de domaine à une a
 
 Une fois cette ligne ajoutée, `http://mondomaine.local:8000` désigne le serveur local, exactement comme `http://127.0.0.1:8000`, mais sous un nom stable et lisible.
 
+Une ligne contient l'adresse, puis un ou plusieurs noms, séparés par des espaces ; un `#` commence un commentaire. Le **DNS** (*Domain Name System*) est l'annuaire réseau qui traduit d'ordinaire un nom en adresse. Sous Linux, c'est le fichier `/etc/nsswitch.conf` qui fixe l'ordre des sources consultées :
+
+```text
+hosts:          files mdns4_minimal [NOTFOUND=return] dns
+```
+
+| Mot de la ligne | Signification |
+|---|---|
+| `files` | d'abord le fichier `/etc/hosts` |
+| `mdns4_minimal` | puis la recherche sur le réseau local, réservée aux noms en `.local` |
+| `[NOTFOUND=return]` | si cette recherche ne trouve pas le nom, on s'arrête là |
+| `dns` | enfin les serveurs DNS |
+
+Cette ligne, relevée sur une installation d'Ubuntu, peut différer ailleurs. Puisque `files` vient en premier, un nom écrit dans `/etc/hosts` l'emporte sur le DNS. La commande `getent` interroge les sources dans cet ordre :
+
+```bash
+getent hosts localhost   # affiche l'adresse trouvée pour ce nom, puis le nom
+```
+
+Pour ajouter une ligne sous Linux, la redirection habituelle échoue, même avec `sudo` (qui exécute une commande avec les droits de l'administrateur) :
+
+```bash
+# refusé : le shell ouvre /etc/hosts avec vos droits, avant de lancer sudo
+sudo echo "127.0.0.1 mondomaine.local" >> /etc/hosts
+
+# accepté : tee, lancé par sudo, ouvre lui-même le fichier ; -a ajoute à la fin
+echo "127.0.0.1 mondomaine.local" | sudo tee -a /etc/hosts
+```
+
+[`tee`](/?c=langages&s=bash&p=redirections-et-pipes#tee-rediriger-tout-en-gardant-un-affichage) recopie ce qu'il reçoit à l'écran et dans le fichier donné. Sans `-a`, il **remplacerait** tout le contenu de `/etc/hosts`.
+
 > **Piège :** ce fichier n'est modifiable qu'avec des droits administrateur (accès refusé sinon, même pour un outil qui tente de l'éditer automatiquement). Sous Windows, ouvrir l'éditeur de texte lui-même en tant qu'administrateur avant d'y accéder.
 
 ## Pourquoi un hostname stable compte : le `redirect_uri` OAuth

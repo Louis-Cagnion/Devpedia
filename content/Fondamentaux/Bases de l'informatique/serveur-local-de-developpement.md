@@ -51,6 +51,61 @@ Une fois lancé, le terminal affiche une adresse (souvent `http://localhost:8000
 
 > **Approfondir :** `localhost` et `127.0.0.1` désignent tous les deux "cette machine elle-même" ; le numéro après `:` (le **port**) distingue plusieurs serveurs qui tourneraient en même temps sur la même machine.
 
+## Quelle adresse écoute le serveur
+
+Un serveur **écoute** une adresse de la machine : seules les demandes qui arrivent par elle sont reçues. `127.0.0.1` n'est joignable que depuis la machine elle-même ; `0.0.0.0` désigne toutes ses adresses, donc aussi celles que voient les autres machines du réseau.
+
+`python3 -m http.server`, sans autre précision, écoute **toutes** les adresses. Sur un réseau partagé, on le limite à sa machine :
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1   # --bind : l'adresse écoutée
+```
+
+Dans un [conteneur Docker](/?c=infrastructure-devops&s=docker&p=concepts-de-base) (un programme isolé, avec son propre réseau), c'est l'inverse : un serveur qui n'écoute que `127.0.0.1` ne répond pas sur le port publié vers la machine. Il doit écouter `0.0.0.0`.
+
+## Quel dossier le serveur montre
+
+Une adresse se découpe en quatre morceaux : dans `http://127.0.0.1:8000/pages/a.html`, on lit le **protocole** (`http`, la langue du dialogue), la **machine** (`127.0.0.1`), le **port** (`8000`) et le **chemin** (`/pages/a.html`). Le serveur suit le chemin à partir de son **dossier racine**, celui qu'il a reçu au lancement (à défaut, le dossier courant du terminal).
+
+```bash
+python3 -m http.server 8000 --directory pages   # sert le dossier pages
+php -S localhost:8000 -t pages                  # même idée avec PHP, option -t
+```
+
+| Situation | `python3 -m http.server` | `php -S` avec `-t` |
+|---|---|---|
+| `/` avec un `index.html` dans le dossier | affiche ce fichier | affiche ce fichier (ou `index.php`) |
+| `/` sans fichier d'index | page `Directory listing for /` : la liste des fichiers | `404`, `The requested resource / was not found on this server.` |
+| Le dossier donné n'existe pas | démarre, puis répond `404 File not found` | refuse de démarrer : `Directory absent does not exist.` (pour un dossier `absent`) |
+
+`-t` attend un **dossier** : lui donner un fichier arrête PHP au lancement avec `outil.php is not a directory.`.
+
+Le nombre `404` est le [code de statut](/?c=infrastructure-devops&s=infrastructure&p=api-et-http) qui signifie « introuvable ». Une ligne de ce genre est normale dans le terminal du serveur : le navigateur demande de lui-même `/favicon.ico`, la petite icône de l'onglet, même si la page n'en parle pas.
+
+```text
+127.0.0.1 - - [28/Dec/2026 09:48:33] "GET /favicon.ico HTTP/1.1" 404 -
+```
+
+Ces serveurs sont des outils de développement. La [documentation de Python](https://docs.python.org/3/library/http.server.html) déconseille `http.server` en production, c'est-à-dire pour un site ouvert au public.
+
+## Mémoire de la page ou cache du navigateur
+
+Un jeu écrit en [JavaScript](/?c=langages&s=javascript&p=dom-et-evenements) garde son score et la position de ses personnages dans des variables. Ces variables vivent dans la **mémoire de la page** et disparaissent à chaque rechargement. On peut le constater dans la console du navigateur (l'onglet de ses outils de développement où l'on tape du JavaScript) :
+
+```js
+window.test = 42;   // crée une variable dans la page
+window.test;        // 42
+// recharger la page (F5), puis :
+window.test;        // undefined : la variable a disparu avec l'ancienne page
+```
+
+| | Mémoire de la page | Cache du navigateur |
+|---|---|---|
+| Contient | l'état du programme en cours (variables) | des copies de fichiers téléchargés (script, feuille de style) |
+| Après un rechargement | vide | peut être conservé |
+
+> **Piège :** appeler « cache » l'état d'un programme en cours. Pour garder un état après un rechargement, il faut l'écrire dans un endroit qui survit : sur un serveur, ou dans le [stockage du navigateur](/?c=langages&s=javascript&p=dom-et-evenements#stockage-persistant-dans-le-navigateur-sessionstorage-et-localstorage).
+
 ## Rechargement automatique ou manuel
 
 Certains outils (Live Server) rechargent la page automatiquement à chaque fichier modifié et enregistré ; d'autres (`http.server`, `php -S`) ne le font jamais, il faut recharger soi-même (`F5`).
@@ -69,7 +124,7 @@ Certains outils (Live Server) rechargent la page automatiquement à chaque fichi
 
 | | |
 |---|---|
-| **À retenir** | Un fichier ouvert en `file://` n'a pas accès à `fetch`, aux modules JS, ni au rechargement automatique : un **serveur local** lève ces restrictions en servant les fichiers comme le ferait un vrai serveur, mais accessible uniquement depuis sa propre machine (`localhost`). |
+| **À retenir** | Un fichier ouvert en `file://` n'a pas accès à `fetch`, aux modules JS, ni au rechargement automatique : un **serveur local** lève ces restrictions en servant les fichiers comme le ferait un vrai serveur. Limité à `127.0.0.1` (`localhost`), il n'est accessible que depuis sa propre machine ; `python3 -m http.server` écoute toutes les adresses tant qu'on ne précise pas `--bind 127.0.0.1`. |
 | **Outils utilisables** | `python3 -m http.server`, `npx serve`, `php -S`, l'extension Live Server de VS Code. |
 | **Pièges à éviter** | Chercher un bug de code face à une erreur CORS/`Failed to fetch` alors que la page tourne en `file://`. Utiliser un outil à rechargement automatique pour un test sensible au temps (audio, animation) : le rechargement peut l'interrompre en plein milieu. Croire qu'un F5, voire un rechargement complet, vide toujours le cache du navigateur. |
 | **Bonnes pratiques** | Toujours tester depuis un serveur local dès que la page charge un autre fichier. Choisir un outil sans rechargement automatique pour un test sensible au temps. Si une modification ne se voit toujours pas, changer le port du serveur local (cache vide d'office) plutôt que de s'acharner à vider le cache existant. |
