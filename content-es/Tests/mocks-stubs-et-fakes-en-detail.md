@@ -77,6 +77,25 @@ Buen equilibrio:
 
 ---
 
+## Lo que una respuesta falsa nunca verifica
+
+Un test double responde lo que la prueba le ha dictado. Tomemos una función que consulta una **API** (un servidor que responde a programas, véase [API y HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http)): dos errores se le escapan.
+
+| Error invisible | Ejemplo |
+|---|---|
+| Un ajuste desconocido en la petición | el código envía `tamno=2` en lugar de `tamano=2` en la dirección; un servidor que solo lee los ajustes que conoce lo ignora, sin señalar ningún error |
+| La forma real de la respuesta | la prueba fabrica `{"libros": [...]}` mientras que el servidor envía `{"resultados": [...]}` |
+
+Tres formas de responder a la función, de la más rápida a la más fiel:
+
+| Forma | Lo que verifica además | Lo que se le escapa |
+|---|---|---|
+| **Función falsa** (véase [reemplazar `urlopen` en Python](/?c=tests&p=unittest-en-python)) | la lógica del código, sin red | el envío real de la petición, el comportamiento del servidor |
+| **Servidor local** (un servidor falso escrito para la prueba, lanzado en la propia máquina) | la petición sale de verdad y la respuesta se lee de verdad | el comportamiento del servidor real: el falso responde lo que se le ha enseñado |
+| **Llamada real** (al servidor real) | la forma real de la respuesta | lenta, depende de la red, puede modificar datos reales; un ajuste ignorado solo se ve si se controla el resultado |
+
+> **Buena práctica:** mantener pruebas rápidas con una función falsa, y verificar al menos una vez con una llamada real que los ajustes tienen efecto y que la respuesta tiene la forma supuesta.
+
 ## 📋 Resumen
 
 | | |

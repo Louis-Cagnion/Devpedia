@@ -113,6 +113,21 @@ Gana el selector más específico, independientemente del orden de escritura en 
 
 A especificidad estrictamente igual, gana la regla declarada **en último lugar** en el archivo (o en el último archivo cargado).
 
+Lo que cuenta es el orden **en la hoja de estilos**, nunca el orden de las clases en el atributo `class` de la etiqueta. Una clase sin ninguna regla no aplica nada: el elemento conserva el estilo que le dan sus otras clases.
+
+```html
+<p class="mensaje error">A</p>    <!-- rojo -->
+<p class="error mensaje">B</p>    <!-- rojo también: el orden aquí no cuenta -->
+<p class="mensaje alerta">C</p>   <!-- negro: ninguna regla apunta a "alerta" -->
+```
+
+```css
+.mensaje { color: black; }   /* color de base */
+.error { color: red; }       /* misma especificidad, escrita después: gana */
+```
+
+Un color que no cambia suele venir de ahí: la regla lleva un nombre distinto del de la clase puesta en el elemento.
+
 ## La herencia: algunas propiedades se transmiten, otras no
 
 ```css
@@ -125,13 +140,26 @@ body {
 
 Las propiedades relacionadas con el **texto** (`color`, `font-family`, `font-size`, `line-height`...) suelen heredarse por defecto; las propiedades relacionadas con la **caja** (`border`, `margin`, `padding`, `background`...) nunca se heredan: es un mecanismo distinto de la cascada, aunque interactúa con ella (una regla heredada tiene la especificidad más baja posible, fácilmente sobrescrita por cualquier regla aplicada directamente al elemento).
 
----
+## Las trampas
 
-## 📋 Resumen
+| Trampa | Por qué es un problema | Qué hacer |
+|---|---|---|
+| Abusar de `!important` | Cortocircuita toda la cascada y dificulta sobrescribir el estilo | Reservarlo para casos excepcionales |
+| Olvidar `.trim()` tras `getPropertyValue()` | La cadena devuelta conserva sus espacios originales | Llamar a `.trim()` |
+| Contar con el orden de las clases en el atributo `class` | Solo cuenta el orden de las reglas en la hoja | Escribir después la regla prioritaria |
+| Escribir una regla cuyo nombre difiere del de la clase puesta | Ningún error, ningún efecto | Comparar los dos nombres |
+
+## Buenas prácticas
+
+| Buena práctica | Por qué |
+|---|---|
+| Reservar `!important` para casos excepcionales (sobrescribir un estilo de terceros que no se controla) | La cascada sigue siendo previsible |
+| Definir los colores y espaciados recurrentes como variables en `:root` | Un solo valor que cambiar |
+| Leer esas variables en JavaScript en lugar de duplicar los colores a mano | Un renderizado Canvas/SVG sigue sincronizado con la hoja de estilos |
+
+## Lo que hay que recordar
 
 | | |
 |---|---|
-| **Para recordar** | Las variables CSS (`--nombre`, leídas mediante `var()`) evitan repetir un valor. Ante un conflicto entre reglas, la cascada decide en este orden: `!important` > especificidad > orden de escritura. La herencia (texto sí, caja no) es un mecanismo distinto que interactúa con la cascada. |
+| **Para recordar** | Las variables CSS (`--nombre`, leídas mediante `var()`) evitan repetir un valor. Ante un conflicto entre reglas, la cascada decide en este orden: `!important` > especificidad > orden de escritura en la hoja de estilos (gana la última). La herencia (texto sí, caja no) es un mecanismo distinto que interactúa con la cascada. |
 | **Herramientas utilizables** | `:root` para variables globales, `var(--nombre, valor-de-respaldo)`, `color-mix(in srgb, ...)` para derivar una variante de color, `elemento.style.setProperty()` para modificarlas en JavaScript, `getComputedStyle().getPropertyValue()` para leerlas. |
-| **Trampas a evitar** | Abusar de `!important`: cortocircuita toda la cascada y dificulta sobrescribir el estilo después. Olvidar `.trim()` tras `getPropertyValue()`: la cadena devuelta conserva sus espacios originales. |
-| **Buenas prácticas** | Reservar `!important` para casos excepcionales (sobrescribir un estilo de terceros que no se controla); definir los colores/espaciados recurrentes como variables en `:root` en lugar de repetirlos; leer esas variables desde JS en lugar de duplicar los colores a mano, para que un renderizado Canvas/SVG siga sincronizado con la hoja de estilos. |
