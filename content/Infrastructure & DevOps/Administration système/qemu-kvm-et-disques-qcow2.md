@@ -464,6 +464,121 @@ La séquence sûre :
 
 Pour un snapshot de machine allumée avec `savevm`, la question ne se pose pas dans les mêmes termes : l'état de la RAM est sauvegardé avec le disque, et `loadvm` rend la machine telle quelle, caches compris (les copies temporaires gardées en mémoire).
 
+## Travailler dans la VM avec SSH
+
+Une fois un système installé dans la VM, on peut la piloter depuis un terminal de l'hôte avec [SSH](/?c=reseau&p=tunnel-ssh-et-redirection-de-port) (*Secure Shell*, la connexion chiffrée à une machine distante). Il faut pour cela un **serveur SSH** dans l'invité (paquet `openssh-server` sur Debian et Ubuntu) et une [redirection de port](/?c=reseau&p=tunnel-ssh-et-redirection-de-port#joindre-une-machine-virtuelle-qemu) au lancement de QEMU. Les exemples supposent que le port 2222 de l'hôte mène au serveur SSH de la VM, et que le compte de la VM s'appelle `alice`.
+
+### Déposer sa clé et nommer la VM
+
+Une connexion par **clé** évite de taper le mot de passe du compte : la [clé publique](/?c=securite&s=cybersecurite&p=cryptographie-appliquee) du poste est inscrite dans la VM (voir [la clé de `root`](/?c=infrastructure-devops&s=administration-systeme&p=durcissement-ssh-sudo-mots-de-passe#la-cle-de-root) pour le fichier qui la reçoit).
+
+```bash
+# à lancer sur l'hôte
+# seulement si le poste n'a pas encore de paire de clés : -t choisit son type
+ssh-keygen -t ed25519
+# dépose la clé publique dans le compte alice de la VM
+# -p : port ; le mot de passe du compte est demandé cette fois-là
+ssh-copy-id -p 2222 alice@127.0.0.1
+```
+
+Pour ne plus retaper l'adresse et le port, on donne un nom court à la VM dans `~/.ssh/config`, le fichier de réglages du client SSH (`~` désigne le dossier personnel) :
+
+```text
+# nom court choisi librement
+Host ma-vm
+    # adresse réellement contactée
+    HostName 127.0.0.1
+    # port redirigé par QEMU
+    Port 2222
+    # compte utilisé dans la VM
+    User alice
+```
+
+`ssh ma-vm` suffit alors. Ce fichier ne doit pas être modifiable par d'autres utilisateurs (`chmod 600 ~/.ssh/config`, voir [les permissions](/?c=langages&s=bash&p=permissions-et-fichiers) et le [manuel de ssh](https://man.openbsd.org/ssh)).
+
+### « REMOTE HOST IDENTIFICATION HAS CHANGED »
+
+Chaque serveur SSH possède sa propre paire de clés, la **clé d'hôte**, qui prouve son identité. À la première connexion, le client la retient dans `~/.ssh/known_hosts`, sous le nom et le port contactés (ici `[127.0.0.1]:2222`). Si la clé présentée change ensuite, `ssh` affiche cet avertissement et, avec ses réglages par défaut, refuse de se connecter : quelqu'un pourrait se faire passer pour le serveur.
+
+Avec des VM, la cause est souvent banale : plusieurs machines se succèdent sur le même port, chacune avec sa clé. On le **vérifie** avant d'effacer quoi que ce soit, en comparant l'[empreinte](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier#l-empreinte-d-un-fichier) (le résumé court de la clé) annoncée par le message avec celle lue dans la console de la VM visée :
+
+```bash
+# dans la VM visée, par sa fenêtre : -l affiche l'empreinte, -f désigne le fichier de clé
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+# sur l'hôte, seulement si les deux empreintes sont identiques :
+# -R retire les clés retenues pour ce nom et ce port
+ssh-keygen -R '[127.0.0.1]:2222'
+```
+
+La première commande répond sur ce modèle (l'empreinte est remplacée par des points) :
+
+```text
+256 SHA256:... root@machine (ED25519)
+```
+
+Le commentaire de fin, `root@machine`, indique la machine qui a créé la clé : la commande lancée par erreur sur une autre machine donne l'empreinte de celle-là. `ssh-keygen -R` garde l'ancien contenu dans `known_hosts.old`. À la connexion suivante, la nouvelle clé est proposée comme à la première.
+
+### Copier un fichier avec `scp`
+
+`scp` copie par SSH : la **source** d'abord, la **destination** ensuite. Un chemin distant s'écrit `utilisateur@adresse:chemin`, ou `ma-vm:chemin` avec le réglage ci-dessus.
+
+```bash
+# de l'hôte vers la VM ; -P (majuscule) : port ; chemin distant relatif au dossier personnel
+scp -P 2222 notes.txt alice@127.0.0.1:notes.txt
+# de la VM vers l'hôte ; « . » désigne le dossier courant
+scp -P 2222 alice@127.0.0.1:notes.txt .
+# -r (recursive) : nécessaire pour copier un dossier et son contenu
+scp -r -P 2222 projet alice@127.0.0.1:
+```
+
+| Erreur | Cause |
+|---|---|
+| `-p 2222` au lieu de `-P 2222` | Pour `scp`, `-p` conserve les dates et les droits des fichiers ; le port est `-P` (pour `ssh`, c'est `-p`) |
+| `local "projet" is not a regular file` | Envoi d'un dossier sans `-r` |
+| `download ...: not a regular file` | Récupération d'un dossier sans `-r` ; `download` indique aussi que la copie part de la VM, utile si le sens voulu était l'inverse |
+
+Détail des options : [manuel de scp](https://man.openbsd.org/scp).
+
+### Voir les fichiers de la VM depuis l'éditeur
+
+Deux méthodes, qui n'ont pas le même effet sur la VM.
+
+| | `sshfs` | Extension Remote - SSH de [VS Code](/?c=bases-de-l-informatique&p=editeur-de-code-et-ide) |
+|---|---|---|
+| Principe | La VM apparaît comme un dossier de l'hôte, utilisable par tout programme | L'éditeur ouvre un dossier de la VM comme un dossier local |
+| Besoin côté VM | Un serveur SSH avec **SFTP** (*SSH File Transfer Protocol*, le transfert de fichiers par SSH) | Un serveur SSH et plusieurs autres logiciels (liste plus bas) |
+| Installe quelque chose dans la VM | Non | Oui, un serveur propre à l'extension, dans `~/.vscode-server` |
+
+#### `sshfs`
+
+`sshfs` s'installe sur l'hôte (paquet `sshfs` sur Debian et Ubuntu). **Monter** un dossier, c'est le faire apparaître à un endroit de l'arborescence :
+
+```bash
+# crée le dossier vide qui recevra la VM
+mkdir -p ~/vm
+# monte la racine (/) de la VM dans ~/vm ; -o ro : lecture seule ; -p : port
+sshfs -o ro -p 2222 alice@127.0.0.1:/ ~/vm
+# démonte quand on a fini (Linux)
+fusermount3 -u ~/vm
+```
+
+Ouvrir dans l'éditeur un sous-dossier (`~/vm/etc`) plutôt que `~/vm` : `/proc` et `/sys` ne contiennent pas de vrais fichiers, le noyau les fabrique à la demande. On n'y voit que ce que le compte `alice` a le droit de lire ([manuel de sshfs](https://github.com/libfuse/sshfs/blob/master/sshfs.rst)).
+
+#### Remote - SSH
+
+L'extension (un module ajouté à VS Code), d'identifiant `ms-vscode-remote.remote-ssh`, a des exigences côté VM, lues dans sa [documentation officielle](https://code.visualstudio.com/docs/remote/ssh) le 11/11/2026 :
+
+| Exigence | Rôle de l'élément |
+|---|---|
+| Noyau Linux 4.18 au moins | Le programme central du système |
+| `glibc` 2.28 au moins | La bibliothèque C, utilisée par la plupart des programmes |
+| `libstdc++` 3.4.25 au moins | La bibliothèque standard du langage C++ |
+| Serveur OpenSSH | Reçoit la connexion |
+| `bash`, `tar` | L'interpréteur de commandes ; l'outil d'archives |
+| `curl` ou `wget` | Des outils de téléchargement |
+
+Une distribution minimale sans `curl` ni `wget` ne convient donc pas. Un fichier appartenant à `root` ne s'enregistre que si l'on se connecte en `root`, ou avec un `sudo` configuré pour cela.
+
 ## Questions fréquentes
 
 | Question | Réponse |
@@ -491,6 +606,8 @@ Pour un snapshot de machine allumée avec `savevm`, la question ne se pose pas d
 | Empiler beaucoup de snapshots | Le fichier grossit et l'hôte peut manquer de place | Détruire les snapshots devenus inutiles (`-d`) |
 | Croire que la taille du disque est réservée | Le fichier grandit avec l'usage, l'hôte peut se remplir | Surveiller l'espace libre de l'hôte |
 | Mémoire d'invité trop grande | L'hôte manque de RAM et ralentit | Garder de la marge pour l'hôte |
+| Effacer une clé d'hôte sans comparer les empreintes | On peut accepter un faux serveur | Comparer avec la clé lue dans la VM |
+| Ouvrir avec Remote - SSH une VM dont le disque doit rester identique | L'extension écrit dans la VM, la [somme de contrôle](/?c=securite&s=cybersecurite&p=verifier-l-integrite-d-un-fichier) du disque change | Ne pas l'utiliser sur ce disque |
 
 ## Bonnes pratiques
 
@@ -506,6 +623,7 @@ Pour un snapshot de machine allumée avec `savevm`, la question ne se pose pas d
 | Copier régulièrement le fichier `qcow2` vers un autre support | C'est la seule vraie sauvegarde |
 | Détruire les snapshots devenus inutiles | Le fichier cesse de grossir |
 | Lire `qemu-img snapshot -l` avant d'appliquer un snapshot | Savoir ce qu'on restaure et ce qu'on perd |
+| Monter la VM en lecture seule (`sshfs -o ro`) pour la consulter | Aucune écriture par le dossier monté |
 
 ## Pour aller plus loin
 
@@ -521,6 +639,6 @@ Pour un snapshot de machine allumée avec `savevm`, la question ne se pose pas d
 
 | | |
 |---|---|
-| **À retenir** | **QEMU** simule la machine (disques, écran, réseau) ; **KVM**, fonction du noyau Linux (`/dev/kvm`), la rend rapide en laissant le processeur réel exécuter l'invité, sinon `-accel tcg` émule tout par logiciel. Un lancement type : `qemu-system-x86_64 -accel kvm -m 2G -smp 2 -drive file=d.qcow2,format=qcow2 -cdrom x.iso -boot order=cd` (mémoire, cœurs, disque, lecteur CD ; `c` disque puis `d` CD, donc un disque vide laisse démarrer le CD, et `No bootable device.` signale qu'aucun support ne démarre). « Hôte » a deux sens : l'hôte de **virtualisation** (la machine réelle qui lance QEMU, face à l'invité) et l'hôte de **construction** (le Linux déjà installé qui sert à en fabriquer un autre, face au système cible) ; les deux peuvent se superposer. Un disque **`qcow2`** est un fichier qui grandit avec l'usage (`qemu-img create -f qcow2 d.qcow2 64M`, `qemu-img info`) et sait garder des **snapshots** : `qemu-img snapshot -c` crée, `-l` liste, `-a` applique, `-d` détruit (par le nom). Snapshot **disque seul** : VM éteinte, `qemu-img`. Snapshot **disque et RAM** : VM allumée, moniteur de QEMU, `savevm`, `loadvm`, `delvm`, `info snapshots`. |
+| **À retenir** | **QEMU** simule la machine (disques, écran, réseau) ; **KVM**, fonction du noyau Linux (`/dev/kvm`), la rend rapide en laissant le processeur réel exécuter l'invité, sinon `-accel tcg` émule tout par logiciel. Un lancement type : `qemu-system-x86_64 -accel kvm -m 2G -smp 2 -drive file=d.qcow2,format=qcow2 -cdrom x.iso -boot order=cd` (mémoire, cœurs, disque, lecteur CD ; `c` disque puis `d` CD, donc un disque vide laisse démarrer le CD, et `No bootable device.` signale qu'aucun support ne démarre). « Hôte » a deux sens : l'hôte de **virtualisation** (la machine réelle qui lance QEMU, face à l'invité) et l'hôte de **construction** (le Linux déjà installé qui sert à en fabriquer un autre, face au système cible) ; les deux peuvent se superposer. Un disque **`qcow2`** est un fichier qui grandit avec l'usage (`qemu-img create -f qcow2 d.qcow2 64M`, `qemu-img info`) et sait garder des **snapshots** : `qemu-img snapshot -c` crée, `-l` liste, `-a` applique, `-d` détruit (par le nom). Snapshot **disque seul** : VM éteinte, `qemu-img`. Snapshot **disque et RAM** : VM allumée, moniteur de QEMU, `savevm`, `loadvm`, `delvm`, `info snapshots`. Par SSH : `ssh-copy-id` dépose la clé, un bloc `Host` de `~/.ssh/config` nomme la VM, `scp` copie (`-P` port, `-r` dossier), `sshfs` monte la VM dans un dossier, Remote - SSH l'ouvre dans VS Code en y installant un serveur. |
 | **Pièges à éviter** | Confondre les deux « hôtes » ; `-accel kvm` sans KVM ; oublier le format du disque ; fermer la fenêtre de la VM (c'est couper le courant) ; croire qu'un snapshot est une sauvegarde (il vit dans le fichier `qcow2` et disparaît avec lui) ; copier ou prendre un snapshot de disque pendant que la VM tourne ; un disque `raw` qui bloque `savevm` ; deux snapshots de même nom ; laisser les snapshots s'empiler. |
 | **Bonnes pratiques** | Tester `/dev/kvm` d'abord ; préciser le format partout ; nommer disques et snapshots clairement ; éteindre l'invité de l'intérieur (`sudo poweroff`) avant un snapshot de disque ; un snapshot avant chaque étape risquée ; copier le fichier `qcow2` ailleurs pour une vraie sauvegarde ; lancer les essais sous `timeout`. |

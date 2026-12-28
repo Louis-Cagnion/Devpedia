@@ -56,6 +56,27 @@ Tant que cette commande tourne, un programme local qui se connecte à `localhost
 | `-R` (*remote*) | Un port du **serveur** mène à un port de ma machine | Laisser un serveur joindre un service qui tourne chez moi, derrière un routeur |
 | `-D` (*dynamic*) | Un port local devient un proxy SOCKS, qui redirige vers n'importe quelle destination | Faire passer tout le trafic d'un navigateur par le serveur |
 
+## Joindre une machine virtuelle QEMU
+
+Avec l'option `-nic user` (une carte réseau virtuelle sur un réseau interne à QEMU), une [machine virtuelle](/?c=infrastructure-devops&s=administration-systeme&p=qemu-kvm-et-disques-qcow2) n'est pas joignable depuis l'extérieur. La règle `hostfwd` redirige un port de l'**hôte** (la machine réelle) vers un port de la VM, sans tunnel SSH :
+
+```text
+# à ajouter à la commande qemu-system-x86_64
+# TCP (le protocole de SSH), port 2222 de l'hôte (127.0.0.1 seul) vers le port 22 de la VM
+-nic user,hostfwd=tcp:127.0.0.1:2222-:22
+```
+
+La connexion se fait alors depuis l'hôte avec `ssh -p 2222 alice@127.0.0.1` (`-p` : le port, `alice` : le compte de la VM). L'adresse placée avant `2222` décide qui peut se connecter :
+
+| Règle | Écoute constatée sur l'hôte (`ss -ltn`) | Qui peut se connecter |
+|---|---|---|
+| `hostfwd=tcp::2222-:22` (adresse vide) | `0.0.0.0:2222` | Toute machine du réseau qui atteint l'hôte |
+| `hostfwd=tcp:127.0.0.1:2222-:22` | `127.0.0.1:2222` | L'hôte seulement |
+
+> **Piège :** recopier la forme courte `tcp::2222-:22` expose le serveur SSH de la VM à tout le réseau.
+>
+> **Bonne pratique :** écrire `127.0.0.1`, puis contrôler avec `ss -ltn | grep 2222` (`ss -ltn` liste les ports en écoute, `grep` garde les lignes contenant `2222`).
+
 ## Pièges et limites
 
 Un tunnel contourne volontairement le pare-feu : l'accès est autorisé parce que SSH l'est, pas parce que le service l'est.
@@ -83,4 +104,4 @@ Côté serveur, l'administrateur peut interdire ou limiter les redirections avec
 | **À retenir** | Un service qui n'écoute que sur `127.0.0.1` n'est joignable que depuis sa propre machine. `ssh -L port_local:cible:port_cible utilisateur@serveur` ouvre un port sur votre machine et le relie, par SSH, à une cible vue depuis le serveur ; `-R` fait l'inverse, `-D` crée un proxy SOCKS. Seul le port 22 du serveur reste ouvert. |
 | **Outils utilisables** | `ssh -N -L …` (tunnel sans session), `-o ServerAliveInterval=30` (détection de coupure), `autossh` (relance automatique), `curl`, `netstat -ano` / `ss -ltn` (vérifier un tunnel et les ports pris). |
 | **Pièges à éviter** | Croire que `localhost` du milieu désigne sa propre machine. Écouter sur `0.0.0.0` et exposer un service sans authentification à tout un réseau. Oublier qu'un tunnel tombe en silence. Un port local déjà occupé. |
-| **Bonnes pratiques** | Garder l'écoute locale par défaut (`127.0.0.1`). Tester le tunnel par une vraie requête. Surveiller la connexion (`ServerAliveInterval`). Restreindre les redirections côté serveur (`AllowTcpForwarding`, `PermitOpen`). |
+| **Bonnes pratiques** | Garder l'écoute locale par défaut (`127.0.0.1`). Tester le tunnel par une vraie requête. Surveiller la connexion (`ServerAliveInterval`). Restreindre les redirections côté serveur (`AllowTcpForwarding`, `PermitOpen`). Avec QEMU, écrire `127.0.0.1` dans `hostfwd`. |
