@@ -54,7 +54,7 @@ tcpdump -n -r capture.pcap
 | `-c` | S'arrêter après ce nombre de paquets |
 | `-w` | Écrire les paquets dans un fichier |
 | `-r` | Lire un fichier au lieu d'écouter le réseau |
-| `-v` | Afficher plus de détails (TTL, longueur, vérifications) |
+| `-v` | Afficher plus de détails ([TTL](/?c=reseau&s=ip-et-trajet-des-paquets&p=trajet-d-un-paquet#ttl), longueur, vérifications) |
 | `-e` | Ajouter l'en-tête de la [trame](/?c=reseau&s=bases-et-reseau-local&p=ethernet-trames-et-commutateurs#la-trame-champ-par-champ) (adresses MAC) |
 | `-A` | Afficher le contenu des paquets en texte |
 

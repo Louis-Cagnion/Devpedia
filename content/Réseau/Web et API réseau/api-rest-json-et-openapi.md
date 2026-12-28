@@ -172,7 +172,7 @@ node -e 'console.log(JSON.parse("{\"id\": 9007199254740993}").id)'
 
 ## Un contrat OpenAPI concret
 
-[OpenAPI](/?c=ia&s=nlp-llm&p=openapi) décrit une API HTTP dans un fichier, lisible par un humain et par des outils ([spécification](https://spec.openapis.org/oas/latest.html)). Extrait pour `GET /livres/{id}`, au format **YAML** (un format de données où l'indentation marque l'imbrication) :
+[OpenAPI](/?c=ia&s=nlp-llm&p=openapi) décrit une API HTTP dans un fichier, lisible par un humain et par des outils ([spécification](https://spec.openapis.org/oas/latest.html)). Extrait pour `GET /livres/{id}`, au format **YAML** (un format de données où l'indentation marque l'imbrication), à enregistrer sous `openapi.yaml` :
 
 ```yaml
 openapi: 3.1.0                          # version de la spécification OpenAPI

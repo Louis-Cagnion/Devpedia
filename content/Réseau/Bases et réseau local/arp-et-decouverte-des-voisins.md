@@ -130,7 +130,7 @@ C'est l'**usurpation ARP** (*ARP spoofing*), une forme d'[attaque de l'homme du 
 
 | Défense | Effet |
 |---|---|
-| Chiffrer les échanges (HTTPS pour le web, [SSH](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port) pour l'accès à distance) | L'intercepteur ne lit pas le contenu et ne peut pas se faire passer pour le serveur sans alerte |
+| Chiffrer les échanges (HTTPS pour le web, [SSH](/?c=reseau&s=acces-distant-et-transferts&p=ssh) pour l'accès à distance) | L'intercepteur ne lit pas le contenu et ne peut pas se faire passer pour le serveur sans alerte |
 | Séparer les réseaux ([VLAN](/?c=reseau&s=bases-et-reseau-local&p=vlan)) | Réduit le nombre de voisins capables d'attaquer |
 | Contrôler qui rejoint le réseau | Un mot de passe Wi-Fi solide, pas de prise libre |
 

@@ -53,7 +53,7 @@ avec étiquette : [MAC dest.][MAC source][0x8100][Info][Type][Données][FCS]
 | Type de port | Relié à | Trames | Rôle |
 |---|---|---|---|
 | **Accès** | Un appareil ordinaire (poste, imprimante) | **Sans** étiquette : l'appareil ne sait rien des VLAN | Appartient à un seul VLAN |
-| **Trunk** (lien agrégé de VLAN) | Un autre commutateur, un routeur | **Étiquetées** | Transporte plusieurs VLAN sur un seul câble |
+| **Trunk** (lien partagé par plusieurs VLAN) | Un autre commutateur, un routeur | **Étiquetées** | Transporte plusieurs VLAN sur un seul câble |
 
 ```text
 PC --(accès, VLAN 10)--+                        +--(accès, VLAN 10)-- PC

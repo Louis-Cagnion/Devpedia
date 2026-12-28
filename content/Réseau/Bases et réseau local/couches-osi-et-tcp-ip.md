@@ -81,7 +81,7 @@ Deux règles à retenir de ce tableau :
 | Adresse | Pendant le trajet |
 |---|---|
 | **MAC** | Change à chaque réseau traversé |
-| **IP** | Reste la même de bout en bout, **sauf** quand un équipement la réécrit : c'est le **NAT**, que fait la box pour les adresses privées comme `192.168.1.10` ([fondamentaux](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau)) |
+| **IP** | Reste la même de bout en bout, **sauf** quand un équipement la réécrit : c'est le **NAT**, que fait la box pour les adresses privées comme `192.168.1.10` ([NAT](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat)) |
 
 Avant la première trame, deux autres mécanismes ont agi : le DNS a traduit le nom en `203.0.113.10`, et [ARP](/?c=reseau&s=bases-et-reseau-local&p=arp-et-decouverte-des-voisins) a trouvé la MAC de la box.
 

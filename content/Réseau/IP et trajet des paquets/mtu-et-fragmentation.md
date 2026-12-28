@@ -109,7 +109,7 @@ TCP (le transport fiable) limite en outre la taille de ses blocs, le **MSS** (*M
 ## Bonnes pratiques
 
 - Garder 1500 sur Ethernet tant qu'aucune raison précise n'impose une autre valeur.
-- Vérifier le MTU du chemin quand un tunnel ou un VPN (réseau privé à travers un autre) est en jeu.
+- Vérifier le MTU du chemin quand un tunnel ou un [VPN](/?c=reseau&s=reseaux-en-production&p=vpn) (réseau privé à travers un autre) est en jeu.
 - Éviter la fragmentation : envoyer des messages UDP (transport sans découpage ni retransmission) plus petits que le MTU du chemin.
 
 ## Ce qu'il faut retenir

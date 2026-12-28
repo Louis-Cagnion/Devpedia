@@ -22,6 +22,8 @@ Le **stub** est l'objet local qui transforme l'appel en message réseau. Ce code
 
 gRPC décrit les messages avec **Protocol Buffers** ([protobuf](https://protobuf.dev/programming-guides/proto3/)), un format binaire typé.
 
+Fichier `livres.proto` :
+
 ```protobuf
 syntax = "proto3";                           // version du langage de description
 
@@ -167,7 +169,7 @@ Par défaut, gRPC ne fixe **aucun délai** ([guide](https://grpc.io/docs/guides/
 |---|---|---|
 | Pas de délai | Appels suspendus | `timeout` à chaque appel |
 | Renuméroter ou réutiliser un champ | Données mal lues | Ajouter des numéros ; marquer les anciens `reserved` |
-| `add_insecure_port` hors essai | Tout circule en clair | Configurer TLS |
+| `add_insecure_port` hors essai | Tout circule en clair | Configurer [TLS](/?c=reseau&s=web-et-api-reseau&p=https-tls-et-certificats) |
 | Modifier le code engendré | Écrasé à la prochaine génération | Modifier le `.proto` |
 | Répartir la charge par connexion | Les appels partagent une connexion HTTP/2 | Un répartiteur qui comprend gRPC |
 

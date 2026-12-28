@@ -50,7 +50,7 @@ Sans état, il faudrait ouvrir en plus une large [plage de ports](/?c=reseau&s=t
 
 Une **zone** est un groupe de réseaux qui ont le même niveau de confiance. Les règles se décrivent alors de zone à zone, plutôt que machine par machine.
 
-La **DMZ** est la zone des machines que l'on veut joignables depuis Internet (serveur web, messagerie). Si l'une est compromise, le pare-feu sépare encore l'attaquant du reste du réseau : le trafic entre la DMZ et l'intérieur continue de passer par ses règles ([NIST SP 800-41](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf), section 3).
+La **DMZ** est la zone des machines que l'on veut joignables depuis Internet (serveur web, messagerie, [proxy inverse](/?c=infrastructure-devops&s=serveurs-web&p=proxy-inverse-et-limitation-de-debit), un intermédiaire placé devant les serveurs). Si l'une est compromise, le pare-feu sépare encore l'attaquant du reste du réseau : le trafic entre la DMZ et l'intérieur continue de passer par ses règles ([NIST SP 800-41](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf), section 3).
 
 ```text
               Internet

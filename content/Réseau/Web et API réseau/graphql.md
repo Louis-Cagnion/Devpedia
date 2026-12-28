@@ -130,6 +130,8 @@ Un résultat partiel peut arriver avec le code HTTP `200` : lire `errors`, jamai
 
 Le résolveur `auteur` est appelé **une fois par livre** : trois lectures pour deux auteurs. Avec mille livres, mille lectures en base : c'est le problème dit **N+1** (une requête pour la liste, puis N pour ses éléments). La parade est de regrouper ou mémoriser les lectures le temps d'une requête.
 
+Fichier `demo_lot.py` :
+
 ```python
 from graphql import graphql_sync
 

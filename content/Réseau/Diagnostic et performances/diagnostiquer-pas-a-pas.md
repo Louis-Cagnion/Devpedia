@@ -87,7 +87,7 @@ tracepath -n 127.0.0.1
 | `pmtu 65535` | Plus grand paquet accepté sur tout le chemin ([MTU](/?c=reseau&s=ip-et-trajet-des-paquets&p=mtu-et-fragmentation)) |
 | `no reply` | Ce relais n'a pas répondu (il peut filtrer sans bloquer le passage) |
 
-`traceroute` rend le même service ([manuel](https://man7.org/linux/man-pages/man8/traceroute.8.html)). Il n'est pas toujours installé. Il envoie par défaut des messages **UDP** (transport sans connexion) ; `-I` utilise l'écho et `-T` des demandes de connexion TCP, utiles quand un filtre bloque le reste (ces deux variantes peuvent exiger des droits d'administrateur ; **non rejoué**). Une étoile `*` signifie « pas de réponse à temps ».
+`traceroute` rend le même service ([manuel](https://man7.org/linux/man-pages/man8/traceroute.8.html)). Il n'est pas toujours installé. Il envoie par défaut des messages **UDP** (transport sans connexion) ; `-I` utilise l'écho et `-T` des demandes de connexion [TCP](/?c=reseau&s=transport-et-programmation-reseau&p=connexion-tcp), utiles quand un filtre bloque le reste (ces deux variantes peuvent exiger des droits d'administrateur ; **non rejoué**). Une étoile `*` signifie « pas de réponse à temps ».
 
 ## DNS : le nom donne-t-il la bonne adresse ?
 
@@ -180,29 +180,7 @@ nc: connect to 127.0.0.1 port 8499 (tcp) failed: Connection refused
 | Refus immédiat | La machine est là, rien n'écoute sur ce port (ou un filtre rejette) |
 | Attente puis abandon | Paquet jeté en silence par un [pare-feu](/?c=reseau&s=reseaux-en-production&p=pare-feu-et-segmentation) (filtre), ou machine absente |
 
-Avec **UDP**, il n'y a pas de connexion à ouvrir : un silence ne prouve rien. Sous Linux, une erreur « port inaccessible » n'est signalée à la socket (le point d'accès au réseau d'un programme) qu'après un `connect`, qui fixe le correspondant :
-
-```python
-import socket
-
-for avec_connect in (True, False):
-    prise = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)   # une socket UDP
-    prise.settimeout(2)                                        # attendre 2 s au plus
-    try:
-        if avec_connect:
-            prise.connect(("127.0.0.1", 8498))                 # fixer le correspondant
-            prise.send(b"x")
-        else:
-            prise.sendto(b"x", ("127.0.0.1", 8498))            # rien n'écoute là
-        prise.recvfrom(10)
-    except OSError as erreur:
-        print(avec_connect, type(erreur).__name__, erreur)
-```
-
-```text
-True ConnectionRefusedError [Errno 111] Connection refused
-False TimeoutError timed out
-```
+Avec **UDP**, il n'y a pas de connexion à ouvrir : un silence ne prouve rien. Sous Linux, une erreur « port inaccessible » n'est signalée à la socket (le point d'accès au réseau d'un programme) qu'après un `connect`, qui fixe le correspondant ([essai complet](/?c=reseau&s=transport-et-programmation-reseau&p=echanger-en-udp-et-tcp#delais-d-attente)).
 
 ## Réponse applicative : que dit le serveur ?
 

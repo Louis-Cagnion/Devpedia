@@ -220,7 +220,7 @@ La latence d'un paquet s'additionne en quatre parts.
 |---|---|---|
 | **Propagation** | Le temps de parcourir la distance | Rapprocher le serveur ([CDN](/?c=reseau&s=reseaux-en-production&p=proxys-repartition-de-charge-et-cdn#cdn), copies proches) |
 | **Transmission** | Le temps de pousser tous les bits sur la liaison | Liaison plus rapide, envois plus petits |
-| **File d'attente** | L'attente derrière d'autres paquets dans un routeur | Réduire l'encombrement |
+| **File d'attente** | L'attente derrière d'autres paquets dans un [routeur](/?c=reseau&s=bases-et-reseau-local&p=ethernet-trames-et-commutateurs#commutateur-ou-routeur) | Réduire l'encombrement |
 | **Traitement** | Le temps de décision de chaque appareil et du serveur | Optimiser le serveur |
 
 Exemple de transmission : 10 millions d'octets (80 millions de bits) à 10 Mbit/s demandent au moins `80 000 000 / 10 000 000 = 8` secondes.

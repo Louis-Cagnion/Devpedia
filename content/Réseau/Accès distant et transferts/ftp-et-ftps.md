@@ -69,7 +69,7 @@ Reste à savoir **qui** ouvre la connexion de données.
 | Commande | `PORT` : le client annonce son adresse et son port | `PASV` : le serveur annonce les siens |
 | Qui ouvre les données | Le serveur | Le client |
 | Client derrière une box | Échoue souvent | Fonctionne |
-| Côté serveur | Sortie depuis le port 20 | Plage de ports à ouvrir dans son pare-feu |
+| Côté serveur | Sortie depuis le port 20 | Plage de ports à ouvrir dans son [pare-feu](/?c=reseau&s=reseaux-en-production&p=pare-feu-et-segmentation) |
 
 Une [box qui traduit les adresses](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat) n'accepte pas spontanément une connexion venue de l'extérieur, et le client annonce son adresse privée (`192.168.1.10`), injoignable depuis Internet. D'où l'usage courant du passif.
 

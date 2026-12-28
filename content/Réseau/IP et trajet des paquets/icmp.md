@@ -63,7 +63,7 @@ Le type 3 précise pourquoi, par son code.
 | 3 | **Port** inaccessible (le numéro d'un programme) | La destination : aucun programme n'attend là |
 | 4 | Fragmentation nécessaire mais interdite | Un routeur ([MTU](/?c=reseau&s=ip-et-trajet-des-paquets&p=mtu-et-fragmentation)) |
 
-Le message contient le début du paquet en cause (son en-tête et au moins 8 octets de données), ce qui permet à l'émetteur de retrouver l'échange concerné. Aucun message ICMP n'est envoyé à propos d'un autre message ICMP, pour éviter les boucles.
+Le message contient le début du paquet en cause (son en-tête et au moins 8 octets de données), ce qui permet à l'émetteur de retrouver l'échange concerné. Aucun message d'**erreur** ICMP n'est envoyé à propos d'un autre message d'erreur ICMP, pour éviter les boucles (une demande d'écho, elle, peut en provoquer un).
 
 ## Temps dépassé
 

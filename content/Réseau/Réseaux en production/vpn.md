@@ -11,13 +11,13 @@ Un **VPN** (*Virtual Private Network*, réseau privé virtuel) fait passer le tr
 Un **tunnel** place un paquet (une unité de données avec son adresse de départ et d'arrivée) à l'intérieur d'un autre paquet. Le paquet intérieur, avec ses adresses privées, est chiffré ; le paquet extérieur porte les adresses publiques qui permettent de traverser Internet. Cette mise en enveloppe s'appelle l'**encapsulation** (voir [les couches sur un échange](/?c=reseau&s=bases-et-reseau-local&p=couches-osi-et-tcp-ip)).
 
 ```text
- paquet d'origine          [ 192.168.1.10 -> 10.0.2.11 | données ]
+ paquet d'origine          [ 10.0.9.2 -> 10.0.2.11 | données ]
 
  dans le tunnel   [ 198.51.100.20 -> 203.0.113.10 | ###### chiffré ###### ]
                     adresse publique    passerelle VPN
                     de la box
 
- sorti du tunnel           [ 192.168.1.10 -> 10.0.2.11 | données ]
+ sorti du tunnel           [ 10.0.9.2 -> 10.0.2.11 | données ]
 ```
 
 La **passerelle VPN** est la machine qui ouvre l'enveloppe à l'arrivée et renvoie le paquet sur le réseau interne. Les adresses publiques de l'exemple viennent de la [traduction d'adresses](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat) de la box.

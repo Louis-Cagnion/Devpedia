@@ -326,7 +326,7 @@ Les serveurs ci-dessus traitent **un seul** client puis s'arrêtent. Pour en ser
 | Aucun délai | Le programme reste bloqué pour toujours | `settimeout` sur chaque socket |
 | Faire confiance à une longueur reçue | Un correspondant peut annoncer des milliards d'octets | La borner avant de lire |
 | Attendre une réponse UDP sans renvoi | Un datagramme peut se perdre | Délai, puis renvoi limité |
-| Envoyer des données sensibles en clair | Ni TCP ni UDP ne chiffrent | Chiffrer avec [TLS](/?c=infrastructure-devops&s=serveurs-web&p=serveurs-web), la couche de chiffrement du web |
+| Envoyer des données sensibles en clair | Ni TCP ni UDP ne chiffrent | Chiffrer avec [TLS](/?c=reseau&s=web-et-api-reseau&p=https-tls-et-certificats), la couche de chiffrement du web |
 
 ## Bonnes pratiques
 

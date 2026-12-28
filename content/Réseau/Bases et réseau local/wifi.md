@@ -73,7 +73,7 @@ Le **débit** (bits transmis par seconde) varie aussi avec la distance au point 
 
 **WPA** (*Wi-Fi Protected Access*) désigne les normes de protection certifiées par la [Wi-Fi Alliance](https://www.wi-fi.org/security), l'association qui certifie le matériel Wi-Fi.
 
-> **Attention :** un mot de passe affiché au comptoir d'un café ne protège pas vos échanges des autres clients. Avec un secret connu de tous, un observateur qui capte l'échange de clés d'un appareil peut calculer ses clés ([RFC 8110](https://www.rfc-editor.org/rfc/rfc8110)).
+> **Attention :** un mot de passe affiché au comptoir d'un café ne protège pas vos échanges des autres clients. En WPA2, avec un secret connu de tous, un observateur qui capte l'échange de clés d'un appareil peut calculer ses clés ([RFC 8110](https://www.rfc-editor.org/rfc/rfc8110)). WPA3 empêche cette écoute passive, mais pas un faux point d'accès créé avec le même nom et le même mot de passe.
 
 Le chiffrement Wi-Fi protège seulement **la portion radio**, de l'appareil au point d'accès. Au-delà, les données repartent sur le câble et Internet : seul un chiffrement de bout en bout comme HTTPS (le web chiffré) les protège jusqu'au serveur.
 
@@ -95,7 +95,7 @@ Les trames Wi-Fi ont leur propre format. Le point d'accès recopie le contenu d'
 
 | Piège | Pourquoi | Bonne pratique |
 |---|---|---|
-| Se croire à l'abri parce qu'il y a un mot de passe | Un secret partagé largement protège peu | Utiliser HTTPS, et un [VPN](https://www.wireguard.com/) (un tunnel chiffré) sur un réseau public |
+| Se croire à l'abri parce qu'il y a un mot de passe | Un secret partagé largement protège peu | Utiliser HTTPS, et un [VPN](/?c=reseau&s=reseaux-en-production&p=vpn) (un tunnel chiffré) sur un réseau public |
 | Croire que masquer le SSID protège | Le SSID sert à désigner le réseau, ce n'est pas un secret | Protéger par le chiffrement, pas par le secret du nom |
 | Attribuer toute lenteur à Internet | Le Wi-Fi lui-même peut être le goulet | Comparer avec un câble |
 | Se connecter à un réseau au nom connu sans vérifier | N'importe qui peut créer un point d'accès portant le même nom | Ne pas ignorer les avertissements du navigateur sur le [certificat](/?c=securite&s=cybersecurite&p=cryptographie-appliquee) (la pièce d'identité d'un site) |

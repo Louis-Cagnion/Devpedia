@@ -72,7 +72,7 @@ Un **conteneur** est un programme isolé avec ses fichiers, qui a sa propre adre
 
 | Piège | Pourquoi | Bonne pratique |
 |---|---|---|
-| Attendre que mDNS traverse un routeur ou un VPN (réseau privé à travers Internet) | Il reste sur le réseau local | Utiliser un DNS, ou un relais mDNS |
+| Attendre que mDNS traverse un routeur ou un [VPN](/?c=reseau&s=reseaux-en-production&p=vpn) (réseau privé à travers Internet) | Il reste sur le réseau local | Utiliser un DNS, ou un relais mDNS |
 | Utiliser `.local` pour un domaine interne sur un serveur DNS | Ces noms sont réservés à mDNS | Choisir un autre nom |
 | Faire confiance à une réponse | N'importe quelle machine peut répondre | Vérifier l'identité du service (certificat, clé) |
 | Annoncer sur un réseau public | Les noms et services sont visibles de tous | Couper la découverte sur les réseaux inconnus |

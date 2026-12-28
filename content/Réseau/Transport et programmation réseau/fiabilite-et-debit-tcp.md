@@ -151,7 +151,7 @@ Il protège le **réseau** : des routeurs surchargés jettent des paquets. L'ém
   +------------------------------------------------> temps
 ```
 
-Ce schéma est le modèle classique, dit **Reno**. L'algorithme réel est remplaçable ; Linux utilise par défaut **CUBIC** ([RFC 9438](https://www.rfc-editor.org/rfc/rfc9438)), qui fait croître la fenêtre selon une courbe en cube (le temps multiplié trois fois par lui-même) à partir du dernier recul. La fenêtre de départ standard est de 2 à 4 segments ; la [RFC 6928](https://www.rfc-editor.org/rfc/rfc6928), expérimentale, propose 10.
+Ce schéma est le modèle classique, dit **Reno**. L'algorithme réel est remplaçable ; Linux utilise par défaut **CUBIC** ([RFC 9438](https://www.rfc-editor.org/rfc/rfc9438)), qui fait croître la fenêtre selon une courbe en cube (le temps écoulé à la puissance 3 : t × t × t) à partir du dernier recul. La fenêtre de départ standard est de 2 à 4 segments ; la [RFC 6928](https://www.rfc-editor.org/rfc/rfc6928), expérimentale, propose 10.
 
 ## Lire les mesures de TCP
 

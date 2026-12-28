@@ -35,7 +35,7 @@ La [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113) garde TCP et remplace le t
 | **Multiplexage** | Plusieurs échanges simultanés, chacun dans son **flux** (*stream*) numéroté |
 | **HPACK** ([RFC 7541](https://www.rfc-editor.org/rfc/rfc7541)) | Compression des en-têtes répétés d'une requête à l'autre |
 | Contrôle de flux par flux | Un flux que son lecteur n'absorbe pas cesse d'être alimenté, sans occuper toute la connexion |
-| *Server push* | Le serveur envoie une ressource avant qu'on la demande (le client peut le désactiver) |
+| *Server push* | Le serveur envoie une ressource avant qu'on la demande (le client peut le désactiver) ; les principaux navigateurs l'ont depuis abandonné ([Chrome](https://developer.chrome.com/blog/removing-push), [Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/132)) |
 
 HTTP/2 supprime le blocage entre réponses, mais pas celui de TCP : un paquet perdu retarde **tous** les flux ([voir QUIC](/?c=reseau&s=transport-et-programmation-reseau&p=quic#flux-independants)).
 
@@ -63,7 +63,7 @@ Client et serveur doivent s'accorder.
 
 ### Voir la négociation
 
-Un serveur d'essai [Node.js](/?c=langages&s=javascript&p=javascript) (un programme qui exécute du JavaScript hors du navigateur) accepte les deux versions. Il lui faut un certificat : les fichiers `serveur.key`, `serveur.pem` et `ca.pem` sont fabriqués [au chapitre suivant](/?c=reseau&s=web-et-api-reseau&p=https-tls-et-certificats#fabriquer-une-chaine-d-essai).
+Un serveur d'essai [Node.js](/?c=langages&s=javascript&p=javascript) (un programme qui exécute du JavaScript hors du navigateur), à enregistrer sous `serveur_versions.js`, accepte les deux versions. Il lui faut un certificat : les fichiers `serveur.key`, `serveur.pem` et `ca.pem` sont fabriqués [au chapitre suivant](/?c=reseau&s=web-et-api-reseau&p=https-tls-et-certificats#fabriquer-une-chaine-d-essai).
 
 ```javascript
 const http2 = require("node:http2");                  // HTTP/2, avec repli HTTP/1.1

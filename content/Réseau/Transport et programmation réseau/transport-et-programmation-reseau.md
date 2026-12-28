@@ -19,7 +19,7 @@ Une machine fait tourner de nombreux programmes en même temps : navigateur, mes
         programmes           la machine              programmes
 ```
 
-SSH est le protocole qui permet d'ouvrir une [session à distance](/?c=reseau&s=acces-distant-et-transferts&p=tunnel-ssh-et-redirection-de-port) sur une machine.
+SSH est le protocole qui permet d'ouvrir une [session à distance](/?c=reseau&s=acces-distant-et-transferts&p=ssh) sur une machine.
 
 | Couche | Question | Réponse |
 |---|---|---|

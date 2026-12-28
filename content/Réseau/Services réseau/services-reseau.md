@@ -26,9 +26,9 @@ client                              box 192.168.1.1            serveurs lointain
   |  1. DHCP : « une adresse ? »  -------->|
   |<-- 192.168.1.10, passerelle, DNS ------|
   |  2. ARP : « la MAC de la box ? » ----->|
-  |  3. NTP : « quelle heure ? » -------------------------------> serveur de temps
-  |  4. DNS : « www.exemple.test ? » ----->| ------------------> serveurs de noms
+  |  3. DNS : « www.exemple.test ? » ----->| ------------------> serveurs de noms
   |<-- 203.0.113.10 -----------------------|
+  |  4. NTP : « quelle heure ? » -------------------------------> serveur de temps
   |  5. connexion au serveur web, port 443 ---------------------> 203.0.113.10
 ```
 
@@ -36,8 +36,8 @@ client                              box 192.168.1.1            serveurs lointain
 |---|---|
 | 1 | [DHCP](/?c=reseau&s=services-reseau&p=dhcp) |
 | 2 | [ARP](/?c=reseau&s=bases-et-reseau-local&p=arp-et-decouverte-des-voisins), qui trouve le numéro de la carte réseau (**adresse MAC**) |
-| 3 | [NTP](/?c=reseau&s=services-reseau&p=ntp) |
-| 4 | [DNS](/?c=reseau&s=services-reseau&p=dns-resolution) |
+| 3 | [DNS](/?c=reseau&s=services-reseau&p=dns-resolution) |
+| 4 | [NTP](/?c=reseau&s=services-reseau&p=ntp) |
 | 5 | [Connexion TCP](/?c=reseau&s=transport-et-programmation-reseau&p=connexion-tcp) |
 
 ## Dans cette sous-section
