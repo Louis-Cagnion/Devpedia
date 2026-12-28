@@ -388,6 +388,8 @@
   "qualite-performance-et-outils/qualite-et-architecture-du-code/un-message-d-erreur-par-cause",
   "qualite-performance-et-outils/qualite-et-architecture-du-code/un-seul-mecanisme-par-information",
   "reseau",
+  "reseau/fondamentaux-reseau",
+  "reseau/sockets-et-io-non-bloquante",
   "securite",
   "tests",
   "tests/architecture-de-test",
