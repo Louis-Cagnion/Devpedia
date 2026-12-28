@@ -1477,6 +1477,10 @@
         {
           "id": "lire-les-resultats-d-une-suite-de-tests",
           "label": "Lire les résultats d'une grosse suite de tests"
+        },
+        {
+          "id": "unittest-en-python",
+          "label": "Tester en Python sans réseau : unittest et les mocks"
         }
       ]
     },

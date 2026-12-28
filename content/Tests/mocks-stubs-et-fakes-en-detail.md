@@ -75,6 +75,25 @@ Bon dosage :
 >
 > **Bonne pratique :** ne remplacer par un test double que les dépendances réellement coûteuses ou non déterministes à utiliser telles quelles dans un test ; garder le code interne, pur et déterministe, tel quel dans le test.
 
+## Ce qu'une fausse réponse ne vérifie jamais
+
+Un test double répond ce que le test lui a dicté. Prenons une fonction qui interroge une **API** (un serveur qui répond à des programmes, voir [API et HTTP](/?c=infrastructure-devops&s=infrastructure&p=api-et-http)) : deux erreurs lui échappent.
+
+| Erreur invisible | Exemple |
+|---|---|
+| Un réglage inconnu dans la requête | le code envoie `tialle=2` au lieu de `taille=2` dans l'adresse ; un serveur qui ne lit que les réglages qu'il connaît l'ignore, sans signaler d'erreur |
+| La forme réelle de la réponse | le test fabrique `{"livres": [...]}` alors que le serveur envoie `{"resultats": [...]}` |
+
+Trois moyens de répondre à la fonction, du plus rapide au plus fidèle :
+
+| Moyen | Ce qu'il vérifie en plus | Ce qui lui échappe |
+|---|---|---|
+| **Fausse fonction** (voir [remplacer `urlopen` en Python](/?c=tests&p=unittest-en-python)) | la logique du code, sans réseau | l'envoi réel de la requête, le comportement du serveur |
+| **Serveur local** (un faux serveur écrit pour le test, lancé sur sa propre machine) | la requête part vraiment et la réponse est vraiment lue | le comportement du vrai serveur : le faux répond ce qu'on lui a appris |
+| **Appel réel** (au vrai serveur) | la forme réelle de la réponse | lent, dépend du réseau, peut modifier de vraies données ; un réglage ignoré ne se voit que si le résultat est contrôlé |
+
+> **Bonne pratique :** garder des tests rapides avec une fausse fonction, et vérifier au moins une fois par un appel réel que les réglages ont un effet et que la réponse a la forme supposée.
+
 ---
 
 ## 📋 Récapitulatif
