@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 49/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 50/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : L2.
+Prochaine feuille prête : L3.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -86,7 +86,8 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] L0 analyst : inventaire et plan des chapitres du cours, dans `plan-cours-reseau.md` (sonnet/high, 4 min)
 - [x] L0b builder : les 8 sous-sections, déplacement des 4 chapitres, redirections et tests (sonnet/high, 14 min)
 - [x] L1 builder : cours Réseau, bases et réseau local, 7 chapitres (§45, §17) (sonnet/medium, 6 min)
-- [ ] L2 à L8 builder : les sept blocs suivants du §45, un par feuille
+- [x] L2 builder : cours Réseau, IP et trajet des paquets, 9 chapitres (§45) (sonnet/medium)
+- [ ] L3 à L8 builder : les six blocs suivants du §45, un par feuille
 
 ## M. Défauts de contenu (§0, §16)
 - [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model` ; `$HOME` sans guillemets dans `environnement-propre-d-un-shell.md:182` (4 langues) ; affirmation fausse sur `find_namespace_packages` dans `modules-et-environnements.md`, section `pyproject.toml` ; bloc `absolute` sans ancêtre positionné de `positionnement.md` (référence à la taille de la fenêtre, pas la page entière)

@@ -4,11 +4,11 @@ order: 1
 
 # Fondamentaux réseau
 
-Un **réseau informatique** est un ensemble de machines reliées entre elles, capables de s'échanger des données. Avant de savoir comment deux programmes communiquent (voir [Sockets et E/S non bloquante](/?c=reseau&s=transport-et-programmation-reseau&p=sockets-et-io-non-bloquante)), il faut comprendre comment une machine est identifiée sur ce réseau, et comment ses données trouvent leur chemin jusqu'à la bonne destination.
+Un **réseau informatique** est un ensemble de machines reliées entre elles, capables de s'échanger des données. Avant de savoir comment deux programmes communiquent (voir [Sockets et E/S non bloquante](/?c=reseau&s=transport-et-programmation-reseau&p=sockets-et-io-non-bloquante)), il faut comprendre comment une machine est identifiée sur ce réseau, et comment ses données trouvent leur chemin jusqu'à la bonne destination. Un **routeur** est un appareil qui relie des réseaux différents ([commutateur ou routeur](/?c=reseau&s=bases-et-reseau-local&p=ethernet-trames-et-commutateurs#commutateur-ou-routeur)).
 
 ## L'adresse IP : identifier une machine
 
-Une **adresse IP** (*Internet Protocol*) identifie de façon unique une machine sur un réseau, un peu comme un numéro de téléphone identifie un correspondant. La version la plus répandue, **IPv4**, s'écrit sous forme de 4 nombres entre 0 et 255, séparés par des points :
+Une **adresse IP** (*Internet Protocol*) identifie de façon unique une machine sur un réseau, un peu comme un numéro de téléphone identifie un correspondant. La version la plus répandue, **IPv4**, s'écrit sous forme de 4 nombres entre 0 et 255, séparés par des points. Chacun tient sur 8 **bits** (un bit vaut 0 ou 1), soit un **octet** :
 
 ```text
 192.168.1.10
@@ -16,7 +16,7 @@ Une **adresse IP** (*Internet Protocol*) identifie de façon unique une machine 
  └────┴──┴─┴─ 4 blocs de 8 bits (0-255) = 32 bits au total
 ```
 
-> **Note :** IPv4 ne permet que ~4,3 milliards d'adresses distinctes, un nombre déjà insuffisant pour tous les appareils connectés dans le monde. **IPv6**, sa version plus récente (adresses sur 128 bits, ex. `2001:0db8::1`), résout ce problème mais n'est pas encore universellement déployée ; ce chapitre se concentre sur IPv4, largement dominant en pratique.
+> **Note :** IPv4 ne permet que ~4,3 milliards d'adresses distinctes (2 puissance 32), trop peu pour tous les appareils connectés. Sa version plus récente, [IPv6](/?c=reseau&s=ip-et-trajet-des-paquets&p=ipv6) (adresses sur 128 bits, ex. `2001:db8::1`), lève cette limite ; ce chapitre traite IPv4.
 
 ## Le masque de sous-réseau : découper une adresse en deux parties
 
@@ -44,11 +44,11 @@ Plutôt que d'écrire le masque en notation décimale pointée (`255.255.255.192
 ```text
 255.255.255.192
 = 11111111.11111111.11111111.11000000  (en binaire)
-= 26 bits a 1 (partie reseau) + 6 bits a 0 (partie hote)
--> s'ecrit /26
+= 26 bits à 1 (partie réseau) + 6 bits à 0 (partie hôte)
+-> s'écrit /26
 ```
 
-Une adresse s'écrit alors directement avec son masque accolé : `192.168.1.10/26`. Cette notation est la plus courante en pratique (configuration d'interface réseau, règles de pare-feu, tables de routage), largement préférée à l'écriture décimale pointée du masque.
+Une adresse s'écrit alors directement avec son masque accolé : `192.168.1.10/26`. Cette notation est la plus courante en pratique (configuration d'une carte réseau, règles d'un **pare-feu**, le filtre du trafic réseau, ou tables de routage), largement préférée à l'écriture décimale pointée du masque.
 
 | Masque décimal | Notation CIDR | Bits réseau |
 |---|---|---|
@@ -56,7 +56,48 @@ Une adresse s'écrit alors directement avec son masque accolé : `192.168.1.10/2
 | `255.255.255.128` | `/25` | 25 |
 | `255.255.255.192` | `/26` | 26 |
 
-> **Piège :** confondre le chiffre après le `/` avec le nombre d'adresses disponibles. `/26` désigne le nombre de bits **réseau**, pas le nombre d'hôtes : un `/26` laisse 6 bits pour la partie hôte, soit 2⁶ = 64 adresses (dont 2 réservées, réseau et diffusion).
+> **Piège :** confondre le chiffre après le `/` avec le nombre d'adresses disponibles. `/26` désigne le nombre de bits **réseau**, pas le nombre d'hôtes : un `/26` laisse 6 bits pour la partie hôte, soit 2⁶ = 64 adresses (dont 2 réservées, réseau et diffusion). Le calcul complet est dans [les sous-réseaux](/?c=reseau&s=ip-et-trajet-des-paquets&p=sous-reseaux-et-cidr).
+
+## Adresses privées et publiques
+
+Toutes les adresses ne sont pas utilisables partout. Une adresse **publique** est acheminée sur Internet ; une adresse **privée** ne sert qu'à l'intérieur d'un réseau, et des milliers de maisons peuvent utiliser la même.
+
+| Bloc réservé aux réseaux privés | De | À |
+|---|---|---|
+| `10.0.0.0/8` | `10.0.0.0` | `10.255.255.255` |
+| `172.16.0.0/12` | `172.16.0.0` | `172.31.255.255` |
+| `192.168.0.0/16` | `192.168.0.0` | `192.168.255.255` |
+
+Ces trois blocs viennent de la [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918) (une **RFC** est un document de référence qui définit les règles d'Internet). D'autres blocs ont un usage particulier :
+
+| Bloc | Usage |
+|---|---|
+| `127.0.0.0/8` | La **boucle locale** : la machine se parle à elle-même (`127.0.0.1`) |
+| `169.254.0.0/16` | Adresse **lien-local**, valable sur le seul réseau local, qu'une machine peut se donner sans configuration ([RFC 3927](https://www.rfc-editor.org/rfc/rfc3927)) |
+| `100.64.0.0/10` | Réservé aux opérateurs, entre eux et leurs abonnés ([RFC 6598](https://www.rfc-editor.org/rfc/rfc6598)) |
+| `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` | Documentation et exemples ([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)) |
+
+Une machine à adresse privée atteint Internet grâce au [NAT](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat).
+
+Pour voir ses adresses sous Linux, dans un [terminal](/?c=fondamentaux&s=bases-de-l-informatique&p=le-terminal), sans droits particuliers :
+
+```bash
+# -br : affichage bref, une ligne par carte ; address : les adresses des cartes
+ip -br address
+```
+
+Exemple de sortie (valeurs de documentation) :
+
+```text
+lo      UNKNOWN  127.0.0.1/8 ::1/128
+eth0    UP       192.168.1.10/24 2001:db8:1:1::10/64 fe80::200:5eff:fe00:5310/64
+```
+
+| Colonne | Sens |
+|---|---|
+| `lo`, `eth0` | Le nom de la carte réseau ; `lo` est la boucle locale |
+| `UP`, `UNKNOWN` | L'état de la carte ; `UNKNOWN` est habituel pour `lo` |
+| Le reste | Les adresses, IPv4 et [IPv6](/?c=reseau&s=ip-et-trajet-des-paquets&p=ipv6), avec leur préfixe |
 
 ## La passerelle par défaut : la sortie du réseau local
 
@@ -65,8 +106,8 @@ La **passerelle par défaut** (*default gateway*) est l'adresse IP à laquelle u
 ```text
 Ordinateur (192.168.1.10)
         |
-        | destination sur le meme reseau (192.168.1.x) -> envoi direct
-        | destination hors du reseau (ex: un site web)  -> envoi vers la passerelle
+        | destination sur le même réseau (192.168.1.x) -> envoi direct
+        | destination hors du réseau (ex: un site web)  -> envoi vers la passerelle
         v
 Passerelle / routeur (192.168.1.1) --------> reste d'Internet
 ```
@@ -81,52 +122,38 @@ Dès qu'un réseau comporte plus d'un routeur, une machine ne connaît plus une 
 | `172.16.0.0/16` | `192.168.1.9` |
 | `0.0.0.0/0` (route par défaut) | `192.168.1.1` |
 
-Le paquet suit l'entrée dont le sous-réseau de destination correspond le plus précisément à l'adresse visée. La **route par défaut** (`0.0.0.0/0`, qui correspond à n'importe quelle adresse puisqu'elle n'impose aucun bit de préfixe) est utilisée en dernier recours, quand aucune route plus spécifique ne correspond : c'est la généralisation de la passerelle par défaut unique vue plus haut, au cas de plusieurs routes explicites concurrentes.
+Le paquet suit l'entrée dont le sous-réseau de destination correspond le plus précisément à l'adresse visée. La **route par défaut** (`0.0.0.0/0`, qui correspond à n'importe quelle adresse puisqu'elle n'impose aucun bit de préfixe) est utilisée en dernier recours, quand aucune route plus spécifique ne correspond : c'est la généralisation de la passerelle par défaut unique vue plus haut, au cas de plusieurs routes explicites concurrentes. Le détail est dans [Choisir une route](/?c=reseau&s=ip-et-trajet-des-paquets&p=routage).
 
 > **Bonne pratique :** face à un problème de connectivité entre deux réseaux via plusieurs routeurs, vérifier la table de routage de chaque machine impliquée avant de soupçonner une panne matérielle : une route manquante ou incorrecte produit exactement les mêmes symptômes qu'un câble débranché.
 
-## Routeur vs switch : deux appareils, deux rôles
-
-Ces deux appareils relient des machines entre elles, mais à des échelles différentes :
-
-| | Switch | Routeur |
-|---|---|---|
-| Relie | Plusieurs machines **d'un même réseau local** | Plusieurs **réseaux** distincts entre eux |
-| Décision prise sur | L'adresse physique de la carte réseau (adresse *MAC*) | L'adresse IP (partie réseau) |
-| Exemple d'usage | Connecter les ordinateurs d'un même bureau | Connecter le réseau d'une maison au reste d'Internet |
-
-> **Piège :** confondre les deux à cause de la boîte fournie par un fournisseur d'accès Internet (souvent appelée "box") : elle combine en réalité un routeur, un switch et un point d'accès Wi-Fi dans un seul boîtier.
-
-## Les couches OSI : un découpage en responsabilités
-
-Le **modèle OSI** découpe toute communication réseau en 7 couches empilées, chacune ne s'occupant que d'un aspect précis et s'appuyant sur la couche du dessous :
-
-| Couche | Rôle | Exemple |
-|---|---|---|
-| 7. Application | Le protocole utilisé par le programme lui-même | HTTP, DNS |
-| 6. Présentation | Format des données (chiffrement, encodage) | TLS |
-| 5. Session | Ouverture/fermeture d'une conversation entre deux machines | - |
-| 4. Transport | Découpage en paquets, fiabilité de l'acheminement | TCP, UDP |
-| 3. Réseau | Adressage IP et routage entre réseaux | IP, le routeur |
-| 2. Liaison | Adressage physique (MAC) au sein d'un même réseau local | Ethernet, le switch |
-| 1. Physique | Le support physique du signal | Câble, Wi-Fi |
-
-En pratique, un développeur manipule surtout les couches 3 à 7 : la [prise en main d'une socket](/?c=reseau&s=transport-et-programmation-reseau&p=sockets-et-io-non-bloquante) se fait au niveau de la couche transport (TCP/UDP), tandis qu'une [API HTTP](/?c=infrastructure&p=api-et-http) se situe au niveau de la couche application.
-
 ## Deux mécanismes complémentaires : DHCP et NAT
 
-Deux services automatisent une partie de ce que ce chapitre vient d'expliquer manuellement :
-
-- **[DHCP](https://en.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol)** (*Dynamic Host Configuration Protocol*) attribue automatiquement une adresse IP, un masque et une passerelle à chaque machine qui rejoint le réseau, plutôt que de les configurer à la main.
-- **[NAT](https://en.wikipedia.org/wiki/Network_address_translation)** (*Network Address Translation*) permet à plusieurs machines d'un réseau local, chacune avec sa propre adresse IP privée, de partager une seule adresse IP publique pour sortir vers Internet : c'est ce que fait la box d'un particulier pour l'ensemble des appareils de son foyer.
-
----
-
-## 📋 Récapitulatif
-
-| | |
+| Service | Ce qu'il automatise |
 |---|---|
-| **À retenir** | Une adresse IP identifie une machine ; le masque de sous-réseau (souvent écrit en notation CIDR, `/26`) distingue la partie réseau de la partie hôte ; une table de routage généralise la passerelle par défaut à plusieurs routes possibles ; un switch relie des machines d'un même réseau, un routeur relie des réseaux entre eux. |
-| **Outils utilisables** | Le modèle OSI pour situer un problème réseau dans la bonne couche ; DHCP pour l'attribution automatique d'adresses ; NAT pour le partage d'une IP publique ; la table de routage pour diagnostiquer un problème de connectivité entre plusieurs réseaux. |
-| **Pièges à éviter** | Confondre routeur et switch, ou croire qu'une "box" est un seul type d'appareil alors qu'elle en combine plusieurs. Confondre le chiffre CIDR avec le nombre d'adresses disponibles. |
-| **Bonnes pratiques** | Toujours vérifier si deux machines partagent la même partie réseau avant de chercher pourquoi elles ne communiquent pas directement. |
+| **DHCP** (*Dynamic Host Configuration Protocol*, [RFC 2131](https://www.rfc-editor.org/rfc/rfc2131)) | Attribue une adresse IP, un masque et une passerelle à chaque machine qui rejoint le réseau |
+| **[NAT](/?c=reseau&s=ip-et-trajet-des-paquets&p=nat)** (*Network Address Translation*, traduction d'adresses) | Fait partager une adresse publique à plusieurs machines à adresse privée ; c'est le travail de la box |
+
+## Les pièges
+
+| Piège | Pourquoi | Bonne pratique |
+|---|---|---|
+| Lire `/26` comme 26 adresses | C'est le nombre de bits réseau | Calculer 2 puissance (32 moins 26) = 64 adresses |
+| Croire qu'une adresse privée identifie une machine dans le monde | Des milliers de réseaux utilisent `192.168.1.10` | Préciser de quel réseau on parle |
+| Donner la même adresse à deux machines d'un réseau | Les messages du réseau local partent tantôt vers l'une, tantôt vers l'autre | Laisser DHCP attribuer, ou réserver une plage aux adresses fixes |
+| Oublier la passerelle | Le réseau local répond, pas Internet | Vérifier la ligne `default` de `ip route` |
+
+## Bonnes pratiques
+
+- Vérifier d'abord si deux machines ont la même partie réseau avant de chercher pourquoi elles ne communiquent pas directement.
+- Choisir les adresses internes dans les blocs de la RFC 1918, jamais au hasard.
+- Écrire les exemples d'une documentation avec les blocs réservés à cet usage.
+
+## Ce qu'il faut retenir
+
+| À retenir | Détail |
+|---|---|
+| Adresse IPv4 | 32 bits, 4 nombres de 0 à 255 |
+| Masque et CIDR | Ils séparent la partie réseau de la partie hôte (`/24`) |
+| Adresses privées | `10/8`, `172.16/12`, `192.168/16` |
+| Passerelle | Le routeur à qui l'on remet ce qui sort du réseau local |
+| Table de routage | Une liste destination et passerelle ; `0.0.0.0/0` en dernier recours |

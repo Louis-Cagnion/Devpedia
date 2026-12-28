@@ -1854,6 +1854,38 @@
             {
               "id": "fondamentaux-reseau",
               "label": "Fondamentaux réseau"
+            },
+            {
+              "id": "ipv6",
+              "label": "IPv6"
+            },
+            {
+              "id": "sous-reseaux-et-cidr",
+              "label": "Calculer des sous-réseaux"
+            },
+            {
+              "id": "routage",
+              "label": "Choisir une route"
+            },
+            {
+              "id": "trajet-d-un-paquet",
+              "label": "Le trajet d'un paquet, aller et retour"
+            },
+            {
+              "id": "icmp",
+              "label": "ICMP, les messages de service"
+            },
+            {
+              "id": "nat",
+              "label": "La traduction d'adresses (NAT)"
+            },
+            {
+              "id": "mtu-et-fragmentation",
+              "label": "MTU et fragmentation"
+            },
+            {
+              "id": "routage-dynamique-ospf-bgp",
+              "label": "Le routage dynamique : OSPF et BGP"
             }
           ]
         },
