@@ -157,10 +157,6 @@ So write whatever expresses your intent: `n % 2 == 0` if you're talking about pa
 | Test a bit | `if (x & MASK)` |
 | Create a mask for bit *n* | `1u << n` |
 
----
-
-## 📋 Summary
-
 | | |
 |---|---|
 | **Key takeaways** | Bitwise operators (`&`, `\|`, `^`, `~`, `<<`, `>>`) work bit by bit, used for flags, permissions, and masks. Don't confuse them with `&&`/`\|\|` (logical). |

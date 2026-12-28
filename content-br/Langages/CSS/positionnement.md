@@ -41,9 +41,9 @@ div {
 }
 ```
 
-Um elemento `absolute` é retirado do fluxo normal (os outros elementos se comportam como se ele não existisse mais), e posicionado em relação ao seu ancestral posicionado mais próximo (`relative`, `absolute`, `fixed` ou `sticky`); se não houver nenhum, em relação à página inteira (`<html>`).
+Um elemento `absolute` é retirado do fluxo normal (os outros elementos se comportam como se ele não existisse mais), e posicionado em relação ao seu ancestral posicionado mais próximo (`relative`, `absolute`, `fixed` ou `sticky`); se não houver nenhum, em relação ao **bloco contêiner inicial**: um retângulo do tamanho da janela, colocado no topo da página, que rola junto com ela.
 
-> **Nota (armadilha clássica):** um `.badge { position: absolute; }` sem **nenhum** ancestral posicionado se posiciona em relação à página inteira, não apenas ao seu contêiner visual aparente: é por isso que `.container { position: relative; }` quase sempre acompanha um filho em `absolute`, mesmo sem nenhum deslocamento (`top`/`left`) no próprio contêiner.
+> **Nota (armadilha clássica):** um `.badge { position: absolute; }` sem **nenhum** ancestral posicionado se posiciona em relação ao bloco contêiner inicial, não ao seu contêiner visual aparente: é por isso que `.container { position: relative; }` quase sempre acompanha um filho em `absolute`, mesmo sem nenhum deslocamento (`top`/`left`) no próprio contêiner.
 
 ## `fixed`: posicionado em relação à janela, imóvel na rolagem
 
@@ -128,5 +128,5 @@ A nota sobre `z-index` acima menciona que um ancestral com `transform` (ou `filt
 |---|---|
 | **Para lembrar** | `position` muda como um elemento é colocado: `static` (padrão, fluxo normal), `relative` (deslocado, lugar reservado), `absolute` (retirado do fluxo, relativo a um ancestral posicionado), `fixed` (relativo à janela), `sticky` (híbrido relative/fixed). `z-index` gerencia a sobreposição, mas apenas entre elementos posicionados. |
 | **Ferramentas utilizáveis** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` para um elemento `sticky`/`fixed` semitransparente. |
-| **Armadilhas a evitar** | Um `absolute` sem ancestral `relative` se posiciona em relação à página inteira, não ao contêiner visual esperado; `z-index` é ignorado em um elemento `static`; um ancestral com `transform`/`filter` quebra o posicionamento `fixed` habitual de um descendente. |
+| **Armadilhas a evitar** | Um `absolute` sem ancestral `relative` se posiciona em relação ao bloco contêiner inicial (do tamanho da janela), não ao contêiner visual esperado; `z-index` é ignorado em um elemento `static`; um ancestral com `transform`/`filter` quebra o posicionamento `fixed` habitual de um descendente. |
 | **Boas práticas** | Sempre colocar `position: relative` no contêiner de um filho em `absolute`, mesmo sem deslocamento próprio nesse contêiner. Reparentar sob `<body>` um painel `fixed` que precise continuar relativo à janela apesar de um ancestral animado. |

@@ -144,7 +144,7 @@ dependencies = ["requests==2.31.0"]
 where = ["."]
 ```
 
-`[tool.setuptools.packages.find]` detecta automaticamente os pacotes clássicos (com `__init__.py`); um projeto que se apoia em namespace packages deve usar `find_namespace_packages` no lugar, caso contrário as pastas sem `__init__.py` são silenciosamente ignoradas na instalação.
+`[tool.setuptools.packages.find]` detecta por padrão os pacotes clássicos (com `__init__.py`) e também os namespace packages (pastas sem `__init__.py`); a linha `namespaces = false` limita a busca aos pacotes clássicos. A função `find_namespace_packages` é usada no antigo arquivo de configuração `setup.py`, onde `find_packages` ignora as pastas sem `__init__.py`.
 
 ```bash
 pip install -e .   # instalação "editable"
@@ -191,5 +191,5 @@ import meu_pacote
 |---|---|
 | **Para lembrar** | `import` carrega um módulo; `if __name__ == "__main__":` distingue execução direta e importação. `pip` instala bibliotecas, um ambiente virtual isola as dependências de um projeto -- não confundir com `os.environ`, que dá acesso às variáveis de ambiente do sistema. `pyproject.toml` descreve o projeto em si, além das versões fixadas apenas por `requirements.txt`. |
 | **Ferramentas utilizáveis** | `pip install`/`freeze`, `requirements.txt`, `python -m venv`, `os.environ` (leitura/escrita/remoção como um dict), `__init__.py` para um pacote clássico, `pyproject.toml` e `pip install -e .` para o packaging moderno. |
-| **Armadilhas a evitar** | Instalar bibliotecas globalmente em vez de em um ambiente virtual: conflitos de versão entre projetos. Esquecer `find_namespace_packages` para um projeto sem `__init__.py`, o que faz as pastas serem ignoradas silenciosamente na instalação. Achar que modificar `os.environ` afeta a shell pai ou o sistema: afeta apenas o processo atual e seus futuros filhos. Achar que `os.environ.get(chave, padrao)` recorre a `padrao` para um valor vazio: isso só é verdade se a chave estiver ausente. |
+| **Armadilhas a evitar** | Instalar bibliotecas globalmente em vez de em um ambiente virtual: conflitos de versão entre projetos. Usar `find_packages` em um `setup.py` quando há pastas sem `__init__.py`: elas são ignoradas silenciosamente na instalação. Achar que modificar `os.environ` afeta a shell pai ou o sistema: afeta apenas o processo atual e seus futuros filhos. Achar que `os.environ.get(chave, padrao)` recorre a `padrao` para um valor vazio: isso só é verdade se a chave estiver ausente. |
 | **Boas práticas** | Sempre trabalhar em um ambiente virtual por projeto; versionar `requirements.txt`, nunca `.venv/`. Usar `pip install -e .` no desenvolvimento ativo de uma biblioteca. |

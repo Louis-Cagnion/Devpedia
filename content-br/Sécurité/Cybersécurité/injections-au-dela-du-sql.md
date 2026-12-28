@@ -11,7 +11,7 @@ order: 10
 | Variante | Sistema alvo | Dado armadilhado típico | Defesa |
 |---|---|---|---|
 | Comando shell/OS | O terminal do servidor | `; rm -rf /` acrescentado a um nome de arquivo | Nunca construir um comando por concatenação de texto (detalhe abaixo) |
-| LDAP | Um [diretório LDAP](https://ldap.com/basic-ldap-concepts/) (diretório de usuários/máquinas de uma empresa) | `*)(uid=*))(|(uid=*` em um campo de busca, que amplia o filtro para todas as contas | Consulta parametrizada, como em SQL |
+| LDAP | Um [diretório LDAP](https://ldap.com/basic-ldap-concepts/) (diretório de usuários/máquinas de uma empresa) | `*)(uid=*))(\|(uid=*` em um campo de busca, que amplia o filtro para todas as contas | Consulta parametrizada, como em SQL |
 | XPath | Um motor que consulta um documento [XML](https://developer.mozilla.org/pt-BR/docs/Web/XML/XML_introduction) | `' or '1'='1` em um identificador, que faz corresponder todos os nós do documento | Consulta parametrizada, escape dos caracteres especiais de XPath |
 | Template do lado do servidor (SSTI) | Um motor de renderização como [Jinja2](https://jinja.palletsprojects.com/) ou [Twig](https://twig.symfony.com/) | `{{7*7}}` em um campo exibido como está em um template | Detalhe abaixo |
 | Cabeçalho HTTP (CRLF) | O navegador ou um servidor intermediário (proxy, cache) | Quebra de linha (`\r\n`) injetada em um valor de cabeçalho de resposta | Rejeitar/escapar qualquer quebra de linha em um valor de cabeçalho gerado dinamicamente |

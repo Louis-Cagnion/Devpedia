@@ -153,7 +153,7 @@ Ce volume apparaît dans `docker volume ls`, tout en étant rattaché à un doss
 
 ## Réseaux : les conteneurs se voient par leur nom
 
-Un **réseau Docker** est un réseau virtuel qui relie des conteneurs. Son type courant, **bridge** (pont), donne à chaque conteneur sa propre [adresse IP](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine). La résolution d'un nom en adresse (le principe du [DNS](https://developer.mozilla.org/fr/docs/Glossary/DNS)) dépend du réseau :
+Un **réseau Docker** est un réseau virtuel qui relie des conteneurs. Son type courant, **bridge** (pont), donne à chaque conteneur sa propre [adresse IP](/?c=reseau&s=ip-et-trajet-des-paquets&p=fondamentaux-reseau#l-adresse-ip-identifier-une-machine). La résolution d'un nom en adresse (le principe du [DNS](/?c=reseau&s=services-reseau&p=dns-resolution)) dépend du réseau :
 
 | Réseau | D'où il vient | Joindre un voisin par son nom | Par son adresse IP |
 |---|---|---|---|

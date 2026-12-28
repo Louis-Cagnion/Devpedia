@@ -175,10 +175,6 @@ int *const p2 = &x;  // p2 can no longer change address, but can modify the poin
 
 See also [Memory Management](/?c=langages-de-programmation&s=c&p=memoire) (`malloc`/`free`), which builds directly on these notions.
 
----
-
-## 📋 Summary
-
 | | |
 |---|---|
 | **Key Points** | A pointer stores the memory address of a variable. `&` retrieves an address, `*` dereferences (accesses the pointed-to value). Indexing an array (`tab[i]`) is strictly equivalent to `*(tab + i)`. |

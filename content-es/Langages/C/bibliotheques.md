@@ -58,10 +58,6 @@ LD_LIBRARY_PATH=. ./programa
 | ¿Cuándo se enlaza? | En la compilación | Al lanzar el programa (o durante su ejecución) |
 | Actualización de la biblioteca | Requiere recompilar el programa | El programa se beneficia de la actualización sin recompilación |
 
----
-
-## 📋 Resumen
-
 | | |
 |---|---|
 | **Para recordar** | Una biblioteca estática (`.a`) se copia en el ejecutable en la compilación; una biblioteca dinámica (`.so`/`.dll`) permanece separada, se carga al lanzar el programa, y puede compartirse entre programas. |

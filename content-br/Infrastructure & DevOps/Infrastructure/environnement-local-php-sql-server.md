@@ -69,10 +69,10 @@ O arquivo **hosts** do sistema associa manualmente um nome de domínio a um ende
 | Linux/macOS | `/etc/hosts` |
 
 ```text
-127.0.0.1   meudominio.local
+127.0.0.1   meudominio.test
 ```
 
-Uma vez adicionada essa linha, `http://meudominio.local:8000` designa o servidor local, exatamente como `http://127.0.0.1:8000`, mas com um nome estável e legível.
+Uma vez adicionada essa linha, `http://meudominio.test:8000` designa o servidor local, exatamente como `http://127.0.0.1:8000`, mas com um nome estável e legível.
 
 > **Cuidado:** esse arquivo só pode ser modificado com direitos de administrador (acesso negado do contrário, mesmo para uma ferramenta que tenta editá-lo automaticamente). No Windows, abra o próprio editor de texto como administrador antes de acessá-lo.
 
@@ -80,7 +80,7 @@ Uma vez adicionada essa linha, `http://meudominio.local:8000` designa o servidor
 
 Um fluxo [OAuth 2.0](/?c=securite&s=delegation-et-federation-didentite&p=oauth2-et-openid-connect) (usado, por exemplo, para "Entrar com o Google") exige declarar antecipadamente, no console de administração do provedor (Google Cloud Console, admin do Okta...), a URL exata para a qual ele redirecionará o usuário após o login: o **`redirect_uri`**.
 
-> **Cuidado:** o provedor OAuth recusa qualquer requisição cujo `redirect_uri` não corresponda **exatamente, caractere por caractere**, a uma URL já declarada do lado dele. Um simples `localhost:8000` raramente funciona na prática (muitos provedores o proíbem, ou a aplicação muda de porta a cada execução): dar um nome estável ao servidor local pelo arquivo hosts (`meudominio.local`) e depois declarar `http://meudominio.local:8000/callback` no lado do provedor resolve o problema -- mas as duas etapas são necessárias, adicionar o hostname ao arquivo hosts sem também declará-lo no provedor não basta.
+> **Cuidado:** o provedor OAuth recusa qualquer requisição cujo `redirect_uri` não corresponda **exatamente, caractere por caractere**, a uma URL já declarada do lado dele. Um simples `localhost:8000` raramente funciona na prática (muitos provedores o proíbem, ou a aplicação muda de porta a cada execução): dar um nome estável ao servidor local pelo arquivo hosts (`meudominio.test`) e depois declarar `http://meudominio.test:8000/callback` no lado do provedor resolve o problema -- mas as duas etapas são necessárias, adicionar o hostname ao arquivo hosts sem também declará-lo no provedor não basta.
 
 ## Nota: um proxy corporativo pode deixar o Composer lento sem bloqueá-lo
 

@@ -11,7 +11,7 @@ order: 10
 | Variante | Système visé | Donnée piégée typique | Défense |
 |---|---|---|---|
 | Commande shell/OS | Le terminal du serveur | `; rm -rf /` ajouté à un nom de fichier | Ne jamais construire une commande par concaténation de texte (détail ci-dessous) |
-| LDAP | Un [annuaire LDAP](https://ldap.com/basic-ldap-concepts/) (répertoire d'utilisateurs/machines d'une entreprise) | `*)(uid=*))(|(uid=*` dans un champ de recherche, qui élargit le filtre à tous les comptes | Requête paramétrée, comme pour SQL |
+| LDAP | Un [annuaire LDAP](https://ldap.com/basic-ldap-concepts/) (répertoire d'utilisateurs/machines d'une entreprise) | `*)(uid=*))(\|(uid=*` dans un champ de recherche, qui élargit le filtre à tous les comptes | Requête paramétrée, comme pour SQL |
 | XPath | Un moteur qui interroge un document [XML](https://developer.mozilla.org/fr/docs/Web/XML/XML_introduction) | `' or '1'='1` dans un identifiant, qui fait correspondre tous les nœuds du document | Requête paramétrée, échappement des caractères spéciaux XPath |
 | Template côté serveur (SSTI) | Un moteur de rendu comme [Jinja2](https://jinja.palletsprojects.com/) ou [Twig](https://twig.symfony.com/) | `{{7*7}}` dans un champ affiché tel quel dans un template | Détail ci-dessous |
 | En-tête HTTP (CRLF) | Le navigateur ou un serveur intermédiaire (proxy, cache) | Retour à la ligne (`\r\n`) injecté dans une valeur d'en-tête réponse | Rejeter/échapper tout retour à la ligne dans une valeur d'en-tête générée dynamiquement |

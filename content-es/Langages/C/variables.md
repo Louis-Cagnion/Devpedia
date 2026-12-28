@@ -223,10 +223,6 @@ Los principales tipos de datos en C son:
 
 El dominio de estos tipos es indispensable antes de abordar conceptos más avanzados como las listas enlazadas, los árboles binarios, los hilos o la gestión de procesos (véanse los capítulos dedicados a cada uno de estos temas).
 
----
-
-## 📋 Resumen
-
 | | |
 |---|---|
 | **Para recordar** | Cada variable en C tiene un tipo fijo que determina su tamaño en memoria, los valores posibles y las operaciones permitidas: `int`, `char`, `bool` (C99), `float`/`double`, array de `char` (cadena), `struct`, puntero. |

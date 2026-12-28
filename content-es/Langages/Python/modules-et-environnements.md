@@ -144,7 +144,7 @@ dependencies = ["requests==2.31.0"]
 where = ["."]
 ```
 
-`[tool.setuptools.packages.find]` detecta automáticamente los paquetes clásicos (con `__init__.py`); un proyecto que se apoya en namespace packages debe usar `find_namespace_packages` en su lugar, sin lo cual las carpetas sin `__init__.py` se ignoran silenciosamente durante la instalación.
+`[tool.setuptools.packages.find]` detecta por defecto los paquetes clásicos (con `__init__.py`) y también los namespace packages (carpetas sin `__init__.py`); la línea `namespaces = false` limita la búsqueda a los paquetes clásicos. La función `find_namespace_packages` se usa en el antiguo archivo de configuración `setup.py`, donde `find_packages` ignora las carpetas sin `__init__.py`.
 
 ```bash
 pip install -e .   # instalación "editable"
@@ -191,5 +191,5 @@ import mi_paquete
 |---|---|
 | **Para recordar** | `import` carga un módulo; `if __name__ == "__main__":` distingue ejecución directa e import. `pip` instala bibliotecas, un entorno virtual aísla las dependencias de un proyecto -- no confundir con `os.environ`, que da acceso a las variables de entorno del sistema. `pyproject.toml` describe el proyecto en sí, más allá de las versiones fijadas por `requirements.txt`. |
 | **Herramientas utilizables** | `pip install`/`freeze`, `requirements.txt`, `python -m venv`, `os.environ` (lectura/escritura/eliminación como un dict), `__init__.py` para un paquete clásico, `pyproject.toml` y `pip install -e .` para el packaging moderno. |
-| **Trampas a evitar** | Instalar bibliotecas globalmente en lugar de en un entorno virtual: conflictos de versiones entre proyectos. Olvidar `find_namespace_packages` para un proyecto sin `__init__.py`, que hace que estas carpetas se ignoren silenciosamente durante la instalación. Creer que modificar `os.environ` afecta a la shell padre o al sistema: solo afecta al proceso actual y a sus futuros hijos. Creer que `os.environ.get(clave, defecto)` recurre a `defecto` para un valor vacío: solo es cierto si la clave está ausente. |
+| **Trampas a evitar** | Instalar bibliotecas globalmente en lugar de en un entorno virtual: conflictos de versiones entre proyectos. Usar `find_packages` en un `setup.py` cuando hay carpetas sin `__init__.py`: se ignoran silenciosamente durante la instalación. Creer que modificar `os.environ` afecta a la shell padre o al sistema: solo afecta al proceso actual y a sus futuros hijos. Creer que `os.environ.get(clave, defecto)` recurre a `defecto` para un valor vacío: solo es cierto si la clave está ausente. |
 | **Buenas prácticas** | Trabajar siempre en un entorno virtual por proyecto; versionar `requirements.txt`, nunca `.venv/`. Usar `pip install -e .` en desarrollo activo de una biblioteca. |

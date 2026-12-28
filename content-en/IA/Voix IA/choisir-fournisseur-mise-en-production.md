@@ -9,7 +9,7 @@ The trade-off between a self-hosted model and a cloud API (cost, data exposure, 
 ## Three families of solutions
 
 | | Web Speech API (browser) | Self-hosted (e.g. [Piper](https://github.com/OHF-Voice/piper1-gpl)) | Cloud API (e.g. [ElevenLabs](https://elevenlabs.io)) |
-|---|---|---|
+|---|---|---|---|
 | Usage cost | None (delegates to voices already installed on the user's device) | Cost of the server running the model, independent of volume | Billed per character or per minute generated |
 | Voice quality | Variable depending on the user's system, outside the developer's control | Controlled, depends on the chosen model | Generally the highest, including voice cloning |
 | Infrastructure required | None (computation happens in the user's browser) | A server (with or without a GPU depending on the model) | None on the developer's side |

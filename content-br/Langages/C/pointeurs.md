@@ -175,10 +175,6 @@ int *const p2 = &x;  // p2 não pode mais mudar de endereço, mas pode modificar
 
 Veja também [O gerenciamento de memória](/?c=langages-de-programmation&s=c&p=memoire) (`malloc`/`free`), que se apoia diretamente nessas noções.
 
----
-
-## 📋 Recapitulando
-
 | | |
 |---|---|
 | **Para lembrar** | Um ponteiro armazena o endereço de memória de uma variável. `&` obtém um endereço, `*` desreferencia (acessa o valor apontado). Indexar um array (`array[i]`) é estritamente equivalente a `*(array + i)`. |

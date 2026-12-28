@@ -41,9 +41,9 @@ div {
 }
 ```
 
-Un élément `absolute` est retiré du flux normal (les autres éléments se comportent comme s'il n'existait plus), et positionné par rapport à son ancêtre positionné le plus proche (`relative`, `absolute`, `fixed` ou `sticky`) ; s'il n'y en a aucun, par rapport à la page entière (`<html>`).
+Un élément `absolute` est retiré du flux normal (les autres éléments se comportent comme s'il n'existait plus), et positionné par rapport à son ancêtre positionné le plus proche (`relative`, `absolute`, `fixed` ou `sticky`) ; s'il n'y en a aucun, par rapport au **bloc conteneur initial** : un rectangle de la taille de la fenêtre, placé tout en haut de la page, qui défile avec elle.
 
-> **Note (piège classique) :** un `.badge { position: absolute; }` sans **aucun** ancêtre positionné se positionne par rapport à toute la page, pas juste son conteneur visuel apparent : c'est pour ça que `.conteneur { position: relative; }` accompagne presque systématiquement un enfant en `absolute`, même sans aucun décalage (`top`/`left`) sur le conteneur lui-même.
+> **Note (piège classique) :** un `.badge { position: absolute; }` sans **aucun** ancêtre positionné se positionne par rapport au bloc conteneur initial, pas à son conteneur visuel apparent : c'est pour ça que `.conteneur { position: relative; }` accompagne presque systématiquement un enfant en `absolute`, même sans aucun décalage (`top`/`left`) sur le conteneur lui-même.
 
 ### La taille et la place d'un élément `absolute`
 
@@ -210,7 +210,7 @@ La note sur `z-index` ci-dessus mentionne qu'un ancêtre avec `transform` (ou `f
 
 | Piège | Pourquoi c'est un problème | À faire |
 |---|---|---|
-| Un `absolute` sans ancêtre `relative` | Il se positionne par rapport à toute la page, pas au conteneur visuel attendu | Poser `position: relative` sur le conteneur |
+| Un `absolute` sans ancêtre `relative` | Il se positionne par rapport au bloc conteneur initial (taille de la fenêtre), pas au conteneur visuel attendu | Poser `position: relative` sur le conteneur |
 | `z-index` sur un élément `static` | Il est ignoré | Positionner l'élément |
 | Un ancêtre en `transform`/`filter` | Il casse le positionnement `fixed` habituel d'un descendant | Placer le descendant sous `<body>` |
 | Un élément `absolute` vide en `width: auto` | Sa taille est nulle : rien ne s'affiche | Donner `width` et `height` |

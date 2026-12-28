@@ -325,25 +325,24 @@ describe("generate-graph on the repository content", () => {
         const subjects = nodes.filter(node => node.s !== null).map(({ c, s }) => `${c}/${s}`);
 
         assert.equal(new Set(nodes.map(node => node.c)).size, 12, "categories");
-        /* struct.json lists 58 subjects; langages/xml and 4 of reseau have no chapter,
-         * hence no node. */
+        /* struct.json lists 58 subjects; langages/xml has no chapter, hence no node. */
         const { categories } = buildStruct(path.join(ROOT_DIR, "content"));
         assert.equal(categories.flatMap(category => category.subjects ?? []).length, 58);
-        assert.equal(new Set(subjects).size, 53, "subjects with chapters");
-        assert.equal(nodes.length, 512, "chapters");
-        assert.equal(new Set(ids).size, 512, "distinct chapter ids");
-        assert.equal(edges.length, 2232, "linked pairs");
-        assert.equal(edges.filter(([, , sense]) => sense === 2).length, 208, "mutual pairs");
+        assert.equal(new Set(subjects).size, 57, "subjects with chapters");
+        assert.equal(nodes.length, 557, "chapters");
+        assert.equal(new Set(ids).size, 557, "distinct chapter ids");
+        assert.equal(edges.length, 2487, "linked pairs");
+        assert.equal(edges.filter(([, , sense]) => sense === 2).length, 243, "mutual pairs");
         assert.equal(
             edges.filter(([i, j]) => nodes[i].c !== nodes[j].c).length,
-            966,
+            1044,
             "pairs across categories",
         );
         assert.equal(degrees.filter(degree => degree === 0).length, 7, "isolated chapters");
-        assert.equal(Math.max(...degrees), 52, "most neighbours");
+        assert.equal(Math.max(...degrees), 57, "most neighbours");
         assert.equal(
             degrees[ids.indexOf("infrastructure-devops/infrastructure/api-et-http")],
-            47,
+            49,
         );
     });
 

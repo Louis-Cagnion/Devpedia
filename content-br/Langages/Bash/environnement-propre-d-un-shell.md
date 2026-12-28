@@ -179,7 +179,7 @@ Um `~/.bash_profile` que apenas passa o controle a um shell limpo é a maneira c
 ```bash
 # ~/.bash_profile : substitui o shell de login por um bash com ambiente mínimo
 # TERM descreve o tipo de terminal, PS1 é o texto exibido antes de cada comando
-exec env -i HOME=$HOME TERM=$TERM PS1='\u:\w\$ ' PATH=/usr/bin:/bin /bin/bash
+exec env -i HOME="$HOME" TERM="$TERM" PS1='\u:\w\$ ' PATH=/usr/bin:/bin /bin/bash
 ```
 
 O `bash` assim iniciado é interativo, sem login: ele portanto lê `~/.bashrc`, e é nesse arquivo que se coloca o resto da configuração (variáveis próprias do projeto, aliases). Aqui `exec` está no lugar certo: o shell de login não tem mais nada a fazer e desaparece.

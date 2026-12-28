@@ -11,7 +11,7 @@ order: 10
 | Variant | Target system | Typical booby-trapped data | Defense |
 |---|---|---|---|
 | Shell/OS command | The server's terminal | `; rm -rf /` appended to a filename | Never build a command by concatenating text (details below) |
-| LDAP | An [LDAP directory](https://ldap.com/basic-ldap-concepts/) (a company's directory of users/machines) | `*)(uid=*))(|(uid=*` in a search field, which widens the filter to every account | Parameterized query, like for SQL |
+| LDAP | An [LDAP directory](https://ldap.com/basic-ldap-concepts/) (a company's directory of users/machines) | `*)(uid=*))(\|(uid=*` in a search field, which widens the filter to every account | Parameterized query, like for SQL |
 | XPath | An engine querying an [XML](https://developer.mozilla.org/en-US/docs/Web/XML/XML_introduction) document | `' or '1'='1` in an identifier, which matches every node in the document | Parameterized query, escaping XPath special characters |
 | Server-side template (SSTI) | A rendering engine like [Jinja2](https://jinja.palletsprojects.com/) or [Twig](https://twig.symfony.com/) | `{{7*7}}` in a field displayed as-is in a template | Details below |
 | HTTP header (CRLF) | The browser or an intermediate server (proxy, cache) | A line break (`\r\n`) injected into a response header value | Reject/escape any line break in a dynamically generated header value |

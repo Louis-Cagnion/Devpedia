@@ -41,9 +41,9 @@ div {
 }
 ```
 
-An `absolute` element is removed from the normal flow (the other elements behave as if it no longer existed), and positioned relative to its nearest positioned ancestor (`relative`, `absolute`, `fixed`, or `sticky`); if there is none, relative to the entire page (`<html>`).
+An `absolute` element is removed from the normal flow (the other elements behave as if it no longer existed), and positioned relative to its nearest positioned ancestor (`relative`, `absolute`, `fixed`, or `sticky`); if there is none, relative to the **initial containing block**: a rectangle the size of the window, placed at the very top of the page, which scrolls with it.
 
-> **Note (classic pitfall):** a `.badge { position: absolute; }` with **no** positioned ancestor is positioned relative to the whole page, not just its apparent visual container: that's why `.conteneur { position: relative; }` almost systematically accompanies a child in `absolute`, even with no offset (`top`/`left`) on the container itself.
+> **Note (classic pitfall):** a `.badge { position: absolute; }` with **no** positioned ancestor is positioned relative to the initial containing block, not its apparent visual container: that's why `.conteneur { position: relative; }` almost systematically accompanies a child in `absolute`, even with no offset (`top`/`left`) on the container itself.
 
 ## `fixed`: positioned relative to the window, still while scrolling
 
@@ -128,5 +128,5 @@ The note on `z-index` above mentions that an ancestor with `transform` (or `filt
 |---|---|
 | **Key Points** | `position` changes how an element is placed: `static` (default, normal flow), `relative` (shifted, spot reserved), `absolute` (removed from flow, relative to a positioned ancestor), `fixed` (relative to the window), `sticky` (relative/fixed hybrid). `z-index` manages overlap, but only between positioned elements. |
 | **Available Tools** | `position`, `top`/`right`/`bottom`/`left`, `z-index`, `backdrop-filter: blur()` for a semi-transparent `sticky`/`fixed` element. |
-| **Pitfalls to Avoid** | An `absolute` with no `relative` ancestor is positioned relative to the whole page, not the expected visual container; `z-index` is ignored on a `static` element; an ancestor with `transform`/`filter` breaks a descendant's usual `fixed` positioning. |
+| **Pitfalls to Avoid** | An `absolute` with no `relative` ancestor is positioned relative to the initial containing block (the size of the window), not the expected visual container; `z-index` is ignored on a `static` element; an ancestor with `transform`/`filter` breaks a descendant's usual `fixed` positioning. |
 | **Best Practices** | Always set `position: relative` on the container of an `absolute` child, even with no offset of its own on that container. Reparent under `<body>` a `fixed` panel that needs to stay relative to the window despite an animated ancestor. |

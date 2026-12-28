@@ -177,10 +177,6 @@ int *const p2 = &x;
 
 Véase también [La gestión de la memoria](/?c=langages-de-programmation&s=c&p=memoire) (`malloc`/`free`), que se apoya directamente en estos conceptos.
 
----
-
-## 📋 Resumen
-
 | | |
 |---|---|
 | **Para recordar** | Un puntero almacena la dirección de memoria de una variable. `&` obtiene una dirección, `*` desreferencia (accede al valor apuntado). Indexar un array (`array[i]`) es estrictamente equivalente a `*(array + i)`. |

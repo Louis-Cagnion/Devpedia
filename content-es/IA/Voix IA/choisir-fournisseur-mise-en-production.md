@@ -9,7 +9,7 @@ El arbitraje entre modelo autoalojado y API cloud (costo, exposición de datos, 
 ## Tres familias de soluciones
 
 | | Web Speech API (navegador) | Autoalojado (ej. [Piper](https://github.com/OHF-Voice/piper1-gpl)) | API cloud (ej. [ElevenLabs](https://elevenlabs.io)) |
-|---|---|---|
+|---|---|---|---|
 | Costo de uso | Ninguno (delega a las voces ya instaladas en el dispositivo del usuario) | Costo del servidor que ejecuta el modelo, independiente del volumen | Facturado por carácter o por minuto generado |
 | Calidad de voz | Variable según el sistema del usuario, fuera del control del desarrollador | Controlada, depende del modelo elegido | Generalmente la más alta, incluida la clonación de voz |
 | Infraestructura requerida | Ninguna (el cómputo ocurre en el navegador del usuario) | Un servidor (con o sin GPU según el modelo) | Ninguna del lado del desarrollador |

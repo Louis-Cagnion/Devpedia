@@ -10,16 +10,16 @@ Cada elemento [HTML](/?c=langages-de-balisage&s=html&p=html) é representado pel
 
 ```text
 ┌─────────────────────────────────┐
-│              margin               │  <- espaco EXTERIOR, fora da caixa
-│   ┌───────────────────────────┐   │
-│   │           border            │   │  <- borda visivel
-│   │   ┌───────────────────┐   │   │
-│   │   │      padding        │   │   │  <- espaco INTERIOR, entre borda e conteudo
-│   │   │   ┌───────────┐   │   │   │
-│   │   │   │  content    │   │   │   │  <- o texto/imagem/conteudo real
-│   │   │   └───────────┘   │   │   │
-│   │   └───────────────────┘   │   │
-│   └───────────────────────────┘   │
+│              margin             │  <- espaço EXTERIOR, fora da caixa
+│   ┌─────────────────────────┐   │
+│   │          border         │   │  <- borda visível
+│   │   ┌─────────────────┐   │   │
+│   │   │     padding     │   │   │  <- espaço INTERIOR, entre borda e conteúdo
+│   │   │   ┌─────────┐   │   │   │
+│   │   │   │ content │   │   │   │  <- o texto/imagem/conteúdo real
+│   │   │   └─────────┘   │   │   │
+│   │   └─────────────────┘   │   │
+│   └─────────────────────────┘   │
 └─────────────────────────────────┘
 ```
 

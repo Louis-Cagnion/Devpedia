@@ -9,7 +9,7 @@ L'arbitrage entre modèle auto-hébergé et API cloud (coût, exposition des don
 ## Trois familles de solutions
 
 | | Web Speech API (navigateur) | Auto-hébergé (ex. [Piper](https://github.com/OHF-Voice/piper1-gpl)) | API cloud (ex. [ElevenLabs](https://elevenlabs.io)) |
-|---|---|---|
+|---|---|---|---|
 | Coût d'usage | Aucun (délègue aux voix déjà installées sur l'appareil de l'utilisateur) | Coût du serveur qui exécute le modèle, indépendant du volume | Facturé au caractère ou à la minute générée |
 | Qualité de voix | Variable selon le système de l'utilisateur, hors du contrôle du développeur | Contrôlée, dépend du modèle choisi | Généralement la plus élevée, y compris le clonage de voix |
 | Infrastructure requise | Aucune (le calcul a lieu dans le navigateur de l'utilisateur) | Un serveur (avec ou sans GPU selon le modèle) | Aucune côté développeur |

@@ -223,10 +223,6 @@ The main data types in C are:
 
 Mastering these types is essential before moving on to more advanced concepts such as linked lists, binary trees, threads, or process management (see the chapters dedicated to each of these topics).
 
----
-
-## 📋 Summary
-
 | | |
 |---|---|
 | **Key Points** | Every C variable has a fixed type that determines its size in memory, its possible values, and the operations allowed on it: `int`, `char`, `bool` (C99), `float`/`double`, array of `char` (string), `struct`, pointer. |

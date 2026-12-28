@@ -179,7 +179,7 @@ A `~/.bash_profile` file that only hands over to a clean shell is the classic wa
 ```bash
 # ~/.bash_profile: replaces the login shell with a bash with a minimal environment
 # TERM describes the type of terminal, PS1 is the text displayed before each command
-exec env -i HOME=$HOME TERM=$TERM PS1='\u:\w\$ ' PATH=/usr/bin:/bin /bin/bash
+exec env -i HOME="$HOME" TERM="$TERM" PS1='\u:\w\$ ' PATH=/usr/bin:/bin /bin/bash
 ```
 
 The `bash` launched this way is interactive, non-login: it therefore reads `~/.bashrc`, and that is where the rest of the setup goes (project-specific variables, aliases). Here `exec` is in its place: the login shell has nothing left to do and disappears.

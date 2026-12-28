@@ -1,7 +1,7 @@
-# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 56/57)
+# Arbre : notes de sessions du todo vers les chapitres (feuilles rédigées 57/57)
 
 Statuts : [ ] à faire, [~] en cours, [x] rédigée, [v] validée et commitée, [!] bloquée.
-Prochaine feuille prête : M1.
+Prochaine étape : traductions EN, ES, BR.
 Moniteur : claude-sonnet-5-6, effort high.
 Branche `contenu/notes-professor`, dossier `.claude/worktrees/contenu` (sans `audio/`) ; la série d'illustrations tourne sur `main`.
 
@@ -95,7 +95,7 @@ Ordre (`todo.md`) : tout le français, puis anglais, espagnol, portugais, un rel
 - [x] L8 builder : cours Réseau, diagnostic et performances (§45) (sonnet/medium)
 
 ## M. Défauts de contenu (§0, §16)
-- [ ] M1 fixer : coquille, tableaux fondus, `|` non échappé, récapitulatifs doublés, schéma `box-model` ; `$HOME` sans guillemets dans `environnement-propre-d-un-shell.md:182` (4 langues) ; affirmation fausse sur `find_namespace_packages` dans `modules-et-environnements.md`, section `pyproject.toml` ; bloc `absolute` sans ancêtre positionné de `positionnement.md` (référence à la taille de la fenêtre, pas la page entière)
+- [x] M1 fixer : défauts de contenu (§0, §16) (sonnet/medium, 7 min)
 
 ## Ensuite
 - Traductions EN, ES, BR (haiku, une feuille par langue et par chapitre), relecteur entre les langues, `structure/struct*.json`, scènes d'illustration des nouveaux chapitres, audio.

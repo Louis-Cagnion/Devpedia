@@ -144,7 +144,7 @@ dependencies = ["requests==2.31.0"]
 where = ["."]
 ```
 
-`[tool.setuptools.packages.find]` automatically detects classic packages (with `__init__.py`); a project relying on namespace packages must use `find_namespace_packages` instead, otherwise folders without `__init__.py` are silently ignored during installation.
+By default, `[tool.setuptools.packages.find]` detects classic packages (with `__init__.py`) as well as namespace packages (folders without `__init__.py`); the line `namespaces = false` restricts the search to classic packages. The `find_namespace_packages` function is used in the older `setup.py` configuration file, where `find_packages` ignores folders without `__init__.py`.
 
 ```bash
 pip install -e .   # "editable" install
@@ -191,5 +191,5 @@ import my_package
 |---|---|
 | **Key takeaways** | `import` loads a module; `if __name__ == "__main__":` distinguishes direct execution from import. `pip` installs libraries, a virtual environment isolates a project's dependencies -- not to be confused with `os.environ`, which gives access to the system's environment variables. `pyproject.toml` describes the project itself, beyond just the versions frozen by `requirements.txt`. |
 | **Tools you can use** | `pip install`/`freeze`, `requirements.txt`, `python -m venv`, `os.environ` (reading/writing/deleting like a dict), `__init__.py` for a classic package, `pyproject.toml` and `pip install -e .` for modern packaging. |
-| **Pitfalls to avoid** | Installing libraries globally rather than in a virtual environment: version conflicts between projects. Forgetting `find_namespace_packages` for a project without `__init__.py`, which causes those folders to be silently ignored during installation. Believing that modifying `os.environ` affects the parent shell or the system: it only affects the current process and its future children. Believing `os.environ.get(key, default)` falls back to `default` for an empty value: that's only true if the key is absent. |
+| **Pitfalls to avoid** | Installing libraries globally rather than in a virtual environment: version conflicts between projects. Using `find_packages` in a `setup.py` when some folders have no `__init__.py`: they are silently ignored during installation. Believing that modifying `os.environ` affects the parent shell or the system: it only affects the current process and its future children. Believing `os.environ.get(key, default)` falls back to `default` for an empty value: that's only true if the key is absent. |
 | **Best practices** | Always work in a virtual environment per project; version `requirements.txt`, never `.venv/`. Use `pip install -e .` during active development of a library. |

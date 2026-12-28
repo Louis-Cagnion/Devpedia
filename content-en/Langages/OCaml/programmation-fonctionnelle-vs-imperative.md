@@ -84,10 +84,6 @@ Both styles coexist in OCaml: `ref`, `for`, and `while` genuinely exist in the l
 
 Neither style is strictly superior: imperative style often fits more naturally with a resource that genuinely changes over time (an interface's state, a network connection), while functional style excels at pure data transformations; the rest of this topic details the concrete reasons for that advantage rather than taking it for granted.
 
----
-
-## 📋 Summary
-
 | | |
 |---|---|
 | **Key takeaways** | In OCaml, `if` and every block are expressions (they produce a value), `let` creates an immutable binding (not a reassignable variable), and recursion replaces the mutable-counter loop. |

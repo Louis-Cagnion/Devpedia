@@ -179,7 +179,7 @@ Un fichier `~/.bash_profile` qui ne fait que passer la main à un shell propre e
 ```bash
 # ~/.bash_profile : remplace le shell de connexion par un bash à l'environnement minimal
 # TERM décrit le type de terminal, PS1 est le texte affiché avant chaque commande
-exec env -i HOME=$HOME TERM=$TERM PS1='\u:\w\$ ' PATH=/usr/bin:/bin /bin/bash
+exec env -i HOME="$HOME" TERM="$TERM" PS1='\u:\w\$ ' PATH=/usr/bin:/bin /bin/bash
 ```
 
 Le `bash` ainsi lancé est interactif, sans connexion : il lit donc `~/.bashrc`, et c'est dans ce fichier qu'on met le reste du réglage (variables propres au projet, alias). Ici `exec` est à sa place : le shell de connexion n'a plus rien à faire et disparaît.

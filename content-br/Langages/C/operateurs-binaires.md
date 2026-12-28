@@ -157,10 +157,6 @@ Escreva então o que expressa sua intenção: `n % 2 == 0` se você fala de pari
 | Testar um bit | `if (x & MASCARA)` |
 | Criar uma máscara para o bit *n* | `1u << n` |
 
----
-
-## 📋 Recapitulando
-
 | | |
 |---|---|
 | **Para lembrar** | Os operadores binários (`&`, `\|`, `^`, `~`, `<<`, `>>`) trabalham bit a bit, usados para flags, permissões e máscaras. Não confundir com `&&`/`\|\|` (lógicos). |

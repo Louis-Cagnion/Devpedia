@@ -11,7 +11,7 @@ Client-serveur :        Client A -->\
                          Client B --> Serveur (seule source) --> chaque client
                          Client C -->/
 
-Pair-a-pair :            Pair A <---> Pair B
+Pair-à-pair :            Pair A <---> Pair B
                             ^            ^
                             |            |
                             v            v
@@ -30,14 +30,14 @@ L'ensemble des pairs qui échangent actuellement une même ressource forme un **
 
 ## Le découpage en morceaux
 
-La ressource (souvent un fichier) n'est jamais échangée d'un bloc : elle est découpée en **morceaux** (*pieces*) de taille fixe, chacun accompagné d'un hash (voir la notion de hachage dans [Mots de passe et hachage sécurisé](/?c=authentification&s=fondamentaux&p=mots-de-passe-et-hachage) pour le principe général) qui permet de vérifier son intégrité dès sa réception.
+La ressource (souvent un fichier) n'est jamais échangée d'un bloc : elle est découpée en **morceaux** (*pieces*) de taille fixe, chacun accompagné d'un hash (voir la notion de hachage dans [Mots de passe et hachage sécurisé](/?c=securite&s=fondamentaux&p=mots-de-passe-et-hachage) pour le principe général) qui permet de vérifier son intégrité dès sa réception.
 
 ```text
 Fichier complet :  [ morceau 1 | morceau 2 | morceau 3 | morceau 4 | ... ]
 
-Un pair peut telecharger le morceau 3 depuis le pair A,
-le morceau 1 depuis le pair B, en parallele,
-puis reenvoyer immediatement le morceau 3 a un pair C qui ne l'a pas encore.
+Un pair peut télécharger le morceau 3 depuis le pair A,
+le morceau 1 depuis le pair B, en parallèle,
+puis réenvoyer immédiatement le morceau 3 à un pair C qui ne l'a pas encore.
 ```
 
 Ce découpage permet deux choses à la fois : télécharger plusieurs morceaux en parallèle depuis des pairs différents (plus rapide qu'une seule source), et détecter immédiatement un morceau corrompu ou modifié grâce à son hash, sans attendre la fin du téléchargement complet.
@@ -65,11 +65,26 @@ Le principe P2P sert aussi à des besoins de diffusion à grande échelle : dist
 
 ---
 
-## 📋 Récapitulatif
+## Les pièges
 
-| | |
+| Piège | Pourquoi | Bonne pratique |
+|---|---|---|
+| Prendre le tracker pour un hébergeur | Il met les pairs en relation sans servir la ressource | Distinguer annuaire et source des données |
+| Redistribuer un morceau sans le contrôler | Une donnée corrompue se propage dans le swarm | Vérifier le hash dès la réception |
+| Recevoir sans jamais renvoyer | La plupart des pairs finissent par *choke* ce pair | Laisser l'envoi actif |
+
+## Bonnes pratiques
+
+- Vérifier le hash de chaque morceau reçu avant de le redistribuer.
+- Choisir un tracker pour un swarm simple à administrer.
+- Choisir un DHT pour ne dépendre d'aucun serveur central.
+
+## Ce qu'il faut retenir
+
+| À retenir | Détail |
 |---|---|
-| **À retenir** | Un réseau pair-à-pair fait de chaque participant à la fois un client et un serveur. Le swarm regroupe les pairs qui échangent une ressource découpée en morceaux vérifiés par hash ; un tracker ou un DHT permet de trouver ces pairs. |
-| **Outils utilisables** | Un tracker pour un swarm simple à administrer ; un DHT pour ne dépendre d'aucun serveur central. |
-| **Pièges à éviter** | Confondre le rôle de tracker (qui ne fait que mettre en relation) avec celui d'un hébergeur classique (qui sert lui-même la ressource). |
-| **Bonnes pratiques** | Vérifier le hash de chaque morceau reçu avant de le redistribuer, pour ne jamais propager une donnée corrompue. |
+| Pair | Chaque participant est à la fois client et serveur |
+| Swarm | Ensemble des pairs qui échangent une même ressource |
+| Morceaux | La ressource est découpée, chaque morceau se vérifie par son hash |
+| Trouver des pairs | Un tracker (serveur central) ou un DHT (table répartie) |
+| Incitation | Chaque pair envoie en priorité à ceux qui lui renvoient le plus |

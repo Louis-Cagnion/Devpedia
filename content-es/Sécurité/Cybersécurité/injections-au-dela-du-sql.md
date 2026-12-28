@@ -11,7 +11,7 @@ order: 10
 | Variante | Sistema afectado | Dato trampa típico | Defensa |
 |---|---|---|---|
 | Comando shell/OS | La terminal del servidor | `; rm -rf /` añadido a un nombre de archivo | Nunca construir un comando por concatenación de texto (detalle abajo) |
-| LDAP | Un [directorio LDAP](https://ldap.com/basic-ldap-concepts/) (directorio de usuarios/máquinas de una empresa) | `*)(uid=*))(|(uid=*` en un campo de búsqueda, que amplía el filtro a todas las cuentas | Consulta parametrizada, como en SQL |
+| LDAP | Un [directorio LDAP](https://ldap.com/basic-ldap-concepts/) (directorio de usuarios/máquinas de una empresa) | `*)(uid=*))(\|(uid=*` en un campo de búsqueda, que amplía el filtro a todas las cuentas | Consulta parametrizada, como en SQL |
 | XPath | Un motor que consulta un documento [XML](https://developer.mozilla.org/es/docs/Web/XML/XML_introduction) | `' or '1'='1` en un identificador, que hace coincidir todos los nodos del documento | Consulta parametrizada, escapado de caracteres especiales de XPath |
 | Plantilla del lado del servidor (SSTI) | Un motor de renderizado como [Jinja2](https://jinja.palletsprojects.com/) o [Twig](https://twig.symfony.com/) | `{{7*7}}` en un campo mostrado tal cual en una plantilla | Detalle abajo |
 | Cabecera HTTP (CRLF) | El navegador o un servidor intermedio (proxy, caché) | Salto de línea (`\r\n`) inyectado en un valor de cabecera de respuesta | Rechazar/escapar cualquier salto de línea en un valor de cabecera generado dinámicamente |

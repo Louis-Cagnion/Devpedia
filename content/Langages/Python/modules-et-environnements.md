@@ -301,7 +301,7 @@ dependencies = ["requests==2.31.0"]
 where = ["."]
 ```
 
-`[tool.setuptools.packages.find]` détecte automatiquement les packages classiques (avec `__init__.py`) ; un projet qui s'appuie sur des namespace packages doit utiliser `find_namespace_packages` à la place, sans quoi les dossiers sans `__init__.py` sont silencieusement ignorés lors de l'installation.
+`[tool.setuptools.packages.find]` détecte par défaut les packages classiques (avec `__init__.py`) et aussi les namespace packages (dossiers sans `__init__.py`) ; la ligne `namespaces = false` limite la recherche aux packages classiques. La fonction `find_namespace_packages`, elle, sert dans l'ancien fichier de configuration `setup.py`, où `find_packages` ignore les dossiers sans `__init__.py`.
 
 ```bash
 pip install -e .   # installation "editable"

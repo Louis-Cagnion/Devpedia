@@ -69,10 +69,10 @@ Le fichier **hosts** du système associe manuellement un nom de domaine à une a
 | Linux/macOS | `/etc/hosts` |
 
 ```text
-127.0.0.1   mondomaine.local
+127.0.0.1   mondomaine.test
 ```
 
-Une fois cette ligne ajoutée, `http://mondomaine.local:8000` désigne le serveur local, exactement comme `http://127.0.0.1:8000`, mais sous un nom stable et lisible.
+Une fois cette ligne ajoutée, `http://mondomaine.test:8000` désigne le serveur local, exactement comme `http://127.0.0.1:8000`, mais sous un nom stable et lisible.
 
 Une ligne contient l'adresse, puis un ou plusieurs noms, séparés par des espaces ; un `#` commence un commentaire. Le **DNS** (*Domain Name System*) est l'annuaire réseau qui traduit d'ordinaire un nom en adresse. Sous Linux, c'est le fichier `/etc/nsswitch.conf` qui fixe l'ordre des sources consultées :
 
@@ -97,10 +97,10 @@ Pour ajouter une ligne sous Linux, la redirection habituelle échoue, même avec
 
 ```bash
 # refusé : le shell ouvre /etc/hosts avec vos droits, avant de lancer sudo
-sudo echo "127.0.0.1 mondomaine.local" >> /etc/hosts
+sudo echo "127.0.0.1 mondomaine.test" >> /etc/hosts
 
 # accepté : tee, lancé par sudo, ouvre lui-même le fichier ; -a ajoute à la fin
-echo "127.0.0.1 mondomaine.local" | sudo tee -a /etc/hosts
+echo "127.0.0.1 mondomaine.test" | sudo tee -a /etc/hosts
 ```
 
 [`tee`](/?c=langages&s=bash&p=redirections-et-pipes#tee-rediriger-tout-en-gardant-un-affichage) recopie ce qu'il reçoit à l'écran et dans le fichier donné. Sans `-a`, il **remplacerait** tout le contenu de `/etc/hosts`.
@@ -111,7 +111,7 @@ echo "127.0.0.1 mondomaine.local" | sudo tee -a /etc/hosts
 
 Un flux [OAuth 2.0](/?c=securite&s=delegation-et-federation-didentite&p=oauth2-et-openid-connect) (utilisé par exemple pour "Se connecter avec Google") exige de déclarer à l'avance, dans la console d'administration du fournisseur (Google Cloud Console, admin Okta...), l'URL exacte vers laquelle il renverra l'utilisateur une fois connecté : le **`redirect_uri`**.
 
-> **Piège :** le fournisseur OAuth refuse toute requête dont le `redirect_uri` ne correspond pas **exactement, caractère pour caractère**, à une URL déjà déclarée de son côté. Un simple `localhost:8000` fonctionne rarement en pratique (beaucoup de fournisseurs l'interdisent, ou l'application change de port d'une exécution à l'autre) : donner un nom stable au serveur local via le fichier hosts (`mondomaine.local`) puis déclarer `http://mondomaine.local:8000/callback` côté fournisseur résout le problème -- mais les deux étapes sont nécessaires, ajouter le hostname au fichier hosts sans le déclarer aussi côté fournisseur ne suffit pas.
+> **Piège :** le fournisseur OAuth refuse toute requête dont le `redirect_uri` ne correspond pas **exactement, caractère pour caractère**, à une URL déjà déclarée de son côté. Un simple `localhost:8000` fonctionne rarement en pratique (beaucoup de fournisseurs l'interdisent, ou l'application change de port d'une exécution à l'autre) : donner un nom stable au serveur local via le fichier hosts (`mondomaine.test`) puis déclarer `http://mondomaine.test:8000/callback` côté fournisseur résout le problème -- mais les deux étapes sont nécessaires, ajouter le hostname au fichier hosts sans le déclarer aussi côté fournisseur ne suffit pas.
 
 ## Note : un proxy d'entreprise peut ralentir Composer sans le bloquer
 

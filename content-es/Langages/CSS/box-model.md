@@ -10,16 +10,16 @@ Cada elemento [HTML](/?c=langages-de-balisage&s=html&p=html) se representa en CS
 
 ```text
 ┌─────────────────────────────────┐
-│              margin               │  <- espacio EXTERIOR, fuera de la caja
-│   ┌───────────────────────────┐   │
-│   │           border            │   │  <- borde visible
-│   │   ┌───────────────────┐   │   │
-│   │   │      padding        │   │   │  <- espacio INTERIOR, entre el borde y el contenido
-│   │   │   ┌───────────┐   │   │   │
-│   │   │   │  content    │   │   │   │  <- el texto/imagen/contenido real
-│   │   │   └───────────┘   │   │   │
-│   │   └───────────────────┘   │   │
-│   └───────────────────────────┘   │
+│              margin             │  <- espacio EXTERIOR, fuera de la caja
+│   ┌─────────────────────────┐   │
+│   │          border         │   │  <- borde visible
+│   │   ┌─────────────────┐   │   │
+│   │   │     padding     │   │   │  <- espacio INTERIOR, entre el borde y el contenido
+│   │   │   ┌─────────┐   │   │   │
+│   │   │   │ content │   │   │   │  <- el texto/imagen/contenido real
+│   │   │   └─────────┘   │   │   │
+│   │   └─────────────────┘   │   │
+│   └─────────────────────────┘   │
 └─────────────────────────────────┘
 ```
 

@@ -26,7 +26,7 @@ QUIC voyage dans des [datagrammes UDP](/?c=reseau&s=transport-et-programmation-r
                                     +----------------------------+
 ```
 
-**TLS** (*Transport Layer Security*) est la couche de chiffrement du web : elle rend les échanges illisibles en route et permet au client de vérifier à qui il parle (voir [HTTPS](/?c=infrastructure-devops&s=serveurs-web&p=serveurs-web)).
+**TLS** (*Transport Layer Security*) est la couche de chiffrement du web : elle rend les échanges illisibles en route et permet au client de vérifier à qui il parle (voir [HTTPS](/?c=reseau&s=web-et-api-reseau&p=https-tls-et-certificats)).
 
 | Travail | Qui le fait sous TCP | Qui le fait sous QUIC |
 |---|---|---|

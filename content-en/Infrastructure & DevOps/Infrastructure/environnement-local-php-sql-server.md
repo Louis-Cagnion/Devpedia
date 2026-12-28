@@ -69,10 +69,10 @@ The system's **hosts** file manually maps a domain name to an IP address, before
 | Linux/macOS | `/etc/hosts` |
 
 ```text
-127.0.0.1   mydomain.local
+127.0.0.1   mydomain.test
 ```
 
-Once this line is added, `http://mydomain.local:8000` refers to the local server, exactly like `http://127.0.0.1:8000`, but under a stable, readable name.
+Once this line is added, `http://mydomain.test:8000` refers to the local server, exactly like `http://127.0.0.1:8000`, but under a stable, readable name.
 
 > **Pitfall:** this file can only be edited with administrator rights (access denied otherwise, even for a tool that tries to edit it automatically). On Windows, open the text editor itself as administrator before accessing it.
 
@@ -80,7 +80,7 @@ Once this line is added, `http://mydomain.local:8000` refers to the local server
 
 An [OAuth 2.0](/?c=securite&s=delegation-et-federation-didentite&p=oauth2-et-openid-connect) flow (used, for example, for "Log in with Google") requires declaring in advance, in the provider's administration console (Google Cloud Console, Okta admin...), the exact URL it will redirect the user back to once logged in: the **`redirect_uri`**.
 
-> **Pitfall:** the OAuth provider rejects any request whose `redirect_uri` doesn't match **exactly, character for character**, a URL already declared on its side. A plain `localhost:8000` rarely works in practice (many providers forbid it, or the application changes port from one run to the next): giving the local server a stable name via the hosts file (`mydomain.local`) and then declaring `http://mydomain.local:8000/callback` on the provider's side solves the problem -- but both steps are necessary, adding the hostname to the hosts file without also declaring it on the provider's side isn't enough.
+> **Pitfall:** the OAuth provider rejects any request whose `redirect_uri` doesn't match **exactly, character for character**, a URL already declared on its side. A plain `localhost:8000` rarely works in practice (many providers forbid it, or the application changes port from one run to the next): giving the local server a stable name via the hosts file (`mydomain.test`) and then declaring `http://mydomain.test:8000/callback` on the provider's side solves the problem -- but both steps are necessary, adding the hostname to the hosts file without also declaring it on the provider's side isn't enough.
 
 ## Note: a Corporate Proxy Can Slow Composer Down Without Blocking It
 
