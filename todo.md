@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : faire juger les images et le contenu à Louis sur le site.
+> Prochaine tâche : faire essayer la lecture à voix haute à Louis et lui faire juger les images sur le site ; puis les points du pré-mortem de la refonte.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
@@ -29,6 +29,7 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 
 ## 16. Lecture à voix haute par le navigateur
 - À essayer par Louis : la lecture dans les 4 langues sur ses appareils (voix, prononciation, iPhone).
+- Jouer la lecture d'un chapitre dans Chrome dès que l'extension répond (non fait le 29/12/2026).
 - À décider par Louis : purger `audio/` de l'historique Git (`.git` : 5,4 Go), irréversible.
 - À décider par Louis : supprimer `.venv-piper/` et `.piper-voices/` (443 Mo, non suivis).
 
