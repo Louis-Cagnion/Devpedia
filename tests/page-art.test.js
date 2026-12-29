@@ -84,3 +84,11 @@ describe("page engravings", () => {
         assert.equal(unlisted.querySelector("img"), null);
     });
 });
+
+test("the folded outline narrows beside the vignette, which keeps its margin", () => {
+    // linkedom lays nothing out: the overlap itself was checked in a browser.
+    const css = readText("css/page-art.css");
+
+    assert.match(css, /\.pageVignette ~ \.pageOutlineBlock \{\s*display: flow-root;/);
+    assert.match(css, /max-width: 18rem;\s*margin-inline: 1\.5rem 0;/);
+});
