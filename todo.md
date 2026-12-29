@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : faire juger les images et le contenu à Louis sur le site ; ensuite l'audio (point 16), à planifier avec lui.
+> Prochaine tâche : faire juger les images et le contenu à Louis sur le site.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
@@ -23,19 +23,14 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 ## Pré-mortem de la refonte (après la V1)
 - Sprite bloqué : boutons du graphe et du menu vides à l'écran (`zoomButtons()` de `js/graph-list.js`, `createMenuButton()` de `js/nav.js`).
 - Fil d'Ariane : un nom court comme « C » flotte dans sa boîte (`css/content.css:189-196, 309-312`).
-- Avant de générer l'audio des pages de sujet et de catégorie : « Serveurs web » affiche son libellé à la place du titre du Markdown (date de vérification perdue) et le nom d'une catégorie reste dans un `<span>` ; le plan de lecture diffère alors de celui de `scripts/generate-audio.mjs`, qui refuserait l'audio (`js/page-section.js`, `rewriteTitle`).
-- Hors refonte : audio jamais généré pour les pages de catégorie et « Serveurs web », refusé pour « Cybersécurité » ; avis « aucune voix » affiché même quand l'audio enregistré existe.
-- Avec la génération d'audio (point 16) : lecture grisée sur les chapitres dont l'audio ne correspond plus au texte (25 en français, 24 en anglais, 39 en espagnol, 41 en portugais, plus 42 sans audio par langue ; comparaison du 27/12/2026, antérieur à la refonte).
 
 - Page du graphe : à la vue d'ensemble, aucun point de « Réseau » n'est visible, seul son nom s'affiche (vu dans Chrome le 27/12/2026).
 
 ## 0.5 appliquer plan_refonte_graphique.md
 - Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
 
-## 16. Audio des chapitres en attente
-Audio des chapitres C27 à C45 en 4 langues (aucun n'en a encore ; C31 : régénérer celui de `Langages/Domain-specific Languages (DSL)/sql`, texte ajouté).
-- Chapitres ajoutés ou modifiés, à sonoriser en 4 langues (environ 3 minutes par chapitre et par langue sur cette machine) : `git diff --name-only --diff-filter=AMR a87fde64 -- content/`.
-- 60 pages dont le rendu a changé avec la correction des barres obliques (25/12/2026) : vérifier que leur audio préenregistré correspond au texte.
+## 16. Audio : génération abandonnée
+Décision de Louis (29/12/2026) : poids du dépôt (`audio/` : 3,5 Go) pour un site sans trafic. Ne plus lancer `scripts/generate-audio.mjs`. À décider par Louis : sort des fichiers existants et de la lecture à voix haute. En français la lecture n'utilise que l'audio enregistré (`isFrenchPage()` de `js/reader.js`) : le retirer sans changer ce code la supprime.
 
 ## 1. Fond étoilé des pages chapitre invisible sur mobile (iOS 16.7.16)
 Reste gris uni sur iPhone (Safari), y compris en navigation privée, alors qu'il s'affiche normalement sur desktop (`css/content.css`, `.page::before`). Deux hypothèses déjà invalidées par le retest de Louis (détail dans `journal-de-bord.md`) : `@supports` autour de `color-mix()`, puis son remplacement complet par `rgba()` + triplets RGB précalculés ; toujours gris dans les deux cas. Plus aucune fonction CSS exotique ne subsiste dans `.page::before` (uniquement `var()`, `rgba()`, `radial-gradient()`, `inset: 0`).
