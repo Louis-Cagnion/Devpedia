@@ -20,7 +20,7 @@ before(async () => {
 });
 
 test("a search without match quotes the typed text as it is", () => {
-    const index = createIndex({ open: true, onLocate() {}, onClear() {} });
+    const index = createIndex({ onLocate() {}, onClear() {} });
     // Each of these is a pattern of String.prototype.replace.
     const query = "$& $$ $` $'";
 
@@ -30,20 +30,20 @@ test("a search without match quotes the typed text as it is", () => {
 });
 
 test("a search kept from a visit leaves the list folded until something is typed", () => {
-    const index = createIndex({ open: false, onLocate() {}, onClear() {} });
+    const index = createIndex({ onLocate() {}, onClear() {} });
     const render = query => index.render(
         { chapters: [], shown: [], query, chosen: null, near: null });
 
     render("pointeur");
-    assert.equal(index.element.open, false);
+    assert.ok(!index.element.open);
     render("pointeurs");
     assert.equal(index.element.open, true);
     render("");
-    assert.equal(index.element.open, false);
+    assert.ok(!index.element.open);
 });
 
 test("a search typed in an empty field unfolds the list, once per text", () => {
-    const index = createIndex({ open: false, onLocate() {}, onClear() {} });
+    const index = createIndex({ onLocate() {}, onClear() {} });
     const render = (query, shown = []) => index.render(
         { chapters: shown, shown, query, chosen: null, near: null });
 

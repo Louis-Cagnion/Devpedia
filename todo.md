@@ -29,7 +29,6 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 - Entre 1 099 et 1 100 px (zoom de 125 %, fenêtre de 1 374 px) : ni menu, ni colonne, ni lecteur ; `max-width: 1099px` (`css/responsive.css:1`, `css/sidebar.css:277, 331`) contre `min-width: 1100px`.
 - Sprite bloqué : boutons du graphe et du menu vides à l'écran (`zoomButtons()` de `js/graph-list.js`, `createMenuButton()` de `js/nav.js`).
 - Flèches précédent et suivant en caractères texte (`js/page-parts.js:119`), contraire à `DESIGN.md`.
-- Clé `readerStop` sans appelant ; deux commentaires empilés (`css/responsive.css:49-50`) ; double ligne vide (`css/graph-page.css:3-4`) ; paramètre `open` de `createIndex` toujours faux (`js/graph-index.js:26`).
 - Fil d'Ariane : un nom court comme « C » flotte dans sa boîte (`css/content.css:189-196, 309-312`).
 - Avant de générer l'audio des pages de sujet et de catégorie : « Serveurs web » affiche son libellé à la place du titre du Markdown (date de vérification perdue) et le nom d'une catégorie reste dans un `<span>` ; le plan de lecture diffère alors de celui de `scripts/generate-audio.mjs`, qui refuserait l'audio (`js/page-section.js`, `rewriteTitle`).
 - Hors refonte : audio jamais généré pour les pages de catégorie et « Serveurs web », refusé pour « Cybersécurité » ; avis « aucune voix » affiché même quand l'audio enregistré existe.

@@ -46,8 +46,7 @@
         gap: 0.25rem;
         padding-inline: 0.4rem;
     }
-    /* At 320px the placeholder keeps its whole word. */
-    /* The book over the name: 44px hold both, and the search keeps its width. */
+    /* The book over the name: 44px hold both, and at 320px the placeholder keeps its word. */
     .navBar .logo {
         padding: 0;
         font-size: 1.1rem;

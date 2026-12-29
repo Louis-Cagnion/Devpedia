@@ -123,7 +123,6 @@ function buildMap({ header, content }, { graph, chapters }, library, signal) {
     }
 
     const index = createIndex({
-        open: false,
         onClear: () => view.select(null),
         onLocate: found => {
             // The open list may cover the dot it is about to show.

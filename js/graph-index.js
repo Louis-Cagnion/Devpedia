@@ -16,19 +16,18 @@ const OPEN_UP_TO = 60;
  * @brief Creates the list. A chapter's title is a link that opens it, the button beside it
  * shows it on the graph.
  *
- * @param {{open: boolean, onLocate: (index: number) => void, onClear: Function}} options
- * "open" unfolds the list from the start, "onLocate" gets the graph index of a chapter
+ * @param {{onLocate: (index: number) => void, onClear: Function}} options
+ * "onLocate" gets the graph index of a chapter
  *
  * @returns {{element: HTMLElement, render: (model: object) => void, focusFirst: Function}}
  * "render" takes {chapters, shown, query, chosen, near}: every chapter, those drawn, the
  * searched text, the chosen chapter or null, and {first, second} positions in "shown"
  */
-export function createIndex({ open, onLocate, onClear }) {
+export function createIndex({ onLocate, onClear }) {
     const label = createTag("span", { role: "status" });
     const summary = menuSummary("list", label);
     const body = createTag("div", { class: "graphMenuPanel graphIndexBody" });
     const element = createTag("details", { class: "graphMenu graphIndex" });
-    element.open = open;
     element.append(summary, body);
     // Categories opened by hand in the full list, kept from one rendering to the next.
     const opened = new Set();

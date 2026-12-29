@@ -1,7 +1,6 @@
 /* Page of the global graph (?view=graph): toolbar, drop-down menus, frame, card of the
    chosen chapter. Loaded after graph.css, whose rules it completes. */
 
-
 .graphHeader {
     margin-bottom: 1rem;
 }
