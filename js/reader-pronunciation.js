@@ -417,7 +417,7 @@ const OCAML_SPEECH = "O Caml";
    isn't). A lowercase variant is added only where the site actually cites the word lowercase
    somewhere. */
 const WORD_RESPELLING_FR = {
-    "Devpédia": "Dévpédia",
+    "Devpedia": "Dévpédia",
     "graphique": "graphik", "Graphique": "Graphik", // final "-que" trails off into a faint mumble otherwise
     "cf.": "C F", // read "confère" instead of two letters otherwise
     "Ctrl": "contrôle",

@@ -252,7 +252,7 @@ describe("reader of the presentation", () => {
 
         collectSegments(find(".homePage"), "fr", "acceuil", "acceuil", entries);
 
-        assert.equal(entries[0].text, "Devpedia");
+        assert.equal(entries[0].text, "Dévpédia");
         assert.ok(entries.length > 2);
         for (const entry of entries)
             assert.ok(entry.group.closest(".pageBody"), entry.text);
