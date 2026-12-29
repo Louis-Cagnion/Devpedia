@@ -145,11 +145,11 @@ const removeDir = dir => fs.rmSync(dir, { recursive: true, force: true });
 const nodeTuples = graph => graph.nodes.map(({ c, s, p }) => [c, s, p]);
 
 describe("code delimiters", () => {
-    test("the script reads them from js/parser.js, without a copy of its own", () => {
-        const source = fs.readFileSync(
-            new URL("../scripts/generate-graph.js", import.meta.url),
-            "utf-8",
-        );
+    test("the scripts read them from js/parser.js, without a copy of their own", () => {
+        const source = ["generate-graph", "generate-struct"]
+            .map(name => new URL(`../scripts/${name}.js`, import.meta.url))
+            .map(url => fs.readFileSync(url, "utf-8"))
+            .join("\n");
         for (const name of ["codeFenceRegex", "inlineLiteralRegex"]) {
             assert.ok(parser[name] instanceof RegExp, `js/parser.js exports ${name}`);
             assert.match(source, new RegExp(`\\b${name}\\b`), `the script uses ${name}`);

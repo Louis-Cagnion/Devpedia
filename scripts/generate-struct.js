@@ -35,6 +35,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveLegacyCategory } from "../js/legacy-category-redirects.js";
 import { splitFrontmatter } from "../js/frontmatter.js";
 import { slugify } from "../js/text.js";
+import { codeFenceRegex, inlineLiteralRegex } from "../js/parser.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CONTENT_DIR = path.join(__dirname, "..", "content");
@@ -226,6 +227,26 @@ function indexStructForLinkLookup(struct) {
 }
 
 /**
+ * @brief Removes the code blocks and code spans of a markdown text, as the site reads them:
+ * a link written there is shown, not followed.
+ *
+ * @param {string} markdown
+ *
+ * @returns {string}
+ */
+export function stripCode(markdown) {
+    let inFence = false;
+    return markdown.split("\n").map(line => {
+        if (codeFenceRegex.test(line)) {
+            inFence = !inFence;
+            return "";
+        }
+        if (inFence) return "";
+        return line.replace(inlineLiteralRegex, " ");
+    }).join("\n");
+}
+
+/**
  * @brief Walks every .md file under contentDir and validates each internal "?c=...&s=...&p=..."
  * link against the freshly built struct. Without this, renaming a category/subject folder
  * (which changes its slugified id) silently breaks every link pointing to it: no error anywhere
@@ -250,7 +271,8 @@ export function validateInternalLinks(contentDir, struct) {
             if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
 
             const text = fs.readFileSync(entryPath, "utf-8");
-            for (const [link, rawCategoryId, rawSubjectId, rawChapterId] of text.matchAll(INTERNAL_LINK_PATTERN)) {
+            const links = stripCode(text).matchAll(INTERNAL_LINK_PATTERN);
+            for (const [link, rawCategoryId, rawSubjectId, rawChapterId] of links) {
                 /* A rawCategoryId folded away by a past site reorganization (see
                    legacy-category-redirects.js) resolves to its new location first, so an old
                    unrewritten link validates against where its target actually lives now. */

@@ -11,8 +11,8 @@ import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY
     from "d3-force";
 import { resolveLegacyCategory } from "../js/legacy-category-redirects.js";
 import { splitFrontmatter } from "../js/frontmatter.js";
-import { codeFenceRegex, inlineLiteralRegex } from "../js/parser.js";
-import { buildStruct, validateInternalLinks, INTERNAL_LINK_PATTERN }
+import { codeFenceRegex } from "../js/parser.js";
+import { buildStruct, validateInternalLinks, stripCode, INTERNAL_LINK_PATTERN }
     from "./generate-struct.js";
 
 const ROOT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -68,26 +68,6 @@ function listChapters(struct) {
  * @returns {string}
  */
 const chapterKey = (c, s, p) => `${c}/${s ?? ""}/${p}`;
-
-/**
- * @brief Removes the code blocks and code spans of a markdown text, as the site reads them:
- * a link written there is shown, not followed.
- *
- * @param {string} markdown
- *
- * @returns {string}
- */
-function stripCode(markdown) {
-    let inFence = false;
-    return markdown.split("\n").map(line => {
-        if (codeFenceRegex.test(line)) {
-            inFence = !inFence;
-            return "";
-        }
-        if (inFence) return "";
-        return line.replace(inlineLiteralRegex, " ");
-    }).join("\n");
-}
 
 /**
  * @brief Collects the pairs of chapters linked by at least one citation.

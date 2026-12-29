@@ -6,9 +6,11 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { before, describe, test } from "node:test";
 
+import { validateInternalLinks } from "../scripts/generate-struct.js";
 import { getContentDir } from "../js/utils.js";
 import { LANGUAGES, ROOT, listPages, readText, startSite } from "./site-harness.js";
 
@@ -282,4 +284,18 @@ describe("links", () => {
 
         assert.ok(site.document.querySelector(".graphPage"), "no graph page");
     });
+});
+
+test("validateInternalLinks ignores the links written as code", () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "devpedia-links-"));
+    const file = path.join(folder, "page.md");
+    const link = "[x](/?c=absent&p=absent)";
+    try {
+        fs.writeFileSync(file, `\`\`\`md\n${link}\n\`\`\`\n\`${link}\`\n`);
+        validateInternalLinks(folder, { categories: [] });
+        fs.writeFileSync(file, `${link}\n`);
+        assert.throws(() => validateInternalLinks(folder, { categories: [] }), /absent/);
+    } finally {
+        fs.rmSync(folder, { recursive: true });
+    }
 });

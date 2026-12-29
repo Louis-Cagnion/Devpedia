@@ -23,7 +23,6 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 - À essayer par Louis sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre ; touche « suivant » d'un casque pendant un chargement ; ouverture de « Notions liées » en 4G lente (gain non mesuré).
 - Au menu mobile, ouvrir un chapitre, un sujet ou une catégorie au clavier doit aussi laisser le focus sur `body` (déduit du code, non joué).
 - Adresse d'une catégorie inconnue : l'accueil s'affiche, l'adresse fautive reste dans la barre.
-- `validateInternalLinks` (`scripts/generate-struct.js`) vérifie encore les liens écrits dans des blocs de code.
 - « Devpédia » avec accent dans des fichiers de `content/`.
 
 ## Pré-mortem de la refonte (après la V1)
