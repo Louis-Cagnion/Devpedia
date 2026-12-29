@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : faire juger les images à Louis sur le site ; puis les points du pré-mortem de la refonte.
+> Prochaine tâche : purger `audio/` de l'historique Git (point 16, accord de Louis donné le 29/12/2026) ; puis jugement des images par Louis.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
@@ -28,7 +28,7 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 - Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
 
 ## 16. Lecture à voix haute par le navigateur
-- À décider par Louis : purger `audio/` de l'historique Git (`.git` : 5,4 Go), irréversible.
+- Purger `audio/` de l'historique (accord de Louis le 29/12/2026, perte définitive acceptée ; `.git` : 5,4 Go) : installer `git-filter-repo` (absent), cloner à part, filtrer (`--path audio --invert-paths`), vérifier, puis push forcé lancé par Louis (`!`, bloqué en mode automatique) ; recloner ensuite sur les autres machines.
 - À décider par Louis : supprimer `.venv-piper/` et `.piper-voices/` (443 Mo, non suivis).
 
 ## 1. Fond étoilé des pages chapitre invisible sur mobile (iOS 16.7.16)
