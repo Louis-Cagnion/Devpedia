@@ -86,6 +86,8 @@ function renderAcrossLanguages(categoryId, subjectId, pageId) {
     resolveAcrossLanguages(categoryId, subjectId, pageId).then(resolved => {
         if (render !== currentRender) return;
         const show = () => resolved ? renderResolvedTarget(resolved) : generateHomePage();
+        // An address that names no page gives way to the home page's own.
+        if (!resolved && inAddress) history.replaceState(null, "", window.location.pathname);
         // replayingUrl() has returned by now: it is asked again, for no second entry.
         if (inAddress) replayingUrl(show);
         else show();

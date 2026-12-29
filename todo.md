@@ -17,8 +17,6 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 - `npm audit` : 3 vulnérabilités hautes sous `linkedom` (dépendance de développement), à revoir quand `linkedom` accepte `htmlparser2` 11.
 - À essayer par Louis sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre ; ouverture de « Notions liées » en 4G lente (gain non mesuré).
 - Au menu mobile, ouvrir un chapitre, un sujet ou une catégorie au clavier doit aussi laisser le focus sur `body` (déduit du code, non joué).
-- Adresse d'une catégorie inconnue : l'accueil s'affiche, l'adresse fautive reste dans la barre.
-- « Devpédia » avec accent dans des fichiers de `content/`.
 
 ## Pré-mortem de la refonte (après la V1)
 - Sprite bloqué : boutons du graphe et du menu vides à l'écran (`zoomButtons()` de `js/graph-list.js`, `createMenuButton()` de `js/nav.js`).

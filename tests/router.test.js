@@ -150,6 +150,17 @@ describe("router", () => {
         assert.ok(document.activeElement === document.body);
     });
 
+    test("an address of an unknown category gives way to the home page's", async () => {
+        const replaced = [];
+        history.replaceState = (_, __, url) => replaced.push(url);
+        goTo("?c=unknown&p=nothing");
+
+        router.resumePendingNavigation();
+        await settle();
+
+        assert.deepEqual(replaced, [new URL(window.location.href).pathname]);
+    });
+
     test("back to a page of another language adds no history entry", async () => {
         goTo("?c=cat&p=french");
         pushed.length = 0;
