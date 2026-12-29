@@ -146,11 +146,11 @@ describe("previous and next", () => {
                     plain(link(row, side).querySelector(".chapterNavTitle").textContent),
                     neighbour.label,
                 );
-                assert.equal(
-                    link(row, side).querySelector(".chapterNavArrow")
-                        .getAttribute("aria-hidden"),
-                    "true",
-                );
+                const arrow = link(row, side).querySelector(".chapterNavArrow");
+                assert.equal(arrow.getAttribute("aria-hidden"), "true");
+                assert.equal(arrow.textContent, "");
+                assert.ok(arrow.querySelector("use").getAttribute("href")
+                    .endsWith(side === "prev" ? "#arrow-left" : "#arrow-right"));
             }
         }
     });

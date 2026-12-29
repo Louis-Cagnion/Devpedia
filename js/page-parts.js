@@ -113,11 +113,8 @@ function createChapterNavLink(pageId, entry, isPrevious, onOpen) {
         {class: `${side}Button ${pageId}${isPrevious ? "Prev" : "Next"}Button`},
     );
     const pointsLeft = isPrevious !== (document.documentElement.dir === "rtl");
-    const arrow = createTag(
-        "span",
-        {class: "chapterNavArrow", "aria-hidden": "true"},
-        {textContent: pointsLeft ? "←" : "→"},
-    );
+    const arrow = createTag("span", {class: "chapterNavArrow", "aria-hidden": "true"});
+    arrow.append(createIcon(pointsLeft ? "arrow-left" : "arrow-right"));
     const label = createTag("span", {class: "chapterNavLabel"});
     if (changesSection(entry))
         label.append(createTag(

@@ -13,6 +13,8 @@ export const INTERFACE_ICONS = [
     "house",
     "layers",
     "chevron-right",
+    "arrow-left",
+    "arrow-right",
     "search",
     "list",
     "chevron-down",

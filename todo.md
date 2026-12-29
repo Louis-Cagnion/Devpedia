@@ -26,9 +26,7 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 - « Devpédia » avec accent dans des fichiers de `content/`.
 
 ## Pré-mortem de la refonte (après la V1)
-- Entre 1 099 et 1 100 px (zoom de 125 %, fenêtre de 1 374 px) : ni menu, ni colonne, ni lecteur ; `max-width: 1099px` (`css/responsive.css:1`, `css/sidebar.css:277, 331`) contre `min-width: 1100px`.
 - Sprite bloqué : boutons du graphe et du menu vides à l'écran (`zoomButtons()` de `js/graph-list.js`, `createMenuButton()` de `js/nav.js`).
-- Flèches précédent et suivant en caractères texte (`js/page-parts.js:119`), contraire à `DESIGN.md`.
 - Fil d'Ariane : un nom court comme « C » flotte dans sa boîte (`css/content.css:189-196, 309-312`).
 - Avant de générer l'audio des pages de sujet et de catégorie : « Serveurs web » affiche son libellé à la place du titre du Markdown (date de vérification perdue) et le nom d'une catégorie reste dans un `<span>` ; le plan de lecture diffère alors de celui de `scripts/generate-audio.mjs`, qui refuserait l'audio (`js/page-section.js`, `rewriteTitle`).
 - Hors refonte : audio jamais généré pour les pages de catégorie et « Serveurs web », refusé pour « Cybersécurité » ; avis « aucune voix » affiché même quand l'audio enregistré existe.

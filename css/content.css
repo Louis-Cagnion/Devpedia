@@ -264,6 +264,7 @@ hr {
 }
 
 .chapterNavArrow {
+    display: flex;
     flex-shrink: 0;
 }
 

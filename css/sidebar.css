@@ -274,7 +274,7 @@
 }
 
 /* 44px for a finger, and in the drawer */
-@media (max-width: 1099px), (pointer: coarse) {
+@media (max-width: 1099.98px), (pointer: coarse) {
     .sidebarTree {
         --row-pad: max(0.2rem, calc((44px - 1.35em) / 2));
     }
@@ -328,7 +328,7 @@
 }
 
 /* 44px for a finger, and in the folding block */
-@media (max-width: 1099px), (pointer: coarse) {
+@media (max-width: 1099.98px), (pointer: coarse) {
     .pageOutlineList a {
         display: flex;
         align-items: center;

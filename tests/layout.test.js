@@ -5,6 +5,7 @@
  * Run with: node --test tests/layout.test.js
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { before, describe, test } from "node:test";
 
 import { readText, startSite } from "./site-harness.js";
@@ -134,4 +135,13 @@ describe("css/layout.css", () => {
     test("nothing hides a sideways overflow of the page", () => {
         assert.doesNotMatch(LAYOUT, /overflow(-x)?\s*:\s*(hidden|clip)/);
     });
+});
+
+test("no width is left between the narrow and the wide layouts", () => {
+    // A zoomed window can be 1099.5px wide: max-width: 1099px would leave it without menu.
+    const sheets = fs.readdirSync(new URL("../css/", import.meta.url))
+        .filter(name => name.endsWith(".css"));
+
+    for (const name of sheets)
+        assert.doesNotMatch(readText(`css/${name}`), /max-width:\s*1099px/, name);
 });
