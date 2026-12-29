@@ -1,19 +1,14 @@
 # TODO : Devpedia
 
-> Prochaine tâche : relancer la série d'illustrations (`python3 scripts/generate-illustrations.py`) au retour du quota Codex et commiter ses images ; faire juger les images et le contenu à Louis sur le site ; ensuite l'audio (point 16), à planifier avec lui.
+> Prochaine tâche : faire juger les images et le contenu à Louis sur le site ; ensuite l'audio (point 16), à planifier avec lui.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
-## Illustrations : une image propre à chaque page
-Demande de Louis (27/12/2026) : une gravure par catégorie (12), sous-catégorie (50) et chapitre (491), aucune ne se ressemblant, chacune représentant les thèmes de sa page (l'image des pointeurs ne sert qu'aux pointeurs), comme `Devpedia-maquettes.png`. La section « Illustrations » de `plan_implementation_refonte.md` (9 images partagées, aucune par chapitre) est abandonnée.
-- Style validé par Louis (27/12/2026), vignette à droite du titre. Chaque scène montre le schéma même de la notion (cases, flèches, liens), jamais une métaphore : la commode à tiroirs pour les pointeurs est refusée, les cases mémoire de la maquette sont le modèle (second essai à valider).
-- Commande : `codex exec --skip-git-repo-check -s workspace-write -i <vignette de la maquette> -i assets/illustrations/poste-et-livres.webp - < consigne.txt`, charte du plan, environ 1 min par image.
-- Série : `python3 scripts/generate-illustrations.py` (scènes de `scripts/illustrations/scenes.json`, reprenable, s'arrête au refus de quota ; vérifier par `pgrep -af generate-illustrations` avant d'en lancer une autre).
-- Toutes les images (Louis, 27/12/2026) : relancer la série à chaque retour du quota Codex (l'heure est dans son journal ; environ 105 images par fenêtre), commiter les images et `structure/illustrations.json` à chaque arrêt et pousser. Louis les juge sur les pages une fois toutes ajoutées, sans validation intermédiaire.
-- Chaque image : un schéma sans texte, jamais une métaphore, dont le sujet se devine d'après le titre.
+## Illustrations : jugement de Louis
+Les 627 gravures sont commitées et poussées (29/12/2026). Louis les juge sur les pages ; une image refusée se redessine en corrigeant sa scène (`scripts/illustrations/scenes.json`), en supprimant son `.webp` puis en relançant `python3 scripts/generate-illustrations.py`. Chaque scène : un schéma sans texte, jamais une métaphore, dont le sujet se devine d'après le titre.
 
 ## Vides dans les titres (après validation des images)
 Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et réduire les grands vides laissés par des titres à gros corps et à mots longs. Il autorise à changer la taille de police des titres (titre de page et autres). À jouer avec les vignettes en place, aux largeurs de la charte et dans les 4 langues.
