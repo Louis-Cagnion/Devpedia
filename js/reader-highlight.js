@@ -172,22 +172,14 @@ export function calibrateRate(measuredRate) {
 
 /**
  * @brief Schedules setActiveWord() calls timed to land roughly when each of `entry.words` should
- * start being spoken. Estimated from `charsPerSecond` by default -- runs alongside the real
- * `boundary` event rather than instead of it, which always wins when it fires (speechSynthesis
- * path). Given `knownDurationMs`, uses that exact clip length instead of the estimate and skips the
- * acceleration ramp entirely, since there's nothing left to guess (pre-generated audio path,
- * cf. speakNextViaAudio() in reader.js): the real duration is already an exact fit, start to end.
+ * start being spoken, estimated from `charsPerSecond`. Runs alongside the real `boundary` event,
+ * which always wins when it fires.
  *
  * @param {{text: string, words: HTMLElement[], highlightTarget: HTMLElement}} entry
  * @param {() => boolean} isStillCurrent reports whether this call's playback generation is still
  *   the active one
- * @param {number|null} [knownDurationMs] this entry's real spoken duration, if already known
- * @param {number} [startOffsetMs] how far into the entry playback is already positioned (a resume
- *   picking the same entry back up mid-way, cf. speakNextViaAudio() in reader.js) -- words whose
- *   estimated start already elapsed fire on the next tick instead of waiting their originally
- *   scheduled delay, catching the highlight up to the real playback position almost instantly.
  */
-export function scheduleEstimatedWords(entry, isStillCurrent, knownDurationMs = null, startOffsetMs = 0) {
+export function scheduleEstimatedWords(entry, isStillCurrent) {
     if (!entry.words.length) return; // nothing to highlight word by word
     const totalWords = entry.words.length;
     /* `entry.text` (what's actually spoken) can have a different word count than `entry.words`
@@ -197,13 +189,12 @@ export function scheduleEstimatedWords(entry, isStillCurrent, knownDurationMs = 
        its Nth match lines up with entry.words[N] -- keeps every scheduled index inside
        entry.words' own bounds no matter how the two diverge (Louis, 2026-08-22: the highlight
        used to jump backward mid-sentence once that assumption broke). */
-    const rate = knownDurationMs ? entry.text.length / (knownDurationMs / 1000) : charsPerSecond;
-    const maxAcceleration = knownDurationMs ? 0 : Math.min(MAX_ACCELERATION_CAP, totalWords * MAX_ACCELERATION_PER_WORD);
+    const maxAcceleration = Math.min(MAX_ACCELERATION_CAP, totalWords * MAX_ACCELERATION_PER_WORD);
     let cumulativeMs = 0;
     entry.words.forEach((word, index) => {
         const progress = index / totalWords;
-        const effectiveRate = rate * (1 + maxAcceleration * progress);
-        const delayMs = cumulativeMs - startOffsetMs;
+        const effectiveRate = charsPerSecond * (1 + maxAcceleration * progress);
+        const delayMs = cumulativeMs;
         setTimeout(() => {
             // Checked against entry.words, not highlightedTarget: a table row's entries share one
             // target, so a stale timer from an earlier one there could otherwise still pass (Louis, 29/08/2026).

@@ -1,5 +1,4 @@
 import { appState } from "./state.js";
-import { getStoredLanguage } from "./lang.js";
 import {
     speakableCode,
     speakableText,
@@ -17,10 +16,8 @@ import {
     scheduleEstimatedWords,
     codeSpanIn,
 } from "./reader-highlight.js";
-import { logEvent, initReaderDebugOverlay, initReaderDebugToggle } from "./reader-debug.js";
-import { fetchPregenAudio } from "./reader-pregen-audio.js";
+import { initReaderDebugOverlay, initReaderDebugToggle } from "./reader-debug.js";
 import { speakViaSynthesis } from "./reader-synthesis.js";
-import { playSilenceClip } from "./reader-auto-advance-silence.js";
 import {
     isElementFullyVisible,
     findVisibleEntryIndex,
@@ -74,98 +71,6 @@ let planIndex = 0;
 let isPlaying = false;
 let isPausedAtCode = false;
 
-/* Pre-generated audio (Piper TTS, cf. scripts/generate-audio.mjs), preferred over live
-   speechSynthesis when available for a chapter: iOS never recognizes speechSynthesis as a real
-   media session, so Bluetooth/lock-screen controls fall through to another app instead of the
-   site (confirmed on a real iPhone, 22/08/2026) -- a genuine <audio> element is what fixes that.
-   One shared element, reused across pages/plans; "speak" entries gain their own startMs/durationMs
-   (and a "pause" entry its own afterMs) from audio/<lang>/<chapterId>.json when it matches the
-   current plan 1:1, entry for entry. A mismatch (stale/regenerated content) falls back to
-   speechSynthesis for that page rather than risking a plan/audio desync. */
-const audioEl = new Audio();
-let hasPregenAudio = false;
-
-let detachSilenceClip = null;
-
-/**
- * @brief Plays the auto-advance silent clip through the shared audioEl (cf.
- * reader-auto-advance-silence.js) and calls `onEnded` when it finishes.
- *
- * @param {() => void} onEnded
- * @param {(secondsRemaining: number) => void} [onTick]
- */
-export async function playAutoAdvanceSilence(onEnded, onTick) {
-    detachSilenceClip = await playSilenceClip(audioEl, onEnded, onTick);
-}
-
-/** @brief Stops a playAutoAdvanceSilence() in progress, if any, without calling its `onEnded`. */
-export function stopAutoAdvanceSilence() {
-    detachSilenceClip?.();
-    pauseAudioEl();
-}
-
-/* The current "speak" entry's own end position in audioEl's timeline (seconds), or null when
-   nothing is being watched. Advancing on `timeupdate` instead of a setTimeout(entry.durationMs) is
-   deliberate: iOS Safari fully suspends JS timers on a backgrounded/locked tab, but keeps firing
-   media element events for audio that's actively playing (the whole point of "background audio")
-   -- a setTimeout-based chain silently stopped advancing past the first clip once the phone
-   locked, confirmed on a real iPhone (Louis, 2026-08-22). Comparing against currentTime (the
-   audio's own timeline) also makes this immune to readerRate scaling for free, unlike a delay
-   that had to be manually divided by it. */
-let currentEntryEndSeconds = null;
-audioEl.addEventListener("timeupdate", () => {
-    if (!isPlaying || currentEntryEndSeconds === null || audioEl.currentTime < currentEntryEndSeconds) return;
-    /* A single tick can represent far more real time than usual once iOS throttles this tab's own
-       JS on a locked screen: the audio itself keeps playing the whole time, but this handler may
-       not run again until several entries later. Advancing planIndex just one step here used to
-       leave it (and the highlight/scroll/resume position that follow it) stuck on a since-passed
-       entry -- speakNextViaAudio() would then see currentTime far outside that stale entry's own
-       range and seek backward into audio already heard (Louis, 23/08/2026). Catching up in a loop
-       until planIndex lands on the entry that actually contains currentTime keeps all of those in
-       sync instead. A "pause" entry (afterMs, no real duration) always stops the loop: audio can't
-       have physically played past a code block on its own, so reaching one here would mean a stale
-       plan, not one to skip through silently. */
-    while (planIndex < plan.length && plan[planIndex].kind === "speak" &&
-        audioEl.currentTime >= (plan[planIndex].startMs + plan[planIndex].durationMs) / 1000) {
-        planIndex++;
-    }
-    currentEntryEndSeconds = null;
-    speakNext();
-});
-
-/* pause()'s "pause" event is queued, not synchronous: from a jump it can fire only after the next
-   entry already started, wrongly reporting a still-playing voice as externally paused (Louis,
-   29/08/2026). Marking it expected up front survives that reordering; inferring it from isPlaying afterward doesn't. */
-let expectingPause = false;
-function pauseAudioEl() {
-    expectingPause = true;
-    audioEl.pause();
-}
-
-/* iOS can silently stop audioEl on its own (screen lock, backgrounding, a call coming in...)
-   without ever going through pauseAudioEl() -- exactly the case this still needs to catch. */
-audioEl.addEventListener("pause", () => {
-    if (expectingPause) {
-        expectingPause = false;
-        logEvent("audioEl:pause", "(self)");
-        return;
-    }
-    logEvent("audioEl:pause", "(external)");
-    if (!isPlaying) return;
-    isPlaying = false;
-    isPaused = true;
-    notify();
-});
-// A pause() call that doesn't actually change anything (already paused) never fires "pause" --
-// clearing the flag on the next real "playing" keeps a stale expectation from eating a later,
-// genuinely external pause.
-audioEl.addEventListener("playing", () => { expectingPause = false; });
-
-// Purely diagnostic (cf. js/reader-debug.js): no state changes, just a timeline of what audioEl did.
-["play", "playing", "stalled", "suspend", "waiting", "ended", "seeking", "seeked"].forEach(type =>
-    audioEl.addEventListener(type, () => logEvent(`audioEl:${type}`)));
-audioEl.addEventListener("error", () => logEvent("audioEl:error", `code=${audioEl.error?.code}`));
-
 initReaderDebugToggle();
 initReaderDebugOverlay();
 
@@ -218,8 +123,6 @@ export function onPlaybackComplete(listener) {
  */
 export function getReaderStatus() {
     return {
-        // Not just plan.length: a French page with no matching pregen audio can't play at all
-        // now (no more wrong-voice fallback, Louis, 29/08/2026) -- the buttons should say so.
         hasPlan: canPlay(),
         isPlaying,
         isPaused,
@@ -304,8 +207,7 @@ function collectLeafSegments(leaf, lang, context, pageId, entries) {
             const code = codeNode.textContent.trim();
             if (!code) return;
             const spoken = speakableCode(code, context, lang);
-            // A bare `_` rewrites to nothing (IDENTIFIER_UNDERSCORE_PATTERN): skip rather than queue an
-            // empty utterance, which crashed pre-generation (piper_batch.py's wave.Error, 21/09/2026).
+            // A bare `_` rewrites to nothing (IDENTIFIER_UNDERSCORE_PATTERN): no empty utterance.
             if (spoken !== code && !HAS_SPOKEN_CONTENT.test(spoken)) return;
             /* needsEnglishVoice() checked before the "untouched" fold-into-buffer case below: inline
                code now defaults to the English voice (Louis, 30/08/2026), so plenty of English code
@@ -368,9 +270,7 @@ function collectLeafSegments(leaf, lang, context, pageId, entries) {
 
 /**
  * @brief Recursively walks `root`, appending a "speak" entry per leaf, a set of entries per
- * `table`, and a "pause" entry per `pre` block, in document order. Exported so
- * scripts/generate-audio.mjs can build the exact same reading plan against a linkedom document,
- * keeping live playback and pre-generated audio derived from a single source of truth.
+ * `table`, and a "pause" entry per `pre` block, in document order.
  *
  * @param {HTMLElement} root
  * @param {string} lang the page's language code
@@ -401,13 +301,8 @@ export function collectSegments(root, lang, context, pageId, entries) {
 function cancelCurrentUtterance() {
     generation++;
     if (SPEECH_SUPPORTED) synth.cancel();
-    pauseAudioEl();
-    currentEntryEndSeconds = null;
 }
 
-/* hasPregenAudio deliberately isn't reset here: this runs on every stop/start (not just a new
-   page), and pre-generated audio, once loaded for the current plan, stays valid across those --
-   only buildReadingPlan() (a genuinely new page) should drop it back to false. */
 function resetPlayback() {
     cancelCurrentUtterance();
     planIndex = 0;
@@ -430,27 +325,6 @@ export function collapseConsecutivePauses(entries) {
     return entries.filter((entry, i) => entry.kind !== "pause" || entries[i - 1]?.kind !== "pause");
 }
 
-/* The blob: URL currently loaded into audioEl, if any -- tracked so loadPregenAudio() can revoke
-   the previous one (blob: URLs otherwise leak for the page's lifetime) before creating the next. */
-let audioObjectUrl = null;
-
-/**
- * @brief Loads the chapter's pre-generated audio (cf. fetchPregenAudio()) into `audioEl` and
- * switches playback over to it. Runs after buildReadingPlan() has already made `plan` usable for
- * speechSynthesis, so a slow or failed fetch degrades to today's behavior rather than blocking the page.
- *
- * @param {Array} builtPlan the exact `plan` this call was kicked off for, to detect a page change
- */
-async function loadPregenAudio(builtPlan) {
-    const blob = await fetchPregenAudio(builtPlan, () => plan !== builtPlan);
-    if (!blob) return;
-    if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
-    audioObjectUrl = URL.createObjectURL(blob);
-    audioEl.src = audioObjectUrl;
-    hasPregenAudio = true;
-    notify(); // buildReadingPlan()'s own notify() already ran before this fetch resolved, buttons disabled since; re-render now that hasPregenAudio flipped true.
-}
-
 /**
  * @brief Rebuilds the reading plan from the page currently in `pageDiv`, stopping whatever was
  * being read before. Call once per page render, after its content has been generated.
@@ -459,35 +333,12 @@ async function loadPregenAudio(builtPlan) {
  */
 export function buildReadingPlan(pageDiv) {
     resetPlayback();
-    hasPregenAudio = false; // a genuinely new page: re-earned by loadPregenAudio() below, if at all
     const entries = [];
     const context = PAGE_SPECIFIC_CONTEXT.has(appState.curPageId)
         ? appState.curPageId
         : (appState.curSubject ?? appState.curCategory);
     collectSegments(pageDiv, document.documentElement.lang || "fr", context, appState.curPageId, entries);
     plan = collapseConsecutivePauses(entries);
-    notify();
-    pregenAudioReady = loadPregenAudio(plan);
-}
-
-/* Pregen audio is the preferred voice (Piper, not the browser's robotic one), but its fetch is
-   async: without this, pressing play right after a page loads could start speaking through
-   speechSynthesis, then switch voices mid-page once the fetch resolves a moment later (Louis,
-   29/08/2026). Every entry point that starts/resumes speech from a stopped state awaits this
-   (bounded, so a stalled fetch can't hang playback forever) before deciding which engine to use. */
-const PREGEN_AUDIO_WAIT_MS = 3000;
-let pregenAudioReady = Promise.resolve();
-function waitForPregenAudio() {
-    return Promise.race([pregenAudioReady, new Promise(resolve => setTimeout(resolve, PREGEN_AUDIO_WAIT_MS))]);
-}
-
-/* Without this, every button reflects whatever it showed before the tap for the whole
-   waitForPregenAudio() wait -- looking unresponsive (Louis, 29/08/2026: "les boutons ne sont
-   absolument pas synchronisés avec la voix"). Corrected already if play() itself later fails
-   (cf. its own catch in speakNextViaAudio()). */
-function notifyOptimisticPlay() {
-    isPlaying = true;
-    isPausedAtCode = false;
     notify();
 }
 
@@ -523,7 +374,6 @@ export function planReading(pageDiv) {
 export function clearReadingPlan() {
     planRequest++;
     resetPlayback();
-    hasPregenAudio = false;
     plan = [];
     notify();
 }
@@ -536,26 +386,15 @@ export function pauseReading() {
     notify();
 }
 
-/* French only ever uses pre-generated audio now: a French page falling back to speechSynthesis
-   was the whole source of the "wrong voice" confusion during today's pronunciation fixes (Louis,
-   29/08/2026) -- other languages keep the fallback since their pregen coverage lags behind. */
-function isFrenchPage() {
-    return (getStoredLanguage() || "fr") === "fr";
-}
-
-/** @brief Whether playback can start at all: either engine available, and a plan to read. */
+/** @brief Whether playback can start at all: an engine, and a plan to read. */
 function canPlay() {
-    return ((!isFrenchPage() && SPEECH_SUPPORTED) || hasPregenAudio) && plan.length > 0;
+    return SPEECH_SUPPORTED && plan.length > 0;
 }
 
 /** @brief Resumes reading after pauseReading(), re-speaking the clause `planIndex` still points at. */
-export async function resumeReading() {
+export function resumeReading() {
     if (!canPlay()) return;
-    const myGeneration = generation;
     isPaused = false;
-    notifyOptimisticPlay();
-    await waitForPregenAudio();
-    if (generation !== myGeneration) return; // stale: playback was reset/navigated away while waiting
     speakNext();
 }
 
@@ -579,7 +418,6 @@ function speakNext() {
     if (entry.kind === "pause") {
         isPlaying = false;
         isPausedAtCode = true;
-        pauseAudioEl();
         clearHighlight();
         entry.element.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         notify();
@@ -594,128 +432,34 @@ function speakNext() {
        later clauses need their own scroll trigger too. */
     if (!isElementFullyVisible(entry.highlightTarget))
         entry.highlightTarget.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-    if (hasPregenAudio) speakNextViaAudio(entry);
-    // canPlay() already keeps a French page with no pregen audio from reaching here at all.
-    else if (!isFrenchPage()) {
-        const myGeneration = generation;
-        speakViaSynthesis(entry, readerRate, () => generation !== myGeneration, () => {
-            planIndex++;
-            setTimeout(speakNext, 0); // deferred: some engines fire onend synchronously
-        });
-    }
-}
-
-/**
- * @brief Plays `entry`'s slice of the shared pre-generated audio file (seek to its startMs, play
- * for its exact durationMs), the audio-backed counterpart to reader-synthesis.js's speakViaSynthesis(). Word
- * timing reuses scheduleEstimatedWords() with the entry's real durationMs instead of an estimated
- * rate -- exact rather than guessed, since the clip's real length is already known.
- *
- * @param {Object} entry the current plan[planIndex], already known to be a "speak" entry
- */
-/* Slack allowed on either side of an entry's own [start, end) range in the "already there, no seek
-   needed" check below. Consecutive clips are meant to be concatenated exactly gapless, but a real
-   MP3 encode can leave a few ms of frame-alignment slop between them; without slack, that slop can
-   land currentTime just outside the entry a natural multi-entry catch-up (cf. the "timeupdate"
-   listener above) just landed on -- more likely the faster playback runs, since more short entries
-   get skipped per ~250ms poll tick -- triggering an unnecessary seek that repeats a sliver of audio
-   already played (Louis, 30/08/2026: words repeating mid-sentence at ×1.5, several short clause
-   entries in a row). */
-const ENTRY_BOUNDARY_TOLERANCE_SECONDS = 0.1;
-
-function speakNextViaAudio(entry) {
     const myGeneration = generation;
-    currentEntryEndSeconds = (entry.startMs + entry.durationMs) / 1000;
-    audioEl.playbackRate = readerRate;
-
-    /* Clips are concatenated gapless (scripts/generate-audio.mjs): currentTime already sitting
-       inside this entry's own range means either a normal transition (timeupdate's ~250ms polling
-       landed a little past the boundary) or resumeReading() picking the same entry back up after a
-       pause -- neither needs a seek, and the word highlight below must resume from the elapsed
-       offset instead of word 0 (Louis, 23/08/2026: resuming after a lock-screen pause reset both
-       audio and highlight to the entry's start instead of continuing where it left off). Only a
-       genuine jump elsewhere (replay/previous/next paragraph) leaves currentTime outside this
-       entry's range and actually needs one. */
-    const entryStartSeconds = entry.startMs / 1000;
-    const entryEndSeconds = entryStartSeconds + entry.durationMs / 1000;
-    const withinEntry = audioEl.currentTime >= entryStartSeconds - ENTRY_BOUNDARY_TOLERANCE_SECONDS
-        && audioEl.currentTime < entryEndSeconds + ENTRY_BOUNDARY_TOLERANCE_SECONDS;
-    const offsetMs = withinEntry ? Math.min(entry.durationMs, Math.max(0, (audioEl.currentTime - entryStartSeconds) * 1000)) : 0;
-    // Divided by readerRate: these are clip-content ms, but the scheduled setTimeouts are wall-clock (Louis, 29/08/2026).
-    scheduleEstimatedWords(entry, () => generation === myGeneration, entry.durationMs / readerRate, offsetMs / readerRate);
-
-    // Before a pause, audio for what follows starts instantly (gapless): the ~250ms timeupdate poll alone leaks a few words of it (Louis, 29/08/2026).
-    if (plan[planIndex + 1]?.kind === "pause") {
-        const myIndex = planIndex;
-        setTimeout(() => {
-            if (generation !== myGeneration || planIndex !== myIndex) return;
-            planIndex++;
-            speakNext();
-        }, (entry.durationMs - offsetMs) / readerRate);
-    }
-
-    const play = () => {
-        if (generation !== myGeneration) return;
-        audioEl.play().catch(err => {
-            logEvent("audioEl:play-rejected", err.message);
-            /* Only NotAllowedError (autoplay actually blocked) means nothing is really playing --
-               an AbortError from an overlapping seek/pause (e.g. a quick paragraph jump) doesn't;
-               audio keeps flowing, so falling back to "paused" here would desync the button from
-               a voice that's still reading (Louis, 29/08/2026). */
-            if (generation !== myGeneration || err.name !== "NotAllowedError") return;
-            isPlaying = false;
-            isPaused = true;
-            notify();
-        });
-    };
-    if (withinEntry) {
-        play();
-    } else {
-        let played = false;
-        const playOnce = () => {
-            if (played) return;
-            played = true;
-            play();
-        };
-        audioEl.addEventListener("seeked", playOnce, { once: true });
-        setTimeout(playOnce, 300);
-        audioEl.currentTime = entryStartSeconds;
-    }
+    speakViaSynthesis(entry, readerRate, () => generation !== myGeneration, () => {
+        planIndex++;
+        setTimeout(speakNext, 0); // deferred: some engines fire onend synchronously
+    });
 }
 
 /** @brief Restarts reading from the beginning of the plan. Called by the "Lire depuis le début" button. */
-export async function startReading() {
+export function startReading() {
     if (!canPlay()) return;
     resetPlayback();
-    const myGeneration = generation;
-    notifyOptimisticPlay();
-    await waitForPregenAudio();
-    if (generation !== myGeneration) return; // stale: playback was reset/navigated away while waiting
     speakNext();
 }
 
 /** @brief Starts reading from whichever paragraph is currently at the top of the screen. */
-export async function startFromVisible() {
+export function startFromVisible() {
     if (!canPlay()) return;
     resetPlayback();
     const index = findVisibleEntryIndex(plan);
     plan[index]?.group?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     planIndex = index;
-    const myGeneration = generation;
-    notifyOptimisticPlay();
-    await waitForPregenAudio();
-    if (generation !== myGeneration) return; // stale: playback was reset/navigated away while waiting
     speakNext();
 }
 
 /** @brief Resumes reading past a paused code block. Called by the "Continuer" button. */
-export async function continueAfterCode() {
+export function continueAfterCode() {
     if (!isPausedAtCode) return;
     planIndex++;
-    const myGeneration = generation;
-    notifyOptimisticPlay();
-    await waitForPregenAudio();
-    if (generation !== myGeneration) return; // stale: playback was reset/navigated away while waiting
     speakNext();
 }
 

@@ -15,9 +15,7 @@ const SYNTHESIS_WATCHDOG_MS = 3000;
 const SYNTHESIS_RECOVERY_DELAY_MS = 300;
 
 /**
- * @brief Speaks `entry` through the Web Speech API, the live-synthesis counterpart to
- * js/reader.js's speakNextViaAudio() -- today's only path for a chapter with no matching
- * pre-generated audio (cf. fetchPregenAudio()). Word highlighting follows the engine's own
+ * @brief Speaks `entry` through the Web Speech API. Word highlighting follows the engine's own
  * boundary events, with an estimated-rate fallback for engines that don't fire them.
  *
  * @param {Object} entry a "speak" plan entry

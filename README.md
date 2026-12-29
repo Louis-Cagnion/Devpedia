@@ -4,8 +4,6 @@ Devpedia is a website created to document, explain, and share my knowledge of va
 
 Live at: https://louis-cagnion.github.io/Devpedia/
 
-GitHub Pages serves the site files. The reader loads pre-generated audio on demand from the same commit in the GitHub repository. Local development serves audio from the checkout.
-
 Deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`: a static-file deploy (`upload-pages-artifact` + `deploy-pages`), where `scripts/version-assets.js` adds `?v=<commit>` to the css, js and `structure/` addresses of the published copy (with an import map) so that a browser cache never mixes two deployments, with no Jekyll build step: the site is a JS SPA that fetches Markdown at runtime, so a Jekyll build isn't just unnecessary, it actively breaks on any file with the wrong Liquid-looking syntax.
 
 ## Table of contents
@@ -109,14 +107,14 @@ Besides Markdown rendering, the site includes a few hand-built pieces worth know
 - `js/page-home.js`, `js/page-section.js` and `js/page-index.js`: the home page (quick access, index of the categories) and the category and subject pages (title, chapter count, index), with the colour, icon and subject groups of `js/category-identity.js`
 - `js/search.js`: search over every category, subject and chapter title, accent-insensitive, reached with Ctrl+K (Command+K on a Mac)
 - `js/code-copy.js`: line numbers and a copy button on code blocks
-- `js/reader.js` and `js/reader-control.js`: read-aloud of a page, from pre-generated audio (`scripts/generate-audio.mjs`) or the browser's speech synthesis. The page is cut into words only once the serif has arrived (3 seconds at most), so that a late font does not move each of them
+- `js/reader.js` and `js/reader-control.js`: read-aloud of a page with the browser's speech synthesis, word by word. The page is cut into words only once the serif has arrived (3 seconds at most), so that a late font does not move each of them
 - `js/page-art.js` and `assets/illustrations/`: the engravings of the home, category and subject pages, made from a generated PNG by `scripts/prepare-illustration.py` (needs Pillow)
 - `js/icons.js` and `assets/icons/sprite.svg`: the icons of the interface, taken from Lucide, plus a few logos drawn for this site
 - `js/lang.js`: language switcher, keeps you on the equivalent page after reloading in a new language
 - `index.html` preloads (`modulepreload`) every module its entry scripts import, so that a slow phone asks for all of them at once; `tests/module-preload.test.js` names the list to keep when an import is added or removed
 - `js/router.js`: besides SPA routing, a chapter page gets a breadcrumb and previous/next chapter links, at the top (hidden on a phone) and at the bottom. ArrowLeft/ArrowRight trigger the same previous/next navigation from the keyboard (mirrored in RTL), and so does a single-finger horizontal swipe on touch devices (swipe left for next, ignored inside a code block, table, chart or graph, or with a second finger down), both in `js/router-chapter-shortcuts.js`. A target (from a URL, a language switch, or a bookmark) that doesn't exist in the active language is resolved against English then French (`resolveAcrossLanguages`): the page renders in whichever language has it, with a translated notice, while the rest of the site stays in the language the reader picked
 - `js/legacy-category-redirects.js`: when a top-level category is folded into another as a subject, its former id goes in `LEGACY_CATEGORY_REDIRECTS`, so that a link using it (a bookmark, an external link, a cross-chapter link) resolves to the new location, following the chain over several moves. The same file gives a subject to the chapters that the Networks category held before it had subjects. Shared by the browser router and the link validation of `scripts/generate-struct.js`
-- `manifest.json` + `icons/` + the `apple-touch-icon`/`apple-mobile-web-app-*` tags in `index.html`: lets the site be added to a phone's home screen and launched in standalone mode (no browser chrome), notably needed on iOS for the lock-screen/Bluetooth media controls in `js/reader.js` to target the site instead of falling through to another app. `scripts/generate-favicon.mjs` and `scripts/generate-pwa-icons.mjs` write the icons from the `book-open` symbol of the sprite
+- `manifest.json` + `icons/` + the `apple-touch-icon`/`apple-mobile-web-app-*` tags in `index.html`: lets the site be added to a phone's home screen and launched in standalone mode (no browser chrome). `scripts/generate-favicon.mjs` and `scripts/generate-pwa-icons.mjs` write the icons from the `book-open` symbol of the sprite
 - `js/i18n.js`: fixed interface texts are looked up by key in `structure/ui-strings.json` (one table per language) via `t(key)`; content translation (Markdown files) is separate and lives under `content-<lang>/`. A category's or subject's `label` in `struct-*.json` is its raw folder name (in French, see "Content structure" above), since a folder name must stay identical across languages; `tEntityLabel(kind, id, fallback)` looks up a translated label in the `categoryLabels`/`subjectLabels` tables and falls back to that raw name, so a category or subject can show a translated name before every chapter under it is translated
 
 ## Design
@@ -129,7 +127,7 @@ The serif is a subset of Source Serif 4, built by `scripts/subset-fonts.py`. Whe
 
 ## AI usage
 
-This project is developed in close collaboration with Claude Code (Anthropic's AI coding assistant): writing and reviewing content chapters in all four languages, implementing and refactoring site features, debugging build/audio-generation pipelines, and maintaining this README and the project's internal tracking files. Every AI-authored change is reviewed before being committed.
+This project is developed in close collaboration with Claude Code (Anthropic's AI coding assistant): writing and reviewing content chapters in all four languages, implementing and refactoring site features, debugging build pipelines, and maintaining this README and the project's internal tracking files. Every AI-authored change is reviewed before being committed.
 
 ## Contributors
 

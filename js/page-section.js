@@ -36,8 +36,8 @@ function rewriteTitle(pageDiv, category, subject) {
         title.append(createIcon(identity?.icon ?? "generic"));
     }
     const name = tEntityLabel(kind, entry.id, entry.label);
-    /* A subject's name stays bare text: the reading plan cuts it into the clauses its
-       audio was recorded with, which a wrapping element would merge. */
+    /* A subject's name stays bare text: the reading plan cuts it into clauses, which a
+       wrapping element would merge. */
     title.append(subject ? name : createTag("span", {}, {textContent: name}));
 }
 

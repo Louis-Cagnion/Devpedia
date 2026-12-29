@@ -6,8 +6,7 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, test } from "node:test";
 
-import { listPages, luminance, readText } from "./site-harness.js";
-import { startCapture } from "./reading-plan-fingerprint.js";
+import { listPages, luminance, readText, startSite } from "./site-harness.js";
 
 const SOURCE = "def f():\n\treturn 1\n\n    # end\n\n";
 const PAGE = "# Title\n\nText.\n\n"
@@ -72,7 +71,7 @@ describe("place of the copy button", () => {
 
 describe("code blocks", () => {
     before(async () => {
-        site = await startCapture({
+        site = await startSite({
             readMarkdown: file => file.endsWith(".md") ? PAGE : readText(file),
         });
         site.window.hljs.highlightElement = highlight;
@@ -169,8 +168,12 @@ describe("code blocks", () => {
         assert.equal(code.textContent, "ls -l\n");
     });
 
-    test("nothing of the button is in the reading plan", () => {
-        const plan = globalThis.devpediaReadingPlan;
+    test("nothing of the button is in the reading plan", async () => {
+        const { collectSegments, collapseConsecutivePauses } = await import("../js/reader.js");
+        const entries = [];
+        const body = site.document.querySelector("main .pageBody");
+        collectSegments(body, "fr", "tests", "tdd", entries);
+        const plan = collapseConsecutivePauses(entries);
 
         assert.equal(plan.filter(entry => entry.kind === "pause").length, 1);
         assert.ok(plan.every(entry => !entry.text?.includes(STRINGS.fr.copyCode)));

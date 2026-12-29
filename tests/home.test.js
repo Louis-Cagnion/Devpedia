@@ -257,34 +257,6 @@ describe("reader of the presentation", () => {
         for (const entry of entries)
             assert.ok(entry.group.closest(".pageBody"), entry.text);
     });
-
-    // scripts/generate-audio.mjs plans from the parsed text alone: the two must agree.
-    test("its plan is the one of the pre-generated audio, in 4 languages", async () => {
-        const { collectSegments } = await import("../js/reader.js");
-        const { parseAppendText, parseMdContent } = await import("../js/parser.js");
-        const { decorateHomePage } = await import("../js/page-home.js");
-        const actions = { onChapter() {}, onCategory() {}, onGraph() {} };
-        const planOf = root => {
-            const entries = [];
-            collectSegments(root, "fr", "acceuil", "acceuil", entries);
-            return entries.map(entry => entry.text);
-        };
-        for (const dir of ["content", "content-en", "content-es", "content-br"]) {
-            const parsed = () => {
-                const page = site.document.createElement("div");
-                const body = site.document.createElement("div");
-                body.className = "pageBody";
-                page.append(body);
-                const text = parseMdContent(readText(`${dir}/acceuil.md`));
-                parseAppendText(body, "acceuil", text);
-                return page;
-            };
-            const decorated = parsed();
-            decorateHomePage(decorated, actions);
-
-            assert.deepEqual(planOf(decorated), planOf(parsed()), dir);
-        }
-    });
 });
 
 describe("strings and styles", () => {

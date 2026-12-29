@@ -221,8 +221,7 @@ const BARE_DASH_PATTERN = /^--?$/;
 const BARE_DASH_SPEECH = { "-": "dash", "--": "dash dash" };
 
 /* A code span that's just underscore(s) (Python's "_"/"__" privacy-by-convention prefix, cited
-   bare) otherwise falls straight into IDENTIFIER_UNDERSCORE_PATTERN below and reads as nothing --
-   crashed pre-generation on an empty utterance (piper_batch.py's wave.Error, 21/09/2026). */
+   bare) otherwise falls straight into IDENTIFIER_UNDERSCORE_PATTERN below and reads as nothing. */
 const BARE_UNDERSCORE_PATTERN = /^_+$/;
 const BARE_UNDERSCORE_SPEECH = "underscore";
 
@@ -396,11 +395,8 @@ export function needsEnglishVoice(code, context) {
        tutorial, reads in English unless something above forces it to stay French (Louis,
        30/08/2026). An unaccented French example identifier (`nom_dossier`) has no signal here to
        catch it -- flag any one heard in the wrong voice and it joins one of the tables above. */
-    /* A span with no letter/digit at all (bare punctuation like a lambda capture "[]"/"{}"/"[=]")
-       has nothing any voice can pronounce -- forcing it into its own English entry sent Piper an
-       unspeakable string and crashed the whole batch (empty synthesis output, "stl-algorithmes-
-       et-iterateurs.md", 01/09/2026). Left in the page's own voice instead, folding harmlessly
-       into the surrounding sentence like before the English-default flip above. */
+    /* A span with no letter/digit at all (a lambda capture "[]") is unspeakable as its own
+       English entry: it stays in the surrounding sentence, in the page's own voice. */
     if (!HAS_SPOKEN_CONTENT.test(code)) return false;
     return true;
 }

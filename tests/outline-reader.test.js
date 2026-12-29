@@ -258,8 +258,6 @@ describe("reading bar", () => {
     test("it holds what the bar leaves out, at rest then while reading", async () => {
         const reader = await import("../js/reader.js");
         assert.deepEqual(menuItems(), [STRINGS.fr.readerRestart]);
-        // Synthesis, the engine without recorded audio, is for the other languages only.
-        localStorage.setItem("devpedia-lang", "en");
 
         await reader.startReading();
 
@@ -269,7 +267,6 @@ describe("reading bar", () => {
             STRINGS.fr.readerReplay,
         ]);
         reader.clearReadingPlan();
-        localStorage.setItem("devpedia-lang", "");
     });
 
     test("one row from 320 to 1099px, the rest in the menu on a phone", () => {
@@ -303,7 +300,6 @@ describe("reading bar", () => {
         assert.match(control.querySelector(".readerRateButton").textContent, /^×/);
         const primary = control.querySelector(".readerPrimaryButton");
         const shown = () => [symbol(".readerPrimaryButton"), primary.textContent];
-        localStorage.setItem("devpedia-lang", "en");
 
         await reader.startReading();
         assert.deepEqual(shown(), ["pause", STRINGS.fr.readerPause]);
@@ -311,7 +307,6 @@ describe("reading bar", () => {
         assert.deepEqual(shown(), ["play", STRINGS.fr.readerResume]);
 
         reader.clearReadingPlan();
-        localStorage.setItem("devpedia-lang", "");
     });
 
     test("no popover attribute, which iOS 16 lacks", () => {

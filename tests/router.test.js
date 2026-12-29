@@ -1,5 +1,5 @@
 /*
- * Tests of js/router.js run on a linkedom document: focus after the mobile menu, media keys
+ * Tests of js/router.js run on a linkedom document: focus after the mobile menu, read-aloud
  * while a page loads, history entries on "Back" to a page of another language.
  * Run with: node --test tests/*.test.js
  */
@@ -28,7 +28,6 @@ const FILES = {
 const { window, document } = parseHTML("<html lang='en'><body></body></html>");
 const pushed = [];
 const spoken = [];
-const mediaActions = {};
 let focused = null;
 
 /** @brief Moves the fake address, as the browser does before "popstate" and on pushState. */
@@ -85,16 +84,7 @@ function installBrowser() {
             constructor(text) { this.text = text; }
             addEventListener() {}
         },
-        Audio: class {
-            addEventListener() {}
-            pause() {}
-        },
-        navigator: {
-            mediaSession: {
-                setActionHandler: (name, handler) => { mediaActions[name] = handler; },
-            },
-        },
-        MediaMetadata: class {},
+        navigator: {},
         getComputedStyle: () => ({ getPropertyValue: () => "", position: "static" }),
         fetch: async path => {
             if (path.endsWith(HELD)) return new Promise(() => {});
@@ -158,22 +148,6 @@ describe("router", () => {
         router.openGraphPage();
 
         assert.ok(document.activeElement === document.body);
-    });
-
-    test("media keys read nothing while the next page loads", async () => {
-        router.navigateToChapter("cat", null, "one");
-        await settle();
-        await reader.startReading();
-        assert.ok(spoken.length > 0, "the page was being read");
-
-        router.navigateToChapter("cat", null, "held");
-        spoken.length = 0;
-        for (const action of ["nexttrack", "previoustrack", "play"])
-            mediaActions[action]();
-        await settle();
-
-        assert.deepEqual(spoken, []);
-        assert.equal(reader.getReaderStatus().isPlaying, false);
     });
 
     test("back to a page of another language adds no history entry", async () => {

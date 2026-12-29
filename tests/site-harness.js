@@ -94,12 +94,7 @@ function installBrowser(window, extra) {
         Node: window.Node,
         speechSynthesis: synth,
         history: { pushState: (_, __, url) => { window.location = new URL(url, ORIGIN); } },
-        Audio: class {
-            addEventListener() {}
-            pause() {}
-        },
-        navigator: { mediaSession: { setActionHandler() {} } },
-        MediaMetadata: class {},
+        navigator: {},
         ...extra,
     };
     for (const [name, value] of Object.entries(globals))

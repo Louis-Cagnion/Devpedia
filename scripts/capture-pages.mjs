@@ -54,7 +54,6 @@ const MIME_TYPES = {
     ".md": "text/markdown; charset=utf-8",
     ".png": "image/png",
     ".svg": "image/svg+xml",
-    ".mp3": "audio/mpeg",
 };
 
 const TIMEOUT_MS = 30_000;
@@ -241,9 +240,7 @@ async function openTab(browser) {
             lastActivity = Date.now();
         } else if (method === "Network.responseReceived") {
             const { status, url } = params.response;
-            // Only some pages have pre-generated audio: its absence is not a fault.
-            if (status >= 400 && !new URL(url).pathname.startsWith("/audio/"))
-                missing.add(`${status} ${url}`);
+            if (status >= 400) missing.add(`${status} ${url}`);
         } else if (["Network.loadingFinished", "Network.loadingFailed"].includes(method)) {
             if (method === "Network.loadingFailed" && !params.canceled)
                 problems.add(`${params.errorText} ${pending.get(params.requestId)}`);

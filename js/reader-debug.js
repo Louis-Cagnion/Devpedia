@@ -1,6 +1,5 @@
 /**
- * @brief On-page diagnostic log for the iOS lock-screen audio bug, for when no Mac is available
- * for Safari's remote Web Inspector. Persisted to localStorage (survives iOS silently killing and
+ * @brief On-page diagnostic log of the read-aloud, for a phone with no inspector at hand. Persisted to localStorage (survives iOS silently killing and
  * reloading the page while backgrounded, unlike an in-memory log) and shown as an on-screen overlay
  * so it can be read directly on the phone.
  *

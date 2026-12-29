@@ -1,7 +1,6 @@
 /*
  * What a page adds to its code blocks: line numbers and a copy button. Called by the router
- * once the reading plan is built: scripts/generate-audio.mjs, which runs the parser, and the
- * read-aloud never see any of it.
+ * once the reading plan is built, so that the read-aloud never sees any of it.
  */
 import { createTag } from "./tags.js";
 import { t } from "./i18n.js";

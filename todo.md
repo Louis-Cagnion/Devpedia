@@ -15,7 +15,7 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 
 ## 0. Graphe des connaissances : défauts restants
 - `npm audit` : 3 vulnérabilités hautes sous `linkedom` (dépendance de développement), à revoir quand `linkedom` accepte `htmlparser2` 11.
-- À essayer par Louis sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre ; touche « suivant » d'un casque pendant un chargement ; ouverture de « Notions liées » en 4G lente (gain non mesuré).
+- À essayer par Louis sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre ; ouverture de « Notions liées » en 4G lente (gain non mesuré).
 - Au menu mobile, ouvrir un chapitre, un sujet ou une catégorie au clavier doit aussi laisser le focus sur `body` (déduit du code, non joué).
 - Adresse d'une catégorie inconnue : l'accueil s'affiche, l'adresse fautive reste dans la barre.
 - « Devpédia » avec accent dans des fichiers de `content/`.
@@ -29,8 +29,10 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 ## 0.5 appliquer plan_refonte_graphique.md
 - Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
 
-## 16. Audio : génération abandonnée
-Décision de Louis (29/12/2026) : poids du dépôt (`audio/` : 3,5 Go) pour un site sans trafic. Ne plus lancer `scripts/generate-audio.mjs`. À décider par Louis : sort des fichiers existants et de la lecture à voix haute. En français la lecture n'utilise que l'audio enregistré (`isFrenchPage()` de `js/reader.js`) : le retirer sans changer ce code la supprime.
+## 16. Lecture à voix haute par le navigateur
+- À essayer par Louis : la lecture dans les 4 langues sur ses appareils (voix, prononciation, iPhone).
+- À décider par Louis : purger `audio/` de l'historique Git (`.git` : 5,4 Go), irréversible.
+- À décider par Louis : supprimer `.venv-piper/` et `.piper-voices/` (443 Mo, non suivis).
 
 ## 1. Fond étoilé des pages chapitre invisible sur mobile (iOS 16.7.16)
 Reste gris uni sur iPhone (Safari), y compris en navigation privée, alors qu'il s'affiche normalement sur desktop (`css/content.css`, `.page::before`). Deux hypothèses déjà invalidées par le retest de Louis (détail dans `journal-de-bord.md`) : `@supports` autour de `color-mix()`, puis son remplacement complet par `rgba()` + triplets RGB précalculés ; toujours gris dans les deux cas. Plus aucune fonction CSS exotique ne subsiste dans `.page::before` (uniquement `var()`, `rgba()`, `radial-gradient()`, `inset: 0`).

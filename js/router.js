@@ -7,11 +7,7 @@ import {
     planReading,
     clearReadingPlan,
     onPlaybackComplete,
-    playAutoAdvanceSilence,
-    stopAutoAdvanceSilence,
 } from "./reader.js";
-import { AUTO_ADVANCE_SILENCE_SECONDS } from "./reader-auto-advance-silence.js";
-import "./router-media-session.js";
 import { resolveNextChapterAcrossSite, resolvePreviousChapterAcrossSite } from "./router-chapter-order.js";
 import { t } from "./i18n.js";
 import { setIconLabel } from "./icons.js";
@@ -197,25 +193,23 @@ function setIntroPageNeighbors() {
 
 /* Chapter auto-advance: reader.js reports only that the plan finished, with no notion of
    navigation itself, so the site-wide "what's next" resolution and the actual page change happen
-   here instead. The countdown itself is a silent clip played through reader.js's own audioEl
-   (playAutoAdvanceSilence()), not a plain setTimeout: iOS suspends JS timers once the screen
-   locks, which used to leave a chapter finished mid-walk never actually advancing until the next
-   unlock (Louis, 23/08/2026). */
-let autoAdvancePending = false;
+   here instead. */
+const AUTO_ADVANCE_SECONDS = 5;
+// The running countdown's interval, or null.
+let autoAdvanceTimer = null;
 
 /**
  * @brief Removes any on-screen auto-advance notice, everywhere it was shown, and stops a still-
  * pending countdown underneath it. Always removes the notice, even once the countdown has already
- * fired on its own (autoAdvancePending already false there): clearCurrentPage() calls this while
- * rendering the next chapter, right after that same natural firing already cleared the flag, and
+ * fired on its own (no timer left there): clearCurrentPage() calls this while
+ * rendering the next chapter, right after that same natural firing already cleared the timer, and
  * needs the leftover notice gone from the new page regardless (Louis, 30/08/2026: the banner
  * survived a chapter change instead of disappearing with it).
  */
 function cancelAutoAdvance() {
     document.querySelectorAll(".readerAutoAdvanceNotice").forEach(notice => notice.remove());
-    if (!autoAdvancePending) return;
-    autoAdvancePending = false;
-    stopAutoAdvanceSilence();
+    clearInterval(autoAdvanceTimer);
+    autoAdvanceTimer = null;
 }
 
 /* {s} carries the plural "s" (or none for 1) -- every language's own ui-strings.json entry
@@ -233,21 +227,22 @@ onPlaybackComplete(() => {
     const notices = [];
     document.querySelectorAll(".readerControl").forEach(control => {
         const notice = createTag("p", { class: "readerAutoAdvanceNotice" });
-        setIconLabel(notice, "play", autoAdvanceNoticeText(AUTO_ADVANCE_SILENCE_SECONDS));
+        setIconLabel(notice, "play", autoAdvanceNoticeText(AUTO_ADVANCE_SECONDS));
         control.append(notice);
         notices.push(notice);
     });
-    autoAdvancePending = true;
-    playAutoAdvanceSilence(
-        () => {
-            if (!autoAdvancePending) return; // cancelAutoAdvance() already ran while the silence played
-            autoAdvancePending = false;
+    let secondsRemaining = AUTO_ADVANCE_SECONDS;
+    autoAdvanceTimer = setInterval(() => {
+        secondsRemaining--;
+        if (secondsRemaining === 0) {
+            cancelAutoAdvance();
             navigateToEntry(next);
-        },
-        secondsRemaining => notices.forEach(notice => {
+            return;
+        }
+        notices.forEach(notice => {
             setIconLabel(notice, "play", autoAdvanceNoticeText(secondsRemaining));
-        })
-    );
+        });
+    }, 1000);
 });
 
 // Any interaction with either reader control (desktop/mobile) cancels a pending auto-advance.

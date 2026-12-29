@@ -2,15 +2,11 @@
 node_modules/
 cato-ca-bundle.pem
 
-# Local generation tooling for scripts/generate-audio.mjs (Piper TTS): Python venv and downloaded
-# voice models, both regenerable from scripts/generate-audio.mjs's own setup instructions, never
-# committed -- only their output (audio/) is.
+# Left on a machine by the former local audio generation: Python venv, voice models, ffmpeg
+# build and temporary chunks.
 .venv-piper/
 .piper-voices/
-# Local ffmpeg build (used by generate-audio.mjs to synthesize pause clips), never committed.
 .tools/
-# Per-chapter temp WAV chunks, normally self-deleted once concatenated -- survives a crash
-# mid-chapter.
 .audio-tmp-*/
 
 # Mockups of the redesign: kept on the machine, too heavy for the public repository.
