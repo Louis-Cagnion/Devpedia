@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : purger `audio/` de l'historique Git (point 16, accord de Louis donné le 29/12/2026) ; puis jugement des images par Louis.
+> Prochaine tâche : jugement des images par Louis.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
@@ -27,9 +27,8 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 ## 0.5 appliquer plan_refonte_graphique.md
 - Ajouts potentiels, plus tard (éléments des maquettes absents du site) : « Derniers chapitres », « Parcours d'apprentissage », « Aide », « Préférences ».
 
-## 16. Lecture à voix haute par le navigateur
-- Purger `audio/` de l'historique (accord de Louis le 29/12/2026, perte définitive acceptée ; `.git` : 5,4 Go) : installer `git-filter-repo` (absent), cloner à part, filtrer (`--path audio --invert-paths`), vérifier, puis push forcé lancé par Louis (`!`, bloqué en mode automatique) ; recloner ensuite sur les autres machines.
-- À décider par Louis : supprimer `.venv-piper/` et `.piper-voices/` (443 Mo, non suivis).
+## 16. Autres machines après la réécriture de l'historique
+- Sur chaque autre machine, recloner Devpedia avant tout travail (l'ancien clone a un historique incompatible : ne jamais le fusionner ni le pousser).
 
 ## 1. Fond étoilé des pages chapitre invisible sur mobile (iOS 16.7.16)
 Reste gris uni sur iPhone (Safari), y compris en navigation privée, alors qu'il s'affiche normalement sur desktop (`css/content.css`, `.page::before`). Deux hypothèses déjà invalidées par le retest de Louis (détail dans `journal-de-bord.md`) : `@supports` autour de `color-mix()`, puis son remplacement complet par `rgba()` + triplets RGB précalculés ; toujours gris dans les deux cas. Plus aucune fonction CSS exotique ne subsiste dans `.page::before` (uniquement `var()`, `rgba()`, `radial-gradient()`, `inset: 0`).

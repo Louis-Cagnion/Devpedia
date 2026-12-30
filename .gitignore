@@ -2,12 +2,5 @@
 node_modules/
 cato-ca-bundle.pem
 
-# Left on a machine by the former local audio generation: Python venv, voice models, ffmpeg
-# build and temporary chunks.
-.venv-piper/
-.piper-voices/
-.tools/
-.audio-tmp-*/
-
 # Mockups of the redesign: kept on the machine, too heavy for the public repository.
 Devpedia-maquettes.png
