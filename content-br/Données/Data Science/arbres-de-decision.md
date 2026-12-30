@@ -35,11 +35,11 @@ Cada pergunta da árvore é literalmente um corte reto no espaço dos dados: "hi
 ```
 energia
    |  Não-Esporte │  Não-Esporte
-   |             │
-   |─────────────┼─────────────
+   |              │
+   |──────────────┼─────────────
    |  Não-Esporte │   Esporte
-   |             │
-   +──────────────────────────── hip-hop (0 = não, 1 = sim)
+   |              │
+   +───────────────────────────── hip-hop (0 = não, 1 = sim)
 ```
 
 A árvore e essa divisão em retângulos são **o mesmo objeto** visto de duas formas diferentes: ler a árvore de cima para baixo equivale a percorrer os retângulos.

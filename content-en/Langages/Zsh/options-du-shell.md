@@ -9,7 +9,7 @@ order: 2
 ## Enabling and disabling an option
 
 ```bash
-setopt AUTO_CD          # enables an option
+setopt AUTO_CD           # enables an option
 unsetopt AUTO_CD         # disables it
 
 setopt                   # lists every currently active option
@@ -20,8 +20,8 @@ setopt                   # lists every currently active option
 ## A few options useful day to day
 
 ```bash
-setopt AUTO_CD           # typing a folder name alone (with no "cd") moves into it directly
-setopt EXTENDED_GLOB      # enables extended globbing (see Advanced Expansion and Wildcards)
+setopt AUTO_CD             # typing a folder name alone (with no "cd") moves into it directly
+setopt EXTENDED_GLOB       # enables extended globbing (see Advanced Expansion and Wildcards)
 setopt SHARE_HISTORY       # shares command history live across all open terminals
 setopt HIST_IGNORE_DUPS    # doesn't log a command identical to the previous one in history
 # suggests a correction if a typed command doesn't exist ("did you mean...")

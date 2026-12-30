@@ -514,7 +514,7 @@ AVEC ANNULATION
 La solution : garder le contrôleur de la requête en cours et l'annuler avant d'en lancer une nouvelle. Pour trouver l'adresse de recherche, `encodeURIComponent(texte)` remplace les caractères spéciaux d'un texte (espaces, `&`, accents) par des codes sûrs à mettre dans une adresse.
 
 ```html
-<input id="recherche">                              <!-- champ de saisie -->
+<input id="recherche">                               <!-- champ de saisie -->
 <p id="statut"></p>                                  <!-- message d'état -->
 <ul id="resultats"></ul>                             <!-- liste des résultats -->
 ```

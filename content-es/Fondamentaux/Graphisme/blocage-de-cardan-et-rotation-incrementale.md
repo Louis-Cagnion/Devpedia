@@ -122,7 +122,7 @@ El programa siguiente compone dos rotaciones de 90 grados en los dos órdenes. `
 ```c
 int main(void)
 {
-    const float inicio[3] = {1, 0, 0};     // un punto situado sobre el eje X
+    const float inicio[3] = {1, 0, 0};      // un punto situado sobre el eje X
     float v[3];                             // el punto tras la rotación
     // Z (eje 2) y luego X (eje 0): el producto se escribe X * Z
     Mat3 z_luego_x = producto(rotacion_eje(0, 90 * DEG), rotacion_eje(2, 90 * DEG));
@@ -292,7 +292,7 @@ Mat3 transpuesta(Mat3 a)
 // que lleva de antes a despues, leído en las diferencias r21 - r12, r02 - r20, r10 - r01
 void velocidad(Mat3 antes, Mat3 despues, float paso, float w[3])
 {
-    Mat3 r = producto(despues, transpuesta(antes));    // rotación de antes a despues
+    Mat3 r = producto(despues, transpuesta(antes));   // rotación de antes a despues
     w[0] = (r.m[2][1] - r.m[1][2]) / (2 * paso);      // componente según X
     w[1] = (r.m[0][2] - r.m[2][0]) / (2 * paso);      // componente según Y
     w[2] = (r.m[1][0] - r.m[0][1]) / (2 * paso);      // componente según Z

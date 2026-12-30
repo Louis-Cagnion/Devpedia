@@ -19,8 +19,8 @@ git tag -a v1.0.0 -m "First stable release"
 ## List and inspect tags
 
 ```bash
-git tag                     # List all tags
-git tag -l "v1.*"            # pattern-based filtering
+git tag                       # List all tags
+git tag -l "v1.*"             # pattern-based filtering
 git show v1.0.0               # Displays the tag details (and the associated commit)
 ```
 
@@ -36,14 +36,14 @@ git tag -a v0.9.0 a3f9c1d -m "Beta version"
 Tags are **not** automatically sent by a standard web`git push`:
 
 ```bash
-git push origin v1.0.0     # triggers a specific tag
+git push origin v1.0.0      # triggers a specific tag
 git push origin --tags      # Puts all local tags in at once
 ```
 
 ## Delete a tag
 
 ```bash
-git tag -d v1.0.0                    # deletes locally
+git tag -d v1.0.0                     # deletes locally
 git push origin --delete v1.0.0       # Also removes from the remote side
 ```
 

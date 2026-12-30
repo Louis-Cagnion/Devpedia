@@ -238,7 +238,7 @@ A estrutura também pode ser lida por uma consulta. `INFORMATION_SCHEMA.COLUMNS`
 ```sql
 -- SELECT escolhe as colunas a exibir; AS serve apenas para renomear o título de uma coluna
 SELECT COLUMN_NAME AS coluna,     -- o nome da coluna
-       DATA_TYPE AS tipo,          -- o tipo dela (int, varchar, date...)
+       DATA_TYPE AS tipo,         -- o tipo dela (int, varchar, date...)
        CHARACTER_MAXIMUM_LENGTH AS tamanho,  -- o tamanho máximo de um texto (senão NULL)
        IS_NULLABLE AS aceita_null -- YES se a coluna aceita NULL, NO caso contrário
 -- FROM indica o que é lido: a exibição de descrição das colunas
@@ -330,7 +330,7 @@ DELETE FROM dbo.clientes WHERE cidade = 'Paris';
   F5 sem selecionar nada:          F5 com a linha 2 selecionada:
 
   1  SELECT DB_NAME() ...    <- sai   1  SELECT DB_NAME() ...
-  2  SELECT id, nome ...      <- sai   2 [SELECT id, nome ...]    <- só esta, a partir daqui
+  2  SELECT id, nome ...     <- sai   2 [SELECT id, nome ...]    <- só esta, a partir daqui
   3  DELETE FROM ...         <- sai   3  DELETE FROM ...
 ```
 

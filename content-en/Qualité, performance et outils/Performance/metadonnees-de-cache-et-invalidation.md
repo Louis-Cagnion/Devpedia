@@ -12,8 +12,8 @@ A **cache** is a store where you keep the result of an expensive piece of work s
 
 ```text
 visitor ──> server ──> does the cache hold the key "article:7|language=fr"?
-                           │
-              yes (hit)    │                no (miss)
+                            │
+              yes (hit)     │                no (miss)
                    ┌────────┘                    └────────┐
                    v                                      v
            returns the entry                    recomputes (slow), stores,
@@ -396,7 +396,7 @@ def stampede(with_lock, threads=20):           # `threads` readers arrive on an 
 
     def reader():                              # what each thread does
         start.wait()                           # waits until all of them are ready
-        if cache.read("home", {}) is not None:  # entry present?
+        if cache.read("home", {}) is not None: # entry present?
             return                             # yes: nothing to do
         if with_lock:                          # protected variant
             lock = locks.setdefault("home", threading.Lock())  # the lock of the key

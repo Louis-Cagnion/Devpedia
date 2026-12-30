@@ -88,7 +88,7 @@ elemento.removeAttribute('class');
 **`classList`** es un objeto dedicado a la gestión de las clases CSS de un elemento, más fiable que `className` para manipular las clases individualmente.
 
 ```javascript
-elemento.classList.add('nueva-clase');          // añade
+elemento.classList.add('nueva-clase');           // añade
 elemento.classList.remove('clase-antigua');      // elimina
 elemento.classList.toggle('activo');             // añade si falta, elimina si está presente
 elemento.classList.contains('mi-clase');         // true o false

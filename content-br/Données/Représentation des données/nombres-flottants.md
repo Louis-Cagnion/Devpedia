@@ -161,7 +161,7 @@ static int in_range(double x, double min, double max)
 Para valores monetários, a resposta certa não é ajustar o epsilon, mas **mudar de representação**: contar em centavos, com inteiros.
 
 ```text
-preco_em_centavos = 1999     // 19,99 BRL
+preco_em_centavos = 1999      // 19,99 BRL
 total = preco_em_centavos * 3 // 5997, exato
 ```
 

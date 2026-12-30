@@ -9,7 +9,7 @@ PowerShell reuses the same ideas as [Bash](/?c=shells&s=bash&p=bash) (redirectin
 ## Redirecting output to a file
 
 ```powershell
-"Hello" > file.txt     # overwrites file.txt (or creates it) with this content
+"Hello" > file.txt       # overwrites file.txt (or creates it) with this content
 "Again" >> file.txt      # appends to the end of file.txt, without overwriting
 ```
 
@@ -29,7 +29,7 @@ Get-Content list.txt | Sort-Object
 The streams are numbered differently from Bash: `1` = standard output, `2` = error, but also `3` (warning), `4` (verbose), `5` (debug), `6` (information): PowerShell distinguishes more streams than Unix's three:
 
 ```powershell
-Failing-Command 2> errors.log         # only standard error goes into errors.log
+Failing-Command 2> errors.log           # only standard error goes into errors.log
 Command 1> output.log 2> errors.log     # separates normal output and errors into two files
 # PowerShell shortcut: redirects ALL streams to all.log
 Command *> all.log

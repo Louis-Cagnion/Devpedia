@@ -229,7 +229,7 @@ const card = document.getElementById("card");
 const zone = document.getElementById("drop-zone");
 const status = document.getElementById("status");
 
-let active = null;    // pointerId of the drag in progress, or null if there is none
+let active = null;     // pointerId of the drag in progress, or null if there is none
 let baseX = 0;         // resting position of the card, in pixels
 let baseY = 0;
 let offsetX = 0;      // gap between the pointer and the card at the start
@@ -273,7 +273,7 @@ card.addEventListener("pointerdown", (event) => {
     if (active !== null) return;           // already a drag: we ignore the other fingers
     if (event.button !== 0) return;        // mouse: main button only
     active = event.pointerId;              // we remember WHICH pointer drags
-    offsetX = event.clientX - baseX;        // the gap stays constant during the drag
+    offsetX = event.clientX - baseX;       // the gap stays constant during the drag
     offsetY = event.clientY - baseY;
     card.setPointerCapture(active);        // the card receives everything, even off its edges
     card.classList.add("dragging");
@@ -609,7 +609,7 @@ const background = document.getElementById("label-background");
 const MARGIN = 12;                         // space on each side of the text, in units
 
 function fitBackground() {
-    const width = label.getComputedTextLength();          // width of the text as displayed
+    const width = label.getComputedTextLength();            // width of the text as displayed
     background.setAttribute("width", width + 2 * MARGIN);   // background extends each side
 }
 

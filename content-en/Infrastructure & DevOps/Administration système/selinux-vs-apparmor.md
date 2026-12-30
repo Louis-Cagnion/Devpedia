@@ -22,7 +22,7 @@ SELinux and AppArmor address the same need (MAC) with different approaches; each
 Every file and every process gets a **label** (e.g. `httpd_sys_content_t` for files served by a web server). The SELinux policy defines which labels are allowed to interact with which other labels: a process labeled `httpd_t` can read files labeled `httpd_sys_content_t`, but is denied access to files carrying a different label, even if classic Unix permissions would otherwise allow it.
 
 ```bash
-getenforce          # shows the current mode
+getenforce           # shows the current mode
 setenforce 1         # enables "enforcing" mode (blocks violations)
 ```
 

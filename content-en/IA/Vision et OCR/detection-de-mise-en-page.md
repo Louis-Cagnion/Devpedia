@@ -41,7 +41,7 @@ A detection model proposes its candidate boxes independently of each other: it's
 │  ┌───────────────┼──┐    <- 3 boxes that overlap heavily,
 │  │///////////////│  │       all candidates for THE SAME table
 └──┼───────────────┘  │
-   └───────────────────┘
+   └──────────────────┘
 ```
 
 To decide whether two boxes designate the same region (to deduplicate) or two genuinely distinct regions (to keep both), their overlap has to be measured. **IoU** (*Intersection over Union*) is that measure: the area of their intersection, divided by the area of their union.

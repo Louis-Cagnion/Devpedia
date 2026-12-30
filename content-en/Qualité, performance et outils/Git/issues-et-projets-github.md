@@ -38,10 +38,10 @@ An issue template pre-fills the creation form with the expected sections (steps 
 
 ```text
 To do                In progress          Done
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
 │ Issue #12    │     │ Issue #9     │     │ Issue #3     │
 │ Issue #15    │     │ PR #14       │     │ PR #7        │
-└─────────────┘     └─────────────┘     └─────────────┘
+└──────────────┘     └──────────────┘     └──────────────┘
 ```
 
 Moving a card from one column to another changes neither the issue nor the pull request itself: it's an independent visual organization, which can in fact group items from several different repositories into a single board.

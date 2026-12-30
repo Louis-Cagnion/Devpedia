@@ -217,7 +217,7 @@ O arquivo `lib_b.h`:
 Dois programas diferem apenas pela ordem dos `#include`. O primeiro, `main_ab.cpp`:
 
 ```cpp
-#include <iostream>   // std::cout
+#include <iostream>    // std::cout
 #include "lib_a.h"     // "..." : um arquivo do projeto, procurado ao lado deste arquivo
 #include "lib_b.h"     // incluído em segundo: sua definição de LARGURA vai por último
 
@@ -263,7 +263,7 @@ namespace LibB {
 ```
 
 ```cpp
-#include <iostream>   // std::cout
+#include <iostream>    // std::cout
 #include "ns_a.h"      // a ordem de inclusão já não tem importância
 #include "ns_b.h"
 
@@ -824,7 +824,7 @@ constexpr int quadrado(int x) { return x * x; }   // um só return: válido desd
 // « teste ? a : b » vale a se teste for verdadeiro, senão b
 constexpr int fatorial(int n) { return n <= 1 ? 1 : n * fatorial(n - 1); }
 
-constexpr int AREA = quadrado(8);                             // calculada na compilação: 64
+constexpr int AREA = quadrado(8);                              // calculada na compilação: 64
 static_assert(quadrado(8) == 64, "quadrado(8) deve valer 64"); // == : teste de igualdade
 int vetor[fatorial(3)];                                        // tamanho 3 x 2 x 1 = 6
 
@@ -1039,7 +1039,7 @@ O caso do `#if` se verifica neste programa (a constante é realmente 64, mas o `
 constexpr int TILE_SIZE = 64;   // uma constante C++, não uma macro
 
 // #if testa uma condição antes da compilação ; ele só conhece as macros
-#if TILE_SIZE > 32              // TILE_SIZE não é uma macro: vale 0 aqui
+#if TILE_SIZE > 32               // TILE_SIZE não é uma macro: vale 0 aqui
 const char *tamanho = "grande";  // escolhida se TILE_SIZE > 32
 #else
 const char *tamanho = "pequena";  // escolhida caso contrário

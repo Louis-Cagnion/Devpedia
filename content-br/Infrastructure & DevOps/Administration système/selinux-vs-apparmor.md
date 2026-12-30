@@ -22,7 +22,7 @@ SELinux e AppArmor atendem à mesma necessidade (o MAC) com abordagens diferente
 Cada arquivo e cada processo recebe um **rótulo** (*label*, ex.: `httpd_sys_content_t` para os arquivos servidos por um servidor web). A política do SELinux define quais rótulos têm o direito de interagir com quais outros: um processo rotulado `httpd_t` pode ler arquivos rotulados `httpd_sys_content_t`, mas tem o acesso negado a arquivos com outro rótulo, mesmo que as permissões Unix clássicas permitissem.
 
 ```bash
-getenforce          # exibe o modo atual
+getenforce           # exibe o modo atual
 setenforce 1         # ativa o modo "enforcing" (bloqueia as violações)
 ```
 

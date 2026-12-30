@@ -59,7 +59,7 @@ When a resource (a website, a database) stops responding, retrying every item on
   CLOSED ─────────────────────────▶  OPEN
  (normal                             (calls refused
   calls)    ◀──── success ───┐        without trying)
-                              │           │
+                             │            │
                           HALF-OPEN ◀─────┘ after a delay
                           (a single trial call)
 ```

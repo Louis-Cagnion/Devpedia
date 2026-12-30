@@ -56,13 +56,13 @@ O programa a seguir calcula a distância e depois compara. `True` significa "ver
 import math  # o módulo (arquivo de ferramentas) das funções matemáticas
 
 
-def distancia(ax, ay, bx, by):  # centro a (ax, ay), centro b (bx, by)
+def distancia(ax, ay, bx, by): # centro a (ax, ay), centro b (bx, by)
     dx = bx - ax               # diferença horizontal entre os centros
     dy = by - ay               # diferença vertical entre os centros
     return math.sqrt(dx * dx + dy * dy)  # raiz da soma dos quadrados
 
 
-def circulos_se_tocam(ax, ay, ar, bx, by, br):  # ar e br: os raios
+def circulos_se_tocam(ax, ay, ar, bx, by, br):     # ar e br: os raios
     return distancia(ax, ay, bx, by) <= ar + br    # True ou False
 
 
@@ -151,7 +151,7 @@ Os quatro casos saem do mesmo cálculo, sem nenhuma condição a escrever.
 ```
 
 ```python
-def limitar(valor, minimo, maximo):      # traz valor para [minimo, maximo]
+def limitar(valor, minimo, maximo):         # traz valor para [minimo, maximo]
     return max(minimo, min(maximo, valor))  # primeiro sob maximo, depois acima de minimo
 
 

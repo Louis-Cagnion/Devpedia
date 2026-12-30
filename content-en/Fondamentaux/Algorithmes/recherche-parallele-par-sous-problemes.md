@@ -89,7 +89,7 @@ t_state *copy_state(const t_state *src)
         return NULL;
     }
     memcpy(copy->values, src->values, src->n * sizeof(int)); // copy its content
-    return copy;                                         // no pointer shared with src
+    return copy;                                             // no pointer shared with src
 }
 ```
 

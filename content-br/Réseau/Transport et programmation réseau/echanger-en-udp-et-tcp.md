@@ -50,10 +50,10 @@ O cliente, `cliente_udp.py`:
 ```python
 import socket                                   # biblioteca padrão de sockets
 
-with socket.socket(socket.AF_INET,              # AF_INET : endereços IPv4
-                   socket.SOCK_DGRAM) as sock:  # SOCK_DGRAM : UDP
-    sock.settimeout(2)                          # não esperar mais de 2 segundos
-    sock.sendto(b"bom dia", ("127.0.0.1", 8471))  # enviar, sem conexão prévia
+with socket.socket(socket.AF_INET,               # AF_INET : endereços IPv4
+                   socket.SOCK_DGRAM) as sock:   # SOCK_DGRAM : UDP
+    sock.settimeout(2)                           # não esperar mais de 2 segundos
+    sock.sendto(b"bom dia", ("127.0.0.1", 8471)) # enviar, sem conexão prévia
     print("minha porta :", sock.getsockname()[1])  # porta escolhida pelo sistema
 
     dados, servidor = sock.recvfrom(2048)       # esperar a resposta

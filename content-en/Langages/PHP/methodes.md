@@ -92,12 +92,12 @@ Analogy: `use ($x)` hands over a photocopy of a document (you can scribble on it
 <?php
 $counter = 0;
 
-$byValue = function () use ($counter) {        // receives a copy of $counter (0)
+$byValue = function () use ($counter) {         // receives a copy of $counter (0)
     $counter++;                                 // increments the copy only
     return $counter;                            // returns the copy: 1
 };
 
-$byReference = function () use (&$counter) {   // receives the real $counter variable
+$byReference = function () use (&$counter) {    // receives the real $counter variable
     $counter++;                                 // increments the original
     return $counter;
 };
@@ -281,8 +281,8 @@ PHP provides a vast number of built-in functions that are ready to use, listed b
 <?php
     $person = ["nom" => "Dupont", "age" => 25];
 
-    array_keys($person);             // ["name", "age"] -> returns all keys
-    array_values($person);           // ["Dupont", 25] -> returns all values
+    array_keys($person);              // ["name", "age"] -> returns all keys
+    array_values($person);            // ["Dupont", 25] -> returns all values
     array_key_exists("nom", $person); // true/false -> checks whether a key exists
     unset($person["age"]);            // removes a key (and its value) from the array
     ksort($person);                   // sorts the table by the keys
@@ -299,7 +299,7 @@ e.g.,:
 <?php
     $person = ["nom" => "Dupont", "age" => null];
 
-    array_key_exists("age", $person); // true
+    array_key_exists("age", $person);  // true
     isset($person["age"]);             // false
 ?>
 ```
@@ -308,7 +308,7 @@ e.g.,:
 
 ```php
 <?php
-    abs(-5);        // 5 -> absolute value
+    abs(-5);         // 5 -> absolute value
     round(3.456, 2); // 3.46 -> rounded
     rand(1, 10);     // generates a random number between 1 and 10
     max(1, 5, 3);    // 5 -> maximum value
@@ -320,12 +320,12 @@ e.g.,:
 
 ```php
 <?php
-    is_string($var);  // true/false
+    is_string($var);   // true/false
     is_int($var);      // true/false
     is_array($var);    // true/false
     is_null($var);     // true/false
     empty($var);       // true if empty, null, or undefined
-    isset($var);        // true if the variable exists and is not null
+    isset($var);       // true if the variable exists and is not null
 ?>
 ```
 

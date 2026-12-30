@@ -15,7 +15,7 @@ lista = [1, 2, 3, 4, 5]
 matriz = np.array([1, 2, 3, 4, 5])
 
 # multiplicar cada elemento por 2:
-[x * 2 for x in lista]  # exige um loop Python, elemento por elemento
+[x * 2 for x in lista]   # exige um loop Python, elemento por elemento
 matriz * 2               # "* 2" se aplica diretamente a TODO o array -> [2, 4, 6, 8, 10]
 ```
 

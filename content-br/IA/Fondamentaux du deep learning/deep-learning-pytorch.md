@@ -72,7 +72,7 @@ modelo = RedeSimples()
 ```python
 import torch.optim as optim
 
-funcao_perda = nn.MSELoss()                         # erro quadrático médio
+funcao_perda = nn.MSELoss()                           # erro quadrático médio
 otimizador = optim.SGD(modelo.parameters(), lr=0.01)  # descida do gradiente estocástica
 
 for epoca in range(100):

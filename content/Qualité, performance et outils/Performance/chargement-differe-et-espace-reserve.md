@@ -141,7 +141,7 @@ const echapper = (t) => t.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // Le bloc lent et propre à l'utilisateur : retourne du texte brut, sans HTML
 async function calculerPanier(nom) {
-  await attendre(DELAI_MS);                       // simule une base de données lente
+  await attendre(DELAI_MS);                           // simule une base de données lente
   return `Bonjour ${nom}, 3 articles dans le panier`; // propre à cette personne
 }
 

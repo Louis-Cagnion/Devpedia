@@ -367,10 +367,10 @@ let reproduciaAntes = false;     // ¿el vídeo se reproducía antes de ocultars
 
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-        reproduciaAntes = !video.paused;   // paused: verdadero si está en pausa
+        reproduciaAntes = !video.paused;       // paused: verdadero si está en pausa
         video.pause();                         // lo pone en pausa
     } else if (reproduciaAntes) {
-        video.play().catch(() => {});      // play: el rechazo de la promesa se ignora
+        video.play().catch(() => {});          // play: el rechazo de la promesa se ignora
         reproduciaAntes = false;               // el estado queda consumido
     }
 });
@@ -483,7 +483,7 @@ async function descargar() {
         console.log("Respuesta recibida", respuesta.ok);   // ok: verdadero si hubo respuesta
     } catch (error) {
         if (error.name === "AbortError") {         // name: el tipo del error (texto)
-            console.log("Descarga cancelada");   // cancelación voluntaria, no un fallo
+            console.log("Descarga cancelada");     // cancelación voluntaria, no un fallo
         } else {
             throw error;                           // un error real: lo relanzamos
         }
@@ -514,8 +514,8 @@ CON CANCELACIÓN
 La solución: guardar el controlador de la petición en curso y cancelarlo antes de lanzar una nueva. Para hallar la dirección de búsqueda, `encodeURIComponent(texto)` sustituye los caracteres especiales de un texto (espacios, `&`, acentos) por códigos seguros para ponerlos en una dirección.
 
 ```html
-<input id="busqueda">                              <!-- campo de entrada -->
-<p id="estado"></p>                                  <!-- mensaje de estado -->
+<input id="busqueda">                                 <!-- campo de entrada -->
+<p id="estado"></p>                                   <!-- mensaje de estado -->
 <ul id="resultados"></ul>                             <!-- lista de resultados -->
 ```
 
@@ -551,7 +551,7 @@ async function buscar(texto) {
     }
 }
 
-campo.addEventListener("input", () => {       // input: en cada modificación del campo
+campo.addEventListener("input", () => {        // input: en cada modificación del campo
     buscar(campo.value);                       // value: el texto escrito en este momento
 });
 ```
@@ -593,7 +593,7 @@ const signal = AbortSignal.any([controlador.signal, AbortSignal.timeout(8000)]);
 Retirar un escuchador con `removeEventListener(nombre, funcion)` exige entregarle **la misma función** que la de `addEventListener`: una función flecha escrita al vuelo no puede retirarse nunca. La señal resuelve el problema: `addEventListener` acepta la opción `signal` ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)), y el escuchador se **retira automáticamente** cuando esa señal se cancela. Un solo `abort()` limpia todos los escuchadores que comparten la señal, lo que evita olvidar uno cuando un componente desaparece de la página.
 
 ```javascript
-const controlador = new AbortController();     // un controlador para todo el componente
+const controlador = new AbortController();       // un controlador para todo el componente
 const opciones = { signal: controlador.signal }; // el objeto de opciones compartido
 
 window.addEventListener("resize", () => {      // resize: la ventana cambia de tamaño

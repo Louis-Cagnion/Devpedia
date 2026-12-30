@@ -89,7 +89,7 @@ data: paquete preparado
 El navegador proporciona el objeto `EventSource`, que lee el flujo y **se reconecta solo** enviando la cabecera `Last-Event-ID`.
 
 ```javascript
-const fuente = new EventSource("/seguimiento");      // abre el flujo
+const fuente = new EventSource("/seguimiento");        // abre el flujo
 fuente.addEventListener("seguimiento", (suceso) => {   // sucesos llamados «seguimiento»
   console.log(suceso.lastEventId, suceso.data);        // número y contenido
 });

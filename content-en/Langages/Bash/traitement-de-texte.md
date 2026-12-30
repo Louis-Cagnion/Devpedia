@@ -289,7 +289,7 @@ awk '{ print $NF }' file.txt   # displays the last word of each line
 More limited than `awk`, but enough for simple cases:
 
 ```bash
-cut -d ',' -f 2 data.csv         # -d: separator, -f: number of the field to extract
+cut -d ',' -f 2 data.csv          # -d: separator, -f: number of the field to extract
 cut -c 1-5 file.txt               # extracts characters 1 through 5 of each line
 ```
 
@@ -300,7 +300,7 @@ sort file.txt                  # alphabetical sort
 # numeric sort (essential for numbers, otherwise sorted as strings)
 sort -n numbers.txt
 sort -r file.txt                 # descending sort
-sort file.txt | uniq            # removes CONSECUTIVE duplicate lines only
+sort file.txt | uniq             # removes CONSECUTIVE duplicate lines only
 sort file.txt | uniq -c          # counts the occurrences of each line
 ```
 
@@ -309,7 +309,7 @@ sort file.txt | uniq -c          # counts the occurrences of each line
 ## `wc`: counting
 
 ```bash
-wc -l file.txt   # number of lines
+wc -l file.txt    # number of lines
 wc -w file.txt    # number of words
 wc -c file.txt    # number of bytes
 ```

@@ -483,8 +483,8 @@ console.log(linha.length);   // -> 6
 // a partir de 1 (antes do polegar), o cursor pula para 5 (depois das 4 unidades do polegar)
 console.log(avancarCursor(linha, 1));   // -> 5
 console.log(avancarCursor(linha, 6));   // -> 6
-console.log(recuarCursor(linha, 5));   // -> 1
-console.log(recuarCursor(linha, 0));   // -> 0
+console.log(recuarCursor(linha, 5));    // -> 1
+console.log(recuarCursor(linha, 0));    // -> 0
 ```
 
 `pop()` remove o último elemento de um array.

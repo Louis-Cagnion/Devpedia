@@ -59,7 +59,7 @@ Quando um recurso (um site, um banco de dados) para de responder, tentar de novo
  FECHADO ─────────────────────────▶  ABERTO
  (chamadas                           (chamadas recusadas
   normais)  ◀──── sucesso ───┐        sem tentar)
-                              │           │
+                             │            │
                         SEMIABERTO ◀──────┘ depois de um prazo
                         (uma única chamada de teste)
 ```

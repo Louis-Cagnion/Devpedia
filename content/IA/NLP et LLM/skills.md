@@ -16,9 +16,9 @@ La convention la plus répandue (normalisée par Anthropic sous le nom **Agent S
 
 ```text
 mon-skill/
-├── SKILL.md          <- obligatoire : métadonnées + instructions
-├── scripts/           <- optionnel : code exécutable
-├── references/         <- optionnel : documentation détaillée
+├── SKILL.md             <- obligatoire : métadonnées + instructions
+├── scripts/             <- optionnel : code exécutable
+├── references/          <- optionnel : documentation détaillée
 └── assets/              <- optionnel : modèles, fichiers de référence
 ```
 

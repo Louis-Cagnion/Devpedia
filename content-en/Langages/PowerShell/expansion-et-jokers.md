@@ -9,7 +9,7 @@ PowerShell reuses [Bash](/?c=shells&s=bash&p=bash) globbing's idea (replacing a 
 ## Wildcards: `*`, `?`, `[]`
 
 ```powershell
-Get-ChildItem *.txt                    # every file ending in .txt
+Get-ChildItem *.txt                     # every file ending in .txt
 Get-ChildItem file?.txt                 # file1.txt, fileA.txt... ('?' = exactly 1 character)
 Get-ChildItem file[123].txt             # file1.txt, file2.txt, or file3.txt only
 Get-ChildItem file[a-z].txt             # a single lowercase letter at this position
@@ -68,7 +68,7 @@ To generate several paths at once (the equivalent of `file{1,2,3}.txt` or `mkdir
 ## Tilde expansion (`~`)
 
 ```powershell
-Set-Location ~              # equivalent to Set-Location $HOME
+Set-Location ~                # equivalent to Set-Location $HOME
 Set-Location ~\projects       # equivalent to Set-Location $HOME\projects
 ```
 

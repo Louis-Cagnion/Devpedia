@@ -14,11 +14,11 @@ La date en titre est celle de la vérification : les exemples ont tous été ex�
 
 ```text
   fichiers *.test.mjs         node --test                     terminal
- ┌───────────────────┐   ┌───────────────────────┐   ┌─────────────────────────┐
+ ┌───────────────────┐   ┌────────────────────────┐   ┌─────────────────────────┐
  │ test("...", ...)  │-->│ 1. cherche les fichiers│-->│ ✔ test réussi           │
  │ test("...", ...)  │   │ 2. exécute chaque test │   │ ✖ test en échec + détail│
  └───────────────────┘   │ 3. compte les résultats│   │ bilan : pass / fail     │
-                         └───────────┬───────────┘   └─────────────────────────┘
+                         └───────────┬────────────┘   └─────────────────────────┘
                                      v
                           code de sortie : 0 ou 1
 ```

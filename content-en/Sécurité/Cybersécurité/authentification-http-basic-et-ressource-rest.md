@@ -104,7 +104,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'; // hashi
 
 // ---------- Part 1: the accounts ----------
 // const names a value; (a, b) => { ... } is a function; return gives back its result.
-const createAccount = (password, permissions) => {  // builds a registered account
+const createAccount = (password, permissions) => {   // builds a registered account
   const salt = randomBytes(16);                      // salt: 16 random bytes of the account
   // The Sync suffix of scryptSync: the program waits for the computation to finish first.
   const digest = scryptSync(password, salt, 32);     // slow hash, 32 bytes
@@ -131,7 +131,7 @@ function readCredentials(header) {                   // header: value of Authori
   // exec returns null if the text does not match the pattern.
   // a ?? b is a, unless a is null or undefined (absent): then b.
   const match = /^basic\s+(\S+)$/i.exec(header ?? ''); // "Basic" scheme, case ignored
-  if (match === null) return null;                   // other scheme, or missing header
+  if (match === null) return null;                     // other scheme, or missing header
   // match[1] is the text of the group (\S+). Base64 is a way of writing bytes with 64
   // characters (see below): Buffer.from(text, 'base64') decodes it into bytes, then
   // .toString('utf8') reads these bytes back as text.
@@ -564,8 +564,8 @@ function compareNaive(a, b) {                           // "classic" comparison
   let compared = 0;                                     // characters examined so far
   // for (start; condition; step) repeats while the condition is true; i++ adds 1 to i
   for (let i = 0; i < Math.min(a.length, b.length); i++) { // from first to last
-    compared += 1;                                      // one more character examined
-    if (a[i] !== b[i]) return { equal: false, compared }; // stop at the first difference
+    compared += 1;                                         // one more character examined
+    if (a[i] !== b[i]) return { equal: false, compared };  // stop at the first difference
   }
   return { equal: a.length === b.length, compared };    // all identical: same length?
 }

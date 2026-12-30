@@ -486,7 +486,7 @@ estilos.servir("gato.jpg", 1200, "image/webp")   # primera llamada: fabricación
 frio = (time.perf_counter() - inicio) * 1000     # duración en milisegundos
 inicio = time.perf_counter()                     # nuevo arranque
 estilos.servir("gato.jpg", 1200, "image/webp")   # segunda llamada: ya en la caché
-caliente = (time.perf_counter() - inicio) * 1000  # duración en milisegundos
+caliente = (time.perf_counter() - inicio) * 1000 # duración en milisegundos
 print(f"frío {frio:.1f} ms, caliente {caliente:.3f} ms")
 
 shutil.rmtree("caché", ignore_errors=True)       # caché vacía antes del ataque simulado

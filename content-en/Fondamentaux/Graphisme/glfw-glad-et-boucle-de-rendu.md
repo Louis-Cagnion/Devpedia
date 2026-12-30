@@ -91,7 +91,7 @@ double speed = 5.0;                    // 5 units per second, whatever the machi
 
 while (!glfwWindowShouldClose(window)) {
     double now = glfwGetTime();            // instant of this image
-    double delta = now - last_instant;    // duration of the previous image, in seconds
+    double delta = now - last_instant;     // duration of the previous image, in seconds
     last_instant = now;                    // remember it for the next turn
 
     position += speed * delta;             // 144 FPS: 5 × 0.0069; 30 FPS: 5 × 0.033

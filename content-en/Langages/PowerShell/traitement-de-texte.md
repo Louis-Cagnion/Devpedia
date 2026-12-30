@@ -59,9 +59,9 @@ For unstructured text closer to how `awk` is used (splitting on spaces), `-split
 ## `Sort-Object` and `Get-Unique`/`-Unique`: sorting and deduplicating
 
 ```powershell
-Get-Content file.txt | Sort-Object                     # alphabetical sort
+Get-Content file.txt | Sort-Object                       # alphabetical sort
 Get-Content numbers.txt | Sort-Object { [int]$_ }        # explicit numeric sort
-Get-Content file.txt | Sort-Object -Descending          # descending sort
+Get-Content file.txt | Sort-Object -Descending           # descending sort
 # sorts AND deduplicates in a single step
 Get-Content file.txt | Sort-Object -Unique
 Get-Content file.txt | Group-Object | Sort-Object Count -Descending   # counts occurrences

@@ -51,7 +51,7 @@ str.replace('hello', 'hi');  // 'hi world', uma única ocorrência
 str.replaceAll('o', '0');    // 'hell0 w0rld', todas as ocorrências
 str.split(' ');              // ['hello', 'world']
 str.startsWith('hello');     // true
-str.repeat(2);                // 'hello worldhello world'
+str.repeat(2);               // 'hello worldhello world'
 ```
 
 > **Armadilha:** todos esses métodos retornam uma **nova** string, sem nunca modificar a original. `str.toUpperCase();` sozinho não muda nada em `str`; é preciso reatribuir: `str = str.toUpperCase();`.

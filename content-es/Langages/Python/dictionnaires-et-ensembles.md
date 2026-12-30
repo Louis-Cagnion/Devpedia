@@ -16,7 +16,7 @@ persona["email"] = "juan@ejemplo.com"   # añade una nueva clave
 persona["edad"] = 26                    # modifica una clave existente
 del persona["edad"]                     # elimina una clave
 
-persona.get("telefono")             # None si la clave no existe (sin error)
+persona.get("telefono")                 # None si la clave no existe (sin error)
 persona.get("telefono", "desconocido")  # "desconocido" -> valor por defecto si está ausente
 
 "nombre" in persona           # True -> prueba la presencia de una CLAVE (no de un valor)
@@ -95,7 +95,7 @@ contador.most_common(2)  # [('a', 3), ('b', 2)] -> los 2 elementos más frecuent
 ```python
 frutas = {"manzana", "platano", "cereza"}
 
-frutas.add("kiwi")       # añade un elemento
+frutas.add("kiwi")        # añade un elemento
 frutas.remove("platano")  # elimina un elemento (error si está ausente)
 frutas.discard("mango")   # elimina un elemento, SIN error si está ausente
 

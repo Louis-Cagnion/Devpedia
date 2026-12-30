@@ -24,7 +24,7 @@ git stash list
 # stash@{0}: in progress: contact form
 # stash@{1}: WIP on main: a3f9c1d Fixes the discount calculation
 
-git stash apply          # Reapplies the most recent stash WITHOUT removing it from the stack
+git stash apply           # Reapplies the most recent stash WITHOUT removing it from the stack
 git stash apply stash@{1} # Reapplies a specific stash
 git stash pop             # Reapplies the most recent stash AND removes it from the stack
 ```
@@ -34,7 +34,7 @@ git stash pop             # Reapplies the most recent stash AND removes it from 
 ## Delete a stash
 
 ```bash
-git stash drop stash@{0}   # Deletes a specific stash without reapplying it
+git stash drop stash@{0}    # Deletes a specific stash without reapplying it
 git stash clear             # Removes ALL stashes from the stack
 ```
 

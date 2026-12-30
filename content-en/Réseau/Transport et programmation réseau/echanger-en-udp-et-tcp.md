@@ -102,7 +102,7 @@ import socket                                   # standard socket library
 with socket.socket(socket.AF_INET,              # IPv4
                    socket.SOCK_STREAM) as listener:  # SOCK_STREAM: byte stream, so TCP
     listener.setsockopt(socket.SOL_SOCKET,      # setting of the socket itself:
-                        socket.SO_REUSEADDR, 1)  # be able to restart the server at once
+                        socket.SO_REUSEADDR, 1) # be able to restart the server at once
     listener.bind(("127.0.0.1", 8472))          # reserve the address and port
     listener.listen()                           # accept connection requests
     listener.settimeout(30)                     # give up after 30 seconds with no client
@@ -132,7 +132,7 @@ import socket                                   # standard socket library
 
 # create_connection creates the TCP socket and connects, with a 5-second timeout
 with socket.create_connection(("127.0.0.1", 8472), timeout=5) as sock:
-    print("my port:", sock.getsockname()[1])     # port chosen by the system
+    print("my port:", sock.getsockname()[1])    # port chosen by the system
     sock.sendall(b"hello, ")                    # first send
     sock.sendall(b"server")                     # second send, same stream
     sock.shutdown(socket.SHUT_WR)               # "I have finished sending"

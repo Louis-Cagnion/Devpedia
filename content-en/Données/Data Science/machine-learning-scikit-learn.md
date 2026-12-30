@@ -16,7 +16,7 @@ order: 5
 
 ```python
 # Supervised learning: X (the data) AND y (the known correct answers)
-X = [[25, 50000], [45, 80000], [30, 45000]]   # e.g., age, salary
+X = [[25, 50000], [45, 80000], [30, 45000]]    # e.g., age, salary
 y = ["no", "Yes", "no"]                        # e.g., has taken out a loan or not
 
 # Unsupervised learning: only X; there is no “correct answer” to learn

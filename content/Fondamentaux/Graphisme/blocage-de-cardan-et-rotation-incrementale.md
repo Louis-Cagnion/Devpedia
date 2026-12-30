@@ -672,9 +672,9 @@ int main(void)
     Mat3 r = identite();                    // l'orientation, au départ sans rotation
     long image = 0;                         // nombre d'images déjà calculées
 
-    for (int j = 0; j < 4; j++) {           // on s'arrête à chaque jalon pour mesurer
-        for (; image < jalons[j]; image++) {  // une image par tour, jusqu'au jalon
-            double t = image * 0.001;       // le temps : l'axe de la souris tourne lentement
+    for (int j = 0; j < 4; j++) {            // on s'arrête à chaque jalon pour mesurer
+        for (; image < jalons[j]; image++) { // une image par tour, jusqu'au jalon
+            double t = image * 0.001;        // le temps : l'axe de la souris tourne lentement
             // 0,01 radian de rotation par image, autour d'un axe qui change à chaque image
             r = produit(rotation_axe_angle(cos(t), sin(t), 0.5, 0.01), r);
         }

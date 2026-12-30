@@ -28,7 +28,7 @@ En lugar de desplazar, se intercambia el elemento a eliminar con el **último el
 // elimina el elemento en el índice i intercambiándolo con el último -- O(1)
 void swap_remove(int arr[], int *tamano, int i)
 {
-    arr[i] = arr[*tamano - 1];   // el último elemento ocupa el lugar del eliminado
+    arr[i] = arr[*tamano - 1];    // el último elemento ocupa el lugar del eliminado
     (*tamano)--;                  // el último ya no cuenta como activo
 }
 ```

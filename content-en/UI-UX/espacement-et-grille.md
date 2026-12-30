@@ -27,7 +27,7 @@ A **grid** structures a page into zones aligned with one another, rather than pl
 | Margin | The empty space between content and the screen's edge | Keeps content from "sticking" to the edges |
 
 ```text
-┌──margin──┬────col A────┬gut┬────col B────┬gut┬────col C────┬──margin──┐
+┌──margin──┬────col A─────┬gut┬────col B─────┬gut┬────col C─────┬──margin──┐
 │          │   Block 1    │   │   Block 2    │   │   Block 3    │          │
 └──────────┴──────────────┴───┴──────────────┴───┴──────────────┴──────────┘
 ```

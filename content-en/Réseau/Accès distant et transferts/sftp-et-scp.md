@@ -49,7 +49,7 @@ The `sftp>` prompt then waits for commands. There are always two current folders
 
 ```text
 sftp> lcd documents          # local working folder
-sftp> cd /srv/drop            # remote working folder
+sftp> cd /srv/drop           # remote working folder
 sftp> put report.txt         # sends documents/report.txt to /srv/drop
 sftp> get journal.log        # retrieves /srv/drop/journal.log into documents
 sftp> put -R site            # sends the site folder and its content

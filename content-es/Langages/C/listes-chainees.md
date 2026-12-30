@@ -63,7 +63,7 @@ Eslabon *insertarAlPrincipio(Eslabon *cabeza, int valor)
         return cabeza; // fallo de asignación: devolver la lista sin cambios en lugar de fallar
     }
     nuevo->valor = valor;
-    nuevo->siguiente = cabeza;  // el nuevo eslabón apunta hacia la antigua cabeza
+    nuevo->siguiente = cabeza;   // el nuevo eslabón apunta hacia la antigua cabeza
     return nuevo;                // se convierte en la nueva cabeza
 }
 

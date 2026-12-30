@@ -91,9 +91,9 @@ id  titulo              genero     preco  publicado_em
 Uma **consulta** é um pedido escrito em SQL e enviado ao **servidor**: o programa do motor de banco de dados, que guarda os dados e responde. Ela se compõe de **cláusulas**: cada uma começa com uma palavra-chave (`SELECT`, `FROM`, `WHERE`...) e responde a uma pergunta.
 
 ```sql
-SELECT titulo, preco     -- 1. quais colunas mostrar
-FROM livros              -- 2. em qual tabela ler
-WHERE genero = 'romance';  -- 3. quais linhas manter
+SELECT titulo, preco      -- 1. quais colunas mostrar
+FROM livros               -- 2. em qual tabela ler
+WHERE genero = 'romance'; -- 3. quais linhas manter
 ```
 
 | Cláusula | Pergunta a que responde | Aqui |

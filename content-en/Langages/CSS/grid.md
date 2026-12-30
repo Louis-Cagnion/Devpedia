@@ -62,7 +62,7 @@ Unlike [Flexbox](/?c=langages-de-balisage&s=css&p=flexbox), which is designed fo
 
 ```css
 .element {
-    grid-column: 1 / 3;  /* spans from grid line 1 to line 3 -> occupies 2 columns */
+    grid-column: 1 / 3;   /* spans from grid line 1 to line 3 -> occupies 2 columns */
     grid-row: 2 / 4;      /* spans 2 rows vertically */
 }
 ```

@@ -149,7 +149,7 @@ def fase(cache, sorteio, quantidade):          # joga `quantidade` visitas e med
 
 def ensaio(estrategia):                        # uma experiência completa
     hora["t"] = 0.0                            # o relógio recomeça do zero
-    cache, sorteio = Cache(), random.Random(1)  # 2 variáveis, 1 linha; semente 1
+    cache, sorteio = Cache(), random.Random(1) # 2 variáveis, 1 linha; semente 1
     fase(cache, sorteio, 2000)                 # aquecimento: o cache se enche
     taxa, recalculos = fase(cache, sorteio, 300)  # 300 visitas sem modificação
     print(f"{estrategia:<22} sem modif. : {taxa:5.1f} %  recálculos : {recalculos}")
@@ -215,9 +215,9 @@ lista = {"contextos": {"idioma"}, "etiquetas": {"artigo:7", "lista"}, "duracao":
 saudacao = {"contextos": {"usuario"}, "etiquetas": {"usuario:42"}, "duracao": 3600}
 exibicao_hora = {"contextos": set(), "etiquetas": set(), "duracao": 0}  # « hora exata »
 
-exibir(fundir(cabecalho, lista))               # página sem contexto por usuário
-exibir(fundir(cabecalho, lista, saudacao))     # um bloco por usuário se acrescenta
-exibir(fundir(cabecalho, lista, exibicao_hora))  # um bloco de duração 0 se acrescenta
+exibir(fundir(cabecalho, lista))                # página sem contexto por usuário
+exibir(fundir(cabecalho, lista, saudacao))      # um bloco por usuário se acrescenta
+exibir(fundir(cabecalho, lista, exibicao_hora)) # um bloco de duração 0 se acrescenta
 ```
 
 Em `fundir`, `set()` cria um conjunto vazio, e `.union(a, b, ...)` devolve a união de vários conjuntos. A expressão `(e["contextos"] for e in filhos)` produz um conjunto por pedaço, e o `*` na frente dela os desempacota em argumentos separados para `union`.
@@ -261,7 +261,7 @@ def visita(cache, sorteio, variante):          # uma visita a uma página de art
 
 def carga(variante, escrita_a_cada):           # 1000 visitas, uma escrita a cada k
     hora["t"] = 0.0                            # o relógio recomeça do zero
-    cache, sorteio = Cache(), random.Random(2)  # semente 2: sorteios reproduzíveis
+    cache, sorteio = Cache(), random.Random(2) # semente 2: sorteios reproduzíveis
     for i in range(1, 1001):                   # 1000 visitas = 10 segundos simulados
         visita(cache, sorteio, variante)       # um leitor chega
         if escrita_a_cada and i % escrita_a_cada == 0:  # % : resto da divisão
@@ -335,7 +335,7 @@ PAPEIS = ["leitor", "editor", "admin"]         # o papel de um leitor (3 valores
 
 def trafego_contextos(nomes):                  # 3000 visitas com esses contextos
     hora["t"] = 0.0                            # o relógio recomeça do zero
-    cache, sorteio = Cache(), random.Random(3)  # semente 3: sorteios reproduzíveis
+    cache, sorteio = Cache(), random.Random(3) # semente 3: sorteios reproduzíveis
     for _ in range(3000):                      # 3000 visitas
         hora["t"] += 0.01                      # 100 visitas por segundo
         u = sorteio.randrange(USUARIOS)        # quem visita
@@ -394,13 +394,13 @@ def rajada(com_trava, fios=20):                # `fios` leitores chegam a uma ch
         time.sleep(0.05)                       # 50 ms de trabalho
         return "página popular"                # o resultado
 
-    def leitor():                              # o que faz cada fio
-        partida.wait()                         # espera todos estarem prontos
-        if cache.ler("inicio", {}) is not None:  # entrada presente?
-            return                             # sim: nada a fazer
-        if com_trava:                          # variante protegida
+    def leitor():                               # o que faz cada fio
+        partida.wait()                          # espera todos estarem prontos
+        if cache.ler("inicio", {}) is not None: # entrada presente?
+            return                              # sim: nada a fazer
+        if com_trava:                           # variante protegida
             trava = travas.setdefault("inicio", threading.Lock())  # trava da chave
-            with trava:                        # só um fio por vez entra aqui
+            with trava:                         # só um fio por vez entra aqui
                 if cache.ler("inicio", {}) is None:  # outro talvez já tenha preenchido
                     cache.escrever("inicio", {}, calcular(), {"lista"}, 60)
         else:                                  # variante ingênua: cada um recalcula

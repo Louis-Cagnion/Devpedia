@@ -56,7 +56,7 @@ y = [12, 20, 30, 42, 58]
 model = LinearRegression()
 model.fit(X, y)          # finds the bias and weight(s) that minimize the error (see below)
 
-model.intercept_          # 7.6  -> the bias
+model.intercept_           # 7.6  -> the bias
 model.coef_                # [2.52] -> one weight per column of X
 
 model.predict([[12]])     # [37.8] -> prediction for a 12 km distance

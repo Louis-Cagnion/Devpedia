@@ -34,7 +34,7 @@ resultados = []
 
 for i, item in enumerate(items):
     if posicoes[i % N] is not None:
-        resultados.append(extrair(posicoes[i % N]))   # termina a rodada (i - N)
+        resultados.append(extrair(posicoes[i % N]))    # termina a rodada (i - N)
     posicoes[i % N] = buscar(item)                     # inicia a rodada i, sem esperar
 
 for i in range(len(items) - N, len(items)):

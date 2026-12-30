@@ -112,7 +112,7 @@ The `<label>`'s `for` attribute must match the field's `id`: clicking the label 
 ## Submission and method
 
 ```html
-<button type="submit">Send</button>              <!-- submits the form -->
+<button type="submit">Send</button>               <!-- submits the form -->
 <button type="reset">Reset</button>               <!-- clears all fields -->
 <!-- useful for behavior handled in JavaScript -->
 <button type="button">Does nothing on its own</button>

@@ -112,7 +112,7 @@ El atributo `for` del `<label>` debe corresponder al `id` del campo: al hacer cl
 ## Envío y método
 
 ```html
-<button type="submit">Enviar</button>              <!-- envía el formulario -->
+<button type="submit">Enviar</button>               <!-- envía el formulario -->
 <button type="reset">Restablecer</button>           <!-- vacía todos los campos -->
 <!-- útil para un comportamiento gestionado en JavaScript -->
 <button type="button">No hace nada por sí solo</button>

@@ -41,8 +41,8 @@ ufw status                  # list the active rules
 
 ```bash
 firewall-cmd --set-default-zone=public
-firewall-cmd --zone=public --add-port=2222/tcp --permanent  # allow SSH in the "public" zone
-firewall-cmd --reload                                        # apply the permanent rules
+firewall-cmd --zone=public --add-port=2222/tcp --permanent    # allow SSH in the "public" zone
+firewall-cmd --reload                                         # apply the permanent rules
 firewall-cmd --list-all                                       # list the active zone's rules
 ```
 

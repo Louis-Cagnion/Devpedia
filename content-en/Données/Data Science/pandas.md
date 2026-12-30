@@ -40,12 +40,12 @@ data.columns            # List of column names
 ## Selecting Columns and Rows
 
 ```python
-data["age"]             # single column -> a Series
+data["age"]               # single column -> a Series
 data[["name", "age"]]     # multiple columns -> a DataFrame
 
-data.loc[0]              # INDEX line 0 (the index displayed to the left of the table)
+data.loc[0]               # INDEX line 0 (the index displayed to the left of the table)
 data.iloc[0]              # LINE 0 (always the first line, even if the index has been changed)
-data.loc[0, "name"]         # Exact value: row 0, column "name"
+data.loc[0, "name"]       # Exact value: row 0, column "name"
 ```
 
 > **Note:** `loc` sorts by **label** (the index label, which can be a name, a date, etc.), `iloc` by **numerical position**, the two coincide by default (numerical index from 0 to n), but differ once the index has been customized (e.g., sorted, filtered, or based on dates).
@@ -105,7 +105,7 @@ data["category"] = data["age"].apply(lambda age: "young" if age < 30 else "senio
 ```python
 # True/False array, where "True" is used where a value is missing (NaN)
 data.isna()
-data.dropna()              # Removes lines containing at least one missing value
+data.dropna()                # Removes lines containing at least one missing value
 data.fillna(0)               # Replaces missing values with a default value
 ```
 

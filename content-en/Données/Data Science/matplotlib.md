@@ -37,10 +37,10 @@ fig, ax = plt.subplots()
 ## Common Types of Charts
 
 ```python
-ax.plot(x, y)              # curve (solid line)
+ax.plot(x, y)               # curve (solid line)
 ax.scatter(x, y)            # point cloud
 ax.bar(categories, values)  # bar chart
-ax.hist(data, bins=20)     # histogram (distribution of a variable)
+ax.hist(data, bins=20)      # histogram (distribution of a variable)
 ax.boxplot(data)            # box-and-whisker plot (median, quartiles, outliers)
 ```
 

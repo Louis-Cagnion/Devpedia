@@ -157,15 +157,15 @@ const topo = '<h1>Loja</h1><p>Conteúdo idêntico para todos.</p>'; // parte com
 const zona = (conteudo) =>
   `<div id="carrinho" style="min-height:2em" aria-live="polite">${conteudo}</div>`;
 
-createServer(async (req, res) => {                // chamada a cada requisição recebida
-  const nome = nomeDe(req);                       // quem pede a página
-  if (req.url === '/sincrono') {                  // modo 1 : tudo é calculado antes do envio
+createServer(async (req, res) => {                 // chamada a cada requisição recebida
+  const nome = nomeDe(req);                        // quem pede a página
+  if (req.url === '/sincrono') {                   // modo 1 : tudo é calculado antes do envio
     const carrinho = await calcularCarrinho(nome); // a página inteira espera este cálculo
     // aqui o texto é inserido em HTML : ele deve ser escapado
     res.writeHead(200, TIPO).end(topo + zona(escapar(carrinho))); // envio após 800 ms
-  } else if (req.url === '/fluxo') {              // modo 2 : espaço reservado, depois fluxo
-    res.writeHead(200, TIPO);                     // código 200 (OK) e cabeçalhos, antes
-    res.write(topo + zona(ESPERA));               // 1º pedaço : página e espaço reservado
+  } else if (req.url === '/fluxo') {               // modo 2 : espaço reservado, depois fluxo
+    res.writeHead(200, TIPO);                      // código 200 (OK) e cabeçalhos, antes
+    res.write(topo + zona(ESPERA));                // 1º pedaço : página e espaço reservado
     const carrinho = await calcularCarrinho(nome); // o cálculo roda, a página já está lá
     // JSON.stringify põe o texto entre aspas, como um texto JavaScript ;
     // \u003c é a escrita JavaScript de < : um </script> do texto não fecha a tag

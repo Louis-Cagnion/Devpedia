@@ -122,7 +122,7 @@ The following program composes two 90-degree rotations in both orders. `printf("
 ```c
 int main(void)
 {
-    const float start[3] = {1, 0, 0};      // a point lying on the X axis
+    const float start[3] = {1, 0, 0};       // a point lying on the X axis
     float v[3];                             // the point after rotation
     // Z (axis 2) then X (axis 0): the product is written X * Z
     Mat3 z_then_x = product(axis_rotation(0, 90 * DEG), axis_rotation(2, 90 * DEG));
@@ -516,7 +516,7 @@ The following program drags the mouse vertically for 180 images of one degree ea
 ```c
 int main(void)
 {
-    const float front[3] = {0, 0, -1};     // the nose of the object: toward -Z at the start
+    const float front[3] = {0, 0, -1};      // the nose of the object: toward -Z at the start
     const float step = 0.001;               // small trial angle: 0.001 radian
     Mat3 r = identity();                    // starting orientation: no rotation
     Mat3 zenith = r;                        // copy of the "nose up" orientation

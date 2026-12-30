@@ -160,7 +160,7 @@ O Ctrl-C não é enviado a um único processo: o terminal o envia a **todos os p
 echo "script: PID $$, PGID $(ps -o pgid= -p $$ | tr -d ' ')"
 timeout $1 5 sleep 5 &
 sleep 0.3
-ps -o pid,ppid,pgid,comm --ppid $$ | grep -e PID -e timeout   # filho do script: timeout
+ps -o pid,ppid,pgid,comm --ppid $$ | grep -e PID -e timeout    # filho do script: timeout
 ps -o pid,ppid,pgid,comm --ppid $!                             # filho do timeout: sleep
 wait
 ```

@@ -291,7 +291,7 @@ The name `Get-LargeFile` follows the `Verb-Noun` convention, which makes it easy
 ```powershell
 # the alias big designates the function Get-LargeFile
 Set-Alias -Name big -Value Get-LargeFile
-big                    # runs: Get-LargeFile
+big                   # runs: Get-LargeFile
 big -Count 3          # the parameters follow the alias, as for a cmdlet
 "src" | big           # the pipeline also works through the alias
 Get-Alias -Name big   # confirms: big -> Get-LargeFile

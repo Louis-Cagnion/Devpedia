@@ -57,7 +57,7 @@ modelo = LinearRegression()
 # encuentra el sesgo y el/los peso(s) que minimizan el error (ver más abajo)
 modelo.fit(X, y)
 
-modelo.intercept_          # 7.6  -> el sesgo
+modelo.intercept_           # 7.6  -> el sesgo
 modelo.coef_                # [2.52] -> un peso por columna de X
 
 modelo.predict([[12]])     # [37.8] -> predicción para una distancia de 12 km

@@ -97,7 +97,7 @@ emisor.setsockopt(
 )
 emisor.sendto(b"hola grupo", (GRUPO, PUERTO))
 
-datos, (direccion, _) = receptor.recvfrom(100)   # 100 bytes como máximo
+datos, (direccion, _) = receptor.recvfrom(100)    # 100 bytes como máximo
 print(direccion, datos.decode())                  # decode: bytes -> texto
 ```
 

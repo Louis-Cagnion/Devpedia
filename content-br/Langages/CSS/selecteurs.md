@@ -9,10 +9,10 @@ Um **seletor** determina a quais elementos [HTML](/?c=langages-de-balisage&s=htm
 ## Seletores básicos
 
 ```css
-h1 { }        /* todos os elementos <h1> */
-.cartao { }   /* todos os elementos com class="cartao" */
-#cabecalho { }  /* o único elemento com id="cabeçalho" */
-* { }         /* absolutamente todos os elementos */
+h1 { }         /* todos os elementos <h1> */
+.cartao { }    /* todos os elementos com class="cartao" */
+#cabecalho { } /* o único elemento com id="cabeçalho" */
+* { }          /* absolutamente todos os elementos */
 ```
 
 > **Nota:** uma `class` pode ser reutilizada em vários elementos, um `id` precisa continuar **único** em toda a página: um seletor `#id` então sempre mira em um único elemento específico, ao contrário de `.classe`.

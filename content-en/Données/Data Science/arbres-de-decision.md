@@ -34,10 +34,10 @@ Each question in the tree is literally a straight cut through the data space: "h
 
 ```
 energy
-   |  Not Workout │  Not Workout
+   |  Not Workout  │  Not Workout
    |               │
    |───────────────┼───────────────
-   |  Not Workout │   Workout
+   |  Not Workout  │   Workout
    |               │
    +──────────────────────────────── hip-hop (0 = no, 1 = yes)
 ```

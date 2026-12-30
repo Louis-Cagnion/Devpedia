@@ -27,7 +27,7 @@ Una **cuadrícula** estructura una página en zonas alineadas entre sí, en luga
 | Margen | El espacio vacío entre el contenido y el borde de la pantalla | Impide que el contenido "se pegue" a los bordes |
 
 ```text
-┌─margen──┬────col A────┬can┬────col B────┬can┬────col C────┬─margen──┐
+┌─margen──┬────col A─────┬can┬────col B─────┬can┬────col C─────┬─margen──┐
 │         │   Bloque 1   │   │   Bloque 2   │   │   Bloque 3   │         │
 └─────────┴──────────────┴───┴──────────────┴───┴──────────────┴─────────┘
 ```

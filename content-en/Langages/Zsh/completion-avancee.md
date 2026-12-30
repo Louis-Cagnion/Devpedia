@@ -20,7 +20,7 @@ These two lines, placed in `~/.zshrc` (see [Startup Files](/?c=shells&s=zsh&p=fi
 ## What this actually changes
 
 ```bash
-git checkout <Tab>        # offers local branches, not the folder's files
+git checkout <Tab>         # offers local branches, not the folder's files
 kill -9 <Tab>              # offers PIDs of running processes, with their name
 ssh <Tab>                  # offers known hosts (~/.ssh/config, ~/.ssh/known_hosts)
 ```

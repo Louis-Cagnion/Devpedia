@@ -9,7 +9,7 @@ Like in [Bash](/?c=shells&s=bash&p=bash), an environment variable is automatical
 ## Reading and modifying an environment variable
 
 ```powershell
-$env:NAME = "John"          # creates or modifies an environment variable directly
+$env:NAME = "John"           # creates or modifies an environment variable directly
 Write-Output $env:NAME       # John
 ```
 

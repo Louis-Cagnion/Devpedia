@@ -104,7 +104,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'; // hash
 
 // ---------- Parte 1: las cuentas ----------
 // const nombra un valor; (a, b) => { ... } es una función; return devuelve su resultado.
-const crearCuenta = (contrasena, permisos) => {     // fabrica una cuenta registrada
+const crearCuenta = (contrasena, permisos) => {      // fabrica una cuenta registrada
   const sal = randomBytes(16);                       // sal: 16 bytes aleatorios de la cuenta
   // El sufijo Sync de scryptSync: el programa espera al final del cálculo antes de seguir.
   const huella = scryptSync(contrasena, sal, 32);    // hash lento, 32 bytes
@@ -565,8 +565,8 @@ import { timingSafeEqual } from 'node:crypto';          // comparación en tiemp
 function compararIngenuo(a, b) {                        // comparación «clásica»
   let comparados = 0;                                   // caracteres examinados hasta ahora
   // for (inicio; condición; paso) repite mientras la condición sea verdadera; i++ suma 1
-  for (let i = 0; i < Math.min(a.length, b.length); i++) { // del primero al último
-    comparados += 1;                                    // un carácter más examinado
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {  // del primero al último
+    comparados += 1;                                        // un carácter más examinado
     if (a[i] !== b[i]) return { igual: false, comparados }; // parada en la primera diferencia
   }
   return { igual: a.length === b.length, comparados };  // todo idéntico: ¿misma longitud?

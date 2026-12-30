@@ -174,7 +174,7 @@ try {
 try {
     chamarApi();
 } catch (ApiIndisponivelException $e) {
-    echo $e->getMessage();               // "Resposta da API inválida"
+    echo $e->getMessage();                // "Resposta da API inválida"
     echo $e->getPrevious()->getMessage(); // "Syntax error" (o erro JSON de origem)
 }
 ```

@@ -31,7 +31,7 @@ volumes:
 ```
 
 ```bash
-docker compose up -d       # Builds (if necessary) and starts all background services
+docker compose up -d        # Builds (if necessary) and starts all background services
 docker compose logs -f api  # Monitors the logs of a specific service
 docker compose down         # Stops and deletes containers (named volumes remain intact)
 ```

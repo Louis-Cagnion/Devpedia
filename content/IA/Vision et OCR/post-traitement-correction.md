@@ -19,7 +19,7 @@ def corriger_par_dictionnaire(mot, lexique, distance_max=2):
     meilleure_entree, meilleure_distance = min(candidats, key=lambda c: c[1])
 
     if meilleure_distance <= distance_max:
-        return meilleure_entree   # suffisamment proche : on corrige
+        return meilleure_entree    # suffisamment proche : on corrige
     return mot                     # trop different de tout mot connu : on ne touche a rien
 ```
 

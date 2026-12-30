@@ -11,8 +11,8 @@ Bash has only one real data type: the **string**; even a number is handled as te
 ## Declaring and reading a variable
 
 ```bash
-name="John"        # no space around the '=': "name = John" is a syntax error
-echo $name          # John
+name="John"          # no space around the '=': "name = John" is a syntax error
+echo $name           # John
 echo "${name}"       # John -> the braces explicitly delimit the variable name
 echo "Hello ${name}!"
 ```

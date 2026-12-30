@@ -61,7 +61,7 @@ El programa lee un nombre y luego una cantidad, mientras las **dos** conversione
 int main(void)
 {
     FILE *f = fopen("existencias.txt", "r"); // "r" : apertura en lectura
-    char nombre[16];                      // 15 caracteres como máximo, y el '\0'
+    char nombre[16];                         // 15 caracteres como máximo, y el '\0'
     int cantidad;
     int leidos;                           // número de conversiones exitosas
 

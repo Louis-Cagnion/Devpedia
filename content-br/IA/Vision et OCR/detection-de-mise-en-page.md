@@ -41,7 +41,7 @@ Um modelo de detecção propõe suas caixas candidatas independentemente umas da
 │  ┌───────────────┼──┐    <- 3 caixas que se sobrepoem fortemente,
 │  │///////////////│  │       todas candidatas para A MESMA tabela
 └──┼───────────────┘  │
-   └───────────────────┘
+   └──────────────────┘
 ```
 
 Para decidir se duas caixas designam a mesma área (a deduplicar) ou duas áreas realmente distintas (a manter ambas), é preciso medir sua sobreposição. O **IoU** (*Intersection over Union*) é essa medida: a área de sua intersecção, dividida pela área de sua união.

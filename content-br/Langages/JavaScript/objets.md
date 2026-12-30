@@ -75,7 +75,7 @@ Object.fromEntries([['nome', 'Joao'], ['idade', 25]]); // { nome: 'Joao', idade:
 ```javascript
 const obj = { nome: 'Joao', idade: 25 };
 
-obj.hasOwnProperty('nome');      // true -> chave presente no próprio objeto
+obj.hasOwnProperty('nome');          // true -> chave presente no próprio objeto
 obj.hasOwnProperty('desconhecido');  // false
 
 // true -> também testa as propriedades herdadas, ao contrário de hasOwnProperty

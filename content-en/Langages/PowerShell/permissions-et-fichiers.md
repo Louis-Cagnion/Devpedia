@@ -42,7 +42,7 @@ Set-Acl file.txt $acl
 Closer in spirit to `chmod`/`chown`, `icacls` remains widely used in practice for its conciseness:
 
 ```powershell
-icacls file.txt /grant "john:(R,W)"    # grants read+write to the user john
+icacls file.txt /grant "john:(R,W)"     # grants read+write to the user john
 icacls file.txt /remove "john"          # removes all of john's explicit rights
 ```
 

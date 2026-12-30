@@ -143,9 +143,9 @@ cannot open shared object file: No such file or directory
 Au lancement, un petit programme du système, le **chargeur dynamique** (*dynamic loader*), cherche les bibliothèques partagées dont l'exécutable a besoin et les place en mémoire. La commande [`ldd`](https://man7.org/linux/man-pages/man1/ldd.1.html) affiche cette liste et le fichier trouvé pour chacune.
 
 ```bash
-ldd programme_dynamique                    # sans indication de dossier
-LD_LIBRARY_PATH=lib ldd programme_dynamique  # avec le dossier lib
-ldd programme_statique                     # la version liée au .a
+ldd programme_dynamique                     # sans indication de dossier
+LD_LIBRARY_PATH=lib ldd programme_dynamique # avec le dossier lib
+ldd programme_statique                      # la version liée au .a
 ```
 
 ```text

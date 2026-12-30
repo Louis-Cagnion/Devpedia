@@ -41,8 +41,8 @@ O **firewalld** é a ferramenta padrão no Rocky Linux/RHEL; ele organiza suas r
 
 ```bash
 firewall-cmd --set-default-zone=public
-firewall-cmd --zone=public --add-port=2222/tcp --permanent  # permite SSH na zona "public"
-firewall-cmd --reload                                        # aplica as regras permanentes
+firewall-cmd --zone=public --add-port=2222/tcp --permanent    # permite SSH na zona "public"
+firewall-cmd --reload                                         # aplica as regras permanentes
 firewall-cmd --list-all                                       # lista as regras da zona ativa
 ```
 

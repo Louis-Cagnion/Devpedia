@@ -71,7 +71,7 @@ modelo = RedSimple()
 ```python
 import torch.optim as optim
 
-funcion_perdida = nn.MSELoss()                       # Error cuadrático medio
+funcion_perdida = nn.MSELoss()                        # Error cuadrático medio
 optimizador = optim.SGD(modelo.parameters(), lr=0.01) # Descenso de gradiente estocástico
 
 for epoca in range(100):

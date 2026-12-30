@@ -37,9 +37,9 @@ fig, ax = plt.subplots()
 ## Tipos de gráficos habituales
 
 ```python
-ax.plot(x, y)              # curva (línea continua)
+ax.plot(x, y)               # curva (línea continua)
 ax.scatter(x, y)            # nube de puntos
-ax.bar(categories, valores)  # diagrama de barras
+ax.bar(categories, valores) # diagrama de barras
 ax.hist(datos, bins=20)     # histograma (distribución de una variable)
 # diagrama de caja y bigotes (mediana, cuartiles, valores extremos)
 ax.boxplot(datos)

@@ -34,7 +34,7 @@ resultados = []
 
 for i, item in enumerate(items):
     if huecos[i % N] is not None:
-        resultados.append(extraer(huecos[i % N]))   # termina la vuelta (i - N)
+        resultados.append(extraer(huecos[i % N]))    # termina la vuelta (i - N)
     huecos[i % N] = obtener(item)                    # inicia la vuelta i, sin esperar
 
 for i in range(len(items) - N, len(items)):

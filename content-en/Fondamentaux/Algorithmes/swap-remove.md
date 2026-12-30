@@ -28,7 +28,7 @@ Instead of shifting, swap the element to remove with the **last active element**
 // removes the element at index i by swapping it with the last one -- O(1)
 void swap_remove(int arr[], int *size, int i)
 {
-    arr[i] = arr[*size - 1];   // the last element takes the removed one's spot
+    arr[i] = arr[*size - 1];    // the last element takes the removed one's spot
     (*size)--;                  // the last one is no longer counted as active
 }
 ```

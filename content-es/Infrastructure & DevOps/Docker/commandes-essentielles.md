@@ -32,7 +32,7 @@ docker run -d --name servidor -p 8080:80 mi-app:1.0
 
 ```bash
 docker ps               # contenedores en ejecución
-docker ps -a             # todos los contenedores, incluidos los detenidos
+docker ps -a            # todos los contenedores, incluidos los detenidos
 docker logs servidor    # salida estándar/error del contenedor "servidor"
 docker logs -f servidor # sigue los logs en directo (equivalente a `tail -f`)
 ```

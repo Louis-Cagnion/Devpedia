@@ -16,7 +16,7 @@ def mean_squared_error(predictions, true_values):
     errors = [(p - v) ** 2 for p, v in zip(predictions, true_values)]
     return sum(errors) / len(errors)
 
-mean_squared_error([3.2, 5.1], [3.0, 5.0])   # small loss -> predictions are close
+mean_squared_error([3.2, 5.1], [3.0, 5.0])    # small loss -> predictions are close
 mean_squared_error([1.0, 1.0], [3.0, 5.0])    # large loss -> predictions are far off
 ```
 
@@ -28,7 +28,7 @@ import math
 def cross_entropy(correct_class_probability):
     return -math.log(correct_class_probability)
 
-cross_entropy(0.99)   # ~0.01 -> confident AND correct: near-zero loss
+cross_entropy(0.99)    # ~0.01 -> confident AND correct: near-zero loss
 cross_entropy(0.5)     # ~0.69 -> unsure: moderate loss
 cross_entropy(0.01)    # ~4.6  -> confident BUT wrong: very high loss
 ```

@@ -9,8 +9,8 @@ Unlike [Bash](/?c=shells&s=bash&p=bash), where `cd`, `ls`, or `cp` are short nam
 ## Moving around: `Set-Location` and `Get-Location`
 
 ```powershell
-Get-Location                   # displays the current folder, equivalent to "pwd"
-Set-Location C:\Users\John      # moves into this folder, equivalent to "cd"
+Get-Location                     # displays the current folder, equivalent to "pwd"
+Set-Location C:\Users\John       # moves into this folder, equivalent to "cd"
 Set-Location ..                  # moves up one level
 Set-Location -                   # returns to the previous folder
 ```
@@ -18,8 +18,8 @@ Set-Location -                   # returns to the previous folder
 ## Listing a folder: `Get-ChildItem`
 
 ```powershell
-Get-ChildItem                    # lists the current folder's content
-Get-ChildItem -Force              # includes hidden files and folders
+Get-ChildItem                      # lists the current folder's content
+Get-ChildItem -Force               # includes hidden files and folders
 Get-ChildItem -Path C:\logs        # lists a specific folder without moving into it
 ```
 
@@ -28,7 +28,7 @@ Get-ChildItem -Path C:\logs        # lists a specific folder without moving into
 ## Reading a file's content: `Get-Content`
 
 ```powershell
-Get-Content file.txt           # displays the entire file, equivalent to "cat"
+Get-Content file.txt            # displays the entire file, equivalent to "cat"
 Get-Content file.txt -Tail 5    # the last 5 lines, equivalent to "tail"
 # keeps displaying lines added to the file, equivalent to "tail -f"
 Get-Content file.txt -Wait
@@ -58,8 +58,8 @@ PowerShell provides default aliases to these cmdlets, to stay compatible with Ba
 A cmdlet's name isn't always enough to guess its parameters: `Get-Help` avoids having to search online:
 
 ```powershell
-Get-Help Get-ChildItem             # syntax and general description
-Get-Help Get-ChildItem -Examples    # usage examples only
+Get-Help Get-ChildItem               # syntax and general description
+Get-Help Get-ChildItem -Examples     # usage examples only
 Get-Help Get-ChildItem -Full         # full description, every parameter
 ```
 

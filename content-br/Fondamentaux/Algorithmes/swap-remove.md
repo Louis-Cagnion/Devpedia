@@ -28,7 +28,7 @@ Em vez de deslocar, troca-se o elemento a remover com o **último elemento ativo
 // remove o elemento no índice i trocando-o com o último -- O(1)
 void swap_remove(int arr[], int *tamanho, int i)
 {
-    arr[i] = arr[*tamanho - 1];   // o último elemento ocupa o lugar do removido
+    arr[i] = arr[*tamanho - 1];    // o último elemento ocupa o lugar do removido
     (*tamanho)--;                  // o último não é mais contado como ativo
 }
 ```

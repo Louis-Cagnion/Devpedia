@@ -330,7 +330,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)                # splits the path and the parameters
-        name = url.path.removeprefix("/images/")  # name of the requested file
+        name = url.path.removeprefix("/images/") # name of the requested file
         try:                                     # w may not be a number
             width = int(parse_qs(url.query).get("w", ["0"])[0])    # w parameter, 0 if absent
         except ValueError:                       # e.g. ?w=abc

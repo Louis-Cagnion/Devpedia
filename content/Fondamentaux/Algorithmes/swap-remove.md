@@ -28,7 +28,7 @@ Plutôt que de décaler, on échange l'élément à retirer avec le **dernier é
 // retire l'élément à l'index i en l'échangeant avec le dernier -- O(1)
 void swap_remove(int tab[], int *taille, int i)
 {
-    tab[i] = tab[*taille - 1];   // le dernier élément prend la place du retiré
+    tab[i] = tab[*taille - 1];    // le dernier élément prend la place du retiré
     (*taille)--;                  // le dernier n'est plus compté comme actif
 }
 ```

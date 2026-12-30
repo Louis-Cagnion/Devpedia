@@ -35,7 +35,7 @@ Object.defineProperty(miSelect, 'value', {
         return propiedadNativa.get.call(miSelect);   // comportamiento nativo sin cambios
     },
     set(nuevoValor) {
-        propiedadNativa.set.call(miSelect, nuevoValor);   // escribe realmente el valor
+        propiedadNativa.set.call(miSelect, nuevoValor);     // escribe realmente el valor
         sincronizarVisualizacion();                         // + dispara la sincronización
     },
     configurable: true,

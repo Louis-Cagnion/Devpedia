@@ -27,7 +27,7 @@ git stash list
 
 git stash apply            # reaplica el stash más reciente, SIN retirarlo de la pila
 git stash apply stash@{1}  # reaplica un stash concreto
-git stash pop               # reaplica el stash más reciente, Y lo retira de la pila
+git stash pop              # reaplica el stash más reciente, Y lo retira de la pila
 ```
 
 > **Nota:** `apply` mantiene el stash en la pila tras reaplicarlo (útil para aplicarlo en varias ramas sucesivamente), mientras que `pop` lo retira: la elección depende de si se tiene la certeza de no necesitarlo más en otro lugar.

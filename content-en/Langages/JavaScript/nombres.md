@@ -57,7 +57,7 @@ This is a concrete problem as soon as you're handling identifiers coming from a 
 Since ES2020, `BigInt` lifts this limit. It's written with a trailing `n`:
 
 ```js
-9007199254740993n === 9007199254740992n;   // false: exact
+9007199254740993n === 9007199254740992n;    // false: exact
 2n ** 64n;                                  // 18446744073709551616n
 ```
 

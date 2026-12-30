@@ -16,9 +16,9 @@ La convención más extendida (estandarizada por Anthropic bajo el nombre **Agen
 
 ```text
 mi-skill/
-├── SKILL.md          <- obligatorio: metadatos + instrucciones
-├── scripts/            <- opcional: código ejecutable
-├── references/          <- opcional: documentación detallada
+├── SKILL.md              <- obligatorio: metadatos + instrucciones
+├── scripts/              <- opcional: código ejecutable
+├── references/           <- opcional: documentación detallada
 └── assets/               <- opcional: plantillas, archivos de referencia
 ```
 

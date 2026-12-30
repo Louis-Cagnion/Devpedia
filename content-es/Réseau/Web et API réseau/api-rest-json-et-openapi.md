@@ -207,7 +207,7 @@ components:
         id: {type: integer}
         titulo: {type: string}
         anio: {type: [integer, "null"]}    # entero, o null si se desconoce
-    Problema:                           # formato de error de la RFC 9457
+    Problema:                              # formato de error de la RFC 9457
       type: object
       properties:
         title: {type: string}

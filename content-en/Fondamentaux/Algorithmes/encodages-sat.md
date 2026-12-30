@@ -110,7 +110,7 @@ def satisfied(clause, values):
 
 
 matches = 0
-for a, b, p in product((False, True), repeat=3):    # the 8 possible combinations
+for a, b, p in product((False, True), repeat=3):      # the 8 possible combinations
     values = {1: a, 2: b, 3: p}                       # variables: a = 1, b = 2, p = 3
     clauses_ok = all(satisfied(c, values) for c in tseitin_and_clauses(3, 1, 2))
     matches += clauses_ok == (p == (a and b))         # agrees with the definition of p?

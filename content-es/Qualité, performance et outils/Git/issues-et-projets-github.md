@@ -38,10 +38,10 @@ Una plantilla de issue prerellena el formulario de creación con las secciones e
 
 ```text
 Por hacer            En curso              Terminado
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
 │ Issue #12    │     │ Issue #9     │     │ Issue #3     │
 │ Issue #15    │     │ PR #14       │     │ PR #7        │
-└─────────────┘     └─────────────┘     └─────────────┘
+└──────────────┘     └──────────────┘     └──────────────┘
 ```
 
 Mover una tarjeta de una columna a otra no modifica ni la issue ni la pull request en sí: es una organización visual independiente, que además puede agrupar elementos provenientes de varios repositorios diferentes en un solo tablero.

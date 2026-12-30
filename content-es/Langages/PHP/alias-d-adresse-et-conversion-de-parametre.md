@@ -269,7 +269,7 @@ El punto de entrada `index.php` carga los cuatro archivos, declara el controlado
 require __DIR__ . '/alias.php'; // alias y procesadores
 require __DIR__ . '/redireccion.php'; // redirecciones 301 y 302
 require __DIR__ . '/convertidor.php'; // clase Article y convertidor
-require __DIR__ . '/enrutador.php'; // función despachar()
+require __DIR__ . '/enrutador.php';   // función despachar()
 
 // controlador: recibe directamente el objeto Article, nunca un número
 function mostrarArticle(Article $articulo): void

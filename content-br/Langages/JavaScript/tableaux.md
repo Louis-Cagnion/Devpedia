@@ -75,7 +75,7 @@ const [primeiro, segundo] = arr; // primeiro = 1, segundo = 2
 O **spread** (`...`) permite "desdobrar" um array, o que é útil para copiá-lo ou mesclar vários entre si.
 
 ```javascript
-const copia = [...arr];         // copia independente de arr
+const copia = [...arr];          // copia independente de arr
 const mesclado = [...arr, 4, 5]; // [1, 2, 3, 4, 5]
 ```
 

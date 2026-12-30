@@ -2,7 +2,7 @@
 
 > Prochaine tâche : jugement des images par Louis.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
-> Contrôle visuel de l'alignement de tous les blocs de code alignés (4 langues).
+> Contrôle de l'alignement des blocs de code : sources corrigées ; reste à relire le rendu à l'œil (schémas d'abord), et à rejouer la suite de tests entière.
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
@@ -16,7 +16,6 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 ## 0. Graphe des connaissances : défauts restants
 - `npm audit` : 3 vulnérabilités hautes sous `linkedom` (dépendance de développement), à revoir quand `linkedom` accepte `htmlparser2` 11.
 - À essayer par Louis sur un vrai téléphone : un doigt, deux doigts et balayage horizontal sur le cadre ; ouverture de « Notions liées » en 4G lente (gain non mesuré).
-- Au menu mobile, ouvrir un chapitre, un sujet ou une catégorie au clavier doit aussi laisser le focus sur `body` (déduit du code, non joué).
 
 ## Pré-mortem de la refonte (après la V1)
 - Sprite bloqué : boutons du graphe et du menu vides à l'écran (`zoomButtons()` de `js/graph-list.js`, `createMenuButton()` de `js/nav.js`).

@@ -240,7 +240,7 @@ La estructura también puede leerse con una consulta. `INFORMATION_SCHEMA.COLUMN
 SELECT COLUMN_NAME AS columna,     -- el nombre de la columna
        DATA_TYPE AS tipo,          -- su tipo (int, varchar, date...)
        CHARACTER_MAXIMUM_LENGTH AS longitud,  -- longitud máxima de un texto (si no, NULL)
-       IS_NULLABLE AS acepta_null -- YES si la columna acepta NULL, NO en caso contrario
+       IS_NULLABLE AS acepta_null  -- YES si la columna acepta NULL, NO en caso contrario
 -- FROM indica lo que se lee: la vista de descripción de las columnas
 FROM INFORMATION_SCHEMA.COLUMNS
 -- WHERE solo conserva las filas que cumplen la condición: aquí, las columnas de clientes
@@ -401,7 +401,7 @@ Decirse «solo leo» no protege de nada: un error de tecleo, una selección mal 
    +-- Login "mi_login"            <- la cuenta, conocida por el servidor
    |     |
    |     +-- Base "libreria_demo"
-   |     |     +-- Usuario "mi_login"    <- la misma cuenta, declarada en ESTA base
+   |     |     +-- Usuario "mi_login"        <- la misma cuenta, declarada en ESTA base
    |     |     |     +-- rol db_datareader   <- lectura de todas las tablas
    |     |     +-- Tabla dbo.clientes
    |     |

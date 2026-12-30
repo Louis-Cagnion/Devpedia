@@ -59,7 +59,7 @@ Quand une ressource (un site web, une base de données) ne répond plus, réessa
   FERMÉ  ─────────────────────────▶  OUVERT
  (appels                             (appels refusés
   normaux)  ◀──── succès ────┐        sans essayer)
-                              │           │
+                             │            │
                           SEMI-OUVERT ◀───┘ après un délai
                           (un seul appel d'essai)
 ```

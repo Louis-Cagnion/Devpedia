@@ -35,7 +35,7 @@ Object.defineProperty(mySelect, 'value', {
         return nativeProperty.get.call(mySelect);   // native behavior unchanged
     },
     set(newValue) {
-        nativeProperty.set.call(mySelect, newValue);   // actually writes the value
+        nativeProperty.set.call(mySelect, newValue);    // actually writes the value
         syncDisplay();                                  // + triggers the sync
     },
     configurable: true,

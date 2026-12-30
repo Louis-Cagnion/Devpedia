@@ -35,7 +35,7 @@ Le serveur, `serveur_udp.py` :
 import socket                                   # bibliothèque standard des sockets
 
 with socket.socket(socket.AF_INET,              # AF_INET : adresses IPv4
-                   socket.SOCK_DGRAM) as prise:  # SOCK_DGRAM : datagrammes, donc UDP
+                   socket.SOCK_DGRAM) as prise: # SOCK_DGRAM : datagrammes, donc UDP
     prise.bind(("127.0.0.1", 8471))             # réserver l'adresse et le port
     prise.settimeout(30)                        # abandonner après 30 secondes de silence
     print("serveur UDP en attente sur 127.0.0.1:8471", flush=True)
@@ -50,11 +50,11 @@ Le client, `client_udp.py` :
 ```python
 import socket                                   # bibliothèque standard des sockets
 
-with socket.socket(socket.AF_INET,              # AF_INET : adresses IPv4
-                   socket.SOCK_DGRAM) as prise:  # SOCK_DGRAM : UDP
-    prise.settimeout(2)                         # ne pas attendre plus de 2 secondes
+with socket.socket(socket.AF_INET,                 # AF_INET : adresses IPv4
+                   socket.SOCK_DGRAM) as prise:    # SOCK_DGRAM : UDP
+    prise.settimeout(2)                            # ne pas attendre plus de 2 secondes
     prise.sendto(b"bonjour", ("127.0.0.1", 8471))  # envoyer, sans connexion préalable
-    print("mon port :", prise.getsockname()[1])  # port choisi par le système
+    print("mon port :", prise.getsockname()[1])    # port choisi par le système
 
     donnees, serveur = prise.recvfrom(2048)     # attendre la réponse
     print("réponse :", donnees.decode(), "de", serveur)
@@ -132,7 +132,7 @@ import socket                                   # bibliothèque standard des soc
 
 # create_connection crée la socket TCP et se connecte, avec un délai de 5 secondes
 with socket.create_connection(("127.0.0.1", 8472), timeout=5) as prise:
-    print("mon port :", prise.getsockname()[1])  # port choisi par le système
+    print("mon port :", prise.getsockname()[1]) # port choisi par le système
     prise.sendall(b"bonjour, ")                 # premier envoi
     prise.sendall(b"serveur")                   # second envoi, même flux
     prise.shutdown(socket.SHUT_WR)              # « j'ai fini d'envoyer »
@@ -236,7 +236,7 @@ def recevoir_exactement(prise, taille):
     """Lit exactement `taille` octets sur un flux TCP."""
     recu = b""
     while len(recu) < taille:                    # un seul recv peut en donner moins
-        morceau = prise.recv(taille - len(recu))  # ne jamais lire au-delà du message
+        morceau = prise.recv(taille - len(recu)) # ne jamais lire au-delà du message
         if not morceau:                          # b"" : connexion fermée trop tôt
             raise ConnectionError("flux coupé avant la fin du message")
         recu += morceau

@@ -11,10 +11,10 @@ order: 3
 ```text
 # Comment
 *.log              # ignores every file ending in .log, wherever it is
-node_modules/       # ignores this entire folder, at the root or anywhere else
-/build              # the leading '/' restricts this to the repository root only
-.env                # ignores this specific file
-!important.log      # exception: do NOT ignore this specific file, despite the *.log rule above
+node_modules/      # ignores this entire folder, at the root or anywhere else
+/build             # the leading '/' restricts this to the repository root only
+.env               # ignores this specific file
+!important.log     # exception: do NOT ignore this specific file, despite the *.log rule above
 ```
 
 | Reason | Meaning |

@@ -74,7 +74,7 @@ Um texto JSON continua sendo uma simples string enquanto não for **analisado** 
 ```text
 texto_json = '{"cidade": "Curitiba", "temperatura": 18}'
 
-dado = analisar_json(texto_json)    // texto -> estrutura nativa da linguagem
+dado = analisar_json(texto_json)     // texto -> estrutura nativa da linguagem
 dado.temperatura                     // 18, usavel como um numero normal
 
 novo_texto = gerar_json(dado)       // estrutura -> texto JSON de novo

@@ -27,7 +27,7 @@ Uma **grade** estrutura uma página em zonas alinhadas entre si, em vez de posic
 | Margem | O espaço vazio entre o conteúdo e a borda da tela | Impede o conteúdo de "colar" nas bordas |
 
 ```text
-┌──margem─┬────col A────┬cal┬────col B────┬cal┬────col C────┬──margem─┐
+┌──margem─┬────col A─────┬cal┬────col B─────┬cal┬────col C─────┬──margem─┐
 │         │   Bloco 1    │   │   Bloco 2    │   │   Bloco 3    │         │
 └─────────┴──────────────┴───┴──────────────┴───┴──────────────┴─────────┘
 ```

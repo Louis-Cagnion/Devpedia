@@ -74,7 +74,7 @@ A piece of JSON text remains a plain string until it's been **parsed**: turned i
 ```text
 json_text = '{"city": "Lyon", "temperature": 18}'
 
-data = parse_json(json_text)     // text -> native language structure
+data = parse_json(json_text)       // text -> native language structure
 data.temperature                   // 18, usable as a normal number
 
 new_text = generate_json(data)   // structure -> JSON text again

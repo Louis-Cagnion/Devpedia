@@ -27,7 +27,7 @@ Muestra qué archivos están modificados, cuáles están en la zona de staging, 
 
 ```bash
 git add archivo.txt  # añade un archivo preciso
-git add carpeta/      # añade toda una carpeta
+git add carpeta/     # añade toda una carpeta
 git add .            # añade todo lo que cambio en el directorio actual y sus subdirectorios
 git add -p           # modo interactivo: elegir con precisión que bloques de líneas añadir
 ```

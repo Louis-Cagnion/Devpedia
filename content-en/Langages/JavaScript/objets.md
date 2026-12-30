@@ -100,7 +100,7 @@ const { name: firstName } = obj;
 
 ```javascript
 const copy = { ...obj };                    // independent copy of obj
-const merged = { ...obj, city: 'Paris' };  // { name: 'John', age: 25, city: 'Paris' }
+const merged = { ...obj, city: 'Paris' };   // { name: 'John', age: 25, city: 'Paris' }
 ```
 
 > **Pitfall:** `{ ...obj }` and `Object.assign({}, obj)` only make a **shallow copy**: if a property is itself an object or an array, the copy and the original keep sharing the **same** reference to that nested object: modifying it from one modifies it from the other too.

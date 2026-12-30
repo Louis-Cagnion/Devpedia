@@ -16,7 +16,7 @@ pessoa["email"] = "joao@exemplo.com"    # adiciona uma nova chave
 pessoa["idade"] = 26                    # modifica uma chave existente
 del pessoa["idade"]                     # remove uma chave
 
-pessoa.get("telefone")              # None se a chave não existir (sem erro)
+pessoa.get("telefone")                  # None se a chave não existir (sem erro)
 pessoa.get("telefone", "desconhecido")  # "desconhecido" -> valor padrão se ausente
 
 "nome" in pessoa            # True -> testa a presença de uma CHAVE (não de um valor)

@@ -27,7 +27,7 @@ if (edad >= 18) {
 0 == ""            // true  -> "" se convierte a 0
 null == undefined  // true  -> caso especial
 "" == false        // true
-1 == "1"            // true
+1 == "1"           // true
 
 0 === "0"    // false -> tipos diferentes, sin conversión
 ```

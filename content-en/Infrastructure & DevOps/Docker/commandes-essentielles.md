@@ -31,9 +31,9 @@ docker run -d --name server -p 8080:80 my-app:1.0
 ## Monitor what's running
 
 ```bash
-docker ps               # running containers
-docker ps -a             # All containers, including those that have been stopped
-docker logs server        # Standard/error output from the "server" container
+docker ps                  # running containers
+docker ps -a               # All containers, including those that have been stopped
+docker logs server         # Standard/error output from the "server" container
 docker logs -f server      # Monitors logs in real time (equivalent to `tail -f`)
 ```
 

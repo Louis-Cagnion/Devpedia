@@ -109,7 +109,7 @@ const criarConta = (senha, permissoes) => {         // fabrica uma conta cadastr
   // O sufixo Sync de scryptSync: o programa espera o fim do cálculo antes de continuar.
   const hash = scryptSync(senha, sal, 32);          // hash lento, 32 bytes
   return { sal, hash, permissoes };                 // { a, b } é o objeto { a: a, b: b }
-};                                                   // jamais a senha em si
+};                                                  // jamais a senha em si
 
 // new Map([...]) cria um dicionário: associa uma chave a um valor.
 // Cada [chave, valor] é um array (uma lista) de duas casas.
@@ -563,8 +563,8 @@ import { timingSafeEqual } from 'node:crypto';          // comparação em tempo
 function compararIngenuo(a, b) {                        // comparação « clássica »
   let comparadas = 0;                                   // caracteres examinados até aqui
   // for (início; condição; passo) repete enquanto a condição for verdadeira; i++ soma 1 a i
-  for (let i = 0; i < Math.min(a.length, b.length); i++) { // do primeiro ao último
-    comparadas += 1;                                    // um caractere a mais examinado
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {  // do primeiro ao último
+    comparadas += 1;                                        // um caractere a mais examinado
     if (a[i] !== b[i]) return { igual: false, comparadas }; // parada na primeira diferença
   }
   return { igual: a.length === b.length, comparadas };  // tudo igual: mesmo tamanho?

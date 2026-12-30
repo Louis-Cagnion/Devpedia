@@ -90,7 +90,7 @@ The browser provides the `EventSource` object, which reads the stream and **reco
 
 ```javascript
 const source = new EventSource("/tracking");          // opens the stream
-source.addEventListener("tracking", (event) => {     // events named "tracking"
+source.addEventListener("tracking", (event) => {      // events named "tracking"
   console.log(event.lastEventId, event.data);         // number and content
 });
 source.onerror = () => console.log("state", source.readyState);   // 0: reconnecting

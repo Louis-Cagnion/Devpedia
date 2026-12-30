@@ -104,7 +104,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'; // hacha
 
 // ---------- Partie 1 : les comptes ----------
 // const nomme une valeur ; (a, b) => { ... } est une fonction ; return renvoie son résultat.
-const creerCompte = (motDePasse, permissions) => {  // fabrique un compte enregistré
+const creerCompte = (motDePasse, permissions) => {   // fabrique un compte enregistré
   const sel = randomBytes(16);                       // sel : 16 octets aléatoires du compte
   // Le suffixe Sync de scryptSync : le programme attend la fin du calcul avant de continuer.
   const empreinte = scryptSync(motDePasse, sel, 32); // hachage lent, 32 octets
@@ -131,7 +131,7 @@ function lireIdentifiants(entete) {                  // entete : valeur de Autho
   // exec renvoie null si le texte ne correspond pas au motif.
   // a ?? b vaut a, sauf si a est null ou undefined (absent) : alors b.
   const trouve = /^basic\s+(\S+)$/i.exec(entete ?? ''); // schéma « Basic », casse libre
-  if (trouve === null) return null;                  // autre schéma, ou en-tête absent
+  if (trouve === null) return null;                     // autre schéma, ou en-tête absent
   // trouve[1] est le texte du groupe (\S+). Base64 est une écriture d'octets avec 64
   // caractères (voir plus bas) : Buffer.from(texte, 'base64') la décode en octets, puis
   // .toString('utf8') relit ces octets comme du texte.
@@ -564,8 +564,8 @@ function comparerNaif(a, b) {                           // comparaison « classi
   let comparees = 0;                                    // caractères examinés jusqu'ici
   // for (départ; condition; pas) répète tant que la condition est vraie ; i++ ajoute 1 à i
   for (let i = 0; i < Math.min(a.length, b.length); i++) { // du premier au dernier
-    comparees += 1;                                     // un caractère de plus examiné
-    if (a[i] !== b[i]) return { egal: false, comparees }; // arrêt à la première différence
+    comparees += 1;                                        // un caractère de plus examiné
+    if (a[i] !== b[i]) return { egal: false, comparees };  // arrêt à la première différence
   }
   return { egal: a.length === b.length, comparees };    // tout identique : même longueur ?
 }

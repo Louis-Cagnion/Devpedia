@@ -48,7 +48,7 @@ The rule is the same for both kinds of library: each `.c` is [compiled](/?c=lang
 
 ```text
 twice.c  ──> twice.o  ──┐
-                        ├──> library (.a or .so) ──────┐
+                        ├──> library (.a or .so) ───────┐
 thrice.c ──> thrice.o ──┘                               ├──> program
 main.c ─────────────────────────────────────────────────┘
 ```

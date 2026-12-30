@@ -13,7 +13,7 @@ A **web server** is a program that waits for HTTP requests and answers them: it 
 An HTTP response always splits into three parts: a status line, headers, then an empty line followed by the content (the **body**).
 
 ```text
-HTTP/1.1 429 Too Many Requests        <- status line: version, code, name of the code
+HTTP/1.1 429 Too Many Requests            <- status line: version, code, name of the code
 Content-Type: text/plain; charset=utf-8   <- headers: one "Name: value" per line
 Content-Length: 18
 Retry-After: 5

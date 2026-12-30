@@ -12,7 +12,7 @@ Un **selector** determina a qué elementos [HTML](/?c=langages-de-balisage&s=htm
 h1 { }          /* todos los elementos <h1> */
 .tarjeta { }    /* todos los elementos con class="tarjeta" */
 #cabecera { }   /* el único elemento con id="cabecera" */
-* { }            /* absolutamente todos los elementos */
+* { }           /* absolutamente todos los elementos */
 ```
 
 > **Nota:** una `class` puede reutilizarse en varios elementos, mientras que un `id` debe seguir siendo **único** en toda la página: un selector `#id` siempre identifica, por lo tanto, a un único elemento concreto, a diferencia de `.clase`.

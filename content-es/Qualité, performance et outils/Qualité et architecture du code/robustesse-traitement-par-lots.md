@@ -59,7 +59,7 @@ Cuando un recurso (un sitio web, una base de datos) deja de responder, reintenta
  CERRADO ─────────────────────────▶  ABIERTO
  (llamadas                           (llamadas rechazadas
   normales) ◀──── éxito ─────┐        sin intentarlo)
-                              │           │
+                             │            │
                         SEMIABIERTO ◀─────┘ tras un plazo
                         (una sola llamada de prueba)
 ```

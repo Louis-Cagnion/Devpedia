@@ -145,7 +145,7 @@ from catalogo import adicionar_livro
 class TestAdicionarLivro(unittest.TestCase):
     def test_envia_o_titulo_e_devolve_o_numero(self):
         resposta_falsa = io.BytesIO(b'{"id": 7}')      # o que o servidor enviaria
-        with patch("urllib.request.urlopen") as falso:  # urlopen é substituída
+        with patch("urllib.request.urlopen") as falso: # urlopen é substituída
             falso.return_value = resposta_falsa        # o que a falsa devolve
             numero = adicionar_livro("Dune")           # a função chama a falsa
         # depois do "with", a urlopen verdadeira voltou; "falso" guarda as anotações

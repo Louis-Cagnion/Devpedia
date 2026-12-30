@@ -16,7 +16,7 @@ El aprendizaje automático (**machine learning**) consiste en enseñar a un prog
 
 ```python
 # Aprendizaje supervisado: X (los datos) Y y (las respuestas correctas conocidas)
-X = [[25, 50000], [45, 80000], [30, 45000]]   # p. ej.: edad, salario
+X = [[25, 50000], [45, 80000], [30, 45000]]      # p. ej.: edad, salario
 y = ["non", "oui", "non"]                        # p. ej.: ha solicitado un crédito o no
 
 # Aprendizaje no supervisado: solo X, no hay una «respuesta correcta» que aprender

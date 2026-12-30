@@ -15,7 +15,7 @@ lista = [1, 2, 3, 4, 5]
 matriz = np.array([1, 2, 3, 4, 5])
 
 # Multiplicar cada elemento por 2:
-[x * 2 for x in lista]     # Requiere un bucle en Python, elemento por elemento.
+[x * 2 for x in lista]      # Requiere un bucle en Python, elemento por elemento.
 matriz * 2                  # «* 2» se aplica directamente a TODO el array -> [2, 4, 6, 8, 10]
 ```
 
@@ -38,8 +38,8 @@ np.random.rand(3, 3)                    # tabla de 3x3 con valores aleatorios en
 ```python
 matriz = np.array([[1, 2, 3], [4, 5, 6]])
 
-matriz.shape   # (2, 3) -> 2 filas, 3 columnas
-matriz.dtype    # dtype('int64') -> TODOS los elementos comparten este mismo tipo
+matriz.shape     # (2, 3) -> 2 filas, 3 columnas
+matriz.dtype     # dtype('int64') -> TODOS los elementos comparten este mismo tipo
 matriz.ndim      # 2 -> número de dimensiones
 ```
 
@@ -50,9 +50,9 @@ matriz.ndim      # 2 -> número de dimensiones
 ```python
 matriz = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
-matriz[0]        # [1, 2, 3] -> primera línea
-matriz[0, 2]      # 3 -> línea 0, columna 2
-matriz[:, 1]       # [2, 5, 8] -> toda la columna del índice 1
+matriz[0]           # [1, 2, 3] -> primera línea
+matriz[0, 2]        # 3 -> línea 0, columna 2
+matriz[:, 1]        # [2, 5, 8] -> toda la columna del índice 1
 matriz[0:2, 0:2]    # subtabla: las dos primeras filas y columnas
 ```
 
@@ -80,11 +80,11 @@ b = np.array([4, 5, 6])
 a + b        # [5, 7, 9] -> suma elemento por elemento
 a * b        # [4, 10, 18] -> multiplicación elemento por elemento (NO un producto matricial)
 a @ b        # 32 -> producto escalar (1*4 + 2*5 + 3*6)
-np.dot(a, b)  # 32 -> equivalente explícito de «@»
+np.dot(a, b) # 32 -> equivalente explícito de «@»
 
 a.sum()       # 6
 a.mean()      # 2.0
-a.max()        # 3
+a.max()       # 3
 ```
 
 > **Nota:** «`*`» entre dos matrices de NumPy multiplica elemento por elemento; para un producto matricial verdadero (en el sentido de la álgebra lineal, muy utilizado en el aprendizaje profundo; véase el capítulo sobre redes neuronales), el operador es «`@`» (o «`np.matmul()`»), nunca «`*`».

@@ -62,7 +62,7 @@ def distance(ax, ay, bx, by):  # center a (ax, ay), center b (bx, by)
     return math.sqrt(dx * dx + dy * dy)  # root of the sum of squares
 
 
-def circles_touch(ax, ay, ar, bx, by, br):       # ar and br: the radii
+def circles_touch(ax, ay, ar, bx, by, br):        # ar and br: the radii
     return distance(ax, ay, bx, by) <= ar + br    # True or False
 
 
@@ -88,7 +88,7 @@ When the two numbers compared are positive or zero, comparing their squares give
 It is tempting to judge each gap on its own: "contact if the horizontal gap is small **or** if the vertical gap is small". The **absolute value** of a number, `abs` in Python, is that number without its sign (`abs(-5)` is 5). The `or` operator means "or": a single true condition is enough.
 
 ```python
-def separate_gaps(dx, dy, total):              # wrong version
+def separate_gaps(dx, dy, total):                # wrong version
     return abs(dx) <= total or abs(dy) <= total  # "or": a single gap is enough
 
 

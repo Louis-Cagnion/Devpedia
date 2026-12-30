@@ -681,9 +681,9 @@ int main(void)
 
         if (e == NULL)
             return 1;
-        segmentos_em_faixas(e, n, &semente);   // gera as faixas
+        segmentos_em_faixas(e, n, &semente);  // gera as faixas
         ordenado(e, n, &cx, &rx, 0);          // varredura em x: todos se sobrepõem
-        transpor(e, n);                     // troca os eixos
+        transpor(e, n);                       // troca os eixos
         ordenado(e, n, &cy, &ry, 0);          // varredura em y: as faixas estão separadas
         printf("%6d %16lld %14lld %14lld\n", n, cx.visitados, cy.visitados,
                (long long)n * (n - 1) / 2);

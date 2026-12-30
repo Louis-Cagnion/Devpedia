@@ -207,7 +207,7 @@ components:
         id: {type: integer}
         title: {type: string}
         year: {type: [integer, "null"]}    # integer, or null if unknown
-    Problem:                            # error format of RFC 9457
+    Problem:                               # error format of RFC 9457
       type: object
       properties:
         title: {type: string}

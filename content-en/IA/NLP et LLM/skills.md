@@ -16,9 +16,9 @@ The most widespread convention (standardized by Anthropic under the name **Agent
 
 ```text
 my-skill/
-├── SKILL.md          <- required: metadata + instructions
-├── scripts/            <- optional: executable code
-├── references/          <- optional: detailed documentation
+├── SKILL.md              <- required: metadata + instructions
+├── scripts/              <- optional: executable code
+├── references/           <- optional: detailed documentation
 └── assets/               <- optional: templates, reference files
 ```
 

@@ -70,7 +70,7 @@ Without constraints, a template accepts any type, including types for which the 
 template <typename T>
 T addition(T a, T b) { return a + b; }
 
-addition(2, 3);          // OK
+addition(2, 3);            // OK
 addition("a", "b");        // A potentially cryptic compilation error depending on the type
 ```
 

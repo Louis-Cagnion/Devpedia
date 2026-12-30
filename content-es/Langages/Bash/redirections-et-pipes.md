@@ -11,7 +11,7 @@ Cada comando Unix se comunica por defecto vía tres flujos: la **entrada estánd
 ## Redirigir la salida a un archivo
 
 ```bash
-echo "Hola" > archivo.txt    # sobrescribe archivo.txt (o lo crea) con este contenido
+echo "Hola" > archivo.txt       # sobrescribe archivo.txt (o lo crea) con este contenido
 echo "Otra vez" >> archivo.txt  # añade al final de archivo.txt, sin sobrescribir
 ```
 

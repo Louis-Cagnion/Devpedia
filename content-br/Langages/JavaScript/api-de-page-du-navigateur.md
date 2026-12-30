@@ -333,7 +333,7 @@ function iniciarSondagem() {
     if (temporizador !== null) {               // !== : "é diferente de"
         return;                                // já iniciado: não lançamos um segundo
     }
-    atualizar();                               // recupera o que foi perdido
+    atualizar();                                   // recupera o que foi perdido
     temporizador = setInterval(atualizar, 30000);  // depois a cada 30 000 milissegundos
 }
 
@@ -482,7 +482,7 @@ async function baixar() {
         const resposta = await fetch("/api/gros-fichier", { signal });
         console.log("Resposta recebida", resposta.ok);   // ok: verdadeiro se houve resposta
     } catch (erro) {
-        if (erro.name === "AbortError") {          // name: o tipo do erro (texto)
+        if (erro.name === "AbortError") {            // name: o tipo do erro (texto)
             console.log("Download cancelado");       // cancelamento desejado, não um erro
         } else {
             throw erro;                            // um erro de verdade: relançamos

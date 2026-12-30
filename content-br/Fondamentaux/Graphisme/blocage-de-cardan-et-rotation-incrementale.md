@@ -122,7 +122,7 @@ O programa seguinte compõe duas rotações de 90 graus nas duas ordens. `printf
 ```c
 int main(void)
 {
-    const float partida[3] = {1, 0, 0};    // um ponto posto sobre o eixo X
+    const float partida[3] = {1, 0, 0};     // um ponto posto sobre o eixo X
     float v[3];                             // o ponto após a rotação
     // Z (eixo 2) depois X (eixo 0): o produto se escreve X * Z
     Mat3 z_depois_x = produto(rotacao_eixo(0, 90 * DEG), rotacao_eixo(2, 90 * DEG));
@@ -402,9 +402,9 @@ Mudar a ordem não elimina o bloqueio: ele o desloca. O programa seguinte testa 
 // "soma" se só a soma conta (sentidos contrários: nenhum efeito), "nenhum" caso contrário
 const char *bloqueio(const int ordem[3], float meio)    // devolve um texto
 {
-    const float base[3] = {20 * DEG, meio, 35 * DEG};   // um ponto de partida qualquer
-    const float mesmo[3] = {30 * DEG, meio, 45 * DEG};  // os dois extremos +10 graus
-    const float inverso[3] = {30 * DEG, meio, 25 * DEG};  // primeiro +10, último -10
+    const float base[3] = {20 * DEG, meio, 35 * DEG};    // um ponto de partida qualquer
+    const float mesmo[3] = {30 * DEG, meio, 45 * DEG};   // os dois extremos +10 graus
+    const float inverso[3] = {30 * DEG, meio, 25 * DEG}; // primeiro +10, último -10
     Mat3 m = euler(ordem, base);            // a orientação de partida
 
     // mesmo sentido: a matriz fica inalterada?
@@ -517,7 +517,7 @@ O programa seguinte faz um arrasto vertical do mouse durante 180 imagens de um g
 ```c
 int main(void)
 {
-    const float frente[3] = {0, 0, -1};    // o nariz do objeto: para -Z no início
+    const float frente[3] = {0, 0, -1};     // o nariz do objeto: para -Z no início
     const float passo = 0.001;              // pequeno ângulo de teste: 0,001 radiano
     Mat3 r = identidade();                  // orientação de partida: nenhuma rotação
     Mat3 zenite = r;                        // cópia da orientação « nariz para cima »

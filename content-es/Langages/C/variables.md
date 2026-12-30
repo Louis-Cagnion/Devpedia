@@ -251,13 +251,13 @@ int main(void)
 {
     union Valor u;                       // una sola zona para los tres miembros
 
-    printf("%zu\n", sizeof u);           // 8: el tamaño del mayor (%zu muestra un sizeof)
-    u.real = 1.0f;                       // escribe 4 bytes con la codificación de un float
+    printf("%zu\n", sizeof u);            // 8: el tamaño del mayor (%zu muestra un sizeof)
+    u.real = 1.0f;                        // escribe 4 bytes con la codificación de un float
     printf("%08X\n", (unsigned)u.entero); // 3F800000: los mismos bytes leídos como int
-    u.entero = 0x41424344;               // 0x: número escrito en hexadecimal (base 16)
-    u.texto[0] = 'z';                    // tapa el primer byte de entero
+    u.entero = 0x41424344;                // 0x: número escrito en hexadecimal (base 16)
+    u.texto[0] = 'z';                     // tapa el primer byte de entero
     printf("%08X\n", (unsigned)u.entero); // 4142437A: 44 se ha convertido en 7A ('z')
-    return 0;                            // éxito
+    return 0;                             // éxito
 }
 ```
 

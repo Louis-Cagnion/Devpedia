@@ -79,7 +79,7 @@ class Circle {
 }
 
 const c = new Circle(5);
-console.log(c.area);    // computed on the fly, like an attribute
+console.log(c.area);     // computed on the fly, like an attribute
 c.diameter = 10;         // equivalent to c.radius = 5
 ```
 

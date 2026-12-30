@@ -112,10 +112,10 @@ typedef struct {
 
 int main(void)
 {
-    printf("ativo      : deslocamento %zu\n", offsetof(Demo, ativo));       // início
-    printf("velocidade : deslocamento %zu\n", offsetof(Demo, velocidade)); // após preench.
+    printf("ativo      : deslocamento %zu\n", offsetof(Demo, ativo));        // início
+    printf("velocidade : deslocamento %zu\n", offsetof(Demo, velocidade));   // após preench.
     printf("nivel      : deslocamento %zu\n", offsetof(Demo, nivel));        // logo após
-    printf("massa      : deslocamento %zu\n", offsetof(Demo, massa));      // após preench.
+    printf("massa      : deslocamento %zu\n", offsetof(Demo, massa));        // após preench.
     printf("tamanho total : %zu bytes\n", sizeof(Demo));                     // soma: 14
     return 0;
 }

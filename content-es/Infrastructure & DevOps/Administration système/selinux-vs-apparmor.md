@@ -22,7 +22,7 @@ SELinux y AppArmor responden a la misma necesidad (el MAC) con enfoques diferent
 Cada archivo y cada proceso recibe una **etiqueta** (*label*, ej.: `httpd_sys_content_t` para los archivos servidos por un servidor web). La política de SELinux define qué etiquetas tienen derecho a interactuar con cuáles otras: un proceso etiquetado `httpd_t` puede leer archivos etiquetados `httpd_sys_content_t`, pero se le niega el acceso a archivos con otra etiqueta, incluso si los permisos Unix clásicos lo permitirían.
 
 ```bash
-getenforce          # muestra el modo actual
+getenforce           # muestra el modo actual
 setenforce 1         # activa el modo "enforcing" (bloquea las violaciones)
 ```
 

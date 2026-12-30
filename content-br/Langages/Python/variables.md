@@ -9,7 +9,7 @@ Para lembrar, [uma variável é uma caixa etiquetada que contém um valor](/?c=b
 ## Declarar uma variável
 
 ```python
-idade = 25          # int
+idade = 25           # int
 preco = 9.99         # float
 nome = "Devpedia"    # str
 ativo = True         # bool

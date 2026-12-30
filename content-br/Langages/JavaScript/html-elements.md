@@ -77,7 +77,7 @@ paragrafos.forEach(p => console.log(p.textContent));
 element.setAttribute('class', 'minha-classe');
 element.setAttribute('href', 'https://example.com');
 
-element.getAttribute('class');   // 'minha-classe'
+element.getAttribute('class');    // 'minha-classe'
 element.hasAttribute('class');    // true
 
 element.removeAttribute('class');
@@ -126,8 +126,8 @@ element.innerHTML = '<em>Novo</em>';        // substitui tudo, interpreta o HTML
 
 ```javascript
 element.style.color = 'red';
-element.style.backgroundColor = 'blue';       // background-color em CSS
-element.style.fontSize = '1.2rem';             // font-size em CSS
+element.style.backgroundColor = 'blue';         // background-color em CSS
+element.style.fontSize = '1.2rem';              // font-size em CSS
 element.style.borderLeft = '2px solid grey';    // border-left em CSS
 ```
 
@@ -145,7 +145,7 @@ A partir de um elemento, é possível acessar seus vizinhos e sua hierarquia:
 ```javascript
 element.parentElement;
 
-element.children;        // [div, p, span...]
+element.children;         // [div, p, span...]
 element.children[0];      // primeiro filho
 
 element.firstElementChild;

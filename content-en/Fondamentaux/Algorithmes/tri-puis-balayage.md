@@ -119,8 +119,8 @@ static int segments_cross(const Segment *s, const Segment *t)
     int o3 = orientation(t->a, t->b, s->a);   // which side of (t) the end a of s is on
     int o4 = orientation(t->a, t->b, s->b);   // which side of (t) the end b of s is on
 
-    if (o1 != o2 && o3 != o4)               // each segment separates the ends of the other
-        return 1;                           // proper crossing, or contact at an end
+    if (o1 != o2 && o3 != o4)                 // each segment separates the ends of the other
+        return 1;                             // proper crossing, or contact at an end
     if (o1 == 0 && between(s->a, s->b, t->a)) // the end a of t lies on s
         return 1;
     if (o2 == 0 && between(s->a, s->b, t->b)) // the end b of t lies on s
@@ -528,8 +528,8 @@ static void swap(long long *u, long long *v)
 static void transpose(Item *e, int n)
 {
     for (int i = 0; i < n; i++) {           // each segment
-        swap(&e[i].seg.a.x, &e[i].seg.a.y);   // transposes the first end
-        swap(&e[i].seg.b.x, &e[i].seg.b.y);   // transposes the second end
+        swap(&e[i].seg.a.x, &e[i].seg.a.y); // transposes the first end
+        swap(&e[i].seg.b.x, &e[i].seg.b.y); // transposes the second end
         e[i].box = box_of(&e[i].seg);       // recomputes the box with the axes swapped
     }
 }

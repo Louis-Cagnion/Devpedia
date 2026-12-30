@@ -37,7 +37,7 @@ void traiterFichier() {
 ## `new` / `delete`: the C++ version of `malloc` / `free`
 
 ```cpp
-int *p = new int(42);   // allocates AND initializes in a single operation
+int *p = new int(42);     // allocates AND initializes in a single operation
 delete p;                 // releases
 
 int *array = new int[10];   // allocates a dynamic array

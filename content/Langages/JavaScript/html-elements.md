@@ -77,7 +77,7 @@ paragraphes.forEach(p => console.log(p.textContent));
 element.setAttribute('class', 'ma-classe');
 element.setAttribute('href', 'https://example.com');
 
-element.getAttribute('class');   // 'ma-classe'
+element.getAttribute('class');    // 'ma-classe'
 element.hasAttribute('class');    // true
 
 element.removeAttribute('class');
@@ -109,10 +109,10 @@ element.className = 'nouvelle';  // ⚠️ écrase tout
 | `innerHTML` | Le [HTML](/?c=langages-de-balisage&s=html&p=html) interne de l'élément, sous forme de chaîne | Remplace tout **et interprète** les balises [HTML](/?c=langages-de-balisage&s=html&p=html) fournies |
 
 ```javascript
-element.textContent;               // 'Mon texte'
+element.textContent;                // 'Mon texte'
 element.textContent = 'Nouveau';    // remplace tout le contenu par du texte
 
-element.innerHTML;                          // '<strong>Mon texte</strong>'
+element.innerHTML;                           // '<strong>Mon texte</strong>'
 element.innerHTML = '<em>Nouveau</em>';      // écrase tout, interprète le HTML
 ```
 
@@ -126,8 +126,8 @@ element.innerHTML = '<em>Nouveau</em>';      // écrase tout, interprète le HTM
 
 ```javascript
 element.style.color = 'red';
-element.style.backgroundColor = 'blue';       // background-color en CSS
-element.style.fontSize = '1.2rem';             // font-size en CSS
+element.style.backgroundColor = 'blue';         // background-color en CSS
+element.style.fontSize = '1.2rem';              // font-size en CSS
 element.style.borderLeft = '2px solid grey';    // border-left en CSS
 ```
 
@@ -145,7 +145,7 @@ element.style.borderLeft = '2px solid grey';    // border-left en CSS
 ```javascript
 element.parentElement;
 
-element.children;        // [div, p, span...]
+element.children;         // [div, p, span...]
 element.children[0];      // premier enfant
 
 element.firstElementChild;

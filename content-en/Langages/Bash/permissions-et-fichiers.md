@@ -31,7 +31,7 @@ Each group of three characters represents **read** (`r`), **write** (`w`), and *
 ### Symbolic notation
 
 ```bash
-chmod u+x script.sh    # adds execute permission for the owner (user)
+chmod u+x script.sh     # adds execute permission for the owner (user)
 chmod g-w file.txt      # removes write permission for the group
 chmod o=r file.txt      # sets others' rights to read-only, nothing else
 chmod a+r file.txt      # adds read for everyone (all)
@@ -61,7 +61,7 @@ chmod 755 script.sh
 ## `chown`: changing the owner
 
 ```bash
-chown user file.txt           # changes the owner
+chown user file.txt            # changes the owner
 chown user:group file.txt      # changes owner AND group at once
 ```
 
@@ -84,7 +84,7 @@ rm -r folder                 # deletes a folder and all its content
 ## `find`: searching for files
 
 ```bash
-find . -name "*.txt"                 # every .txt file, starting from the current folder
+find . -name "*.txt"                  # every .txt file, starting from the current folder
 find /var/log -mtime -7               # files modified in the last 7 days
 find . -type d -name "node_modules"   # every folder named "node_modules"
 find . -name "*.tmp" -delete          # finds AND deletes in a single command

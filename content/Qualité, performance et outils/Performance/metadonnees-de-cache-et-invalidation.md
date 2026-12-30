@@ -12,7 +12,7 @@ Un **cache** est une réserve où l'on range le résultat d'un travail coûteux 
 
 ```text
 visiteur ──> serveur ──> le cache a-t-il la clé « article:7|langue=fr » ?
-                           │
+                            │
               oui (réussite)│                non (échec)
                    ┌────────┘                    └────────┐
                    v                                      v
@@ -147,17 +147,17 @@ def phase(cache, hasard, nombre):              # joue `nombre` visites et mesure
     return taux, cache.calculs - c0            # taux et nombre de recalculs
 
 
-def essai(strategie):                          # une expérience complète
-    heure["t"] = 0.0                           # l'horloge repart de zéro
-    cache, hasard = Cache(), random.Random(1)  # 2 variables, 1 ligne ; graine 1
-    phase(cache, hasard, 2000)                 # chauffe : le cache se remplit
-    taux, recalculs = phase(cache, hasard, 300)  # 300 visites sans modification
+def essai(strategie):                           # une expérience complète
+    heure["t"] = 0.0                            # l'horloge repart de zéro
+    cache, hasard = Cache(), random.Random(1)   # 2 variables, 1 ligne ; graine 1
+    phase(cache, hasard, 2000)                  # chauffe : le cache se remplit
+    taux, recalculs = phase(cache, hasard, 300) # 300 visites sans modification
     print(f"{strategie:<22} sans modif. : {taux:5.1f} %  recalculs : {recalculs}")
-    if strategie == "invalidation ciblée":     # on modifie l'article 7...
+    if strategie == "invalidation ciblée":      # on modifie l'article 7...
         supprimees = cache.invalider({"article:7", "liste"})  # ...et ses dépendants
-    else:                                      # sinon : purge totale
-        supprimees = cache.purger()            # on vide tout
-    taux, recalculs = phase(cache, hasard, 300)  # 300 visites après la modification
+    else:                                       # sinon : purge totale
+        supprimees = cache.purger()             # on vide tout
+    taux, recalculs = phase(cache, hasard, 300) # 300 visites après la modification
     print(f"{'':<22} après modif. : {taux:5.1f} %  recalculs : {recalculs}"
           f"  (entrées supprimées : {supprimees})")
 

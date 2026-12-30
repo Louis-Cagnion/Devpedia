@@ -45,7 +45,7 @@ function esperar(milisegundos) {
 }
 
 esperar(1000)
-    .then(resultado => console.log(resultado))  // se ejecuta si la promesa se resuelve
+    .then(resultado => console.log(resultado))   // se ejecuta si la promesa se resuelve
     .catch(error => console.log(error));         // se ejecuta si se rechaza
 ```
 

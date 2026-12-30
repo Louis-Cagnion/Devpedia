@@ -141,7 +141,7 @@ const escapar = (t) => t.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // El bloque lento y propio del usuario: devuelve texto plano, sin HTML
 async function calcularCarrito(nombre) {
-  await esperar(RETARDO_MS);                      // simula una base de datos lenta
+  await esperar(RETARDO_MS);                          // simula una base de datos lenta
   return `Hola ${nombre}, 3 artículos en el carrito`; // propio de esta persona
 }
 
@@ -158,15 +158,15 @@ const zona = (contenido) =>
   `<div id="carrito" style="min-height:2em" aria-live="polite">` +
   `${contenido}</div>`;
 
-createServer(async (req, res) => {                // se llama a cada petición recibida
-  const nombre = nombreDe(req);                   // quién pide la página
-  if (req.url === '/sincrono') {                  // modo 1: todo se calcula antes del envío
+createServer(async (req, res) => {                 // se llama a cada petición recibida
+  const nombre = nombreDe(req);                    // quién pide la página
+  if (req.url === '/sincrono') {                   // modo 1: todo se calcula antes del envío
     const carrito = await calcularCarrito(nombre); // la página entera espera este cálculo
     // aquí el texto se inserta como HTML: debe escaparse
     res.writeHead(200, TIPO).end(arriba + zona(escapar(carrito))); // envío tras 800 ms
-  } else if (req.url === '/flujo') {              // modo 2: marcador, luego flujo
-    res.writeHead(200, TIPO);                     // código 200 (OK) y cabeceras, primero
-    res.write(arriba + zona(ESPERA));             // 1er trozo: página y espacio reservado
+  } else if (req.url === '/flujo') {               // modo 2: marcador, luego flujo
+    res.writeHead(200, TIPO);                      // código 200 (OK) y cabeceras, primero
+    res.write(arriba + zona(ESPERA));              // 1er trozo: página y espacio reservado
     const carrito = await calcularCarrito(nombre); // el cálculo avanza, la página ya está ahí
     // JSON.stringify pone el texto entre comillas, como un texto JavaScript;
     // \u003c es la escritura JavaScript de < : un </script> del texto no cierra la etiqueta
@@ -353,7 +353,7 @@ Si el marcador de posición está **vacío** o es más pequeño que el contenido
 ```html
 <!-- Marcador de posición: su altura se fija antes de que llegue el contenido -->
 <div id="carrito" style="min-height: 2em">   <!-- al menos 2 veces el tamaño del texto -->
-  Cargando el carrito…                      <!-- texto provisional -->
+  Cargando el carrito…                       <!-- texto provisional -->
 </div>
 <!-- El contenido siguiente no se mueve, mientras el carrito quepa en 2em -->
 <p>Pie de página</p>

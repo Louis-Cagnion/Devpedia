@@ -13,7 +13,7 @@ Um **servidor web** é um programa que aguarda requisições HTTP e responde a e
 Uma resposta HTTP se divide sempre em três partes: uma linha de status, cabeçalhos e, depois, uma linha vazia seguida do conteúdo (o **corpo**).
 
 ```text
-HTTP/1.1 429 Too Many Requests        <- linha de status : versão, código, nome do código
+HTTP/1.1 429 Too Many Requests            <- linha de status : versão, código, nome do código
 Content-Type: text/plain; charset=utf-8   <- cabeçalhos : um « Nome: valor » por linha
 Content-Length: 21
 Retry-After: 5

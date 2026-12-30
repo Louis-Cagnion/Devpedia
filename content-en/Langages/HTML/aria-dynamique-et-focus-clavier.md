@@ -415,13 +415,13 @@ function refresh() {
 
 // Case B: a click finishes the task; the focus moves to the neighboring task
 list.addEventListener("click", (event) => {
-    if (!event.target.dataset.id) return;                  // click outside a button: we exit
-    const id = Number(event.target.dataset.id);            // Number(): text -> number
-    const rank = tasks.findIndex((task) => task.id === id);  // position of the clicked task
-    tasks = tasks.filter((task) => task.id !== id);        // copy without the finished task
-    render();                                              // redraws the list
-    const neighbor = tasks[rank] ?? tasks[rank - 1];       // the next one, else the previous
-    if (neighbor) focusTask(neighbor.id);                  // if the list is not empty
+    if (!event.target.dataset.id) return;                   // click outside a button: we exit
+    const id = Number(event.target.dataset.id);             // Number(): text -> number
+    const rank = tasks.findIndex((task) => task.id === id); // position of the clicked task
+    tasks = tasks.filter((task) => task.id !== id);         // copy without the finished task
+    render();                                               // redraws the list
+    const neighbor = tasks[rank] ?? tasks[rank - 1];        // the next one, else the previous
+    if (neighbor) focusTask(neighbor.id);                   // if the list is not empty
 });
 ```
 

@@ -38,10 +38,10 @@ O **GitHub Projects** é um quadro (frequentemente estilo [**Kanban**](https://e
 
 ```text
 A fazer              Em andamento          Concluido
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
 │ Issue #12    │     │ Issue #9     │     │ Issue #3     │
 │ Issue #15    │     │ PR #14       │     │ PR #7        │
-└─────────────┘     └─────────────┘     └─────────────┘
+└──────────────┘     └──────────────┘     └──────────────┘
 ```
 
 Mover um cartão de uma coluna para outra não modifica nem a issue nem a pull request em si: é uma organização visual independente, que aliás pode agrupar elementos vindos de vários repositórios diferentes em um único quadro.

@@ -14,7 +14,7 @@ import torch
 x = torch.tensor([1.0, 2.0, 3.0])
 y = torch.tensor([[1, 2], [3, 4]])
 
-x.shape       # torch.Size([3])
+x.shape        # torch.Size([3])
 x + 2          # vectorized operations, like the dot product seen earlier
 ```
 
@@ -71,7 +71,7 @@ model = SimpleNetwork()
 ```python
 import torch.optim as optim
 
-loss_function = nn.MSELoss()                       # mean squared error
+loss_function = nn.MSELoss()                        # mean squared error
 optimizer = optim.SGD(model.parameters(), lr=0.01)  # stochastic gradient descent
 
 for epoch in range(100):

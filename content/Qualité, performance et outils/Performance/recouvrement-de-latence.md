@@ -34,7 +34,7 @@ resultats = []
 
 for i, item in enumerate(items):
     if emplacements[i % N] is not None:
-        resultats.append(extraire(emplacements[i % N]))   # termine le tour (i - N)
+        resultats.append(extraire(emplacements[i % N]))    # termine le tour (i - N)
     emplacements[i % N] = ouvrir(item)                     # démarre le tour i, sans attendre
 
 for i in range(len(items) - N, len(items)):

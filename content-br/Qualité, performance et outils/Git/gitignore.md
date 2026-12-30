@@ -11,10 +11,10 @@ order: 3
 ```text
 # Comentario
 *.log              # ignora todos os arquivos terminados em .log, onde estiverem
-node_modules/       # ignora esse diretorio inteiro, na raiz ou em qualquer lugar
-/build              # o '/' como prefixo restringe apenas a raiz do repositorio
-.env                # ignora esse arquivo especifico
-!important.log      # excecao: NAO ignorar esse arquivo especifico, apesar da regra *.log acima
+node_modules/      # ignora esse diretorio inteiro, na raiz ou em qualquer lugar
+/build             # o '/' como prefixo restringe apenas a raiz do repositorio
+.env               # ignora esse arquivo especifico
+!important.log     # excecao: NAO ignorar esse arquivo especifico, apesar da regra *.log acima
 ```
 
 | Padrão | Significado |

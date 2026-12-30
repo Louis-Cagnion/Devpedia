@@ -34,7 +34,7 @@ results = []
 
 for i, item in enumerate(items):
     if slots[i % N] is not None:
-        results.append(extract(slots[i % N]))   # finishes round (i - N)
+        results.append(extract(slots[i % N]))    # finishes round (i - N)
     slots[i % N] = fetch(item)                   # starts round i, without waiting
 
 for i in range(len(items) - N, len(items)):

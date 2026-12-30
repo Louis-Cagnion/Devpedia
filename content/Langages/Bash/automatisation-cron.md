@@ -101,7 +101,7 @@ Si une tâche peut durer plus longtemps que l'intervalle qui la relance (ex. tou
 
 ```text
 sauvegarde.service   ┐
-                      ├─ même nom, extension différente
+                     ├─ même nom, extension différente
 sauvegarde.timer     ┘
 ```
 

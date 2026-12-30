@@ -35,7 +35,7 @@ Object.defineProperty(monSelect, 'value', {
         return proprieteNative.get.call(monSelect);   // comportement natif inchange
     },
     set(nouvelleValeur) {
-        proprieteNative.set.call(monSelect, nouvelleValeur);   // ecrit reellement la valeur
+        proprieteNative.set.call(monSelect, nouvelleValeur);    // ecrit reellement la valeur
         synchroniserAffichage();                                // + declenche la synchro
     },
     configurable: true,

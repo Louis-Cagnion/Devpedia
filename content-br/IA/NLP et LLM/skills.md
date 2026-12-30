@@ -16,9 +16,9 @@ A convenção mais difundida (padronizada pela Anthropic sob o nome **Agent Skil
 
 ```text
 meu-skill/
-├── SKILL.md          <- obrigatório: metadados + instruções
-├── scripts/            <- opcional: código executável
-├── references/          <- opcional: documentação detalhada
+├── SKILL.md              <- obrigatório: metadados + instruções
+├── scripts/              <- opcional: código executável
+├── references/           <- opcional: documentação detalhada
 └── assets/               <- opcional: modelos, arquivos de referência
 ```
 

@@ -390,14 +390,14 @@ const lista = document.getElementById("lista");
 
 // Redesenha a lista inteira: os botões antigos são destruídos, novos são criados
 function exibir() {
-    lista.innerHTML = "";                                // esvazia a lista (destrói botões)
-    for (const tarefa of tarefas) {                      // uma linha por tarefa
-        const item = document.createElement("li");       // cria o item da lista
-        const botao = document.createElement("button");  // cria o seu botão
-        botao.dataset.id = tarefa.id;                    // data-id : liga o botão à tarefa
+    lista.innerHTML = "";                                 // esvazia a lista (destrói botões)
+    for (const tarefa of tarefas) {                       // uma linha por tarefa
+        const item = document.createElement("li");        // cria o item da lista
+        const botao = document.createElement("button");   // cria o seu botão
+        botao.dataset.id = tarefa.id;                     // data-id : liga o botão à tarefa
         botao.textContent = `Concluir : ${tarefa.texto}`; // texto
-        item.appendChild(botao);                         // põe o botão no item
-        lista.appendChild(item);                         // põe o item na lista
+        item.appendChild(botao);                          // põe o botão no item
+        lista.appendChild(item);                          // põe o item na lista
     }
 }
 
@@ -415,13 +415,13 @@ function atualizar() {
 
 // Caso B : um clique conclui a tarefa ; o foco passa para a tarefa vizinha
 lista.addEventListener("click", (evento) => {
-    if (!evento.target.dataset.id) return;                 // clique fora de um botão : sai
-    const id = Number(evento.target.dataset.id);           // Number() : texto -> número
+    if (!evento.target.dataset.id) return;                  // clique fora de um botão : sai
+    const id = Number(evento.target.dataset.id);            // Number() : texto -> número
     const posicao = tarefas.findIndex((tarefa) => tarefa.id === id); // posição clicada
     tarefas = tarefas.filter((tarefa) => tarefa.id !== id); // cópia sem a tarefa concluída
-    exibir();                                              // redesenha a lista
+    exibir();                                               // redesenha a lista
     const vizinha = tarefas[posicao] ?? tarefas[posicao - 1]; // a seguinte, senão a anterior
-    if (vizinha) focarTarefa(vizinha.id);                  // se a lista não estiver vazia
+    if (vizinha) focarTarefa(vizinha.id);                   // se a lista não estiver vazia
 });
 ```
 

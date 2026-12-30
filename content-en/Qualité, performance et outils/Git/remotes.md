@@ -21,8 +21,8 @@ git remote add origin https://example.com/project.git
 ```bash
 # Pushes commits from the local "main" branch to the "origin" remote
 git push origin main
-git push -u origin main             # -u: saves this link so you can later just type "git push"
-git push                             # once the link has been saved
+git push -u origin main            # -u: saves this link so you can later just type "git push"
+git push                           # once the link has been saved
 ```
 
 ## Force a push after rewriting the history

@@ -76,7 +76,7 @@ const [first, second] = arr; // first = 1, second = 2
 **Spread** (`...`) lets you "unfold" an array, which is useful for copying it or merging several together.
 
 ```javascript
-const copy = [...arr];        // independent copy of arr
+const copy = [...arr];         // independent copy of arr
 const merged = [...arr, 4, 5]; // [1, 2, 3, 4, 5]
 ```
 

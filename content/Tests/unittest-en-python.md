@@ -89,7 +89,7 @@ def lire_titres():
     debut = 0                                # position du premier livre demandé
     while True:                              # s'arrête au "return" plus bas
         adresse = f"{ADRESSE}?debut={debut}&taille={TAILLE}"
-        requete = urllib.request.Request(adresse)        # décrit la demande
+        requete = urllib.request.Request(adresse)         # décrit la demande
         with urllib.request.urlopen(requete) as reponse:  # l'envoie
             livres = json.load(reponse)["livres"]         # lit le JSON reçu
         if not livres:                       # page vide : il n'y a plus rien

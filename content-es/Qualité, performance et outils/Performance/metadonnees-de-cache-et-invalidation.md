@@ -12,7 +12,7 @@ Una **caché** es una reserva donde se guarda el resultado de un trabajo costoso
 
 ```text
 visitante ──> servidor ──> ¿la caché tiene la clave « articulo:7|idioma=es » ?
-                           │
+                            │
                 sí (acierto)│                no (fallo)
                    ┌────────┘                    └────────┐
                    v                                      v
@@ -137,14 +137,14 @@ def peticion(cache, azar):                     # simula la visita de un lector
         cache.servir(f"articulo:{n}", {"idioma": idioma}, {f"articulo:{n}"}, 3600)
 
 
-def fase(cache, azar, numero):                 # juega `numero` visitas y mide
+def fase(cache, azar, numero):                  # juega `numero` visitas y mide
     r0, e0, c0 = cache.aciertos, cache.fallos, cache.calculos  # 3 variables, 1 línea
-    for _ in range(numero):                    # una visita cada vez
-        peticion(cache, azar)                  # el lector llega
-    aciertos = cache.aciertos - r0             # aciertos solo de esta fase
-    fallos = cache.fallos - e0                 # fallos solo de esta fase
-    tasa = 100 * aciertos / (aciertos + fallos)  # porcentaje de acierto
-    return tasa, cache.calculos - c0           # tasa y número de recálculos
+    for _ in range(numero):                     # una visita cada vez
+        peticion(cache, azar)                   # el lector llega
+    aciertos = cache.aciertos - r0              # aciertos solo de esta fase
+    fallos = cache.fallos - e0                  # fallos solo de esta fase
+    tasa = 100 * aciertos / (aciertos + fallos) # porcentaje de acierto
+    return tasa, cache.calculos - c0            # tasa y número de recálculos
 
 
 def ensayo(estrategia):                        # un experimento completo
@@ -215,9 +215,9 @@ lista = {"contextos": {"idioma"}, "etiquetas": {"articulo:7", "lista"}, "duracio
 saludo = {"contextos": {"usuario"}, "etiquetas": {"usuario:42"}, "duracion": 3600}
 hora_exacta = {"contextos": set(), "etiquetas": set(), "duracion": 0}  # «hora exacta»
 
-mostrar(fusionar(cabecera, lista))             # página sin contexto por usuario
-mostrar(fusionar(cabecera, lista, saludo))     # un bloque por usuario se añade
-mostrar(fusionar(cabecera, lista, hora_exacta))  # un bloque de duración 0 se añade
+mostrar(fusionar(cabecera, lista))              # página sin contexto por usuario
+mostrar(fusionar(cabecera, lista, saludo))      # un bloque por usuario se añade
+mostrar(fusionar(cabecera, lista, hora_exacta)) # un bloque de duración 0 se añade
 ```
 
 En `fusionar`, `set()` crea un conjunto vacío y `.union(a, b, ...)` devuelve la unión de varios conjuntos. La expresión `(e["contextos"] for e in hijos)` produce un conjunto por trozo, y el `*` delante de ella los desempaqueta en tantos argumentos separados para `union`.
@@ -248,11 +248,11 @@ Imaginemos que cada página de artículo muestra un bloque «últimos comentario
 El programa mide 1 000 visitas (10 segundos simulados, 100 visitas por segundo), con una escritura cada `k` visitas. La **carga** es el tiempo de cálculo total dividido entre los 10 segundos: al 100 %, el servidor pasa todo su tiempo recalculando; por encima del 100 %, ya no llega y los visitantes esperan. Una página cuesta 0,05 s recalcularla; un bloque de comentarios, 0,005 s.
 
 ```python
-def visita(cache, azar, variante):             # una visita a una página de artículo
-    hora["t"] += 0.01                          # 100 visitas por segundo
-    n = azar.randrange(NUM_ARTICULOS)          # el artículo pedido
-    contexto = {"idioma": azar.choice(IDIOMAS)}  # el idioma del lector
-    if variante == "amplio":                   # la página también depende de los comentarios
+def visita(cache, azar, variante):              # una visita a una página de artículo
+    hora["t"] += 0.01                           # 100 visitas por segundo
+    n = azar.randrange(NUM_ARTICULOS)           # el artículo pedido
+    contexto = {"idioma": azar.choice(IDIOMAS)} # el idioma del lector
+    if variante == "amplio":                    # la página también depende de los comentarios
         cache.servir(f"articulo:{n}", contexto, {f"articulo:{n}", "comentarios"}, 3600)
     else:                                      # «fragmento»: bloque cargado aparte
         cache.servir(f"articulo:{n}", contexto, {f"articulo:{n}"}, 3600)
@@ -381,7 +381,7 @@ Cuando una entrada muy solicitada desaparece (invalidada, caducada o tras un rei
 El experimento lanza 20 **hilos de ejecución** (un hilo es una secuencia de instrucciones que se desarrolla al mismo tiempo que otras, véase [el paralelismo](/?c=qualite-performance-et-outils&s=performance&p=parallelisme)) que piden la misma clave vacía en el mismo instante. Un **cerrojo** es un objeto que solo un hilo a la vez puede tener: los demás esperan a que se libere. Aquí, el hilo que tiene el cerrojo recalcula; los demás, al entrar a su vez, encuentran la respuesta ya guardada y no recalculan. Las funciones del módulo `threading` se describen en la [documentación oficial de Python](https://docs.python.org/3/library/threading.html). En el código: `Thread(target=f)` crea un hilo que ejecutará `f`, `start()` lo lanza, `join()` espera a que termine; `Barrier(n)` hace esperar a cada hilo hasta que lleguen `n` hilos, y entonces los libera a todos juntos; `time.sleep(0.05)` suspende el hilo 50 milisegundos (0,05 s) para simular un cálculo lento; `with cerrojo:` mantiene el cerrojo durante el bloque; `setdefault(clave, valor)` devuelve el valor de la clave, creándola si falta. Un segundo cerrojo protege el contador de recálculos: si dos hilos sumaran 1 a la vez, una de las sumas podría perderse. Por último, `calcular` y `lector` son funciones definidas dentro de `avalancha`: así pueden usar sus variables (`cache`, `contador`, `cerrojos`).
 
 ```python
-def avalancha(con_cerrojo, hilos=20):         # `hilos` lectores llegan a una clave vacía
+def avalancha(con_cerrojo, hilos=20):          # `hilos` lectores llegan a una clave vacía
     cache = Cache()                            # una caché vacía: todos fallan
     contador = {"n": 0}                        # recálculos realmente lanzados
     cerrojo_contador = threading.Lock()        # protege el contador compartido

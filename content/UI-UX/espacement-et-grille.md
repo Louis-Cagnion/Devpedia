@@ -27,7 +27,7 @@ Une **grille** structure une page en zones alignées entre elles, plutôt que de
 | Marge | L'espace vide entre le contenu et le bord de l'écran | Empêche le contenu de "coller" aux bords |
 
 ```text
-┌──marge──┬────col A────┬gut┬────col B────┬gut┬────col C────┬──marge──┐
+┌──marge──┬────col A─────┬gut┬────col B─────┬gut┬────col C─────┬──marge──┐
 │         │   Bloc 1     │   │   Bloc 2     │   │   Bloc 3     │         │
 └─────────┴──────────────┴───┴──────────────┴───┴──────────────┴─────────┘
 ```

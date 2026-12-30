@@ -30,18 +30,18 @@ datos = pd.DataFrame({
 ```python
 datos = pd.read_csv("clients.csv")
 
-datos.head()        # Las primeras 5 líneas
+datos.head()          # Las primeras 5 líneas
 datos.info()          # tipos de columnas, valores perdidos, memoria utilizada
 # Estadísticas (media, desviación típica, mínimo/máximo) de las columnas numéricas
 datos.describe()
-datos.shape             # (número_de_líneas, número_de_columnas)
+datos.shape              # (número_de_líneas, número_de_columnas)
 datos.columns            # Lista de nombres de columnas
 ```
 
 ## Seleccionar columnas y filas
 
 ```python
-datos["age"]             # una sola columna -> una serie
+datos["age"]              # una sola columna -> una serie
 datos[["nom", "age"]]     # varias columnas -> un DataFrame
 
 # línea de ÍNDICE 0 (el índice que aparece a la izquierda de la tabla)
@@ -107,8 +107,8 @@ datos["categorie"] = datos["age"].apply(lambda edad: "jeune" if edad < 30 else "
 ## Valores que faltan
 
 ```python
-datos.isna()              # tabla de «True/False», «True» donde falta el valor (NaN)
-datos.dropna()              # elimina las líneas que contengan al menos un valor que falte
+datos.isna()                  # tabla de «True/False», «True» donde falta el valor (NaN)
+datos.dropna()                # elimina las líneas que contengan al menos un valor que falte
 datos.fillna(0)               # sustituye los valores que faltan por un valor por defecto
 ```
 

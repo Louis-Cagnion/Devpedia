@@ -19,7 +19,7 @@ def correct_with_dictionary(word, lexicon, max_distance=2):
     best_entry, best_distance = min(candidates, key=lambda c: c[1])
 
     if best_distance <= max_distance:
-        return best_entry   # close enough: correct it
+        return best_entry    # close enough: correct it
     return word              # too different from any known word: leave it alone
 ```
 

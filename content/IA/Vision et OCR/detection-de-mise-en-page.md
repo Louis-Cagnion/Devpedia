@@ -41,7 +41,7 @@ Un modèle de détection propose ses boîtes candidates indépendamment les unes
 │  ┌───────────────┼──┐    <- 3 boites qui se recouvrent fortement,
 │  │///////////////│  │       toutes candidates pour LE MEME tableau
 └──┼───────────────┘  │
-   └───────────────────┘
+   └──────────────────┘
 ```
 
 Pour décider si deux boîtes désignent la même zone (à dédupliquer) ou deux zones réellement distinctes (à garder toutes les deux), il faut mesurer leur recouvrement. L'**IoU** (*Intersection over Union*) est cette mesure : l'aire de leur intersection, divisée par l'aire de leur union.

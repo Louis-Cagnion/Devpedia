@@ -9,7 +9,7 @@ PowerShell retoma las mismas ideas que [Bash](/?c=shells&s=bash&p=bash) (redirig
 ## Redirigir la salida hacia un archivo
 
 ```powershell
-"Hola" > archivo.txt   # sobrescribe archivo.txt (o lo crea) con este contenido
+"Hola" > archivo.txt       # sobrescribe archivo.txt (o lo crea) con este contenido
 "Otra vez" >> archivo.txt  # agrega al final de archivo.txt, sin sobrescribir
 ```
 

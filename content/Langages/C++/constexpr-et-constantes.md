@@ -217,7 +217,7 @@ Le fichier `lib_b.h` :
 Deux programmes ne diffèrent que par l'ordre des `#include`. Le premier, `main_ab.cpp` :
 
 ```cpp
-#include <iostream>   // std::cout
+#include <iostream>    // std::cout
 #include "lib_a.h"     // "..." : un fichier du projet, cherché à côté de ce fichier
 #include "lib_b.h"     // inclus en second : sa définition de LARGEUR passe en dernier
 
@@ -263,7 +263,7 @@ namespace LibB {
 ```
 
 ```cpp
-#include <iostream>   // std::cout
+#include <iostream>    // std::cout
 #include "ns_a.h"      // l'ordre d'inclusion n'a plus d'importance
 #include "ns_b.h"
 

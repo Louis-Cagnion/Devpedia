@@ -80,7 +80,7 @@ Para `n = 10_000_000`, `quadrados_lista()` aloca uma lista de 10 milhões de ele
 Equivalente de uma compreensão de lista, mas preguiçosa: substituir os colchetes por parênteses:
 
 ```python
-quadrados = (x ** 2 for x in range(10))       # gerador, nada foi calculado ainda
+quadrados = (x ** 2 for x in range(10))        # gerador, nada foi calculado ainda
 lista_quadrados = [x ** 2 for x in range(10)]  # lista, tudo é calculado imediatamente
 
 sum(x ** 2 for x in range(1000000))    # calcula a soma SEM nunca armazenar os 1M de valores

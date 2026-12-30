@@ -284,7 +284,7 @@ Para automatizar la etapa 1, el programa escribe lo que es determinista (resulta
 ```bash
 ok=0; total=0
 for tamano in 8 16 24 32 40; do
-    for semilla in 1 2 3; do                               # semilla: fija el azar
+    for semilla in 1 2 3; do                                 # semilla: fija el azar
         ./antiguo "$tamano" "$semilla" > a.txt 2> /dev/null  # resultado y contadores solos
         ./nuevo "$tamano" "$semilla" > b.txt 2> /dev/null
         total=$((total + 1))

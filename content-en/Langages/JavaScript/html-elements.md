@@ -74,7 +74,7 @@ paragraphs.forEach(p => console.log(p.textContent));
 **`getElementById`**, **`getElementsByClassName`**, **`getElementsByTagName`** are older, less flexible alternatives to `querySelector`.
 ```javascript
 document.getElementById('my-id');
-document.getElementsByClassName('my-class'); // HTMLCollection (live)
+document.getElementsByClassName('my-class');  // HTMLCollection (live)
 document.getElementsByTagName('p');           // HTMLCollection (live)
 ```
 

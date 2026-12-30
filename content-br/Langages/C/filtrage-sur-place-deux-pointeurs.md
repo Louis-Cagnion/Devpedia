@@ -434,7 +434,7 @@ size_t juntar_linhas(char *s)
     char       *out = s;                // ponteiro de ESCRITA
 
     while (*p != '\0') {                // até o fim da string
-        if (*p == '\\' && p[1] == '\n')   // '\' seguido de quebra de linha?
+        if (*p == '\\' && p[1] == '\n') // '\' seguido de quebra de linha?
             p += 2;                     // pula os dois caracteres, sem escrever nada
         else
             *out++ = *p++;              // recopia um caractere e avança os dois ponteiros

@@ -100,7 +100,7 @@ El **spread** (`...`) permite "desplegar" un objeto, lo cual resulta útil para 
 
 ```javascript
 const copia = { ...obj };                    // copia independiente de obj
-const fusion = { ...obj, ciudad: 'Madrid' };  // { nombre: 'Juan', edad: 25, ciudad: 'Madrid' }
+const fusion = { ...obj, ciudad: 'Madrid' }; // { nombre: 'Juan', edad: 25, ciudad: 'Madrid' }
 ```
 
 > **Trampa:** `{ ...obj }` y `Object.assign({}, obj)` solo hacen una copia **superficial** (*shallow copy*): si una propiedad es a su vez un objeto o un array, la copia y el original siguen compartiendo la **misma** referencia a ese objeto anidado: modificarlo desde uno lo modifica también desde el otro.

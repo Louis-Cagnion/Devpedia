@@ -164,7 +164,7 @@ int main(void)
         return 1;
     curl_easy_setopt(requisicao, CURLOPT_URL, "http://127.0.0.1:8000/triplo?n=14");
     CURLcode resultado = curl_easy_perform(requisicao);   /* envia; exibe o corpo */
-    if (resultado == CURLE_OK)                        /* chegou uma resposta */
+    if (resultado == CURLE_OK)                            /* chegou uma resposta */
     {
         curl_easy_getinfo(requisicao, CURLINFO_RESPONSE_CODE, &status);
         printf("status HTTP: %ld\n", status);

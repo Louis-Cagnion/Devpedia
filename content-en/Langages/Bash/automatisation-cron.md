@@ -11,7 +11,7 @@ order: 14
 Every user has their own **crontab**, a list of scheduled tasks, edited with:
 
 ```bash
-crontab -e     # opens the crontab in the default editor
+crontab -e      # opens the crontab in the default editor
 crontab -l      # displays the current crontab without opening it
 crontab -r      # deletes the current user's entire crontab
 ```

@@ -110,7 +110,7 @@ def satisfeita(clausula, valores):
 
 
 acordos = 0
-for a, b, p in product((False, True), repeat=3):    # as 8 combinações possíveis
+for a, b, p in product((False, True), repeat=3):      # as 8 combinações possíveis
     valores = {1: a, 2: b, 3: p}                      # variáveis: a = 1, b = 2, p = 3
     clausulas_ok = all(satisfeita(c, valores) for c in clausulas_tseitin_e(3, 1, 2))
     acordos += clausulas_ok == (p == (a and b))       # de acordo com a definição de p?

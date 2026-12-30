@@ -40,7 +40,7 @@ class Animal {
 public:
     Animal(std::string name) : name(name) {}
     virtual std::string speak() const { return "..."; }  // "virtual" enables DYNAMIC BINDING
-    virtual ~Animal() {}                                  // virtual destructor: see note below
+    virtual ~Animal() {}                                 // virtual destructor: see note below
 protected:
     std::string name;
 };

@@ -38,10 +38,10 @@ Un modèle d'issue pré-remplit le formulaire de création avec les sections att
 
 ```text
 À faire              En cours              Terminé
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
 │ Issue #12    │     │ Issue #9     │     │ Issue #3     │
 │ Issue #15    │     │ PR #14       │     │ PR #7        │
-└─────────────┘     └─────────────┘     └─────────────┘
+└──────────────┘     └──────────────┘     └──────────────┘
 ```
 
 Déplacer une carte d'une colonne à l'autre ne modifie ni l'issue ni la pull request elle-même : c'est une organisation visuelle indépendante, qui peut d'ailleurs regrouper des éléments venant de plusieurs dépôts différents dans un seul tableau.

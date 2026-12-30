@@ -172,7 +172,7 @@ int main(void)
         }
         for (int v = 0; v < 64; v++)
             prev[v] = -1;
-        match_from(N, dom, prev, &ignored);     /* starting matching */
+        match_from(N, dom, prev, &ignored);        /* starting matching */
         for (int step = 0; step < 1000; step++) {  /* one cell loses a value at each step */
             int i = rand() % N, v = rand() % N;
             long r0, w0;

@@ -509,7 +509,7 @@ function enfocarCampo(selector) {
 // Escribe un texto en un campo, una tecla tras otra
 export async function escribir(pagina, selector, texto) {
     const llamada = `(${enfocarCampo})(${JSON.stringify(selector)})`;   // texto del código
-    await esperar(() => evaluar(pagina, llamada), `campo ${selector}`);   // pone el foco
+    await esperar(() => evaluar(pagina, llamada), `campo ${selector}`); // pone el foco
     for (const letra of texto) {               // una letra cada vez
         const tecla = { key: letra };          // la letra pulsada
         const pulsacion = { type: "keyDown", text: letra, ...tecla };   // pulsación y texto

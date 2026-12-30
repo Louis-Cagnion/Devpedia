@@ -61,18 +61,18 @@ Una carpeta es una lista de nombres, y cada uno designa un archivo u otra carpet
 | `x` (ejecución) | Lanzarlo como un programa | **Atravesarla**: acceder a lo que contiene |
 
 ```bash
-mkdir carpeta               # crea una carpeta
-echo hola > carpeta/nota.txt  # guarda en ella un archivo que contiene "hola"
-chmod u=r carpeta           # solo lectura para el propietario
-ls carpeta                  # se muestran los nombres: nota.txt
-cat carpeta/nota.txt        # rechazado: sin "x" no se puede entrar
-chmod u=x carpeta           # solo atravesar
-ls carpeta                  # rechazado: la lista no se puede leer
-cat carpeta/nota.txt        # muestra: hola (se conoce el nombre)
-chmod u=rx carpeta          # lectura y paso, sin escritura
-touch carpeta/nuevo.txt     # rechazado: no se puede crear nada
-rm carpeta/nota.txt         # rechazado: no se puede eliminar nada
-chmod u=rwx carpeta         # devuelve todos los permisos
+mkdir carpeta                # crea una carpeta
+echo hola > carpeta/nota.txt # guarda en ella un archivo que contiene "hola"
+chmod u=r carpeta            # solo lectura para el propietario
+ls carpeta                   # se muestran los nombres: nota.txt
+cat carpeta/nota.txt         # rechazado: sin "x" no se puede entrar
+chmod u=x carpeta            # solo atravesar
+ls carpeta                   # rechazado: la lista no se puede leer
+cat carpeta/nota.txt         # muestra: hola (se conoce el nombre)
+chmod u=rx carpeta           # lectura y paso, sin escritura
+touch carpeta/nuevo.txt      # rechazado: no se puede crear nada
+rm carpeta/nota.txt          # rechazado: no se puede eliminar nada
+chmod u=rwx carpeta          # devuelve todos los permisos
 ```
 
 Consecuencia poco intuitiva: **eliminar un archivo depende de los permisos de la carpeta**, no de los del archivo. `rm` quita un nombre de la lista.

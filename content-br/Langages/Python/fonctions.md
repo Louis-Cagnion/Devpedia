@@ -21,7 +21,7 @@ resultado = adicao(2, 3)   # 5
 def saudar(nome, mensagem="Ola"):
     return f"{mensagem} {nome}"
 
-saudar("Joao")           # "Ola Joao"
+saudar("Joao")            # "Ola Joao"
 saudar("Joao", "Oi")      # "Oi Joao"
 ```
 

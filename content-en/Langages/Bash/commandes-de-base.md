@@ -9,9 +9,9 @@ This chapter already assumes you know what a [terminal](/?c=fondamentaux&s=bases
 ## Moving around: `cd` and `pwd`
 
 ```bash
-pwd            # displays the current folder (Print Working Directory)
-cd Documents    # moves into the "Documents" subfolder
-cd ..            # moves up one level
+pwd               # displays the current folder (Print Working Directory)
+cd Documents      # moves into the "Documents" subfolder
+cd ..             # moves up one level
 cd -              # returns to the previous folder
 ```
 
@@ -203,7 +203,7 @@ grep -n 'error' config.log   # the error lines, with their number
 ## Getting help: `man` and `--help`
 
 ```bash
-man ls           # opens the full manual for the ls command (q to quit)
+man ls            # opens the full manual for the ls command (q to quit)
 ls --help         # shorter summary, directly in the terminal
 ```
 
@@ -223,14 +223,14 @@ ls --help         # shorter summary, directly in the terminal
 This becomes concrete as soon as the same name exists in **several** sections at once: `printf` is both a terminal command (section 1) and a C language function (section 3, see the [dedicated C chapter](/?c=langages&s=c&p=fonctions-variadiques)), and these are two completely different manual pages:
 
 ```bash
-man printf      # with no section given, opens the lowest one found: here, 1 (command)
+man printf       # with no section given, opens the lowest one found: here, 1 (command)
 man 3 printf     # forces opening section 3: the C function, not the command
 ```
 
 To find out which sections a name exists in before choosing:
 
 ```bash
-man -f printf    # lists every section where "printf" has a manual page
+man -f printf     # lists every section where "printf" has a manual page
 whatis printf     # equivalent, with a one-line description for each
 ```
 

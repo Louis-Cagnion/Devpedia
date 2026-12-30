@@ -434,7 +434,7 @@ size_t unir_lineas(char *s)
     char       *out = s;                // puntero de ESCRITURA
 
     while (*p != '\0') {                // hasta el final de la cadena
-        if (*p == '\\' && p[1] == '\n')   // ¿'\' seguido de un salto de línea?
+        if (*p == '\\' && p[1] == '\n') // ¿'\' seguido de un salto de línea?
             p += 2;                     // salta los dos caracteres, sin escribir nada
         else
             *out++ = *p++;              // copia un carácter y avanza los dos punteros
@@ -567,7 +567,7 @@ int main(void)
     printf("copia : %s\n", copia);
     fflush(stdout);                     // muestra la línea antes de un posible fallo
     literal[0] = 'X';                   // prohibido: escritura en la zona de solo lectura
-    printf("literal : %s\n", literal);   // nunca alcanzado
+    printf("literal : %s\n", literal);  // nunca alcanzado
     return 0;
 }
 ```

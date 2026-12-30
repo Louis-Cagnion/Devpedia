@@ -14,11 +14,11 @@ La fecha del título es la de la verificación: los ejemplos se ejecutaron todos
 
 ```text
   archivos *.test.mjs         node --test                     terminal
- ┌───────────────────┐   ┌───────────────────────┐   ┌─────────────────────────┐
+ ┌───────────────────┐   ┌────────────────────────┐   ┌─────────────────────────┐
  │ test("...", ...)  │-->│ 1. busca los archivos  │-->│ ✔ prueba superada       │
  │ test("...", ...)  │   │ 2. ejecuta cada prueba │   │ ✖ error + detalle       │
  └───────────────────┘   │ 3. cuenta resultados   │   │ resumen: pass / fail    │
-                         └───────────┬───────────┘   └─────────────────────────┘
+                         └───────────┬────────────┘   └─────────────────────────┘
                                      v
                           código de salida: 0 o 1
 ```
@@ -230,8 +230,8 @@ import assert from "node:assert/strict";             // las aserciones estrictas
 import { buscarNombre } from "./utilisateurs.mjs";   // la función asíncrona a verificar
 
 test("encuentra a Ada", async () => {              // async: Node espera el final de la prueba
-    const nombre = await buscarNombre(1);            // await: esperamos el resultado real
-    assert.equal(nombre, "Ada");                     // luego lo comparamos
+    const nombre = await buscarNombre(1);          // await: esperamos el resultado real
+    assert.equal(nombre, "Ada");                   // luego lo comparamos
 });
 
 test("señala un usuario desconocido", async () => {

@@ -358,7 +358,7 @@ const dedos = new Map();
 function exibir() {
     let texto = dedos.size + " ponteiro(s) apoiado(s)";   // size: número de entradas
     if (dedos.size === 2) {
-        const [a, b] = [...dedos.values()];               // as duas posições
+        const [a, b] = [...dedos.values()];                   // as duas posições
         const distancia = Math.hypot(a.x - b.x, a.y - b.y);   // distância entre dois dedos
         texto += ", distância: " + Math.round(distancia) + " px";
     }

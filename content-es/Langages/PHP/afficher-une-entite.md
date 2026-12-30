@@ -346,7 +346,7 @@ final class ConstructorRenderizadoArticulo implements ConstructorRenderizado
 {
     // para cada modo de visualización, la lista de campos que mostrar
     private const MODOS = [
-        'completo' => ['titulo', 'cuerpo'], // la página del artículo
+        'completo' => ['titulo', 'cuerpo'],  // la página del artículo
         'vista_previa' => ['titulo'],        // la línea de una lista
     ];
 

@@ -73,7 +73,7 @@ bg %1          # resumes a job suspended by Ctrl+Z, in the background
 ## Viewing running processes (`ps`, `top`)
 
 ```bash
-ps aux             # lists every process on the system, with user, CPU, memory...
+ps aux              # lists every process on the system, with user, CPU, memory...
 ps aux | grep php   # filters to show only processes related to "php"
 top                 # interactive view, refreshed live, sorted by CPU usage by default
 ```

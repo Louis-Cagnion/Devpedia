@@ -92,12 +92,12 @@ Analogia: `use ($x)` entrega uma fotocópia de um documento (dá para rabiscar n
 <?php
 $contador = 0;
 
-$porValor = function () use ($contador) {       // recebe uma cópia de $contador (0)
+$porValor = function () use ($contador) {        // recebe uma cópia de $contador (0)
     $contador++;                                 // incrementa só a cópia
     return $contador;                            // devolve a cópia: 1
 };
 
-$porReferencia = function () use (&$contador) { // recebe a verdadeira variável $contador
+$porReferencia = function () use (&$contador) {  // recebe a verdadeira variável $contador
     $contador++;                                 // incrementa o original
     return $contador;
 };
@@ -284,8 +284,8 @@ PHP fornece uma enorme quantidade de funções nativas já prontas para uso, cla
 
     array_keys($pessoa);               // ["nome", "idade"] -> retorna todas as chaves
     array_values($pessoa);             // ["Silva", 25] -> retorna todos os valores
-    array_key_exists("nome", $pessoa);  // true/false -> verifica que uma chave existe
-    unset($pessoa["idade"]);            // remove uma chave (e seu valor) do array
+    array_key_exists("nome", $pessoa); // true/false -> verifica que uma chave existe
+    unset($pessoa["idade"]);           // remove uma chave (e seu valor) do array
     ksort($pessoa);                    // ordena o array pelas chaves
     asort($pessoa);                    // ordena o array pelos valores (mantendo as chaves)
     // ["a" => 1, "b" => 2] -> cria um array associativo a partir de 2 arrays

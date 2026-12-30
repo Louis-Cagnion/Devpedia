@@ -57,7 +57,7 @@ modelo = LinearRegression()
 # encontra o viés e o(s) peso(s) que minimizam o erro (veja mais abaixo)
 modelo.fit(X, y)
 
-modelo.intercept_          # 7.6  -> o viés
+modelo.intercept_           # 7.6  -> o viés
 modelo.coef_                # [2.52] -> um peso por coluna de X
 
 modelo.predict([[12]])     # [37.8] -> predição para uma distância de 12 km

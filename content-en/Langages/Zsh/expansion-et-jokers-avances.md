@@ -105,7 +105,7 @@ In a zsh [script](/?c=langages&s=bash&p=scripts-et-shebang), the error can stop 
 Like in [Bash](/?c=langages&s=bash&p=bash), wrapping a pattern in quotes disables its interpretation (see [Variables](/?c=langages&s=bash&p=variables) for the single/double quote logic):
 
 ```bash
-echo *(.)      # actual list of regular files
+echo *(.)       # actual list of regular files
 echo "*(.)"     # literally displays *(.)
 ```
 

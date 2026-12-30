@@ -56,13 +56,13 @@ El programa siguiente calcula la distancia y luego compara. `True` significa «v
 import math  # el módulo (archivo de herramientas) de las funciones matemáticas
 
 
-def distancia(ax, ay, bx, by):  # centro a (ax, ay), centro b (bx, by)
+def distancia(ax, ay, bx, by): # centro a (ax, ay), centro b (bx, by)
     dx = bx - ax               # separación horizontal entre los centros
     dy = by - ay               # separación vertical entre los centros
     return math.sqrt(dx * dx + dy * dy)  # raíz de la suma de los cuadrados
 
 
-def circulos_se_tocan(ax, ay, ar, bx, by, br):  # ar y br: los radios
+def circulos_se_tocan(ax, ay, ar, bx, by, br):     # ar y br: los radios
     return distancia(ax, ay, bx, by) <= ar + br    # True o False
 
 
@@ -151,7 +151,7 @@ Los cuatro casos salen del mismo cálculo, sin escribir ninguna condición.
 ```
 
 ```python
-def acotar(valor, minimo, maximo):       # lleva valor a [minimo, maximo]
+def acotar(valor, minimo, maximo):          # lleva valor a [minimo, maximo]
     return max(minimo, min(maximo, valor))  # primero bajo maximo, luego sobre minimo
 
 
@@ -194,11 +194,11 @@ RADIO = 24                               # diámetro: 48 px
 
 def mayor_hueco(desfase, alcance):
     """Mayor hueco, en píxeles, con el que todavía se anuncia contacto."""
-    huecos = []                          # lista de huecos declarados «contacto»
-    for hueco in range(0, 101):          # hueco de 0 a 100 px, paso de 1
-        cx = 200 + RADIO + hueco         # disco a la derecha del rectángulo
-        cy = 130                         # a media altura
-        x, y = cx - desfase, cy - desfase  # punto tomado como centro
+    huecos = []                           # lista de huecos declarados «contacto»
+    for hueco in range(0, 101):           # hueco de 0 a 100 px, paso de 1
+        cx = 200 + RADIO + hueco          # disco a la derecha del rectángulo
+        cy = 130                          # a media altura
+        x, y = cx - desfase, cy - desfase # punto tomado como centro
         if disco_toca_rectangulo(x, y, alcance, 100, 100, 200, 160):
             huecos.append(hueco)         # contacto anunciado con este hueco
     return max(huecos)                   # el mayor de todos

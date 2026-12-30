@@ -9,8 +9,8 @@ Before running a command, Bash replaces certain patterns it contains with their 
 ## Globbing: `*`, `?`, `[]`
 
 ```bash
-ls *.txt        # every file ending in .txt
-ls file?.txt     # file1.txt, fileA.txt... ('?' = exactly 1 character, any one)
+ls *.txt          # every file ending in .txt
+ls file?.txt      # file1.txt, fileA.txt... ('?' = exactly 1 character, any one)
 ls file[123].txt  # file1.txt, file2.txt, or file3.txt only
 ls file[a-z].txt  # a single lowercase letter at this position
 ```
@@ -91,14 +91,14 @@ The first element, before the first comma, is empty: it gives `/mnt/lfs` alone. 
 The tilde designates the user's **home folder**, the one containing their files. Its path is also stored in the `HOME` variable.
 
 ```bash
-cd ~          # equivalent to cd $HOME
+cd ~           # equivalent to cd $HOME
 cd ~/projects  # equivalent to cd $HOME/projects
 ```
 
 ## Preventing expansion: quotes
 
 ```bash
-echo *.txt      # replaced with the actual list of .txt files
+echo *.txt       # replaced with the actual list of .txt files
 echo "*.txt"     # literally displays *.txt -> double quotes disable globbing
 echo '*.txt'     # same result, single quotes are even stricter (also disable $variable)
 ```

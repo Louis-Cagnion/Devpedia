@@ -235,9 +235,9 @@ def enviar_mensaje(toma, texto):
 def recibir_exactamente(toma, tamano):
     """Lee exactamente `tamano` bytes de un flujo TCP."""
     recibido = b""
-    while len(recibido) < tamano:                # un solo recv puede dar menos
-        trozo = toma.recv(tamano - len(recibido))  # nunca leer más allá del mensaje
-        if not trozo:                            # b"": conexión cerrada demasiado pronto
+    while len(recibido) < tamano:                 # un solo recv puede dar menos
+        trozo = toma.recv(tamano - len(recibido)) # nunca leer más allá del mensaje
+        if not trozo:                             # b"": conexión cerrada demasiado pronto
             raise ConnectionError("flujo cortado antes del final del mensaje")
         recibido += trozo
     return recibido

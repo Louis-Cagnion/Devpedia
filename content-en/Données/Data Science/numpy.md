@@ -15,7 +15,7 @@ list = [1, 2, 3, 4, 5]
 array = np.array([1, 2, 3, 4, 5])
 
 # Multiply each element by 2:
-[x * 2 for x in list]     # Requires a Python loop, processing each element individually
+[x * 2 for x in list]      # Requires a Python loop, processing each element individually
 array * 2                  # "* 2" applies directly to the ENTIRE array -> [2, 4, 6, 8, 10]
 ```
 
@@ -37,8 +37,8 @@ np.random.rand(3, 3)                    # A 3x3 table of random values between 0
 ```python
 array = np.array([[1, 2, 3], [4, 5, 6]])
 
-array.shape   # (2, 3) -> 2 rows, 3 columns
-array.dtype    # dtype('int64') -> ALL elements share this same type
+array.shape     # (2, 3) -> 2 rows, 3 columns
+array.dtype     # dtype('int64') -> ALL elements share this same type
 array.ndim      # 2 -> number of dimensions
 ```
 
@@ -49,9 +49,9 @@ array.ndim      # 2 -> number of dimensions
 ```python
 array = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
-array[0]        # [1, 2, 3] -> first line
-array[0, 2]      # 3 -> row 0, column 2
-array[:, 1]       # [2, 5, 8] -> the entire column with index 1
+array[0]           # [1, 2, 3] -> first line
+array[0, 2]        # 3 -> row 0, column 2
+array[:, 1]        # [2, 5, 8] -> the entire column with index 1
 array[0:2, 0:2]    # subtable: the first 2 rows and columns
 ```
 
@@ -79,11 +79,11 @@ b = np.array([4, 5, 6])
 a + b        # [5, 7, 9] -> element-by-element addition
 a * b        # [4, 10, 18] -> element-by-element multiplication (NOT a matrix product)
 a @ b        # 32 -> scalar product (1*4 + 2*5 + 3*6)
-np.dot(a, b)  # 32 -> explicit equivalent of "@"
+np.dot(a, b) # 32 -> explicit equivalent of "@"
 
 a.sum()       # 6
 a.mean()      # 2.0
-a.max()        # 3
+a.max()       # 3
 ```
 
 > **Note:** `*` between two NumPy arrays multiplies them element-by-element: to obtain a true matrix product (in the sense of linear algebra, widely used in deep learning; see [Neural Networks](/?c=ia&s=fondamentaux-du-deep-learning&p=reseaux-de-neurones)), the operator is `@` (or `np.matmul()`), never `*`.

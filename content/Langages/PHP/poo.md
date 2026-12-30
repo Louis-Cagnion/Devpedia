@@ -221,7 +221,7 @@ class DepotVentes
 }
 
 $depot = new DepotVentes([/* ... */]);
-$depot->totalVentes();            // methode fournie par ResumeVentes
+$depot->totalVentes();             // methode fournie par ResumeVentes
 $depot->ventesParCategorie();      // methode fournie par DetailVentesParCategorie
 ```
 

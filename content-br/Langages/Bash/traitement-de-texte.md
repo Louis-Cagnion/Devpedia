@@ -96,9 +96,9 @@ printf 'port=80\n# ajustes\nreport=sim\nhost=web # servidor\nPort=9\n' > config.
 O comando `p` (*print*) exibe uma linha e `d` (*delete*) a retira da saída; `-n` suprime a exibição automática (detalhes mais abaixo).
 
 ```bash
-sed -n '/port/p' config.txt   # port=80 e report=sim: "port" está em "report"
-sed '/#/d' config.txt         # retira "# ajustes" e também "host=web # servidor"
-sed '/^#/d' config.txt        # ^ = início de linha: retira somente "# ajustes"
+sed -n '/port/p' config.txt    # port=80 e report=sim: "port" está em "report"
+sed '/#/d' config.txt          # retira "# ajustes" e também "host=web # servidor"
+sed '/^#/d' config.txt         # ^ = início de linha: retira somente "# ajustes"
 sed -n '/ausente/p' config.txt # nenhuma saída, nenhum erro, código de retorno 0
 ```
 

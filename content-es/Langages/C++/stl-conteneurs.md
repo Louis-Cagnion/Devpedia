@@ -13,9 +13,9 @@ La **STL** (*Standard Template Library*) proporciona estructuras de datos genér
 
 std::vector<int> numeros = {1, 2, 3};
 
-numeros.push_back(4);  // añade al final
-numeros[0];             // acceso directo por índice, como un array en C
-numeros.size();          // número de elementos
+numeros.push_back(4);     // añade al final
+numeros[0];               // acceso directo por índice, como un array en C
+numeros.size();           // número de elementos
 numeros.pop_back();       // elimina el último elemento
 
 for (int n : numeros) {  // recorrido simple, como un for-each

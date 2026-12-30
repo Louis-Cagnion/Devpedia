@@ -41,7 +41,7 @@ Un modelo de detección propone sus cajas candidatas independientemente unas de 
 │  ┌───────────────┼──┐    <- 3 cajas que se solapan fuertemente,
 │  │///////////////│  │       todas candidatas para LA MISMA tabla
 └──┼───────────────┘  │
-   └───────────────────┘
+   └──────────────────┘
 ```
 
 Para decidir si dos cajas designan la misma zona (a deduplicar) o dos zonas realmente distintas (a conservar ambas), hay que medir su solapamiento. La **IoU** (*Intersection over Union*) es esta medida: el área de su intersección, dividida por el área de su unión.

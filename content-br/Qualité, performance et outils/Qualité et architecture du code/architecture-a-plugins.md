@@ -89,7 +89,7 @@ final class Plugin                            // a classe que representa a etiqu
 }
 
 #[Plugin(id: 'boas_vindas', rotulo: 'Mensagem de boas-vindas')]  // a etiqueta do plugin
-final class BlocoBoasVindas implements PluginDeBloco            // assina o contrato
+final class BlocoBoasVindas implements PluginDeBloco             // assina o contrato
 {
     public function renderizar(): string      // implementa o método exigido
     {

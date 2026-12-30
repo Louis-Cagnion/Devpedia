@@ -92,12 +92,12 @@ Analogía: `use ($x)` entrega una fotocopia de un documento (se puede garabatear
 <?php
 $contador = 0;
 
-$porValor = function () use ($contador) {       // recibe una copia de $contador (0)
+$porValor = function () use ($contador) {        // recibe una copia de $contador (0)
     $contador++;                                 // incrementa solo la copia
     return $contador;                            // devuelve la copia: 1
 };
 
-$porReferencia = function () use (&$contador) { // recibe la verdadera variable $contador
+$porReferencia = function () use (&$contador) {  // recibe la verdadera variable $contador
     $contador++;                                 // incrementa el original
     return $contador;
 };
@@ -192,7 +192,7 @@ function conStoreCompartido(string $ruta, callable $modificar): void
 {
     // lectura/escritura, creado si no existe, nunca vaciado
     $archivo = fopen($ruta, 'c+');
-    flock($archivo, LOCK_EX);                  // espera su turno
+    flock($archivo, LOCK_EX);                   // espera su turno
     $contenido = stream_get_contents($archivo); // lee todo el archivo
     $datos = $contenido === '' ? [] : json_decode($contenido, true);
     $modificar($datos);                        // la función recibida modifica $datos

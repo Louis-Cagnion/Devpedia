@@ -204,7 +204,7 @@ Los efectos que prolongan una transición (enviar un correo, vaciar una caché) 
 
 ```php
 <?php
-$articulo = ['titulo' => 'Los estados', 'estado' => 'borrador'];   // punto de partida
+$articulo = ['titulo' => 'Los estados', 'estado' => 'borrador'];    // punto de partida
 $articulo = transiter($articulo, 'en_revision');                    // transición permitida
 $articulo = transiter($articulo, 'publicado');                      // transición permitida
 echo $articulo['estado'], ' el ', $articulo['publicado_el'], "\n";  // muestra el estado final

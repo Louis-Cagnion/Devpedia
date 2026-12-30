@@ -78,10 +78,10 @@ def consultar(consulta):                         # ejecuta y muestra la respuest
     print(json.dumps(resultado.formatted, ensure_ascii=False))
 
 
-consultar('{ libro(id: "1") { titulo } }')       # solo el título
-consultar('{ libro(id: "9") { titulo } }')       # libro desconocido: null
-consultar('{ libro(id: "1") { titulo precio } }')   # campo ausente del esquema
-consultar('{ libro(id: "1") { titulo stock } }')    # un campo que falla
+consultar('{ libro(id: "1") { titulo } }')           # solo el título
+consultar('{ libro(id: "9") { titulo } }')           # libro desconocido: null
+consultar('{ libro(id: "1") { titulo precio } }')    # campo ausente del esquema
+consultar('{ libro(id: "1") { titulo stock } }')     # un campo que falla
 consultar("{ libros { titulo autor { nombre } } }")  # datos relacionados
 print("lecturas de autor:", len(lecturas_autor))
 ```

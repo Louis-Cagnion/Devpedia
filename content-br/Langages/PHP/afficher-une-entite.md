@@ -27,7 +27,7 @@ Veja o que dá o reflexo de escrever tudo no mesmo lugar. Alguns pontos de refer
 // arquivo: mistura.php
 // um artigo e duas contas, em vetores associativos (pares chave => valor)
 $artigo = ['titulo' => 'Olá', 'estado' => 'rascunho', 'autor' => 2];
-$autor = ['id' => 2];  // a conta que escreveu o artigo
+$autor = ['id' => 2];     // a conta que escreveu o artigo
 $visitante = ['id' => 5]; // outra conta
 
 // a exibição de um artigo, com tudo misturado em uma única função
@@ -41,7 +41,7 @@ function exibirArtigo(array $artigo, array $conta): string
     return '<h2>' . $artigo['titulo'] . '</h2>';
 }
 
-echo exibirArtigo($artigo, $autor), "\n";  // esperado: o título em HTML
+echo exibirArtigo($artigo, $autor), "\n";     // esperado: o título em HTML
 echo exibirArtigo($artigo, $visitante), "\n"; // esperado: a recusa
 ```
 
@@ -128,7 +128,7 @@ final class Artigo
 final class Conta
 {
     public function __construct(
-        public readonly int $id,         // número da conta (0 para um visitante anônimo)
+        public readonly int $id,          // número da conta (0 para um visitante anônimo)
         public readonly array $permissoes // lista de textos, ex.: ['ver os artigos']
     ) {
     }

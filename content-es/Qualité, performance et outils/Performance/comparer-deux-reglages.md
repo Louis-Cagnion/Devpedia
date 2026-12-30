@@ -61,7 +61,7 @@ def comparar(inicio, fin):
     """Compara los dos ajustes en las cuadrículas inicio a fin (excluida)."""
     a, b = sin_regin[inicio:fin], con_regin[inicio:fin]
     ambos = sum(x == "1" and y == "1" for x, y in zip(a, b))
-    a_favor = sum(x == "0" and y == "1" for x, y in zip(a, b))   # solo con Régin
+    a_favor = sum(x == "0" and y == "1" for x, y in zip(a, b))    # solo con Régin
     en_contra = sum(x == "1" and y == "0" for x, y in zip(a, b))  # solo sin él
     ninguna = len(a) - ambos - a_favor - en_contra
     unilateral, bilateral = prueba_del_signo(a_favor, en_contra)

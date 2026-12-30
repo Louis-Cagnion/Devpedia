@@ -92,12 +92,12 @@ Analogie : `use ($x)` donne une photocopie d'un document (on peut griffonner des
 <?php
 $compteur = 0;
 
-$parValeur = function () use ($compteur) {     // reçoit une copie de $compteur (0)
+$parValeur = function () use ($compteur) {      // reçoit une copie de $compteur (0)
     $compteur++;                                // incrémente la copie seulement
     return $compteur;                           // renvoie la copie : 1
 };
 
-$parReference = function () use (&$compteur) { // reçoit la vraie variable $compteur
+$parReference = function () use (&$compteur) {  // reçoit la vraie variable $compteur
     $compteur++;                                // incrémente l'original
     return $compteur;
 };

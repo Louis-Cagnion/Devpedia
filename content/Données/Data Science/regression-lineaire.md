@@ -57,7 +57,7 @@ modele = LinearRegression()
 # trouve le biais et le(s) poids qui minimisent l'erreur (voir plus bas)
 modele.fit(X, y)
 
-modele.intercept_          # 7.6  -> le biais
+modele.intercept_           # 7.6  -> le biais
 modele.coef_                # [2.52] -> un poids par colonne de X
 
 modele.predict([[12]])     # [37.8] -> prédiction pour une distance de 12 km

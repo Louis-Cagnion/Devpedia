@@ -434,7 +434,7 @@ size_t recoller_lignes(char *s)
     char       *out = s;                // pointeur d'ÉCRITURE
 
     while (*p != '\0') {                // jusqu'à la fin de la chaîne
-        if (*p == '\\' && p[1] == '\n')   // '\' suivi d'un saut de ligne ?
+        if (*p == '\\' && p[1] == '\n') // '\' suivi d'un saut de ligne ?
             p += 2;                     // saute les deux caractères, sans rien écrire
         else
             *out++ = *p++;              // recopie un caractère et avance les deux pointeurs

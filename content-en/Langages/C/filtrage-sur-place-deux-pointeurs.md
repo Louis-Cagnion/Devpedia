@@ -434,7 +434,7 @@ size_t join_lines(char *s)
     char       *out = s;                // WRITE pointer
 
     while (*p != '\0') {                // up to the end of the string
-        if (*p == '\\' && p[1] == '\n')   // '\' followed by a newline?
+        if (*p == '\\' && p[1] == '\n') // '\' followed by a newline?
             p += 2;                     // skips both characters, writes nothing
         else
             *out++ = *p++;              // copies one character, advances both pointers

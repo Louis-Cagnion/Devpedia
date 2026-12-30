@@ -89,7 +89,7 @@ def read_titles():
     start = 0                                # position of the first book requested
     while True:                              # stops at the "return" below
         address = f"{ADDRESS}?start={start}&size={SIZE}"
-        request = urllib.request.Request(address)        # describes the request
+        request = urllib.request.Request(address)          # describes the request
         with urllib.request.urlopen(request) as response:  # sends it
             books = json.load(response)["books"]           # reads the received JSON
         if not books:                        # empty page: nothing left

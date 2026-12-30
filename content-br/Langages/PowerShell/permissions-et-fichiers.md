@@ -52,7 +52,7 @@ icacls arquivo.txt /remove "joao"       # remove todos os direitos explícitos d
 New-Item -ItemType Directory -Path diretorio       # cria um diretório
 New-Item -ItemType Directory -Path a\b\c -Force    # cria toda a árvore de uma vez
 New-Item -ItemType File -Path arquivo.txt          # cria um arquivo vazio
-Copy-Item origem.txt destino.txt                    # copia um arquivo
+Copy-Item origem.txt destino.txt                   # copia um arquivo
 # copia recursiva, necessária para um diretório
 Copy-Item -Recurse diretorio_origem diretorio_dest
 Move-Item antigo.txt novo.txt                       # move OU renomeia, como mv no Bash

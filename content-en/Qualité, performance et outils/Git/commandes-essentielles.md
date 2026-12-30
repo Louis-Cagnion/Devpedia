@@ -26,7 +26,7 @@ Shows which files have been modified, which are in the staging area, and which a
 ## Add changes to staging
 
 ```bash
-git add file.txt        # Adds a specific file
+git add file.txt           # Adds a specific file
 git add folder/            # adds an entire folder
 # Adds everything that has changed in the current folder and its subfolders
 git add .

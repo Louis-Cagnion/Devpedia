@@ -57,7 +57,7 @@ Number.isSafeInteger(2 ** 53);          // false
 Desde o ES2020, `BigInt` remove esse limite. Se escreve com um `n` no final:
 
 ```js
-9007199254740993n === 9007199254740992n;  // false : exato
+9007199254740993n === 9007199254740992n;   // false : exato
 2n ** 64n;                                 // 18446744073709551616n
 ```
 

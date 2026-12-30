@@ -11,7 +11,7 @@ Cada comando Unix se comunica por padrão via três fluxos: a **entrada padrão*
 ## Redirecionar a saída para um arquivo
 
 ```bash
-echo "Ola" > arquivo.txt   # sobrescreve arquivo.txt (ou o cria) com esse conteúdo
+echo "Ola" > arquivo.txt       # sobrescreve arquivo.txt (ou o cria) com esse conteúdo
 echo "De novo" >> arquivo.txt  # adiciona ao final de arquivo.txt, sem sobrescrever
 ```
 

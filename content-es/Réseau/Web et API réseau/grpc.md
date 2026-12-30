@@ -97,9 +97,9 @@ import grpc
 import libros_pb2
 import libros_pb2_grpc
 
-with grpc.insecure_channel("127.0.0.1:8486") as canal:     # la conexión
-    api = libros_pb2_grpc.BibliotecaStub(canal)            # «stub»: el intermediario
-    libro = api.Leer(libros_pb2.Solicitud(id=1), timeout=1)  # como llamar a una función
+with grpc.insecure_channel("127.0.0.1:8486") as canal:      # la conexión
+    api = libros_pb2_grpc.BibliotecaStub(canal)             # «stub»: el intermediario
+    libro = api.Leer(libros_pb2.Solicitud(id=1), timeout=1) # como llamar a una función
     print("Leer:", libro.id, libro.titulo)
     print("bytes en la red:", libro.SerializeToString())
 
