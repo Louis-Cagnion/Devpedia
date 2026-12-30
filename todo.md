@@ -1,6 +1,6 @@
 # TODO : Devpedia
 
-> Prochaine tâche : jugement des images par Louis.
+> Prochaine tâche : relire le rendu des blocs de code alignés (ligne alignement ci-dessous) ; puis jugement des images par Louis.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle de l'alignement des blocs de code : sources corrigées ; reste à relire le rendu à l'œil (schémas d'abord), et à rejouer la suite de tests entière.
 > Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, vérifications Drupal et PowerShell (à proposer sur la machine Windows).
