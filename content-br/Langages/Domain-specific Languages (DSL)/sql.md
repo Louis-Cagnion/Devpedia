@@ -367,12 +367,12 @@ SELECT @a + @b AS soma,
 ```
 
 ```
-soma   igual
------  -----
-0.3    0
+soma                 igual
+-------------------  -----
+0.30000000000000004  0
 ```
 
-(Saída do SQL Server escrita à mão, não executada aqui: `igual` vale bem `0`, mas a ferramenta costuma mostrar `soma` arredondada em `0.3`, embora a diferença exista.)
+(Saída obtida no SQL Server 2019 com uma ferramenta de linha de comando; outras ferramentas às vezes mostram `soma` arredondada em `0.3`, embora a diferença exista.)
 
 Um `float` é armazenado em **binário** (o sistema de dois algarismos, 0 e 1, que o computador usa; ver [números de ponto flutuante](/?c=donnees&s=representation-des-donnees&p=nombres-flottants)), e `0.1` não tem uma escrita exata em binário (como um terço não tem em decimal): o motor guarda um valor muito próximo. A diferença é minúscula (da ordem de 0.00000000000000005), mas basta para tornar a igualdade falsa.
 
@@ -415,7 +415,7 @@ WHERE realizado_em >= '2026-10-31'  -- meia-noite do dia 31, inclusive
 (segunda consulta)   id = 1 e id = 2
 ```
 
-(Teste feito com SQLite, que guarda as datas em uma coluna de texto: o raciocínio é o mesmo que para um `datetime` do SQL Server.)
+(Teste feito com SQLite, que guarda as datas em uma coluna de texto, e repetido com o mesmo resultado em um `datetime` do SQL Server 2019.)
 
 ### Chave primária
 
@@ -680,7 +680,7 @@ O Último Farol      9.90
 As Noites de Névoa  12.50
 ```
 
-(Saída esperada no SQL Server, escrita à mão: este script é T-SQL, e o SQLite não o executa. `decimal(8, 2)` mantém duas casas decimais, por isso `9.90`.)
+(Saída verificada no SQL Server 2019: este script é T-SQL, e o SQLite não o executa. `decimal(8, 2)` mantém duas casas decimais, por isso `9.90`.)
 
 Essa variável só existe durante uma execução: ao fim dela (o **lote**: o conjunto de instruções enviadas de uma vez ao servidor), ela desaparece com suas linhas. Não cria **nada de duradouro** no banco (nenhuma tabela, nada a limpar depois). Comparada às outras formas de guardar linhas (uma **tabela temporária** é uma tabela de verdade, mas efêmera, cujo nome começa com `#` e que o servidor apaga sozinho ao fim da **conexão**, ver a [documentação](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql#temporary-tables); a **conexão** é definida [mais acima](#datas-date-contra-datetime)):
 

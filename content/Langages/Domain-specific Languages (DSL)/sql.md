@@ -367,12 +367,12 @@ SELECT @a + @b AS somme,
 ```
 
 ```
-somme  egal
------  ----
-0.3    0
+somme                egal
+-------------------  ----
+0.30000000000000004  0
 ```
 
-(Sortie SQL Server écrite à la main, non exécutée ici : `egal` vaut bien `0`, mais l'outil affiche souvent `somme` arrondie à `0.3`, alors que l'écart existe.)
+(Sortie relevée sur SQL Server 2019 avec un outil en ligne de commande ; d'autres outils affichent parfois `somme` arrondie à `0.3`, alors que l'écart existe.)
 
 Un `float` est rangé en binaire (le système à deux chiffres, 0 et 1, qu'utilise l'ordinateur ; voir [Nombres flottants](/?c=donnees&s=representation-des-donnees&p=nombres-flottants)), et `0.1` n'a pas d'écriture exacte en binaire (comme un tiers n'en a pas en décimal) : le moteur garde une valeur très proche. L'écart est minuscule (de l'ordre de 0.00000000000000005) mais suffit à rendre l'égalité fausse.
 
@@ -415,7 +415,7 @@ WHERE passee_le >= '2026-10-31'  -- minuit du 31 inclus
 (seconde requête)   id = 1 et id = 2
 ```
 
-(Test fait sous SQLite, qui range les dates dans une colonne de texte : le raisonnement est le même que pour un `datetime` de SQL Server.)
+(Test fait sous SQLite, qui range les dates dans une colonne de texte, et rejoué avec le même résultat sur un `datetime` de SQL Server 2019.)
 
 ### Clé primaire
 
@@ -680,7 +680,7 @@ Le Dernier Phare     9.90
 Les Nuits de Brume  12.50
 ```
 
-(Sortie attendue sous SQL Server, écrite à la main : ce script est du T-SQL, SQLite ne l'exécute pas. `decimal(8, 2)` garde deux décimales, d'où `9.90`.)
+(Sortie vérifiée sous SQL Server 2019 : ce script est du T-SQL, SQLite ne l'exécute pas. `decimal(8, 2)` garde deux décimales, d'où `9.90`.)
 
 Cette variable n'existe que le temps d'une exécution : à la fin de l'exécution (le **lot** : l'ensemble des instructions envoyées d'un coup au serveur), elle disparaît avec ses lignes. Elle ne crée **rien de durable** dans la base (aucune table, rien à nettoyer ensuite). Comparée aux autres façons de ranger des lignes (une **table temporaire** est une vraie table mais éphémère, dont le nom commence par `#` et que le serveur supprime seul à la fin de la connexion, voir la [documentation](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql#temporary-tables) ; la **connexion** est définie [plus haut](#dates-date-contre-datetime)) :
 

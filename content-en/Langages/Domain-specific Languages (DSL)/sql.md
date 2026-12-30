@@ -367,12 +367,12 @@ SELECT @a + @b AS total,
 ```
 
 ```
-total  equal
------  -----
-0.3    0
+total                equal
+-------------------  -----
+0.30000000000000004  0
 ```
 
-(SQL Server output written by hand, not run here: `equal` is indeed `0`, but the tool often displays `total` rounded to `0.3`, although the gap exists.)
+(Output recorded on SQL Server 2019 with a command-line tool; other tools sometimes display `total` rounded to `0.3`, although the gap exists.)
 
 A `float` is stored in binary (the two-digit system, 0 and 1, that computers use; see [Floating-point numbers](/?c=donnees&s=representation-des-donnees&p=nombres-flottants)), and `0.1` has no exact binary form (just as a third has none in decimal): the engine keeps a very close value. The gap is tiny (on the order of 0.00000000000000005) but it is enough to make the equality false.
 
@@ -415,7 +415,7 @@ WHERE placed_on >= '2026-10-31'  -- midnight of the 31st, inclusive
 (second query)  id = 1 and id = 2
 ```
 
-(Test done under SQLite, which stores dates in a text column: the reasoning is the same as for a SQL Server `datetime`.)
+(Tested with SQLite, which stores dates in a text column, and run again with the same result on a SQL Server 2019 `datetime`.)
 
 ### Primary key
 
@@ -680,7 +680,7 @@ The Last Lighthouse  9.90
 Nights of Mist       12.50
 ```
 
-(Expected output under SQL Server, written by hand: this script is T-SQL, SQLite does not run it. `decimal(8, 2)` keeps two decimals, hence `9.90`.)
+(Output checked on SQL Server 2019: this script is T-SQL, SQLite does not run it. `decimal(8, 2)` keeps two decimals, hence `9.90`.)
 
 This variable exists only for the duration of one execution: at the end of the execution (the **batch**: all the statements sent to the server at once), it disappears along with its rows. It creates **nothing permanent** in the database (no table, nothing to clean up afterwards). Compared with the other ways of storing rows (a **temporary table** is a real table but short-lived, whose name starts with `#` and which the server drops on its own when the connection ends, see the [documentation](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql#temporary-tables); the **connection** is defined [above](#dates-date-versus-datetime)):
 

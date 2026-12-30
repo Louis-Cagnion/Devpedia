@@ -367,12 +367,12 @@ SELECT @a + @b AS suma,
 ```
 
 ```
-suma   igual
------  -----
-0.3    0
+suma                 igual
+-------------------  -----
+0.30000000000000004  0
 ```
 
-(Salida de SQL Server escrita a mano, no ejecutada aquí: `igual` vale `0`, pero la herramienta suele mostrar `suma` redondeada a `0.3`, aunque la diferencia exista.)
+(Salida obtenida en SQL Server 2019 con una herramienta de línea de comandos; otras herramientas muestran a veces `suma` redondeada a `0.3`, aunque la diferencia exista.)
 
 Un `float` se guarda en binario (el sistema de dos cifras, 0 y 1, que usa el ordenador; ver [Números de coma flotante](/?c=donnees&s=representation-des-donnees&p=nombres-flottants)), y `0.1` no tiene escritura exacta en binario (como un tercio no la tiene en decimal): el motor guarda un valor muy próximo. La diferencia es minúscula (del orden de 0.00000000000000005), pero basta para que la igualdad sea falsa.
 
@@ -415,7 +415,7 @@ WHERE fecha_pedido >= '2026-10-31'  -- medianoche del 31 incluida
 (segunda consulta)  id = 1 y id = 2
 ```
 
-(Prueba hecha con SQLite, que guarda las fechas en una columna de texto: el razonamiento es el mismo que para un `datetime` de SQL Server.)
+(Prueba hecha con SQLite, que guarda las fechas en una columna de texto, y repetida con el mismo resultado sobre un `datetime` de SQL Server 2019.)
 
 ### Clave primaria
 
@@ -680,7 +680,7 @@ El último faro         9.90
 Las noches de bruma   12.50
 ```
 
-(Salida esperada en SQL Server, escrita a mano: este script es T-SQL, SQLite no lo ejecuta. `decimal(8, 2)` conserva dos decimales, de ahí `9.90`.)
+(Salida comprobada en SQL Server 2019: este script es T-SQL, SQLite no lo ejecuta. `decimal(8, 2)` conserva dos decimales, de ahí `9.90`.)
 
 Esta variable solo existe durante una ejecución: al terminar (el **lote**: el conjunto de instrucciones enviadas de golpe al servidor), desaparece con sus filas. No crea **nada duradero** en la base (ninguna tabla, nada que limpiar después). Comparada con otras formas de guardar filas (una **tabla temporal** es una tabla de verdad pero efímera, cuyo nombre empieza por `#` y que el servidor elimina solo al terminar la **conexión**, ver la [documentación](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql#temporary-tables); la **conexión** se define [más arriba](#fechas-date-frente-a-datetime)):
 

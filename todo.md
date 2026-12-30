@@ -3,7 +3,7 @@
 > Prochaine tâche : relire le rendu des blocs de code alignés (ligne alignement ci-dessous) ; puis jugement des images par Louis.
 > Consigne de Louis (25/12/2026) : terminer toute cette todo et la vider, chaque point supprimé une fois vérifié. Un seul agent à la fois.
 > Contrôle de l'alignement des blocs de code : sources corrigées ; reste à relire le rendu à l'œil (schémas d'abord), et à rejouer la suite de tests entière.
-> Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android, sorties SQL Server (il y faut un serveur accessible).
+> Gardés tant qu'ils restent impossibles ici : essai sur téléphone (point 0), nouveau site sur iPhone, Safari et Android.
 
 **Règle générale pour tout contenu rédigé à partir de cette todo** : suivre le plan zéro-connaissance défini dans `plan-zero-connaissance.md` (niveau débutant absolu, aucun jargon/outil/plateforme nommé sans définition ni lien, tableaux/schémas/blocs de code privilégiés au texte narratif, un chapitre à la fois, sans attente de validation, ordre logique des sous-sections). Non répété tâche par tâche ci-dessous ; conformité trackée dans `audit-zero-connaissance.md`.
 
@@ -32,9 +32,6 @@ Demande de Louis (27/12/2026) : tester l'affichage de toutes les pages et rédui
 ## 1. Fond étoilé des pages chapitre invisible sur mobile (iOS 16.7.16)
 Reste gris uni sur iPhone (Safari), y compris en navigation privée, alors qu'il s'affiche normalement sur desktop (`css/content.css`, `.page::before`). Deux hypothèses déjà invalidées par le retest de Louis (détail dans `journal-de-bord.md`) : `@supports` autour de `color-mix()`, puis son remplacement complet par `rgba()` + triplets RGB précalculés ; toujours gris dans les deux cas. Plus aucune fonction CSS exotique ne subsiste dans `.page::before` (uniquement `var()`, `rgba()`, `radial-gradient()`, `inset: 0`).
 - Reste à Louis : sur la page d'un chapitre (iPhone), bouton "aA" de la barre d'adresse Safari → "Demander la version pour ordinateur", et dire si le fond s'affiche correctement dans ce mode. Si ça ne suffit pas à trancher, étape suivante : inspecteur Safari distant (Mac connecté à l'iPhone).
-
-## 14. Sorties SQL Server à rejouer
-Les sorties SQL Server annoncées dans les sections « types de colonne » et « variable de table » de `Langages/Domain-specific Languages (DSL)/sql.md` ne sont pas exécutées : à rejouer sur un SQL Server auquel le compte peut se connecter (tables temporaires seulement).
 
 ## 16. Notions de la session /professor inception (02/11/2026)
 - `wp-cli` lancé en `root` refuse de s'exécuter sans `--allow-root` (message « YIKES! », vérifié le 02/11/2026) ; commande à citer dans le chapitre WordPress s'il existe, sinon à noter ici.
