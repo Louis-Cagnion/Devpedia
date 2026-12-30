@@ -668,7 +668,7 @@ Quatro armadilhas próprias desta implementação, todas reais em produção:
 
 ## Exemplo no Drupal: o módulo REST e o provedor `basic_auth`
 
-> **Este exemplo é específico do Drupal, e sua forma depende da versão.** [Drupal](https://www.drupal.org) é um sistema de gerenciamento de conteúdo escrito em [PHP](/?c=langages&s=php&p=php) (um software que permite construir e administrar um site). Ele não foi instalado no ambiente que serviu para escrever este capítulo: o código PHP abaixo não foi executado, apenas verificado quanto à sintaxe (com `php -l`, o comando do PHP que verifica um arquivo sem executá-lo). Os nomes próprios do Drupal foram conferidos com a documentação oficial ([api.drupal.org](https://api.drupal.org), ramo 11.x, e [drupal.org](https://www.drupal.org/docs/drupal-apis/restful-web-services-api)). O ponto mais sensível às versões é a forma de declarar o plugin: um **atributo** PHP `#[RestResource]` nas versões recentes (a documentação de API do Drupal 10.3 e 11 o apresenta), uma **anotação** `@RestResource` nas versões mais antigas (Drupal 8 a 10). Verifique a versão do seu site antes de copiar. O restante do capítulo não depende disso.
+> **Este exemplo é específico do Drupal, e sua forma depende da versão.** [Drupal](https://www.drupal.org) é um sistema de gerenciamento de conteúdo escrito em [PHP](/?c=langages&s=php&p=php) (um software que permite construir e administrar um site). O código PHP abaixo foi executado com o Drupal 11.5.1 (`GET` responde `200`, `POST` responde `201`); a forma por anotação, mais antiga, não. Os nomes próprios do Drupal foram conferidos com a documentação oficial ([api.drupal.org](https://api.drupal.org), ramo 11.x, e [drupal.org](https://www.drupal.org/docs/drupal-apis/restful-web-services-api)). O ponto mais sensível às versões é a forma de declarar o plugin: um **atributo** PHP `#[RestResource]` nas versões recentes (a documentação de API do Drupal 10.3 e 11 o apresenta), uma **anotação** `@RestResource` nas versões mais antigas (Drupal 8 a 10). Verifique a versão do seu site antes de copiar. O restante do capítulo não depende disso.
 
 O Drupal oferece os mesmos blocos, sob outros nomes. Um recurso é aí um **plugin** (veja [a arquitetura de plugins](/?c=qualite-performance-et-outils&s=qualite-et-architecture-du-code&p=architecture-a-plugins), que cita justamente os recursos de API entre os tipos de plugins desse software) cujo rótulo é o atributo `#[RestResource]` colocado logo acima da classe.
 
@@ -715,9 +715,10 @@ class ArtigosResource extends ResourceBase {
   /**
    * Responde a POST: cria um artigo.
    */
-  public function post(array $dados): ResourceResponse {
+  // o nome $data é obrigatório: o Drupal coloca nele o corpo da requisição de acordo com esse nome
+  public function post(array $data): ResourceResponse {
     // ?? : o valor à esquerda, salvo se estiver ausente; (string) força um texto
-    $titulo = (string) ($dados['titulo'] ?? '');              // lê o título recebido
+    $titulo = (string) ($data['titulo'] ?? '');              // lê o título recebido
     return new ResourceResponse(['id' => 2, 'titulo' => $titulo], 201); // 201: criado
   }
 
@@ -758,7 +759,7 @@ configuration:
     - basic_auth
 ```
 
-Três observações de cautela. Primeiro, esta configuração só vale se o módulo `basic_auth` estiver ativado. Depois, o provedor `basic_auth` do Drupal já aplica sua própria limitação das tentativas falhas (o serviço « flood », configurado pela opção `user.flood`: limites e durações por endereço IP e por conta, no código do ramo 11.x): antes de escrever à mão a limitação vista acima, verifique essas configurações. Por fim, o formato da resposta se escolhe no endereço: a documentação do Drupal indica que o cabeçalho `Accept` não é mais aceito e que é preciso sempre o parâmetro `_format`, daí uma chamada como `curl -u usuario:senha 'https://exemplo.test/api/exemplo/artigos?_format=json'` (`exemplo.test` é um nome de exemplo), com exatamente os mesmos limites de antes: Base64 transparente, HTTPS obrigatório, senha da conta em cada requisição. Para a documentação oficial, veja [a API dos serviços web RESTful do Drupal](https://www.drupal.org/docs/drupal-apis/restful-web-services-api).
+Três observações de cautela. Primeiro, esta configuração só vale se o módulo `basic_auth` estiver ativado. Depois, o provedor `basic_auth` do Drupal já aplica sua própria limitação das tentativas falhas (o serviço « flood », configurado pela opção `user.flood`: limites e durações por endereço IP e por conta, no código do ramo 11.x): antes de escrever à mão a limitação vista acima, verifique essas configurações. Por fim, o formato da resposta se escolhe no endereço: a documentação do Drupal indica que o cabeçalho `Accept` não é mais aceito: é o parâmetro `_format` que escolhe o formato. Ele é obrigatório assim que o recurso aceita vários (sem ele, resposta `406`); com um só, como aqui, o Drupal o usa por padrão, mas escrevê-lo continua sendo mais seguro, daí uma chamada como `curl -u usuario:senha 'https://exemplo.test/api/exemplo/artigos?_format=json'` (`exemplo.test` é um nome de exemplo), com exatamente os mesmos limites de antes: Base64 transparente, HTTPS obrigatório, senha da conta em cada requisição. Para a documentação oficial, veja [a API dos serviços web RESTful do Drupal](https://www.drupal.org/docs/drupal-apis/restful-web-services-api).
 
 ## As armadilhas
 

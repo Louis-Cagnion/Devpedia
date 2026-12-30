@@ -668,7 +668,7 @@ Four pitfalls specific to this implementation, all real in production:
 
 ## Drupal example: the REST module and the `basic_auth` provider
 
-> **This example is specific to Drupal, and its form depends on the version.** [Drupal](https://www.drupal.org) is a content management system written in [PHP](/?c=langages&s=php&p=php) (software for building and administering a website). It was not installed in the environment used to write this chapter: the PHP code below has therefore not been run, only checked for its syntax (with `php -l`, the PHP command that checks a file without running it). The proper names specific to Drupal have been checked against its official documentation ([api.drupal.org](https://api.drupal.org), branch 11.x, and [drupal.org](https://www.drupal.org/docs/drupal-apis/restful-web-services-api)). The most version-sensitive point is how the plugin is declared: a PHP **attribute** `#[RestResource]` in recent versions (the Drupal 10.3 and 11 API documentation presents it this way), an **annotation** `@RestResource` in older versions (Drupal 8 to 10). Check your site's version before copying. The rest of the chapter does not depend on it.
+> **This example is specific to Drupal, and its form depends on the version.** [Drupal](https://www.drupal.org) is a content management system written in [PHP](/?c=langages&s=php&p=php) (software for building and administering a website). The PHP code below has been run with Drupal 11.5.1 (`GET` answers `200`, `POST` answers `201`); the older annotation form has not. The proper names specific to Drupal have been checked against its official documentation ([api.drupal.org](https://api.drupal.org), branch 11.x, and [drupal.org](https://www.drupal.org/docs/drupal-apis/restful-web-services-api)). The most version-sensitive point is how the plugin is declared: a PHP **attribute** `#[RestResource]` in recent versions (the Drupal 10.3 and 11 API documentation presents it this way), an **annotation** `@RestResource` in older versions (Drupal 8 to 10). Check your site's version before copying. The rest of the chapter does not depend on it.
 
 Drupal offers the same building blocks, under other names. A resource there is a **plugin** (see [plugin architecture](/?c=qualite-performance-et-outils&s=qualite-et-architecture-du-code&p=architecture-a-plugins), which precisely cites the API resources among the plugin types of this software) whose label is the `#[RestResource]` attribute placed just above the class.
 
@@ -715,6 +715,7 @@ class ArticlesResource extends ResourceBase {
   /**
    * Responds to POST: creates an article.
    */
+  // the name $data is imposed: Drupal puts the request body in it based on this name
   public function post(array $data): ResourceResponse {
     // ?? : the left value, unless it is absent; (string) forces a text
     $title = (string) ($data['title'] ?? '');               // reads the title received
@@ -758,7 +759,7 @@ configuration:
     - basic_auth
 ```
 
-Three cautionary remarks. First, this configuration is only valid if the `basic_auth` module is enabled. Next, Drupal's `basic_auth` provider already applies its own limit on failed attempts (the "flood" service, set by the `user.flood` configuration: ceilings and durations per IP address and per account, in the code of branch 11.x): before writing by hand the limit seen above, check these settings. Finally, the format of the response is chosen in the address: Drupal's documentation states that the `Accept` header is no longer supported and that the `_format` parameter must always be used, hence a call of the form `curl -u username:password 'https://example.test/api/example/articles?_format=json'` (`example.test` is an example name), with exactly the same limits as above: transparent Base64, mandatory HTTPS, the account password with every request. For the official documentation, see [the RESTful Web Services API of Drupal](https://www.drupal.org/docs/drupal-apis/restful-web-services-api).
+Three cautionary remarks. First, this configuration is only valid if the `basic_auth` module is enabled. Next, Drupal's `basic_auth` provider already applies its own limit on failed attempts (the "flood" service, set by the `user.flood` configuration: ceilings and durations per IP address and per account, in the code of branch 11.x): before writing by hand the limit seen above, check these settings. Finally, the format of the response is chosen in the address: Drupal's documentation states that the `Accept` header is no longer supported: the `_format` parameter chooses the format. It is required as soon as the resource accepts several (without it, the answer is `406`); with a single one, as here, Drupal uses it by default, but writing it remains safer, hence a call of the form `curl -u username:password 'https://example.test/api/example/articles?_format=json'` (`example.test` is an example name), with exactly the same limits as above: transparent Base64, mandatory HTTPS, the account password with every request. For the official documentation, see [the RESTful Web Services API of Drupal](https://www.drupal.org/docs/drupal-apis/restful-web-services-api).
 
 ## Pitfalls
 
